@@ -359,7 +359,7 @@ PROC_PAGES = {
                 "(marimba, vibraphone, glockenspiel, claps, clarinet, flute, organ; CC0); University of Iowa Musical "
                 "Instrument Samples (violin, cello); epic-choir from VocalSet (CC BY 4.0)."),
     "algokraft": dict(
-        title="AlgoKraft", script="kraft", eyebrow="AlgoKraft · man, machine and music, after Kraftwerk",
+        title="AlgoKraft", script="kraft", studio=True, eyebrow="AlgoKraft · man, machine and music, after Kraftwerk",
         lede="Three ways Kraftwerk built a track in the 1970s. Autobahn: a long drive, a synth bass bouncing on the octave, "
              "a plain motor beat, slow major chords, a tune repeated like a hook, flute verses and cars passing. "
              "Trans-Europe Express: a rail journey, metal clatter on the joints, a riff walking down a minor scale, one "

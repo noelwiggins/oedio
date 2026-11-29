@@ -248,9 +248,9 @@
       const drift = () => (Math.random() - 0.5) * 7;                  // analogue oscillators never sit quite in tune
       const amp = (I.gain || 0.2) * (0.45 + 0.55 * vel), g = A.createGain(); nodes.push(g);
       const sh = A.createWaveShaper(); sh.curve = this._soft || (this._soft = this.tanhCurve(1.6)); nodes.push(sh);
-      let stop, oscs = [], filt;
+      let stop, oscs = [], filt, rel = 0.1;
       if (v === 'bass') {                                              // Minimoog: two saws and a square an octave down
-        const rel = 0.07; stop = t + L + rel * 5;
+        rel = 0.07; stop = t + L + rel * 5;
         oscs = [this.osc('sawtooth', f, t, stop, drift(), nodes), this.osc('sawtooth', f, t, stop, 7 + drift(), nodes), this.osc('square', f / 2, t, stop, drift(), nodes)];
         const mix = A.createGain(); mix.gain.value = 0.42; nodes.push(mix); oscs.forEach((o, i) => { if (i === 2) { const h = A.createGain(); h.gain.value = 0.6; o.connect(h); h.connect(mix); nodes.push(h); } else o.connect(mix); });
         filt = this.ladder(t, f * 2, 3.2, nodes); mix.connect(filt[0]);
@@ -259,7 +259,7 @@
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.004); g.gain.setTargetAtTime(amp * 0.72, t + 0.01, 0.12);
         g.gain.setValueAtTime(amp * 0.72, t + L); g.gain.setTargetAtTime(0, t + L, rel);
       } else if (v === 'lead') {                                       // ARP Odyssey: saw and pulse, glide, late vibrato
-        const rel = 0.16; stop = t + L + rel * 5;
+        rel = 0.16; stop = t + L + rel * 5;
         const prev = this._glide && this._glide[inst], from = prev && t - prev.t < 0.35 && t >= prev.t ? prev.f : f;
         (this._glide = this._glide || {})[inst] = { f, t: t + L };
         oscs = [this.osc('sawtooth', from, t, stop, drift(), nodes), this.osc('square', from, t, stop, -5 + drift(), nodes)];
@@ -271,7 +271,7 @@
         if (L > 0.35) { const lfo = this.osc('sine', 5.6, t, stop, 0, nodes), d = A.createGain(); d.gain.setValueAtTime(0, t + 0.3); d.gain.linearRampToValueAtTime(14, t + Math.min(L, 1.2)); lfo.connect(d); nodes.push(d); oscs.forEach(o => d.connect(o.detune)); }
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.012); g.gain.setValueAtTime(amp, t + L); g.gain.setTargetAtTime(0, t + L, rel);
       } else if (v === 'strings') {                                    // string machine: a bank of saws in a slow ensemble
-        const rel = 0.55; stop = t + L + rel * 5;
+        rel = 0.55; stop = t + L + rel * 5;
         oscs = [-11, -2, 9].map(c => this.osc('sawtooth', f, t, stop, c + drift(), nodes));
         const mix = A.createGain(); mix.gain.value = 0.36; nodes.push(mix);
         oscs.forEach((o, i) => { const l = this.osc('sine', 0.6 + i * 0.27 + Math.random() * 0.1, t, stop, 0, nodes), d = A.createGain(); d.gain.value = 9; l.connect(d); d.connect(o.detune); nodes.push(d); o.connect(mix); });
@@ -280,7 +280,7 @@
         const att = shape === 'swell' ? L * 0.5 : Math.min(0.32, L * 0.5);
         g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + att); g.gain.setValueAtTime(amp, t + L); g.gain.setTargetAtTime(0, t + L, rel);
       } else {                                                         // sequencer: a square and a saw, a snapping filter
-        const rel = 0.05; stop = t + Math.min(L, 0.5) + 0.4;
+        rel = 0.05; stop = t + Math.min(L, 0.5) + 0.4;
         oscs = [this.osc('square', f, t, stop, drift(), nodes), this.osc('sawtooth', f, t, stop, 4 + drift(), nodes)];
         const mix = A.createGain(); mix.gain.value = 0.45; nodes.push(mix); oscs.forEach(o => o.connect(mix));
         filt = this.ladder(t, 3000, 6, nodes); mix.connect(filt[0]);
@@ -290,6 +290,15 @@
       }
       filt[1].connect(sh); sh.connect(g); g.connect(out);
       this.done(nodes, oscs[0]);
+      return { g, oscs, rel };
+    }
+    // let go of a held note early (the synth keyboard): the envelope's release from wherever it is now
+    release(h) {
+      if (!h) return;
+      const A = this.ctx, now = A.currentTime, p = h.g.gain;
+      if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(now); else { const v = p.value; p.cancelScheduledValues(now); p.setValueAtTime(v, now); }
+      p.setTargetAtTime(0, now, h.rel || 0.1);
+      for (const o of h.oscs || []) { try { o.stop(now + (h.rel || 0.1) * 6 + 0.05); } catch (e) {} }
     }
     // a rhythm unit's voices, as circuits (General MIDI drum keys): 36 kick, 38 snare, 37 metal, 39 clap, 42/46 hat, 45 tom
     edrum(I, m, vel, t, out, nodes) {
@@ -419,17 +428,22 @@
           noteLog.push([+(t - start0).toFixed(4), inst, m, +(len * d).toFixed(4), vel]);
         }
         timeline.push({ t: nextT, d, view: r.view, notes: r.notes });
+        if (cfg.onStep) cfg.onStep(r, nextT, d, kit);
         if (timeline.length > 600) timeline.splice(0, 100);
         nextT += d;
       }
     }
-    function play() {
+    function ensureKit() {
       if (!kit) {
         kit = new Kit(INST, window.OedioAudio && OedioAudio.light ? INST.filter(n => settings.ens.includes(n)) : null); kit.onload = showLoading; showLoading(kit.loading);
         for (const n of INST) kit.bus[n].gain.value = settings.vol[n];
         if (cfg.onControl) for (const k of Object.keys(cfg.defaults)) cfg.onControl(k, settings[k], kit, settings);
       }
       kit.ctx.resume();
+      return kit;
+    }
+    function play() {
+      ensureKit();
       if (start0 === null) { start0 = kit.ctx.currentTime + 0.1; nextT = start0; snapshot0 = JSON.parse(JSON.stringify(settings)); }
       else nextT = Math.max(nextT, kit.ctx.currentTime + 0.05);
       playing = true; $('pr-play').textContent = 'Pause'; timer = setInterval(tick, 50); tick();
@@ -546,7 +560,7 @@
       $('pr-replay').hidden = false; $('pr-replay').textContent = `Replaying a session: seed ${settings.seed}, ${s.log.length} control changes`;
       play();
     }
-    window.ProcPlayer = { get score() { return score; }, get kit() { return kit; }, change, play, pause, restart, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS };
+    window.ProcPlayer = { get score() { return score; }, get kit() { return kit; }, ensureKit, get timeline() { return timeline; }, get start0() { return start0; }, get playing() { return playing; }, change, play, pause, restart, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS };
   }
 
   window.Proc = { rng, Kit, INSTRUMENTS, midiFile, start };

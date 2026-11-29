@@ -224,6 +224,20 @@ Test: work/inctest.js (all onsets on the pulse grid, 8 players), work/rec.js rec
   arrangement), work/procpage.js (exact session replay 63/63, MIDI), work/kraftrec.js (recordings), work/kraftios.js
   (WebKit iPhone 13, light mode, no errors).
 
+## AlgoKraft studio: synth keyboard + voice recorder (2026-11-29)
+- static/darwin/algo/proc/kraft-studio.js, shown by proc.html when page.studio (AlgoKraft only).
+- Keyboard: 25 keys (C3–C5) with pointer capture (multi-touch, glissando) and computer keys (A W S E D F T G Y H U J K O L
+  P ;, Z/X octave); sounds = the Kit's circuit voices (Kit.synth now returns {g, oscs, rel}; Kit.release() lets go
+  early) or the recorded voice pitched from middle C. "In key" snaps to the track's scale (shaded on the keys, root
+  marked); "On the beat" quantizes to the next sixteenth from ProcPlayer.timeline. Notes go to noteLog (MIDI) and the
+  audio recording; they are not part of session replay.
+- Voice recorder: getUserMedia → MediaRecorder (≤ 8 s) → trimmed/normalised mono buffer; treatments: 16-band vocoder
+  (carrier = saws on the current chord + noise; envelope followers drive VCA gains), robot (square ring mod + band-pass),
+  plain; own bus kit.bus.mine with level slider; "In the track" every 4/8 bars via cfg.onStep (new core hook).
+- core.js: ensureKit() (keyboard works before Play), ProcPlayer exposes timeline/start0/playing/ensureKit.
+- Tests: work/studiotest.js, work/vocotest.js (fake mic in Chromium: all three treatments audible, voice re-enters at
+  bars 4 and 8), work/studioios.js (layout at 390 px).
+
 ## Seed box and explainer buttons on AlgoGlass, AlgoRiley, AlgoReich (2026-11-29)
 - static/darwin/algo/explain.js (window.OedioExplain.add/addAll): an ⓘ button after (or inside) any element opens an
   MD3 rich-tooltip card; one open at a time; closes on tap elsewhere or Escape; 44 px touch target; aria-expanded.
