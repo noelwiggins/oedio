@@ -47,6 +47,8 @@
   .ks-key.down.black { background: var(--md-sys-color-primary, #2e8b6e); }
   .ks-key span { font: 500 11px "IBM Plex Mono", monospace; color: #6b6e75; margin-bottom: 8px; }
   .ks-wave { display: block; width: 100%; height: 64px; margin: 10px 0; border-radius: 8px; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-primary); }
+  .pr-text { flex: 1 1 100%; min-height: 84px; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 8px 10px; font: 13px/1.5 "IBM Plex Mono", monospace; resize: vertical; }
+  .pr-textrow { align-items: flex-start; }
   .ks-row select, .pr-sel { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 6px 8px; font: 13px "IBM Plex Sans", sans-serif; }
 </style>
 {% endblock %}
@@ -139,6 +141,7 @@
 <script src="/static/darwin/algo/ios-audio.js?v=1"></script>
 <script src="/static/darwin/algo/explain.js?v=1"></script>
 <script src="/static/darwin/algo/proc/core.js?v=8"></script>
-<script src="/static/darwin/algo/proc/{{ page.script }}.js?v=5"></script>
+{% for js in page.pre or [] %}<script src="/static/darwin/algo/proc/{{ js }}.js?v=1"></script>
+{% endfor %}<script src="/static/darwin/algo/proc/{{ page.script }}.js?v=5"></script>
 {% if page.studio %}<script src="/static/darwin/algo/proc/kraft-studio.js?v=1"></script>{% endif %}
 {% endblock %}

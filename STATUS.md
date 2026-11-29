@@ -224,6 +224,34 @@ Test: work/inctest.js (all onsets on the pulse grid, 8 players), work/rec.js rec
   arrangement), work/procpage.js (exact session replay 63/63, MIDI), work/kraftrec.js (recordings), work/kraftios.js
   (WebKit iPhone 13, light mode, no errors).
 
+## AlgoMiles and AlgoColtrane (2026-11-29)
+- /darwin/algomiles and /darwin/algocoltrane on the shared process core (PROC_PAGES in darwin/web.py with pre=["jazz"],
+  nav + sheet in base.html). Shared jazz library static/darwin/algo/proc/jazz.js: chord-symbol parser (QUAL table),
+  chart parser ("|" bars, 1/2/3/4 chords per bar = 4 / 2+2 / 2+1+1 / 1 each, "%", "x8"), SONGBOOK (pre-1931 songs:
+  I Got Rhythm, Body and Soul, Softly as in a Morning Sunrise, Tea for Two, Honeysuckle Rose — changes only),
+  CHANGES generators (major-thirds cycle, ii–V–I, blues, minor blues, modal, rhythm, pedal), coltrane() substitution
+  (dominant ≥2 beats + its tonic ≥2 beats, ≥6 beats total → V/I tour of three keys a major third apart), walking and
+  two-feel bass, swing/Elvin/free/groove drums, rootless and quartal voicings, comping rhythms, Improviser (styles
+  miles, milesE, bop, sheets, modal, free, murmur, guitar, piano, bass; clipped to the instrument's range), compose()
+  for heads (sections reuse their melody when their changes repeat). Scores step one beat; notes carry fractional
+  offsets (swing 0.667, triplets, 16ths, sextuplets).
+- miles.js: pieces modal / ballad (songbook, Harmon) / blues / silentway / brew / funk; controls Music, Song, Trumpet
+  (auto/open/Harmon), Tempo, Solo length, Echo, Wah; linked piece → tempo, wah, echo. Electric pieces use bass RIFFS.
+- coltrane.js: Era (early/quartet/late), Build from (transitions/songbook/my chart), Transitions, Song, Chart (text
+  control; applying it sets source=own via linked), Coltrane substitution, Horn (tenor/soprano), Tempo, Solo length.
+- core.js: instrument types kit (GM keys, velocity layers, hi-hat choke), pluck (bass/guitar, optional drive), keys
+  (Rhodes), held with :vib set for long notes (shape 'straight' opts out); Kit.wah(); control types select and text,
+  `when` (row visibility), cfg.linked (a control that sets others, logged together so replay is exact).
+- Samples: samples/jazz (≈14 MB) from work/tools/prepjazz.py — VSCO 2 CE trumpet (open, Harmon, stac, vib), VCSL
+  tenor/saxello staccato + tenor non-vib, Iowa soprano sax and bass clarinet (2014 per-pitch files), jRhodes3d (CC BY,
+  credited), Karoryfer Black And Green Guitars (repo .gitattributes forces CRLF: add `* -text` to .git/info/attributes
+  before checkout or the WAVs are corrupted) and Meatbass pizz, Virtuosity Drums overheads, VCSL hand percussion.
+  Octave conventions measured: VSCO/VCSL names C3 = middle C; guitar names sound an octave lower; Iowa and Meatbass
+  are standard.
+- Tests: work/jazzscore.js (all pieces/eras/sources headless: sections, ranges, determinism, single-instrument
+  arrangements), work/jazzrec.js (recordings, no missing samples), work/tranui.js (controls, chart errors, linked
+  tempo, substitution, exact replay 273/273, iPhone light mode ≈20–25 MB decoded).
+
 ## AlgoKraft studio: synth keyboard + voice recorder (2026-11-29)
 - static/darwin/algo/proc/kraft-studio.js, shown by proc.html when page.studio (AlgoKraft only).
 - Keyboard: 25 keys (C3–C5) with pointer capture (multi-touch, glissando) and computer keys (A W S E D F T G Y H U J K O L

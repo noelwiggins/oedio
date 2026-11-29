@@ -39,6 +39,18 @@
     vox:      { label: 'Vox machine', type: 'choir', machine: true, set: m => m.choir, range: [45, 79], pan: 0.18, send: 0.5, gm: 54 },
     edrums:   { label: 'Electronic drums', type: 'edrum', drum: true, range: [0, 127], pan: 0, send: 0.12, gain: 0.38 },
     road:     { label: 'Road and rail', type: 'fx', range: [0, 127], pan: 0, send: 0.3, gain: 0.35, nomidi: true },
+    // AlgoMiles and AlgoColtrane: jazz instruments, all recordings (samples/jazz, see tools/prepjazz.py)
+    trumpet:  { label: 'Trumpet', type: 'held', set: m => m.jazz.trumpet, short: m => m.jazz.trumpetstac, vib: m => m.jazz.trumpetvib, range: [52, 84], pan: 0.12, send: 0.32, gain: 0.42, gm: 56, air: true },
+    harmon:   { label: 'Harmon trumpet', type: 'held', set: m => m.jazz.harmon, range: [55, 82], pan: 0.1, send: 0.38, gain: 0.5, gm: 59, air: true },
+    tenor:    { label: 'Tenor sax', type: 'held', set: m => m.jazz.tenor, short: m => m.jazz.tenorstac, vib: m => m.proc.tenorsax, range: [44, 80], pan: -0.15, send: 0.3, gain: 0.42, gm: 66, air: true },
+    soprano:  { label: 'Soprano sax', type: 'held', set: m => ({ p: m.jazz.soprano.p }), short: m => m.jazz.saxellostac, vib: m => ({ p: m.jazz.soprano.v }), range: [56, 88], pan: 0.18, send: 0.34, gain: 0.36, gm: 64, air: true },
+    bassclar: { label: 'Bass clarinet', type: 'held', set: m => m.jazz.bassclar, range: [37, 76], pan: -0.3, send: 0.3, gain: 0.45, gm: 71, air: true },
+    rhodes:   { label: 'Electric piano', type: 'keys', set: m => m.jazz.rhodes, range: [29, 96], pan: -0.2, send: 0.25, gain: 0.5, gm: 4 },
+    guitar:   { label: 'Electric guitar', type: 'pluck', set: m => m.jazz.guitar, short: m => m.jazz.guitarstac, range: [40, 86], pan: 0.35, send: 0.25, gain: 0.42, gm: 27, drive: 1.8 },
+    upright:  { label: 'Double bass', type: 'pluck', set: m => m.jazz.upright, range: [28, 60], pan: -0.05, send: 0.12, gain: 0.85, gm: 32, ring: 0.9 },
+    ebass:    { label: 'Electric bass', type: 'pluck', set: m => ({ p: m.ens.ebass }), range: [26, 55], pan: 0, send: 0.08, gain: 0.7, gm: 33, ring: 0.6 },
+    kit:      { label: 'Drums', type: 'kit', drum: true, set: m => m.jazz.kit, range: [0, 127], pan: 0, send: 0.18, gain: 0.45 },
+    perc:     { label: 'Percussion', type: 'kit', drum: true, set: m => m.jazz.perc, range: [0, 127], pan: 0.3, send: 0.3, gain: 0.45 },
   };
 
   class Kit {
@@ -82,6 +94,9 @@
         if (I.type === 'piano') {
           const NOTE = { C: 0, Ds: 3, Fs: 6, A: 9 }, names = ['A0']; for (let o = 1; o <= 7; o++) for (const x of ['C', 'Ds', 'Fs', 'A']) names.push(x + o); names.push('C8');
           this.samples.piano = { p: await list(names.map(x => { const m = x.match(/^([A-G]s?)(\d)/); return { f: `piano/${x}.mp3`, m: 12 * (+m[2] + 1) + NOTE[m[1]] }; })) };
+        } else if (I.type === 'kit') {
+          const K = {}; for (const [key, l] of Object.entries(I.set(man))) K[key] = await list(l);
+          this.samples[n] = K;
         } else if (I.type === 'synth' || I.type === 'edrum' || I.type === 'fx') {
           this.samples[n] = { circuit: true };
         } else if (I.type === 'choir') {
@@ -92,6 +107,7 @@
           if (I.type === 'bowed' && !L.pp) L.pp = L.mf;
           this.samples[n] = L;
           if (I.short) this.samples[n + ':short'] = await layers(I.short(man));
+          if (I.vib && !light) this.samples[n + ':vib'] = await layers(I.vib(man));
         }
         done(n);
       }));
@@ -131,6 +147,37 @@
         nodes[0].gain.setTargetAtTime(0, A.currentTime, 1.2); setTimeout(() => nodes.forEach(x => { try { x.disconnect(); } catch (e) {} }), 9000);
       }
     }
+    // a drum kit or hand percussion: pieces by General MIDI key, a layer by velocity, round robin within it; a new
+    // hi-hat stroke chokes the ringing one, as the cymbals close
+    kitHit(I, S, inst, m, vel, t, out, nodes, shape) {
+      const A = this.ctx, list = S[String(Math.round(m))]; if (!list || !list.length) return;
+      let pool = list; if (list[0].v !== undefined) { const target = 0.15 + 0.85 * vel; let best = Infinity; for (const e of list) best = Math.min(best, Math.abs(e.v - target)); pool = list.filter(e => Math.abs(e.v - target) <= best + 0.12); }
+      const e = pool[(this.rr++) % pool.length], src = A.createBufferSource(), g = A.createGain();
+      src.buffer = e.buf; src.playbackRate.value = 0.985 + 0.03 * ((this.rr * 7919) % 100) / 100;
+      const amp = (I.gain || 0.5) * (0.25 + 0.75 * vel) * (e.v !== undefined ? 0.6 + 0.4 / Math.max(0.35, e.v) * vel : 1);
+      g.gain.setValueAtTime(Math.min(1.2, amp), t);
+      const hh = ['42', '44', '46'].includes(String(Math.round(m)));
+      if (hh) { const prev = this._hh && this._hh[inst]; if (prev && prev.t < t) { try { prev.g.gain.setTargetAtTime(0, t, 0.015); } catch (er) {} } (this._hh = this._hh || {})[inst] = { g, t }; }
+      if (shape === 'swell') { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.min(1.2, amp), t + 0.6); }
+      src.connect(g); g.connect(out); src.start(t); nodes.push(src, g);
+      this.done(nodes, src);
+    }
+    // an auto-wah on one instrument's bus: a resonant band-pass swept by a pedal that follows the beat
+    wah(n, on, period) {
+      const A = this.ctx; if (!this.bus[n]) return;
+      const W = (this.wahs = this.wahs || {})[n];
+      if (on && W) { W.lfo.frequency.setTargetAtTime(1 / period, A.currentTime, 0.1); return; }
+      if (on) {
+        const bp = A.createBiquadFilter(), lfo = A.createOscillator(), depth = A.createGain(), wet = A.createGain(), base = A.createConstantSource();
+        bp.type = 'bandpass'; bp.Q.value = 3.2; bp.frequency.value = 0; base.offset.value = 1100; depth.gain.value = 750; lfo.frequency.value = 1 / period;
+        base.connect(bp.frequency); lfo.connect(depth); depth.connect(bp.frequency); lfo.start(); base.start();
+        wet.gain.value = 0; this.bus[n].connect(bp); bp.connect(wet); wet.connect(this.out); wet.gain.setTargetAtTime(1.6, A.currentTime, 0.2);
+        this.wahs[n] = { bp, lfo, depth, wet, base };
+      } else if (W) {
+        delete this.wahs[n]; W.wet.gain.setTargetAtTime(0, A.currentTime, 0.2);
+        setTimeout(() => { for (const x of [W.bp, W.lfo, W.depth, W.wet, W.base]) { try { x.stop && x.stop(); } catch (e) {} try { x.disconnect(); } catch (e) {} } }, 1500);
+      }
+    }
     // a tape echo on one instrument's bus, timed to the music (AlgoKraft: a dotted eighth); call again to retime or remove
     echo(n, on, time) {
       const A = this.ctx; if (!this.bus[n]) return;
@@ -154,6 +201,7 @@
       let out = dest;
       if (pan !== undefined && pan !== null) { const p = A.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(dest); out = p; nodes.push(p); }
       if (I.type === 'synth') return this.synth(I, inst, m, dur, vel, t, out, nodes, shape);
+      if (I.type === 'kit') return this.kitHit(I, S, inst, m, vel, t, out, nodes, shape);
       if (I.type === 'edrum') return this.edrum(I, m, vel, t, out, nodes);
       if (I.type === 'fx') return this.fx(I, m, dur, vel, t, out, nodes);
       if (I.type === 'clap') {
@@ -179,8 +227,9 @@
         src.connect(g); head.connect(out); src.start(t); src.stop(t + L + 1.6); nodes.push(src, g); return this.done(nodes, src);
       }
       if (I.type === 'bowed') return this.bowed(S, inst, m, dur, vel, t, out, nodes, shape === 'swell' && swell);
-      const shortSet = this.samples[inst + ':short'];
-      const set = I.type === 'piano' ? S.p : (shortSet && dur < 0.3 ? this.layer(shortSet, vel) : this.layer(S, vel));
+      const shortSet = this.samples[inst + ':short'], vibSet = this.samples[inst + ':vib'];
+      const set = I.type === 'piano' ? S.p : (shortSet && dur < (I.type === 'pluck' ? 0.16 : 0.3) ? this.layer(shortSet, vel)
+        : vibSet && dur > 0.9 && shape !== 'straight' ? this.layer(vibSet, vel) : this.layer(S, vel));
       if (!set || !set.length) return;
       const e = this.nearest(set, m), src = A.createBufferSource();
       src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (m - e.m) / 12); src.detune.value = this.detune(m);
@@ -190,6 +239,18 @@
       if (I.type === 'piano') {
         const amp = 0.5 * (0.12 + 0.88 * Math.pow(vel, 1.4)), hold = Math.min(len, Math.max(this.pedal ? 4 : 1.2, dur * 2));
         g.gain.setValueAtTime(amp, t); g.gain.setTargetAtTime(0, t + hold, this.pedal ? 0.6 : 0.18); stop = t + Math.min(len, hold + 2);
+      } else if (I.type === 'keys') {                          // electric piano: rings while held, then the damper
+        const amp = (I.gain || 0.5) * (0.15 + 0.85 * Math.pow(vel, 1.3)), hold = Math.min(len, Math.max(0.12, dur));
+        g.gain.setValueAtTime(amp, t); g.gain.setTargetAtTime(0, t + hold, 0.12); stop = t + Math.min(len, hold + 0.8);
+        lp.frequency.value = 1800 + 9000 * vel * vel;
+      } else if (I.type === 'pluck') {                         // bass and guitar: the string rings until the fingers stop it
+        const amp = (I.gain || 0.5) * (0.3 + 0.7 * vel), hold = Math.min(len, Math.max(0.08, dur * (I.ring || 1)));
+        g.gain.setValueAtTime(amp, t); g.gain.setTargetAtTime(0, t + hold, 0.06); stop = t + Math.min(len, hold + 0.5);
+        if (I.drive && this.driveOn && this.driveOn[inst]) {
+          const sh = A.createWaveShaper(); sh.curve = this._drv || (this._drv = this.tanhCurve(3.2)); sh.oversample = '2x';
+          const pre = A.createGain(); pre.gain.value = I.drive; src.connect(pre); pre.connect(sh); sh.connect(lp); nodes.push(sh, pre);
+          lp.frequency.value = 3400; src._driven = true;
+        }
       } else if (I.type === 'mallet') {
         const amp = 0.55 * (0.25 + 0.75 * vel); g.gain.setValueAtTime(amp, t);
         const hold = Math.max(dur * 1.3, 0.25); if (hold < I.ring) g.gain.setTargetAtTime(0, t + hold, I.ring * 0.25);   // the player damps it
@@ -202,7 +263,9 @@
         if (shape === 'swell') swell(g, amp, t, L);
         stop = t + L + 0.7;
       }
-      src.connect(lp); lp.connect(g); g.connect(out); src.start(t); src.stop(stop); nodes.push(src, lp, g);
+      if (!src._driven) src.connect(lp);
+      if (I.air && dur < 0.3) lp.frequency.value = Math.min(lp.frequency.value, 3800 + 6000 * vel);   // short notes are tongued, not blared
+      lp.connect(g); g.connect(out); src.start(t); src.stop(stop); nodes.push(src, lp, g);
       this.done(nodes, src);
     }
     bowed(S, inst, m, dur, vel, t, out, nodes, swell) {
@@ -370,7 +433,7 @@
   }
 
   // ── a standard MIDI file from the note log (seconds → ticks at a fixed 120 BPM, so any tempo changes are exact) ──
-  const GM = { moog: 38, lead: 81, strings: 50, seq: 87, vox: 54, piano: 0, marimba: 12, vibes: 11, glock: 9, organ: 19, pipe: 19, saxello: 64, tenorsax: 66, clarinet: 71, flute: 73, violin: 40, cello: 42, choir: 52 };
+  const GM = { trumpet: 56, harmon: 59, tenor: 66, soprano: 64, bassclar: 71, rhodes: 4, guitar: 27, upright: 32, ebass: 33, moog: 38, lead: 81, strings: 50, seq: 87, vox: 54, piano: 0, marimba: 12, vibes: 11, glock: 9, organ: 19, pipe: 19, saxello: 64, tenorsax: 66, clarinet: 71, flute: 73, violin: 40, cello: 42, choir: 52 };
   function midiFile(log) {
     log = log.filter(e => !(INSTRUMENTS[e[1]] || {}).nomidi);
     const insts = [...new Set(log.map(e => e[1]))], tracks = [];
@@ -409,6 +472,10 @@
     function apply(key, value) {
       settings[key] = clone(value); score.ctl[key] = clone(value);
       if (playing || replay) log.push([score.step, key, clone(value)]);
+      // a choice that sets others with it (a piece and its tempo): applied and logged together, so replay is exact
+      if (cfg.linked && cfg.linked[key] && !(replay && replay.has(score.step) && replay.get(score.step).some(([k]) => k !== key && k in (cfg.linked[key](value, settings) || {})))) {
+        for (const [k2, v2] of Object.entries(cfg.linked[key](value, settings) || {})) { settings[k2] = clone(v2); score.ctl[k2] = clone(v2); if (playing || replay) log.push([score.step, k2, clone(v2)]); }
+      }
       if (cfg.onControl) cfg.onControl(key, value, kit, settings);
       syncControls();
     }
@@ -478,7 +545,18 @@
         row.appendChild(i); row.appendChild(o);
       } else if (c.type === 'check') {
         const L = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.id = 'pr-' + c.key; L.appendChild(i); L.append(c.text || ''); i.addEventListener('change', () => change(c.key, i.checked)); row.appendChild(L);
+      } else if (c.type === 'select') {
+        const sel = document.createElement('select'); sel.className = 'pr-sel'; sel.id = 'pr-' + c.key;
+        for (const [v, l] of c.options) { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); }
+        sel.addEventListener('change', () => change(c.key, c.num ? +sel.value : sel.value)); row.appendChild(sel);
+      } else if (c.type === 'text') {                         // a text the score reads (a chord chart): applied with its button
+        const ta = document.createElement('textarea'); ta.className = 'pr-text'; ta.id = 'pr-' + c.key; ta.rows = c.rows || 4; ta.spellcheck = false;
+        const b = document.createElement('button'); b.className = 'btn tonal'; b.textContent = c.button || 'Apply'; b.id = 'pr-' + c.key + '-go';
+        const msg = document.createElement('span'); msg.className = 'ag-read'; msg.id = 'pr-' + c.key + '-msg'; msg.style.fontSize = '12px';
+        b.addEventListener('click', () => { const v = ta.value.trim(); const err = c.check ? c.check(v) : ''; msg.textContent = err || ''; if (!err) change(c.key, v); });
+        row.appendChild(ta); row.appendChild(b); row.appendChild(msg); row.classList.add('pr-textrow');
       }
+      row.dataset.key = c.key;
       if (c.info && window.OedioExplain) window.OedioExplain.add(lab, c.info, { label: c.label });
       if (c.hint) { const h = document.createElement('p'); h.className = 'ag-read pr-hint'; h.style.flexBasis = '100%'; h.style.margin = '0 0 0 106px'; h.style.fontSize = '12px'; h.style.opacity = '.75'; h.textContent = c.hint; row.appendChild(h); }
       host.appendChild(row);
@@ -495,6 +573,9 @@
         if (c.type === 'seg') document.querySelectorAll(`input[name=pr-${c.key}]`).forEach(i => { i.checked = String(settings[c.key]) === i.value; });
         else if (c.type === 'range') { $('pr-' + c.key).value = settings[c.key]; $('pr-' + c.key + '-out').textContent = (c.fmt || (x => x))(settings[c.key]); }
         else if (c.type === 'check') $('pr-' + c.key).checked = !!settings[c.key];
+        else if (c.type === 'select') $('pr-' + c.key).value = String(settings[c.key]);
+        else if (c.type === 'text' && document.activeElement !== $('pr-' + c.key)) $('pr-' + c.key).value = c.show ? c.show(settings) : (settings[c.key] || '');
+        const row = host.querySelector(`[data-key="${c.key}"]`); if (row && c.when) row.hidden = !c.when(settings);
       }
       document.querySelectorAll('#pr-chips input').forEach(i => { i.checked = settings.ens.includes(i.dataset.inst); });
       for (const n of INST) $('pr-vol-' + n).value = settings.vol[n];
