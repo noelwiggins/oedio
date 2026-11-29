@@ -1,6 +1,6 @@
 # Oedio STATUS — Library of Alexandria
 
-Last updated: 2026-11-26
+Last updated: 2026-11-29
 
 ## Mobile app (2026-10-29)
 Phones get static/m/ (index.html, m.css, m.js) at "/" (UA check in app.py); "Full site" sets cookie oedio_view=full
@@ -206,6 +206,17 @@ within 3 of the slowest and below the frontier = civ progress (fire, language, f
 pulls players back; when all reach the end they restart at the city pages (26). Milestones move everyone on a page
 instead of changing key; off-grid chimes and lysis notes are off for this panel; dark side plays phrases reversed.
 Test: work/inctest.js (all onsets on the pulse grid, 8 players), work/rec.js recording (anthropogenesis_in_c.mp3).
+
+## Seed box and explainer buttons on AlgoGlass, AlgoRiley, AlgoReich (2026-11-29)
+- static/darwin/algo/explain.js (window.OedioExplain.add/addAll): an ⓘ button after (or inside) any element opens an
+  MD3 rich-tooltip card; one open at a time; closes on tap elsewhere or Escape; 44 px touch target; aria-expanded.
+- AlgoRiley/AlgoReich: "Seed" number box + "Use seed" (or Enter) in proc.html; core.js validates 1–2147483646, restarts
+  with that seed; New performance still steps the seed sequence and writes it into the box. Shared explainers for
+  Play, New performance, Seed, Instruments, Mixer, Record, MIDI, Save in core.js; each control in riley.js/reich.js has
+  an `info` text (core attaches it to the label).
+- AlgoGlass: 29 explainers set in an inline script at the end of templates/darwin/algo.html.
+- Tested in Chromium and WebKit/iPhone 13 locally (work/explaintest.js, work/seedtest.js): no errors, seed 2001 gives the
+  same score twice and a different one from 1976, bad input resets, cards fit a 390 px screen.
 
 ## EVOLUTION UNSTUCK — Pool, Coast, concept worlds (2026-11-26)
 Noel: "Evolution seems to be stuck". Live data: Pool genomes pinned at the 48-gene cap since ~Nov 1 and complexity

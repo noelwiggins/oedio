@@ -306,6 +306,7 @@
       } else if (c.type === 'check') {
         const L = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.id = 'pr-' + c.key; L.appendChild(i); L.append(c.text || ''); i.addEventListener('change', () => change(c.key, i.checked)); row.appendChild(L);
       }
+      if (c.info && window.OedioExplain) window.OedioExplain.add(lab, c.info, { label: c.label });
       if (c.hint) { const h = document.createElement('p'); h.className = 'ag-read pr-hint'; h.style.flexBasis = '100%'; h.style.margin = '0 0 0 106px'; h.style.fontSize = '12px'; h.style.opacity = '.75'; h.textContent = c.hint; row.appendChild(h); }
       host.appendChild(row);
     }
@@ -329,8 +330,28 @@
     syncControls();
 
     $('pr-play').addEventListener('click', () => playing ? pause() : play());
-    $('pr-restart').addEventListener('click', () => { settings.seed = (settings.seed * 1103515245 + 12345) % 2147483647 || 7; $('pr-seed').textContent = settings.seed; restart(); });
-    $('pr-seed').textContent = settings.seed;
+    $('pr-restart').addEventListener('click', () => { settings.seed = (settings.seed * 1103515245 + 12345) % 2147483647 || 7; $('pr-seed').value = settings.seed; restart(); });
+    $('pr-seed').value = settings.seed;
+    // a seed typed in: the same number always gives the same performance (with the same settings)
+    const useSeed = () => {
+      const v = Math.floor(Number($('pr-seed').value));
+      if (!Number.isFinite(v) || v < 1 || v > 2147483646) { $('pr-seed').value = settings.seed; return; }
+      settings.seed = v; restart();
+    };
+    $('pr-seed-go').addEventListener('click', useSeed);
+    $('pr-seed').addEventListener('keydown', e => { if (e.key === 'Enter') useSeed(); });
+    // explainers for the parts every composer page shares
+    if (window.OedioExplain) window.OedioExplain.addAll({
+      '#pr-play': ['Play', 'Starts or pauses the performance. The first tap also unlocks sound on phones; recordings load the first time an instrument is needed.'],
+      '#pr-restart': ['New performance', 'Starts again from the beginning with the next seed in a fixed sequence, so you hear a new performance of the same process: new patterns, new choices, same rules and settings.'],
+      '#pr-seed-go': ['Seed', 'Every choice the process makes that is not set by a control comes from a sequence of numbers that starts from this seed. Type any whole number and press Use seed (or Enter) to hear that performance from the beginning.\n\nThe same seed with the same settings always plays the same piece, note for note, so you can share a number or come back to a performance you liked.'],
+      '#pr-chips': ['Instruments', 'Choose which instruments play. The process assigns its players to whichever are chosen; switch one off and its part passes to the others. At least one stays on.'],
+      '#pr-mixer': ['Mixer', 'The volume of each instrument. Unlike the other controls, these act at once and are not part of the score, so they never change what is played.'],
+      '#pr-rec': ['Record audio', 'Records what you hear, from now until you press it again, and downloads it as a sound file (m4a on iPhone and Safari, webm elsewhere). The file name carries the seed.'],
+      '#pr-midi': ['MIDI file', 'Downloads every note played so far as a standard MIDI file, one track per instrument, to open in a notation program or a music workstation.'],
+      '#pr-save': ['Save session', 'Downloads a small file holding the seed, the settings you started with and every change you made, timed to the beat it took effect on. Loading it replays the performance exactly.'],
+    });
+    if (window.OedioExplain) window.OedioExplain.add($('pr-load').closest('label'), 'Opens a saved session and replays it exactly, including your control changes at the beats you made them.', { label: 'Load session' });
 
     // ── picture ──
     const cv = $('pr-canvas'), cx = cv.getContext('2d');
@@ -360,7 +381,7 @@
     $('pr-load').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; loadSession(JSON.parse(await f.text())); e.target.value = ''; });
     function loadSession(s) {
       if (s.app !== cfg.name) { $('pr-replay').hidden = false; $('pr-replay').textContent = 'That session belongs to another piece.'; return; }
-      settings = Object.assign(settings, JSON.parse(JSON.stringify(s.settings))); $('pr-seed').textContent = settings.seed;
+      settings = Object.assign(settings, JSON.parse(JSON.stringify(s.settings))); $('pr-seed').value = settings.seed;
       replay = new Map(); for (const [st, k, v] of s.log) { if (!replay.has(st)) replay.set(st, []); replay.get(st).push([k, v]); }
       restart(true); syncControls(); if (kit) for (const n of INST) kit.bus[n].gain.value = settings.vol[n];
       $('pr-replay').hidden = false; $('pr-replay').textContent = `Replaying a session: seed ${settings.seed}, ${s.log.length} control changes`;

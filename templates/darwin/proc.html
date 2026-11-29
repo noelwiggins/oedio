@@ -29,6 +29,8 @@
   .btn.on { background: var(--dw-amber); color: #2a1d00; }
   .ag-stage.hide-cursor:fullscreen { cursor: none; }
   .ag-mix { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; align-items: center; font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+  .pr-num { width: 104px; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 6px 8px; font: 13px "IBM Plex Mono", monospace; }
+  .ag-card h3 { display: flex; align-items: center; }
   .pr-note { text-align: center; font-size: 12px; opacity: .75; margin: 2px 0 8px; }
   .pr-credits { font-size: 12px; opacity: .7; margin-top: 18px; }
 </style>
@@ -45,7 +47,8 @@
 <div class="ag-row" style="margin-top:12px">
   <button class="btn" id="pr-play">Play</button>
   <button class="btn tonal" id="pr-restart" title="A new seed: new patterns, a new performance">New performance</button>
-  <span class="ag-read">Seed <b id="pr-seed"></b></span>
+  <label class="ag-read" id="pr-seed-lab">Seed <input class="pr-num" id="pr-seed" type="number" min="1" step="1" inputmode="numeric"></label>
+  <button class="btn tonal" id="pr-seed-go">Use seed</button>
   <span class="ag-read" id="pr-loadstat" style="font-size:12px;opacity:.75"></span>
 </div>
 <p class="ag-read" id="pr-replay" hidden></p>
@@ -79,6 +82,7 @@
 {% endblock %}
 {% block scripts %}
 <script src="/static/darwin/algo/ios-audio.js?v=1"></script>
-<script src="/static/darwin/algo/proc/core.js?v=5"></script>
-<script src="/static/darwin/algo/proc/{{ page.script }}.js?v=3"></script>
+<script src="/static/darwin/algo/explain.js?v=1"></script>
+<script src="/static/darwin/algo/proc/core.js?v=6"></script>
+<script src="/static/darwin/algo/proc/{{ page.script }}.js?v=4"></script>
 {% endblock %}

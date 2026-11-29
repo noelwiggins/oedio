@@ -223,13 +223,14 @@
     name: 'algoriley', Score: RileyScore, seed: 1964, instruments: INSTS,
     defaults: { piece: 'inc', tempo: 116, players: 8, flow: 50, spread: 3, pulse: true, tuning: 'equal', ens: ['piano', 'marimba', 'vibes', 'glock', 'organ', 'saxello', 'clarinet', 'flute', 'violin', 'cello'], vol: {} },
     controls: [
-      { type: 'seg', key: 'piece', label: 'Process', options: [['inc', 'In C'], ['rainbow', 'Time-lag'], ['albion', 'New Albion']] },
-      { type: 'range', key: 'tempo', label: 'Tempo', min: 60, max: 180, fmt: x => x + ' BPM' },
-      { type: 'range', key: 'players', label: 'Players', min: 2, max: 12, hint: 'In C: how many players move through the book' },
-      { type: 'range', key: 'flow', label: 'Flow', min: 0, max: 100, fmt: x => x < 34 ? 'patient' : x < 67 ? 'moderate' : 'restless', hint: 'How soon a player moves on from a pattern' },
-      { type: 'range', key: 'spread', label: 'Spread', min: 1, max: 6, fmt: x => `within ${x} pattern${x > 1 ? 's' : ''}`, hint: 'How far ahead of the slowest player anyone may go' },
-      { type: 'check', key: 'pulse', label: 'Pulse', text: 'The high C eighth notes' },
-      { type: 'seg', key: 'tuning', label: 'Tuning', options: [['equal', 'Equal'], ['just', 'Just']] },
+      { type: 'seg', key: 'piece', label: 'Process', options: [['inc', 'In C'], ['rainbow', 'Time-lag'], ['albion', 'New Albion']],
+        info: 'Which of Riley\'s processes plays.\n\nIn C: a book of short patterns; each player repeats a pattern as long as they like, then moves to the next, staying close to the others, so the music shifts slowly through overlapping canons. The patterns are written fresh for each seed.\n\nTime-lag: as in A Rainbow in Curved Air and Poppy Nogood, a modal organ ostinato and drone, with a saxophone whose phrases go into two tape-delay loops and come back to build canons with itself.\n\nNew Albion: as in The Harp of New Albion, a piano retuned in just intonation, slow arpeggios under the pedal and a few notes of melody.' },
+      { type: 'range', key: 'tempo', label: 'Tempo', min: 60, max: 180, fmt: x => x + ' BPM', info: 'Beats per minute of the pulse everything is counted against. A change takes effect on the next beat.' },
+      { type: 'range', key: 'players', label: 'Players', min: 2, max: 12, hint: 'In C: how many players move through the book', info: 'In C only. How many players work through the book of patterns at once. More players means denser canons and more overlapping patterns; they are dealt round the chosen instruments.' },
+      { type: 'range', key: 'flow', label: 'Flow', min: 0, max: 100, fmt: x => x < 34 ? 'patient' : x < 67 ? 'moderate' : 'restless', hint: 'How soon a player moves on from a pattern', info: 'In C only. Patient players repeat each pattern many times before moving on, so each texture lasts; restless players move on quickly and the piece passes faster through the book.' },
+      { type: 'range', key: 'spread', label: 'Spread', min: 1, max: 6, fmt: x => `within ${x} pattern${x > 1 ? 's' : ''}`, hint: 'How far ahead of the slowest player anyone may go', info: 'In C only. Riley asks the players to stay within two or three patterns of each other. A small spread keeps the ensemble close and the harmony clear; a wide one lets several stages of the book sound at once.' },
+      { type: 'check', key: 'pulse', label: 'Pulse', text: 'The high C eighth notes', info: 'The steady high C in eighth notes that holds In C together (played on piano or a mallet instrument). Switch it off to let the patterns float free.' },
+      { type: 'seg', key: 'tuning', label: 'Tuning', options: [['equal', 'Equal'], ['just', 'Just']], info: 'Equal: ordinary modern tuning, every semitone the same size. Just: intervals tuned to simple frequency ratios (3:2, 5:4, 7:4), as Riley tunes his piano, so chords ring without beating and some notes sound noticeably flat or sharp.' },
     ],
     onControl(key, value, kit, settings) {
       if (!kit) return;
