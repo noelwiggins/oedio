@@ -358,10 +358,25 @@ PROC_PAGES = {
         credits="Recordings: Salamander Grand Piano (Alexander Holm, CC BY 3.0); Versilian Studios VCSL and VSCO 2 CE "
                 "(marimba, vibraphone, glockenspiel, claps, clarinet, flute, organ; CC0); University of Iowa Musical "
                 "Instrument Samples (violin, cello); epic-choir from VocalSet (CC BY 4.0)."),
+    "algokraft": dict(
+        title="AlgoKraft", script="kraft", eyebrow="AlgoKraft · man, machine and music, after Kraftwerk",
+        lede="Three ways Kraftwerk built a track in the 1970s. Autobahn: a long drive, a synth bass bouncing on the octave, "
+             "a plain motor beat, slow major chords, a tune repeated like a hook, flute verses and cars passing. "
+             "Trans-Europe Express: a rail journey, metal clatter on the joints, a riff walking down a minor scale, one "
+             "chord shape sliding in parallel, and a whistle and a new key at every station. Neon Lights: a slow glow of "
+             "sequencer arpeggios, a sung line and flickers of light. The ways of building are theirs; every bass line, "
+             "riff, chord sequence and melody here is written by rule from the seed.",
+        canvas="The track drawn as it plays: the motorway at dusk with passing cars, the train's lit windows and its stations, a ring of neon tubes",
+        about="The electronic instruments are modelled the way the 1970s circuits worked (drifting oscillators, a four-pole "
+              "resonant filter, a rhythm unit's analogue voices); the flute, glockenspiel, vibraphone, piano and vox machine "
+              "are recordings. Switch an instrument off and its part passes to the next in line.",
+        credits="Recordings: VSCO 2 CE flute and Versilian Studios glockenspiel and vibraphone (CC0); Salamander Grand Piano "
+                "(Alexander Holm, CC BY 3.0); the vox machine is epic-choir from VocalSet (CC BY 4.0). Kraftwerk's records "
+                "are not sampled or quoted."),
 }
 
 
-@bp.route("/<any(algoriley, algoreich):name>")
+@bp.route("/<any(algoriley, algoreich, algokraft):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])

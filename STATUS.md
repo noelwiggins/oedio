@@ -207,6 +207,23 @@ pulls players back; when all reach the end they restart at the city pages (26). 
 instead of changing key; off-grid chimes and lysis notes are off for this panel; dark side plays phrases reversed.
 Test: work/inctest.js (all onsets on the pulse grid, 8 players), work/rec.js recording (anthropogenesis_in_c.mp3).
 
+## AlgoKraft (2026-11-29)
+- /darwin/algokraft on the shared process-music core (PROC_PAGES + route in darwin/web.py, nav + sheet in base.html).
+  Score: static/darwin/algo/proc/kraft.js (KraftScore, seed 1974, 16th-note steps, section plans per track):
+  Autobahn (major, octave-bounce bass shapes, motor beat, 2-bar chords from PROG_DRIVE, an 8-bar hook, flute verses,
+  passing cars/horn, key up a fourth each lap), Trans-Europe (minor, rail-joint metal rhythms, a riff walking down,
+  one minor shape slid by SLIDES, long lead tones, station sections with whistle, city name and new key/riff),
+  Neon Lights (major, 16th sequencer arpeggios, soft bass, swell pads, vox line then lead, glock flickers).
+  Controls: Track, Tempo, Energy (each note carries an energy threshold; low energy drops hats/snare/extras first),
+  Echo (Kit.echo: tempo-synced dotted-eighth tape echo on lead/vox/seq), Journey (key changes). Parts are routed by
+  ROLE preference lists, so any instrument subset plays (piano alone covers bass/pad/lead/voice).
+- core.js Kit gained circuit voices (type synth: moog/lead/strings/seq; edrum: GM keys 36/37/38/39/42/46/45; fx road:
+  1/2 cars, 3 horn, 4 whistle) and a 'machine' choir (vox: recorded choir band-limited with tape wow). MIDI: drums on
+  ch 10 with their GM keys, road noise left out. Header comment records why these are modelled and not recorded.
+- Tests: work/kraftscore.js (240 bars per track, all sections/keys/stations reached, deterministic per seed, piano-only
+  arrangement), work/procpage.js (exact session replay 63/63, MIDI), work/kraftrec.js (recordings), work/kraftios.js
+  (WebKit iPhone 13, light mode, no errors).
+
 ## Seed box and explainer buttons on AlgoGlass, AlgoRiley, AlgoReich (2026-11-29)
 - static/darwin/algo/explain.js (window.OedioExplain.add/addAll): an ⓘ button after (or inside) any element opens an
   MD3 rich-tooltip card; one open at a time; closes on tap elsewhere or Escape; 44 px touch target; aria-expanded.
