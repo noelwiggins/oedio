@@ -398,7 +398,24 @@ PROC_PAGES["algocoltrane"] = dict(
     credits="Recordings: VSCO 2 CE trumpet (open, Harmon and straight mutes; CC0); Versilian Studios VCSL tenor saxophone, saxello and hand percussion (CC0); University of Iowa Musical Instrument Samples (soprano saxophone, bass clarinet); Salamander Grand Piano (Alexander Holm, CC BY 3.0); jRhodes3d electric piano (Jeff Learman, samples CC BY); Karoryfer Black And Green Guitars and Meatbass double bass (CC0); FreePats Finger Bass YR (CC0); Virtuosity Drums (CC0); VSCO 2 CE flute (CC0).")
 
 
-@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane):name>")
+PROC_PAGES["algoeno"] = dict(
+    title="AlgoEno", script="eno", eyebrow="AlgoEno · music that makes itself, after Brian Eno",
+    lede="Brian Eno's generative and ambient systems, one album at a time. Pick an album and the player runs that album's "
+         "system with its kind of instruments: loops of different lengths drifting in and out of phase (Music for Airports, "
+         "Thursday Afternoon), two phrases in a long tape echo (Discreet Music), guitar notes stacked in a tape loop (Evening "
+         "Star), a piano ringing into a long echo (The Plateaux of Mirror), drones and landscapes (On Land), pedal-steel "
+         "swells (Apollo), a single wandering line (Neroli), falling piano over strings (Lux), mutating bells (Reflection). "
+         "The systems are his; the notes are chosen by rule from the seed. It never repeats.",
+    canvas="Soft fields of colour, one for each note, fading as it fades; loop systems drawn as rings with their playheads",
+    about="Recorded instruments (piano, electric piano, choir, vibraphone, marimba, glockenspiel, guitar, violin, cello, tam-tam) "
+          "with synthesizers modelled as circuits (the soft Synthi voice, pads, drones) and landscapes made from filtered noise, "
+          "as Eno's own records mixed them.",
+    credits="Recordings: Salamander Grand Piano (Alexander Holm, CC BY 3.0); jRhodes3d electric piano (Jeff Learman, CC BY); "
+            "epic-choir from VocalSet (CC BY 4.0); Versilian Studios vibraphone, marimba, glockenspiel (CC0); Karoryfer Black And "
+            "Green Guitars (CC0); University of Iowa violin and cello; VSCO 2 CE tam-tam (CC0). Eno's records are not sampled or quoted.")
+
+
+@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])

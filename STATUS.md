@@ -224,6 +224,23 @@ Test: work/inctest.js (all onsets on the pulse grid, 8 players), work/rec.js rec
   arrangement), work/procpage.js (exact session replay 63/63, MIDI), work/kraftrec.js (recordings), work/kraftios.js
   (WebKit iPhone 13, light mode, no errors).
 
+## AlgoEno (2026-11-29)
+- /darwin/algoeno on the process core (PROC_PAGES["algoeno"], nav + sheet). Score static/darwin/algo/proc/eno.js
+  (EnoScore, seed 1978, step 0.25 s × 100/pace). Album pick list, each a system built in build(id):
+  discreet (2–3 synth phrases on loops of different lengths into a 3.6 s tape echo, fb 0.62, slow "EQ"), evening
+  (Frippertronics: swelled guitar notes into a 4.4 s echo, fb 0.72, drone), airports (7 sung notes on prime-length
+  loops 67–139 steps + piano phrase loops; notes may mutate), films (scenes of ~40–60 s, own instruments/mode),
+  plateaux (rolled lydian piano chords + high fragments, long piano echo, faint pad), onland (drones that shift,
+  landscape textures, tam-tam, far bells, low cello), apollo (swelling pad chords, pedal-steel guitar with volume
+  swell and slides), thursday (7 bell/keys loops over a pad changing every minute), neroli (one Phrygian line),
+  lux (falling piano over held violin/cello, key moves each 40 s), reflection (8 mutating bell loops, the mode sinks a
+  step every 2 minutes). Controls: Album, Pace, Density, Evolve, Echo (per-album ECHO table via Kit.echo).
+- core.js: synth voices soft (EMS Synthi-like), pad, drone; type env (landscapes: 1 wind, 2 rain, 3 insects, 4 drops,
+  5 rumble); gong kit (VSCO tam-tam + cymbal swell); pluck shapes swell/slide (volume pedal, pedal-steel slide);
+  Kit.echo(n, on, time, fb) now up to 10 s with feedback; cfg.gain (page output trim; AlgoEno 1.6). core.js?v=9.
+- Tests: work/enoscore.js (all albums, ranges, determinism, single-instrument), work/jazzrec.js recordings,
+  work/iosone-eno.js (WebKit iPhone 13).
+
 ## AlgoMiles and AlgoColtrane (2026-11-29)
 - /darwin/algomiles and /darwin/algocoltrane on the shared process core (PROC_PAGES in darwin/web.py with pre=["jazz"],
   nav + sheet in base.html). Shared jazz library static/darwin/algo/proc/jazz.js: chord-symbol parser (QUAL table),
