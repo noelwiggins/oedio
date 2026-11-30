@@ -525,6 +525,7 @@
       settings[key] = clone(value); score.ctl[key] = clone(value);
       if (playing || replay) log.push([score.step, key, clone(value)]);
       if (key === 'ens' && leadDial) buildLead();
+      if (key === 'ens' && kit) { const add = value.filter(n => !kit.asked.has(n)); if (add.length) { kit.loading.want.push(...add); kit.load(add); } }
       // a choice that sets others with it (a piece and its tempo): applied and logged together, so replay is exact
       if (cfg.linked && cfg.linked[key] && !(replay && replay.has(score.step) && replay.get(score.step).some(([k]) => k !== key && k in (cfg.linked[key](value, settings) || {})))) {
         for (const [k2, v2] of Object.entries(cfg.linked[key](value, settings) || {})) { settings[k2] = clone(v2); score.ctl[k2] = clone(v2); if (playing || replay) log.push([score.step, k2, clone(v2)]); }
@@ -602,7 +603,8 @@
     }
     function ensureKit() {
       if (!kit) {
-        kit = new Kit(INST, window.OedioAudio && OedioAudio.light ? INST.filter(n => settings.ens.includes(n)) : null); kit.onload = showLoading; showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
+        // only the chosen instruments load at first; others load when switched on
+        kit = new Kit(INST, INST.filter(n => settings.ens.includes(n))); kit.onload = showLoading; showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
         for (const n of INST) kit.bus[n].gain.value = settings.vol[n];
         if (cfg.onControl) for (const k of Object.keys(cfg.defaults)) cfg.onControl(k, settings[k], kit, settings);
       }
