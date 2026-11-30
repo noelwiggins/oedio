@@ -91,12 +91,12 @@
     // load these instruments; any other is fetched the first time it is asked to play (light mode keeps memory low)
     async load(which) {
       which.forEach(n => this.asked.add(n));
-      const A = this.ctx, man = this.man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=6').then(r => r.json()));
+      const A = this.ctx, man = this.man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=7', { cache: 'no-cache' }).then(r => r.json()));
       const OA = window.OedioAudio, light = !!(OA && OA.light), get = async f => { const b = await A.decodeAudioData(await (await fetch(BASE + f)).arrayBuffer()); return OA ? OA.shrink(A, b, f) : b; };
       const list = async l => (await Promise.all((l || []).map(async e => { try { return Object.assign({}, e, { buf: await get(e.f) }); } catch (er) { return null; } }))).filter(Boolean);
       const layers = async o => { const r = {}; for (const [k, l] of Object.entries(o || {})) r[k] = await list(l); return r; };
       const done = n => { this.loading.done.push(n); if (this.onload) this.onload(this.loading); };
-      await Promise.all(which.map(async n => {
+      await Promise.all(which.map(async n => { try {
         const I = INSTRUMENTS[n];
         if (I.type === 'piano') {
           const NOTE = { C: 0, Ds: 3, Fs: 6, A: 9 }, names = ['A0']; for (let o = 1; o <= 7; o++) for (const x of ['C', 'Ds', 'Fs', 'A']) names.push(x + o); names.push('C8');
@@ -116,6 +116,7 @@
           if (I.short) this.samples[n + ':short'] = await layers(I.short(man));
           if (I.vib && !light) this.samples[n + ':vib'] = await layers(I.vib(man));
         }
+      } catch (er) { console.error('instrument failed to load:', n, er); if (!this.samples[n]) this.samples[n] = {}; }
         done(n);
       }));
     }

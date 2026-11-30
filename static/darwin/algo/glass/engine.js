@@ -595,7 +595,7 @@
       this.loading = { want: ['piano', 'organ', 'violin2', 'cello', 'bass', 'drums'], done: [] };
       const done = k => { this.loading.done.push(k); if (this.onload) this.onload(this.loading); };
       const pianoNames = ['A0']; for (let o = 1; o <= 7; o++) for (const n of ['C', 'Ds', 'Fs', 'A']) pianoNames.push(n + o); pianoNames.push('C8');
-      const man = this.manifest = await (await fetch(base + 'manifest.json?v=5')).json();
+      const man = this.manifest = await (await fetch(base + 'manifest.json?v=7', { cache: 'no-cache' })).json();
       await Promise.all([
         (async () => {
           this.samples.piano = await load(pianoNames.map(n => ({ m: midiOf(n), f: `piano/${n}.mp3` })));
@@ -705,7 +705,7 @@
       if (this.choirLoading) return; this.choirLoading = true;
       const A = this.ctx, base = '/static/darwin/algo/glass/samples/';
       try {
-        const man = await (await fetch(base + 'manifest.json?v=5')).json(), C = {};
+        const man = await (await fetch(base + 'manifest.json?v=7', { cache: 'no-cache' })).json(), C = {};
         for (const [sec, vowels] of Object.entries(man.choir)) {
           C[sec] = {};
           for (const [vw, list] of Object.entries(vowels)) if (!(window.OedioAudio && OedioAudio.light && vw !== 'ah')) C[sec][vw] = (await Promise.all(list.map(async e => {
