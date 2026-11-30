@@ -33,9 +33,7 @@
       if (c.sub) { const r = J.coltrane(beats); beats = r.beats; sub = r.sub; }
       const barOf = [], inBar = [], barStart = []; let b = 0, k = 0;
       ch.bars.forEach((bar, bi) => { const n = bar.reduce((a, [, x]) => a + x, 0); barStart.push(k); for (let i = 0; i < n; i++) { barOf.push(bi); inBar.push(i); k++; } b++; });
-      const ens = c.ens || [], horn = pick(ens, c.horn === 'soprano' ? ['soprano', 'tenor'] : ['tenor', 'soprano']);
-      const horn2 = pick(ens, ['bassclar', 'flute', 'trumpet']), piano = pick(ens, ['piano']), bass = pick(ens, ['upright']);
-      const lead = horn || horn2 || piano || bass;
+      const ens = c.ens || [], cast = this.cast(ens), { horn, horn2, piano, bass, lead } = cast;
       const C = Math.max(1, c.choruses), short = beats.length > 96 ? 1 : 0;   // long songs: fewer choruses each
       const plan = [];
       if (c.era === 'late') {
@@ -52,17 +50,31 @@
       }
       const head = J.compose(R, ch.bars, c.horn === 'soprano' ? [62, 82] : [55, 76]);
       const ver = this.P && this.P.sig === this.sig() ? this.P : null;
-      this.P = { sig: this.sig(), title: src.title, text: src.text, bars: ch.bars, beats, sub, barOf, inBar, barStart, plan, si: 0, segT: 0, pos: 0, head, horn, horn2, piano, bass,
-        drums: pick(ens, ['kit']), perc: pick(ens, ['perc']), imps: {}, perf: (ver ? this.P.perf : 0) };
+      this.P = { sig: this.sig(), title: src.title, text: src.text, bars: ch.bars, beats, sub, barOf, inBar, barStart, plan, si: 0, segT: 0, pos: 0, head,
+        ...cast, ensKey: ens.join(','), imps: {}, perf: (ver ? this.P.perf : 0) };
       this.voicing = null;
     }
     imp(inst, style) { const P = this.P; const k = inst + ':' + style; return P.imps[k] || (P.imps[k] = new J.Improviser(style, this.R, window.Proc.INSTRUMENTS[inst].range)); }
+    cast(ens) {
+      const horn = pick(ens, this.ctl.horn === 'soprano' ? ['soprano', 'tenor'] : ['tenor', 'soprano']);
+      const horn2 = pick(ens, ['bassclar', 'flute', 'trumpet']), piano = pick(ens, ['piano']), bass = pick(ens, ['upright']);
+      return { horn, horn2, piano, bass, drums: pick(ens, ['kit']), perc: pick(ens, ['perc']), lead: horn || horn2 || piano || bass };
+    }
+    // the instruments can change while the piece plays: recast every role from the current ensemble at once (the form,
+    // the head and the position are kept), and hand a part whose player has left to the new one in that role, or to the lead
+    recast() {
+      const P = this.P, ens = this.ctl.ens || [], now = this.cast(ens), lead = now.lead, map = {};
+      for (const k of Object.keys(now)) if (k !== 'lead' && P[k]) map[P[k]] = now[k];
+      for (const seg of P.plan) if (seg[2]) seg[2] = seg[2] === P.lead ? lead : (map[seg[2]] !== undefined ? map[seg[2]] : seg[2]) || lead;
+      Object.assign(P, now); P.ensKey = ens.join(',');
+    }
     advance() {
       const c = this.ctl, R = this.R, notes = [];
       if (!this.P) this.build();
       let P = this.P;
       if (P.sig !== this.sig() && P.inBar[P.pos % P.beats.length] === 0) { this.build(); P = this.P; }
       if (P.si >= P.plan.length) { const perf = P.perf + 1; this.build(); P = this.P; P.perf = perf; }
+      if (P.ensKey !== (c.ens || []).join(',')) this.recast();
       const [kind, segLen, who] = P.plan[P.si], L = P.beats.length;
       // where in the changes: intros and tags loop the last bars; everything else runs through the chorus
       let idx;

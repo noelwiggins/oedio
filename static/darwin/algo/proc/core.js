@@ -541,7 +541,7 @@
         else while (pending.length) { const [k, v] = pending.shift(); apply(k, v); }
         const d = stepSec(), r = score.advance();
         if (r.tuning !== undefined) kit.tuning = r.tuning;
-        r.notes = arrange(r.notes);
+        r.notes = arrange(r.notes.filter(n => n[0]));
         for (const n of r.notes) {
           const [inst, m, len, vel, , off, pan, shape] = n;
           const t = nextT + (off || 0) * d;

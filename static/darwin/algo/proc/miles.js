@@ -42,11 +42,8 @@
       const ch = J.chart(text), beats = ch.beats, barOf = [], inBar = [], barStart = [];
       let n = 0; ch.bars.forEach((bar, bi) => { barStart.push(n); const L = bar.reduce((a, [, x]) => a + x, 0); for (let i = 0; i < L; i++) { barOf.push(bi); inBar.push(i); n++; } });
       const mute = c.mute === 'auto' ? (P === 'ballad' ? 'harmon' : 'open') : c.mute;
-      const tpt = pick(ens, mute === 'harmon' ? ['harmon', 'trumpet'] : ['trumpet', 'harmon']);
       const classic = CLASSIC.includes(P), C = Math.max(1, c.choruses), L = beats.length;
-      const sax = pick(ens, classic ? ['tenor', 'soprano'] : ['soprano', 'tenor']), piano = pick(ens, classic ? ['piano', 'rhodes'] : ['rhodes', 'piano']);
-      const bass = pick(ens, classic ? ['upright', 'ebass'] : (P === 'silentway' ? ['ebass', 'upright'] : ['ebass', 'upright']));
-      const guitar = pick(ens, ['guitar']), bcl = pick(ens, ['bassclar']), lead = tpt || sax || piano || guitar;
+      const cast = this.cast(ens, { classic, mute }), { tpt, sax, piano, guitar, bcl, lead } = cast;
       const plan = [];
       if (classic) {
         plan.push(['intro', P === 'ballad' ? 16 : 16, null], ['head', L, lead]);
@@ -68,8 +65,22 @@
       const head = classic ? J.compose(R, ch.bars, range) : J.compose(R, ch.bars.slice(0, 2), range, { reuse: false });
       const riffs = RIFFS[P === 'silentway' ? 'silentway' : P === 'brew' ? 'brew' : 'funk'];
       this.P = { sig: this.sig(), title, text, bars: ch.bars, beats, barOf, inBar, barStart, plan, si: 0, segT: 0, pos: 0, head, mute, classic, piece: P,
-        tpt, sax, piano, bass, guitar, bcl, drums: pick(ens, ['kit']), perc: pick(ens, ['perc']), imps: {}, riff: riffs[Math.floor(R() * riffs.length)], perf: this.P ? this.P.perf : 0 };
+        ...cast, ensKey: ens.join(','), imps: {}, riff: riffs[Math.floor(R() * riffs.length)], perf: this.P ? this.P.perf : 0 };
       this.voicing = null;
+    }
+    cast(ens, { classic, mute }) {
+      const tpt = pick(ens, mute === 'harmon' ? ['harmon', 'trumpet'] : ['trumpet', 'harmon']);
+      const sax = pick(ens, classic ? ['tenor', 'soprano'] : ['soprano', 'tenor']), piano = pick(ens, classic ? ['piano', 'rhodes'] : ['rhodes', 'piano']);
+      const bass = pick(ens, classic ? ['upright', 'ebass'] : ['ebass', 'upright']), guitar = pick(ens, ['guitar']), bcl = pick(ens, ['bassclar']);
+      return { tpt, sax, piano, bass, guitar, bcl, drums: pick(ens, ['kit']), perc: pick(ens, ['perc']), lead: tpt || sax || piano || guitar };
+    }
+    // the instruments can change while the piece plays: recast every role from the current ensemble at once (the form,
+    // the head and the position are kept), and hand a part whose player has left to the new one in that role, or to the lead
+    recast() {
+      const P = this.P, ens = this.ctl.ens || [], now = this.cast(ens, P), lead = now.lead, map = {};
+      for (const k of Object.keys(now)) if (k !== 'lead' && P[k]) map[P[k]] = now[k];
+      for (const seg of P.plan) if (seg[2]) seg[2] = seg[2] === P.lead ? lead : (map[seg[2]] !== undefined ? map[seg[2]] : seg[2]) || lead;
+      Object.assign(P, now); P.ensKey = ens.join(',');
     }
     imp(inst, style) { const P = this.P, key = inst + ':' + style; return P.imps[key] || (P.imps[key] = new J.Improviser(style, this.R, I()[inst].range)); }
     advance() {
@@ -78,6 +89,7 @@
       let P = this.P;
       if (P.sig !== this.sig() && P.inBar[P.pos % P.beats.length] === 0) { this.build(); P = this.P; }
       if (P.si >= P.plan.length) { const perf = P.perf + 1; this.build(); P = this.P; P.perf = perf; }
+      if (P.ensKey !== (c.ens || []).join(',')) this.recast();
       const [kind, segLen, who] = P.plan[P.si], L = P.beats.length;
       let idx;
       if (kind === 'intro') idx = (L - Math.min(L, segLen) + P.segT) % L;
