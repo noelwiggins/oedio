@@ -73,6 +73,12 @@
   .mx-l1 { --mx-c: #e8a23a; } .mx-l2 { --mx-c: #7fb7d9; } .mx-l3 { --mx-c: #6fc2a6; } .mx-l4 { --mx-c: #c8b6ff; }
   .mx-scenes { gap: 8px; } .mx-scene { display: flex; gap: 2px; align-items: center; }
   #mx-scenes { grid-column: 1 / -1; }
+  #mx-artists { margin-top: 16px; }
+  .mx-pickrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .mx-pick { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--md-sys-color-surface-container-high); border-left: 4px solid var(--mx-c, var(--md-sys-color-outline)); }
+  .mx-pick span { font: 600 12px "IBM Plex Sans", sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--md-sys-color-on-surface-variant); }
+  .mx-pick select { font-size: 15px; width: 100%; }
+  .mx-pick em { font-style: normal; font-size: 12px; color: var(--md-sys-color-on-surface-variant); min-height: 1em; }
   .lab-tabs { display: flex; gap: 2px; flex-wrap: wrap; border-bottom: 1px solid var(--md-sys-color-outline-variant); margin-bottom: 10px; }
   .lab-tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px 8px; font: 500 14px "IBM Plex Sans", sans-serif; color: var(--md-sys-color-on-surface-variant); cursor: pointer; border-radius: 4px 4px 0 0; }
   .lab-tab:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
@@ -200,7 +206,7 @@
 {% if page.mix %}<script>window.PROC_MIX = true;</script>{% endif %}
 <script src="/static/darwin/algo/proc/core.js?v=16"></script>
 {% for js in page.pre or [] %}<script src="/static/darwin/algo/proc/{{ js }}.js?v=3"></script>
-{% endfor %}<script src="/static/darwin/algo/proc/{{ page.script }}.js?v=11"></script>
+{% endfor %}<script src="/static/darwin/algo/proc/{{ page.script }}.js?v=12"></script>
 {% if page.studio %}<script src="/static/darwin/algo/proc/kraft-studio.js?v=1"></script>{% endif %}
 <script src="/static/darwin/algo/proc/analysis.js?v=2"></script>
 {% for l in page.labs or [page.lab or page.script] %}<script src="/static/darwin/algo/proc/lab-{{ l }}.js?v=2"></script>

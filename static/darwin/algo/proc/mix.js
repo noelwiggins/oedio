@@ -8,13 +8,13 @@
   'use strict';
   window.PROC_MIX = true;
   const ENG = {
-    miles: { cls: 'MilesScore', name: 'algomiles', label: 'AlgoMiles', spb: 1 },
-    coltrane: { cls: 'ColtraneScore', name: 'algocoltrane', label: 'AlgoColtrane', spb: 1 },
-    head: { cls: 'HeadScore', name: 'algohead', label: 'AlgoHead', spb: 1 },
-    kraft: { cls: 'KraftScore', name: 'algokraft', label: 'AlgoKraft', spb: 4 },
-    reich: { cls: 'ReichScore', name: 'algoreich', label: 'AlgoReich', spb: 4 },
-    riley: { cls: 'RileyScore', name: 'algoriley', label: 'AlgoRiley', spb: 2 },
-    eno: { cls: 'EnoScore', name: 'algoeno', label: 'AlgoEno', spb: 4 },
+    miles: { cls: 'MilesScore', name: 'algomiles', label: 'AlgoMiles', artist: 'Miles Davis', spb: 1 },
+    coltrane: { cls: 'ColtraneScore', name: 'algocoltrane', label: 'AlgoColtrane', artist: 'John Coltrane', spb: 1 },
+    head: { cls: 'HeadScore', name: 'algohead', label: 'AlgoHead', artist: 'Grateful Dead', spb: 1 },
+    kraft: { cls: 'KraftScore', name: 'algokraft', label: 'AlgoKraft', artist: 'Kraftwerk', spb: 4 },
+    reich: { cls: 'ReichScore', name: 'algoreich', label: 'AlgoReich', artist: 'Steve Reich', spb: 4 },
+    riley: { cls: 'RileyScore', name: 'algoriley', label: 'AlgoRiley', artist: 'Terry Riley', spb: 2 },
+    eno: { cls: 'EnoScore', name: 'algoeno', label: 'AlgoEno', artist: 'Brian Eno', spb: 4 },
   };
   const KEYS = Object.keys(ENG), NL = 4, ROLES = ['drums', 'bass', 'harmony', 'lead'];
   const ROLE_LABEL = { drums: 'Drums', bass: 'Bass', harmony: 'Harmony', lead: 'Lead' };
@@ -140,7 +140,7 @@
   }
 
   // ── the controls: master, then each layer's engine, roles, level and its own controls ──
-  const engOpts = [['none', '— none —'], ...KEYS.map(e => [e, ENG[e].label])];
+  const engOpts = [['none', '— none —'], ...KEYS.map(e => [e, `${ENG[e].artist} (${ENG[e].label})`])];
   const controls = [
     { type: 'range', key: 'tempo', label: 'Tempo', min: 50, max: 200, fmt: x => x + ' BPM', info: 'The one clock every layer plays to, in beats per minute. Each engine steps on its own unit of it (the jazz and AlgoHead engines a beat, AlgoRiley an eighth note, AlgoKraft, AlgoReich and AlgoEno a sixteenth), so all of them lock to the same beat and bar.' },
     { type: 'select', key: 'harmony', label: 'Harmony from', options: [['L1', 'Layer 1'], ['L2', 'Layer 2'], ['L3', 'Layer 3'], ['L4', 'Layer 4'], ['free', 'Free (no bending)']], info: 'Which layer leads the harmony. Its chord and scale are read every step (from its chord chart, its key and mode, or, for an engine that names neither, from the notes it has just played), and the other layers bend their notes to them: notes on the beat move to the nearest note of the chord, the rest to the nearest note of the scale. Free leaves every layer in its own key.' },
@@ -219,8 +219,20 @@
     // headings before each layer's controls
     for (let k = 1; k <= NL; k++) { const row = host.querySelector(`[data-key="L${k}"]`); if (!row) continue; const h = document.createElement('h4'); h.className = 'mx-layer'; h.dataset.layer = k; h.textContent = 'Layer ' + k; row.before(h); }
     host.querySelectorAll('.ag-row').forEach(r => { const m = (r.dataset.key || '').match(/^L(\d)/); if (m) r.classList.add('mx-l' + m[1]); });
+    // the artist picker: one dropdown per layer, at the top, kept in step with the settings (scenes change them too)
+    const grid = document.querySelector('.ag-grid'), pick = document.createElement('section'); pick.className = 'ag-card'; pick.id = 'mx-artists';
+    pick.innerHTML = `<h3>Artists</h3><div class="mx-pickrow">${[1, 2, 3, 4].map(k => `<label class="mx-pick mx-l${k}"><span>Layer ${k}</span><select class="pr-sel" data-layer="${k}">${(k === 1 ? engOpts.slice(1) : engOpts).map(([v, l]) => `<option value="${v}">${v === 'none' ? '— none —' : ENG[v].artist}</option>`).join('')}</select><em data-roles="${k}"></em></label>`).join('')}
+      <label class="mx-pick"><span>Harmony from</span><select class="pr-sel" id="mx-harm"><option value="L1">Layer 1</option><option value="L2">Layer 2</option><option value="L3">Layer 3</option><option value="L4">Layer 4</option><option value="free">Free</option></select><em></em></label></div>
+      <p class="ag-read" style="font-size:12px;margin:8px 0 0">Pick an artist for each layer; set what each plays (drums, bass, harmony, lead) and its own options under Process. Or start from a mash-up below.</p>`;
+    grid.before(pick);
+    pick.querySelectorAll('select[data-layer]').forEach(sel => sel.addEventListener('change', () => P.change('L' + sel.dataset.layer, sel.value)));
+    pick.querySelector('#mx-harm').addEventListener('change', e => P.change('harmony', e.target.value));
+    const syncPick = () => { const s = P.settings(); pick.querySelectorAll('select[data-layer]').forEach(sel => { const k = sel.dataset.layer; if (document.activeElement !== sel) sel.value = s['L' + k] || 'none'; const on = s['L' + k] && s['L' + k] !== 'none'; pick.querySelector(`[data-roles="${k}"]`).textContent = on ? ROLES.filter(r => s[`L${k}.r.${r}`]).map(r => ROLE_LABEL[r].toLowerCase()).join(' · ') || 'silent' : ''; });
+      const h = pick.querySelector('#mx-harm'); if (document.activeElement !== h) h.value = s.harmony; };
+    syncPick(); setInterval(syncPick, 400);
+    if (window.OedioExplain) window.OedioExplain.add(pick.querySelector('h3'), 'Choose an artist for each of up to four layers: each runs that artist\'s engine (the same as its own tab), all on one clock. Under each picker, the parts that layer plays; change them, and the artist\'s own options, in the Process card. "Harmony from" chooses the layer whose chords and scale the others bend to.', { label: 'Artists' });
     // the scenes card
-    const grid = document.querySelector('.ag-grid'), card = document.createElement('section'); card.className = 'ag-card'; card.id = 'mx-scenes';
+    const card = document.createElement('section'); card.className = 'ag-card'; card.id = 'mx-scenes';
     card.innerHTML = `<h3>Mash-ups and scenes</h3>
       <div class="ag-row"><span class="ag-read" style="width:96px">Try</span><select class="pr-sel" id="mx-recipe"><option value="">Choose a mash-up…</option>${Object.entries(RECIPES).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join('')}</select></div>
       <div class="ag-row"><span class="ag-read" style="width:96px">Crossfade</span><span class="ag-seg" id="mx-fade">${[0, 2, 4, 8, 16].map(n => `<label><input type="radio" name="mx-fade" value="${n}"${n === 4 ? ' checked' : ''}>${n ? n + ' bars' : 'cut'}</label>`).join('')}</span></div>
