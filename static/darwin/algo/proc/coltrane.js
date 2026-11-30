@@ -206,7 +206,7 @@
   window.addEventListener('DOMContentLoaded', () => window.Proc.start({
     name: 'algocoltrane', Score: ColtraneScore, seed: 1926, instruments: INSTS,
     lead: { parts: ['head'], note: 'the head (solos stay with each soloist)' },
-    defaults: { era: 'early', source: 'changes', changes: 'thirds', song: 'rhythm', chart: '', sub: false, horn: 'tenor', tempo: 200, choruses: 2, ens: ['tenor', 'piano', 'upright', 'kit', 'perc'], vol: {} },
+    defaults: { era: 'early', source: 'changes', changes: 'thirds', song: 'rhythm', chart: '', sub: false, horn: 'tenor', tempo: 200, choruses: 2, ens: ['tenor', 'piano', 'upright', 'kit', 'perc'], vol: { tenor: 1, soprano: 1, bassclar: 1, flute: 1, trumpet: 1, piano: 0.3, upright: 0.4 } },
     controls: [
       { type: 'seg', key: 'era', label: 'Era', options: [['early', 'Early'], ['quartet', 'Quartet'], ['late', 'Late']],
         info: 'Which Coltrane plays.\n\nEarly (1955–60): hard bop. Walking bass, the piano comping in short Charleston rhythms, swing drums, and the tenor in "sheets of sound": fast runs of arpeggios and patterns through every chord; at the end the horn trades four bars at a time with the drums.\n\nQuartet (1961–65): the classic quartet. The piano in fourths over open fifths, the bass on a pedal or walking, the drums in rolling triplets, the horn in fourths, pentatonic patterns and long climbs, with a bass solo.\n\nLate (1965–67): free. No fixed beat or changes: rolling drums, bells, piano clusters and the horn crying out, between a quiet invocation and a calm ending.' },

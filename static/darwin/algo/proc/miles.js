@@ -70,7 +70,7 @@
     }
     cast(ens, { classic, mute }) {
       const tpt = pick(ens, mute === 'harmon' ? ['harmon', 'trumpet'] : ['trumpet', 'harmon']);
-      const sax = pick(ens, classic ? ['tenor', 'soprano'] : ['soprano', 'tenor']), piano = pick(ens, classic ? ['piano', 'rhodes'] : ['rhodes', 'piano']);
+      const sax = pick(ens, classic ? ['tenor', 'soprano'] : ['soprano', 'tenor']), piano = pick(ens, classic ? ['piano'] : ['rhodes']);   // one keyboard per band: switching it off silences the keys
       const bass = pick(ens, classic ? ['upright', 'ebass'] : ['ebass', 'upright']), guitar = pick(ens, ['guitar']), bcl = pick(ens, ['bassclar']);
       return { tpt, sax, piano, bass, guitar, bcl, drums: pick(ens, ['kit']), perc: pick(ens, ['perc']), lead: tpt || sax || piano || guitar };
     }
@@ -210,7 +210,7 @@
   window.addEventListener('DOMContentLoaded', () => window.Proc.start({
     name: 'algomiles', Score: MilesScore, seed: 1959, instruments: INSTS,
     lead: { parts: ['head', 'theme'], note: 'the head and the theme (solos stay with each soloist)' },
-    defaults: { piece: 'modal', tempo: 136, mute: 'auto', song: 'body', choruses: 2, echo: false, wah: false, ens: INSTS.slice(), vol: {} },
+    defaults: { piece: 'modal', tempo: 136, mute: 'auto', song: 'body', choruses: 2, echo: false, wah: false, ens: INSTS.slice(), vol: { trumpet: 1, harmon: 1, tenor: 1, soprano: 1, guitar: 0.9, bassclar: 0.9, piano: 0.5, rhodes: 0.25, upright: 0.6, ebass: 0.36 } },
     controls: [
       { type: 'select', key: 'piece', label: 'Music', options: [['modal', 'Classic · Modal'], ['ballad', 'Classic · Ballad'], ['blues', 'Classic · Blues'], ['silentway', 'Electric · Silent Way'], ['brew', 'Electric · Brew'], ['funk', 'Electric · Funk']],
         info: 'Which band and which way of building the music.\n\nClassic (the 1950s quintet and sextet): Modal, one scale for 16 bars, up a half step for 8, back for 8, as on his modal records of 1959; Ballad, a songbook song at a slow walk, the trumpet in a Harmon mute, few notes and a lot of space; Blues, twelve bars at medium swing. Each has a head, solos and the head again.\n\nElectric (1969–75): Silent Way, a pedal note with chords drifting over it, a ticking hi-hat and electric pianos; Brew, a dark minor vamp, a bass ostinato, busy drums and congas, bass clarinet murmurs, the trumpet through echo; Funk, one chord, sixteenth-note grooves, guitar chops, the trumpet through a wah pedal.\n\nChoosing one also sets its usual tempo.' },
