@@ -609,13 +609,26 @@
       kit.ctx.resume();
       return kit;
     }
+    // wait for the chosen instruments' samples before the clock starts: notes asked of an instrument still loading are
+    // lost, and without the piano (which loads first) the opening bars would be silent
+    let waitTimer = null;
     function play() {
       ensureKit();
+      const need = INST.filter(n => settings.ens.includes(n));
+      if (!need.every(n => kit.ready(n))) {
+        if (waitTimer) return;
+        const t0 = Date.now(); $('pr-play').textContent = 'Loading…';
+        waitTimer = setInterval(() => { if (need.every(n => kit.ready(n)) || Date.now() - t0 > 25000) { clearInterval(waitTimer); waitTimer = null; begin(); } }, 100);
+        return;
+      }
+      begin();
+    }
+    function begin() {
       if (start0 === null) { start0 = kit.ctx.currentTime + 0.1; nextT = start0; snapshot0 = JSON.parse(JSON.stringify(settings)); }
       else nextT = Math.max(nextT, kit.ctx.currentTime + 0.05);
       playing = true; $('pr-play').textContent = 'Pause'; timer = setInterval(tick, 50); tick();
     }
-    function pause() { playing = false; clearInterval(timer); $('pr-play').textContent = 'Play'; }
+    function pause() { if (waitTimer) { clearInterval(waitTimer); waitTimer = null; } playing = false; clearInterval(timer); $('pr-play').textContent = 'Play'; }
     let snapshot0 = null;
     function restart(keepReplay) {
       const was = playing; pause();
@@ -699,7 +712,7 @@
     }
     syncControls();
 
-    $('pr-play').addEventListener('click', () => playing ? pause() : play());
+    $('pr-play').addEventListener('click', () => playing || waitTimer ? pause() : play());
     $('pr-restart').addEventListener('click', () => { settings.seed = (settings.seed * 1103515245 + 12345) % 2147483647 || 7; $('pr-seed').value = settings.seed; restart(); });
     $('pr-seed').value = settings.seed;
     // a seed typed in: the same number always gives the same performance (with the same settings)

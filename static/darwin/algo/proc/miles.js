@@ -66,7 +66,7 @@
       const riffs = RIFFS[P === 'silentway' ? 'silentway' : P === 'brew' ? 'brew' : 'funk'];
       this.P = { sig: this.sig(), title, text, bars: ch.bars, beats, barOf, inBar, barStart, plan, si: 0, segT: 0, pos: 0, head, mute, classic, piece: P,
         ...cast, ensKey: ens.join(','), imps: {}, riff: riffs[Math.floor(R() * riffs.length)], perf: this.P ? this.P.perf : 0 };
-      this.voicing = null;
+      this.voicing = null; this.trimIntro();
     }
     cast(ens, { classic, mute }) {
       const tpt = pick(ens, mute === 'harmon' ? ['harmon', 'trumpet'] : ['trumpet', 'harmon']);
@@ -80,8 +80,10 @@
       const P = this.P, ens = this.ctl.ens || [], now = this.cast(ens, P), lead = now.lead, map = {};
       for (const k of Object.keys(now)) if (k !== 'lead' && P[k]) map[P[k]] = now[k];
       for (const seg of P.plan) if (seg[2]) seg[2] = seg[2] === P.lead ? lead : (map[seg[2]] !== undefined ? map[seg[2]] : seg[2]) || lead;
-      Object.assign(P, now); P.ensKey = ens.join(',');
+      Object.assign(P, now); P.ensKey = ens.join(','); this.trimIntro();
     }
+    // the intro belongs to the piano; without one, the band counts in for a bar and the horns come straight in
+    trimIntro() { for (const s of this.P.plan) if (s[0] === 'intro') { if (s[3] === undefined) s[3] = s[1]; s[1] = this.P.piano ? s[3] : Math.min(s[3], 4); } }
     imp(inst, style) { const P = this.P, key = inst + ':' + style; return P.imps[key] || (P.imps[key] = new J.Improviser(style, this.R, I()[inst].range)); }
     advance() {
       const c = this.ctl, R = this.R, notes = [];
