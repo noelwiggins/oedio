@@ -326,7 +326,7 @@
   }
 
   const INSTS = ['lgtr', 'rgtr', 'ebass', 'piano', 'hammond', 'steel', 'kit', 'kit2', 'perc', 'choir', 'drone', 'gong', 'timp'];
-  window.addEventListener('DOMContentLoaded', () => window.Proc.start({
+  window.Proc.engine({
     name: 'algohead', Score: HeadScore, seed: 1977, instruments: INSTS,
     lead: { parts: ['vocal', 'theme'], note: 'the sung melody and the jam themes (the solos stay with the lead guitar)' },
     defaults: { piece: 'show', era: 'classic', tempo: 112, explore: 55, jam: 3, meter: '7', ens: INSTS.filter(n => n !== 'hammond'),
@@ -342,9 +342,9 @@
       { type: 'seg', key: 'meter', label: 'Odd meter', options: [['7', '7/4'], ['10', '10/4']], when: s => s.piece === 'odd', info: 'The meter of the riff: seven beats grouped 2 + 2 + 3, or ten grouped 3 + 3 + 2 + 2. The drums accent the groups.' },
     ],
     linked: { era: (v, s) => ({ tempo: v === 'primal' ? 126 : v === 'classic' ? 112 : 98, ens: v === 'primal' ? [...new Set((s.ens || []).concat('hammond'))] : (s.ens || []).filter(n => n !== 'hammond') }) },
-    onControl(key, value, kit, settings) { if (!kit) return; kit.driveOn = { lgtr: true }; },
+    onControl(key, value, kit, settings) { if (!kit) return; kit.driveOn = Object.assign(kit.driveOn || {}, { lgtr: true }); },
     describe: s => ({ show: 'A set: song > jam > Drums > Space > jam > song, each piece running into the next.', song: 'A song: verses, choruses in three-part harmony, a guitar solo.', jam: 'A modal jam on a two-chord vamp: theme, build, peak, drift, transition.', shuffle: 'The Bo Diddley beat: toms and maracas, one chord, a long jam.', odd: `A riff in ${s.meter}/4 and a jam over it.`, drums: 'Two drummers against each other, then Space: free sound with no beat.' })[s.piece],
     draw,
-  }));
+  });
   window.HeadScore = HeadScore;
 })();

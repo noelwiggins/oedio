@@ -209,7 +209,7 @@
   }
 
   const INSTS = ['trumpet', 'harmon', 'tenor', 'soprano', 'piano', 'rhodes', 'guitar', 'bassclar', 'upright', 'ebass', 'kit', 'perc'];
-  window.addEventListener('DOMContentLoaded', () => window.Proc.start({
+  window.Proc.engine({
     name: 'algomiles', Score: MilesScore, seed: 1959, instruments: INSTS,
     lead: { parts: ['head', 'theme'], note: 'the head and the theme (solos stay with each soloist)' },
     defaults: { piece: 'modal', tempo: 136, mute: 'auto', song: 'body', choruses: 2, echo: false, wah: false, ens: INSTS.slice(), vol: { trumpet: 1, harmon: 1, tenor: 1, soprano: 1, guitar: 0.9, bassclar: 0.9, piano: 0.5, rhodes: 0.25, upright: 0.6, ebass: 0.36 } },
@@ -227,10 +227,10 @@
     onControl(key, value, kit, settings) {
       if (!kit) return;
       if (['echo', 'tempo', 'piece', 'ens'].includes(key)) for (const n of ['trumpet', 'harmon']) kit.echo(n, !!settings.echo, Math.min(1.9, 0.75 * 60 / settings.tempo));
-      if (['wah', 'tempo', 'piece', 'ens'].includes(key)) { for (const n of ['trumpet', 'guitar']) kit.wah(n, !!settings.wah, 2 * 60 / settings.tempo); kit.driveOn = { guitar: settings.piece === 'brew' || settings.piece === 'funk' }; }
+      if (['wah', 'tempo', 'piece', 'ens'].includes(key)) { for (const n of ['trumpet', 'guitar']) kit.wah(n, !!settings.wah, 2 * 60 / settings.tempo); kit.driveOn = Object.assign(kit.driveOn || {}, { guitar: settings.piece === 'brew' || settings.piece === 'funk' }); }
     },
     describe: s => ({ modal: 'The sextet in a modal form: walking bass, a light piano, trumpet, tenor and piano solos.', ballad: 'A ballad: the Harmon-muted trumpet over a slow two-beat bass and soft cymbals.', blues: 'Twelve-bar blues at medium swing.', silentway: 'A pedal and drifting chords: ticking hi-hat, electric piano, a held trumpet tone.', brew: 'A dark vamp: bass ostinato, restless drums and congas, bass clarinet, trumpet through echo.', funk: 'One chord: sixteenth-note groove, guitar chops, wah-wah trumpet.' })[s.piece],
     draw,
-  }));
+  });
   window.MilesScore = MilesScore;
 })();

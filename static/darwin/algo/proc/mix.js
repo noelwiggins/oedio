@@ -1,0 +1,268 @@
+/* MixStroll: the algo engines in one performance. Up to four layers, each running one engine (AlgoMiles, AlgoKraft,
+   AlgoHead …) with its own controls, all locked to one clock (a sixteenth note of the master tempo: each engine steps on
+   its own unit of it). One layer leads the harmony; the others bend their notes to its chord and scale. Each layer
+   plays only the roles you give it (drums, bass, harmony, lead), so Kraftwerk's machines can back Miles's trumpet.
+   Everything goes through the shared core, so the instrument panel, the mixer, saved sessions (exact replay), the
+   recordings, MIDI and MusicXML, and the analysis card all work as on the single tabs. */
+(function () {
+  'use strict';
+  window.PROC_MIX = true;
+  const ENG = {
+    miles: { cls: 'MilesScore', name: 'algomiles', label: 'AlgoMiles', spb: 1 },
+    coltrane: { cls: 'ColtraneScore', name: 'algocoltrane', label: 'AlgoColtrane', spb: 1 },
+    head: { cls: 'HeadScore', name: 'algohead', label: 'AlgoHead', spb: 1 },
+    kraft: { cls: 'KraftScore', name: 'algokraft', label: 'AlgoKraft', spb: 4 },
+    reich: { cls: 'ReichScore', name: 'algoreich', label: 'AlgoReich', spb: 4 },
+    riley: { cls: 'RileyScore', name: 'algoriley', label: 'AlgoRiley', spb: 2 },
+    eno: { cls: 'EnoScore', name: 'algoeno', label: 'AlgoEno', spb: 4 },
+  };
+  const KEYS = Object.keys(ENG), NL = 4, ROLES = ['drums', 'bass', 'harmony', 'lead'];
+  const ROLE_LABEL = { drums: 'Drums', bass: 'Bass', harmony: 'Harmony', lead: 'Lead' };
+  const NAME = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const ALT = { 'C♯': 1, 'D♯': 3, 'G♭': 6, 'G♯': 8, 'A♯': 10, Db: 1, Eb: 3, Gb: 6, Ab: 8, Bb: 10, 'C#': 1, 'F#': 6, 'D#': 3, 'G#': 8, 'A#': 10 };
+  const pcOf = s => { const i = NAME.indexOf(s); return i >= 0 ? i : ALT[s] !== undefined ? ALT[s] : ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[s]; };
+  const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], ionian: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], aeolian: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], phrygian: [0, 1, 3, 5, 7, 8, 10], lydian: [0, 2, 4, 6, 7, 9, 11], mixolydian: [0, 2, 4, 5, 7, 9, 10], pentatonic: [0, 2, 4, 7, 9] };
+  const TEMPO = { eno: 'pace' };                            // each engine's own tempo control, replaced by the master tempo
+  const cfgOf = e => window.Proc.engines[ENG[e].name];
+  const I = () => window.Proc.INSTRUMENTS;
+  const isDrum = n => { const x = I()[n]; return !x || x.drum || ['edrum', 'kit', 'clap', 'fx', 'env'].includes(x.type); };
+  // which role a note plays in its own piece
+  function roleOf(e, n) {
+    const inst = n[0], part = String(n[4] || '');
+    if (isDrum(inst)) return 'drums';
+    if (/bass|bomb/.test(part) || ['ebass', 'upright', 'moog'].includes(inst)) return 'bass';
+    const lead = (cfgOf(e).lead && cfgOf(e).lead.parts) || [];
+    if (lead.includes(part) || ['solo', 'fill', 'feedback', 'theme', 'head'].includes(part)) return 'lead';
+    return 'harmony';
+  }
+  // a layer's own settings, as its engine knows them
+  function layerSettings(s, k, e) {
+    const C = cfgOf(e), out = { seed: s.seed, vol: {}, oct: {}, lead: 'auto' };
+    for (const key of Object.keys(C.defaults)) if (key !== 'vol' && key !== 'ens') out[key] = s[`L${k}.${e}.${key}`];
+    out.ens = C.instruments.filter(n => (s.ens || []).includes(n));
+    out[TEMPO[e] || 'tempo'] = e === 'eno' ? Math.round(s.tempo * 5 / 3) : s.tempo;
+    return out;
+  }
+  // the harmony a layer is playing now: a root, the chord's notes and the scale's, from its view (or its recent notes)
+  function harmonyOf(e, v, recent) {
+    if (!v) return null;
+    let root = null, tones = null, scale = null, name = '';
+    if (v.beatsL && v.idx !== undefined && !v.free) { const c = v.beatsL[v.idx]; root = c.root; tones = c.tones.map(x => (c.root + x) % 12); scale = c.scale.map(x => (c.root + x) % 12); name = c.sym; }
+    else {
+      const key = String(v.key || v.mode || '').replace(/\s+/g, ' ').trim(), m = key.match(/^([A-G][♭♯b#]?)\s*(\w+)?/);
+      if (m && pcOf(m[1]) !== undefined) { root = pcOf(m[1]); const sc = SCALES[(m[2] || 'major').toLowerCase()] || SCALES.major; scale = sc.map(x => (root + x) % 12); name = NAME[root] + ' ' + (m[2] || 'major'); }
+      if (Array.isArray(v.chord) && v.chord.length) { tones = [...new Set(v.chord.map(x => ((x % 12) + 12) % 12))]; if (root === null) root = tones[0]; }
+      if (v.piece === 'inc') { root = 0; scale = SCALES.major; tones = [0, 4, 7]; name = 'C major'; }
+    }
+    if (!scale && recent) {                                 // nothing named: the pitch classes it has been playing
+      const w = new Array(12).fill(0); for (const [m, wt] of recent) w[((m % 12) + 12) % 12] += wt;
+      const order = w.map((x, i) => [x, i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+      if (order.length >= 3) { scale = order.slice(0, 7).map(x => x[1]); tones = tones || order.slice(0, 3).map(x => x[1]); root = root ?? order[0][1]; name = name || 'by ear: ' + NAME[root]; }
+    }
+    if (!scale) return null;
+    if (!tones) tones = [root, (root + scale[2] - scale[0] + 12) % 12, (root + 7) % 12].filter(x => scale.includes(x));
+    return { root, tones, scale, name: name || NAME[root] };
+  }
+  const nearestPc = (m, pcs) => { for (const d of [0, -1, 1, -2, 2, -3, 3]) if (pcs.includes((((m + d) % 12) + 12) % 12)) return m + d; return m; };
+
+  class MixScore {
+    constructor(seed) {
+      this.seed = seed; this.step = 0; this.ctl = {}; this.L = new Array(NL).fill(null); this.recent = []; this.fit = new Array(NL).fill(0); this.count = new Array(NL).fill(0);
+    }
+    stepSec() { return 15 / Math.max(40, this.ctl.tempo || 110); }
+    advance() {
+      const c = this.ctl, notes = [], views = [];
+      // the layers: start an engine when one is chosen; feed it its settings; step it on its own unit of the clock
+      for (let k = 1; k <= NL; k++) {
+        const e = c['L' + k], cur = this.L[k - 1];
+        if (!e || e === 'none' || !ENG[e]) { this.L[k - 1] = null; views.push(null); continue; }
+        if (!cur || cur.e !== e) this.L[k - 1] = { e, score: new window[ENG[e].cls](this.seed + 7919 * k + 131 * KEYS.indexOf(e)), view: null, out: [] };
+        const Ly = this.L[k - 1], ratio = 4 / ENG[e].spb, S = Ly.score;
+        Object.assign(S.ctl, layerSettings(c, k, e)); delete S.ctl.vol; delete S.ctl.oct; delete S.ctl.lead; delete S.ctl.seed;
+        Ly.out = [];
+        if (this.step % ratio === 0) {
+          const r = S.advance(); Ly.view = r.view;
+          for (const n of r.notes) { const x = n.slice(0, 8); x[2] = n[2] * ratio; x[5] = (n[5] || 0) * ratio; Ly.out.push(x); }
+        }
+        views.push({ e, label: ENG[e].label, view: Ly.view });
+      }
+      // the harmony everyone follows
+      const lead = c.harmony && c.harmony !== 'free' ? +c.harmony.slice(1) : 0, LL = lead && this.L[lead - 1];
+      if (LL) for (const n of LL.out) if (!isDrum(n[0])) this.recent.push([this.step, n[1], n[2] * n[3]]);
+      while (this.recent.length && this.recent[0][0] < this.step - 64) this.recent.shift();
+      const H = LL ? harmonyOf(LL.e, LL.view, this.recent.map(x => [x[1], x[2]])) : null;
+      // the notes: each layer's chosen roles, bent to the harmony, at the layer's level
+      for (let k = 1; k <= NL; k++) {
+        const Ly = this.L[k - 1]; if (!Ly) continue;
+        const gain = (c[`L${k}.gain`] ?? 100) / 100, follow = c[`L${k}.follow`] !== false && H && k !== lead;
+        for (const n of Ly.out) {
+          const role = roleOf(Ly.e, n); if (!c[`L${k}.r.${role}`]) continue;
+          const x = n.slice(); x[3] = Math.min(1, n[3] * gain); if (x[3] < 0.02) continue;
+          if (follow && role !== 'drums') {
+            const strong = (x[5] % 4 === 0) && x[2] >= 2, pcs = strong || role === 'bass' && (x[5] % 4 === 0) ? H.tones : H.scale, m = nearestPc(x[1], pcs);
+            if (m !== x[1]) { this.fit[k - 1]++; const R = I()[x[0]].range; x[1] = m < R[0] ? m + 12 : m > R[1] ? m - 12 : m; }
+            this.count[k - 1]++;
+          }
+          x[8] = k; notes.push(x);
+        }
+      }
+      this.step++;
+      return { step: this.step - 1, notes, view: { layers: views, harmony: H ? { name: H.name, root: H.root, tones: H.tones, scale: H.scale, from: lead } : null, fit: this.fit.slice(), count: this.count.slice() } };
+    }
+  }
+
+  // ── the picture: each layer's own picture, side by side, and the harmony they share ──
+  const tlCache = Array.from({ length: NL }, () => ({ n: 0, arr: [], first: null }));
+  function layerTimeline(tl, k) {
+    const C = tlCache[k - 1]; if (tl.length < C.n || (tl.length && tl[0] !== C.first)) { C.n = 0; C.arr = []; C.first = tl[0] || null; }
+    for (; C.n < tl.length; C.n++) { const e = tl[C.n], lv = e.view.layers[k - 1]; C.arr.push({ t: e.t, d: e.d, view: lv ? lv.view : null, e: lv ? lv.e : null, notes: e.notes.filter(n => n[8] === k) }); }
+    return C.arr;
+  }
+  function draw(cx, W, H, s) {
+    cx.fillStyle = '#06070a'; cx.fillRect(0, 0, W, H);
+    const sc = W / 1000, v = s.at && s.at.view, set = s.settings, act = [];
+    for (let k = 1; k <= NL; k++) if (set['L' + k] && set['L' + k] !== 'none') act.push(k);
+    if (!v) { cx.fillStyle = 'rgba(255,255,255,.6)'; cx.font = `${Math.round(18 * sc)}px "IBM Plex Sans", sans-serif`; cx.textAlign = 'center'; cx.fillText('Press Play', W / 2, H / 2); cx.font = `${Math.round(13 * sc)}px "IBM Plex Sans", sans-serif`; cx.fillText(act.map(k => ENG[set['L' + k]].label).join('  +  '), W / 2, H / 2 + 28 * sc); return; }
+    const n = act.length, cols = n <= 1 ? 1 : 2, rows = Math.ceil(n / cols), pw = W / cols, ph = (H - 26 * sc) / rows;
+    act.forEach((k, i) => {
+      const e = set['L' + k], x0 = (i % cols) * pw, y0 = Math.floor(i / cols) * ph, C = cfgOf(e), tl = layerTimeline(s.timeline, k);
+      let j = tl.length - 1; while (j > 0 && (tl[j].t > s.now || !tl[j].view)) j--;
+      const at = tl[j] && tl[j].view && tl[j].e === e ? tl[j] : null;
+      cx.save(); cx.beginPath(); cx.rect(x0, y0, pw, ph); cx.clip(); cx.translate(x0, y0);
+      try { C.draw(cx, pw, ph, { now: s.now, at, timeline: tl, settings: layerSettings(set, k, e), playing: s.playing, dpr: s.dpr, kit: s.kit }); } catch (er) { /* a picture that needs its own page */ }
+      cx.restore();
+      cx.fillStyle = 'rgba(0,0,0,.55)'; cx.fillRect(x0 + 8 * sc, y0 + ph - 30 * sc, 190 * sc, 22 * sc); cx.fillStyle = '#fff'; cx.font = `600 ${Math.round(12 * sc)}px "IBM Plex Sans", sans-serif`; cx.textAlign = 'left'; cx.textBaseline = 'middle';
+      cx.fillText(`${k} · ${ENG[e].label}${set.harmony === 'L' + k ? ' · leads the harmony' : ''}`, x0 + 14 * sc, y0 + ph - 19 * sc);
+      cx.strokeStyle = 'rgba(255,255,255,.18)'; cx.lineWidth = 1; cx.strokeRect(x0 + 0.5, y0 + 0.5, pw - 1, ph - 1);
+    });
+    cx.fillStyle = '#0d1014'; cx.fillRect(0, H - 26 * sc, W, 26 * sc); cx.fillStyle = 'rgba(255,255,255,.8)'; cx.font = `${Math.round(12 * sc)}px "IBM Plex Sans", sans-serif`; cx.textAlign = 'left'; cx.textBaseline = 'middle';
+    cx.fillText(v.harmony ? `Harmony from layer ${v.harmony.from}: ${v.harmony.name} · chord ${v.harmony.tones.map(p => NAME[p]).join(' ')} · scale ${v.harmony.scale.map(p => NAME[p]).join(' ')}` : 'Harmony: free (each layer in its own key)', 12 * sc, H - 13 * sc);
+  }
+
+  // ── the controls: master, then each layer's engine, roles, level and its own controls ──
+  const engOpts = [['none', '— none —'], ...KEYS.map(e => [e, ENG[e].label])];
+  const controls = [
+    { type: 'range', key: 'tempo', label: 'Tempo', min: 50, max: 200, fmt: x => x + ' BPM', info: 'The one clock every layer plays to, in beats per minute. Each engine steps on its own unit of it (the jazz and AlgoHead engines a beat, AlgoRiley an eighth note, AlgoKraft, AlgoReich and AlgoEno a sixteenth), so all of them lock to the same beat and bar.' },
+    { type: 'select', key: 'harmony', label: 'Harmony from', options: [['L1', 'Layer 1'], ['L2', 'Layer 2'], ['L3', 'Layer 3'], ['L4', 'Layer 4'], ['free', 'Free (no bending)']], info: 'Which layer leads the harmony. Its chord and scale are read every step (from its chord chart, its key and mode, or, for an engine that names neither, from the notes it has just played), and the other layers bend their notes to them: notes on the beat move to the nearest note of the chord, the rest to the nearest note of the scale. Free leaves every layer in its own key.' },
+  ];
+  const defaults = { tempo: 112, harmony: 'L1', ens: [], vol: {}, L1: 'kraft', L2: 'miles', L3: 'none', L4: 'none' };
+  const linked = {};
+  const unpre = (s, k, e) => layerSettings(s, k, e);
+  for (let k = 1; k <= NL; k++) {
+    const on = s => s['L' + k] && s['L' + k] !== 'none';
+    controls.push({ type: 'select', key: 'L' + k, label: 'Layer ' + k, options: k === 1 ? engOpts.slice(1) : engOpts, info: `The engine this layer runs: any of the algo tabs (AlgoGlass is a separate instrument and does not mix). Its own controls appear below it. A new engine starts from its beginning at the next step.` });
+    for (const r of ROLES) {
+      controls.push({ type: 'check', key: `L${k}.r.${r}`, label: ROLE_LABEL[r], text: { drums: 'drums and percussion', bass: 'the bass line', harmony: 'chords, accompaniment, textures', lead: 'tunes, heads and solos' }[r], when: on,
+        info: 'Which of this layer\'s parts play. Drums: its drums and percussion. Bass: its bass line. Harmony: everything that accompanies (chords, patterns, pads, textures). Lead: its tunes, heads, sung lines and solos. Give each role to one layer for a clean mash-up, or to several for a dense one.' });
+      defaults[`L${k}.r.${r}`] = k === 1 ? r !== 'lead' : k === 2 ? r === 'lead' : true;
+    }
+    controls.push({ type: 'check', key: `L${k}.follow`, label: 'Fit', text: 'bend to the leading harmony', when: s => on(s) && s.harmony !== 'L' + k && s.harmony !== 'free', info: 'Bend this layer\'s notes to the chord and scale of the layer that leads the harmony (see "Harmony from"). Off, the layer keeps its own key: good for drums-only layers, or for deliberate clashes.' });
+    defaults[`L${k}.follow`] = true;
+    controls.push({ type: 'range', key: `L${k}.gain`, label: 'Level', min: 0, max: 150, fmt: x => x + '%', when: on, info: 'How loud this layer plays (its notes\' loudness, so it changes the tone too, as a player playing softer would). Scenes fade layers in and out with it.' });
+    defaults[`L${k}.gain`] = 100;
+  }
+  // each engine's own controls, under each layer, shown when that layer runs it
+  function addEngineControls() {
+    for (let k = 1; k <= NL; k++) { const mine = []; for (const e of KEYS) {
+      const C = cfgOf(e); if (!C) continue;
+      for (const [key, val] of Object.entries(C.defaults)) if (key !== 'vol' && key !== 'ens') defaults[`L${k}.${e}.${key}`] = JSON.parse(JSON.stringify(val));
+      for (const c of C.controls) {
+        if (c.key === (TEMPO[e] || 'tempo')) continue;
+        const pk = `L${k}.${e}.${c.key}`, x = Object.assign({}, c, { key: pk, when: s => s['L' + k] === e && (!c.when || c.when(unpre(s, k, e))) });
+        if (c.show) x.show = s => c.show(unpre(s, k, e));
+        mine.push(x);
+      }
+      for (const [key, fn] of Object.entries(C.linked || {})) linked[`L${k}.${e}.${key}`] = (v, s) => { const r = fn(v, unpre(s, k, e)) || {}, out = {}; for (const [k2, v2] of Object.entries(r)) if (k2 !== 'tempo' && k2 !== 'pace' && k2 !== 'ens') out[`L${k}.${e}.${k2}`] = v2; return out; };
+    }
+      controls.splice(controls.findIndex(c => c.key === `L${k}.gain`) + 1, 0, ...mine); }
+    // the instruments: all the engines', each engine's default mix
+    const insts = []; for (const e of KEYS) for (const n of cfgOf(e).instruments) if (!insts.includes(n)) insts.push(n);
+    for (const e of KEYS) for (const [n, v] of Object.entries(cfgOf(e).defaults.vol || {})) if (defaults.vol[n] === undefined) defaults.vol[n] = v;
+    defaults.ens = insts.slice();
+    return insts;
+  }
+  const activeInst = s => { const out = new Set(); for (let k = 1; k <= NL; k++) { const e = s['L' + k]; if (e && e !== 'none' && ENG[e]) for (const n of cfgOf(e).instruments) out.add(n); } return [...out]; };
+  // scenes and recipes: whole combinations, recalled at once or crossfaded over bars
+  const RECIPES = {
+    milesKraft: { label: 'Miles over Kraftwerk', s: { tempo: 120, harmony: 'L1', L1: 'kraft', L2: 'miles', L3: 'none', L4: 'none', 'L1.kraft.piece': 'tee', 'L2.miles.piece': 'modal', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': true } },
+    tranReich: { label: 'Coltrane on Reich\'s phases', s: { tempo: 132, harmony: 'L2', L1: 'reich', L2: 'coltrane', L3: 'none', L4: 'none', 'L1.reich.piece': 'phase', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': true, 'L2.r.bass': true, 'L2.r.harmony': false, 'L2.r.lead': true, 'L2.coltrane.era': 'quartet', 'L2.coltrane.changes': 'modal' } },
+    deadInC: { label: 'The Dead jam In C', s: { tempo: 116, harmony: 'L1', L1: 'riley', L2: 'head', L3: 'none', L4: 'none', 'L1.riley.piece': 'inc', 'L2.head.piece': 'jam', 'L1.r.drums': false, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': true, 'L2.r.bass': true, 'L2.r.harmony': false, 'L2.r.lead': true } },
+    enoMiles: { label: 'Silent Way in an airport', s: { tempo: 90, harmony: 'L2', L1: 'eno', L2: 'miles', L3: 'none', L4: 'none', 'L1.eno.album': 'airports', 'L2.miles.piece': 'silentway', 'L1.r.drums': false, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': true, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
+    neonSpace: { label: 'Neon Lights through Space', s: { tempo: 104, harmony: 'L1', L1: 'kraft', L2: 'head', L3: 'eno', L4: 'none', 'L1.kraft.piece': 'neon', 'L2.head.piece': 'drums', 'L3.eno.album': 'reflection', 'L1.r.drums': false, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': true, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': false, 'L3.r.drums': false, 'L3.r.bass': false, 'L3.r.harmony': true, 'L3.r.lead': false } },
+    fourWay: { label: 'All four: Head, Kraft, Coltrane, Eno', s: { tempo: 118, harmony: 'L1', L1: 'head', L2: 'kraft', L3: 'coltrane', L4: 'eno', 'L1.head.piece': 'jam', 'L2.kraft.piece': 'autobahn', 'L3.coltrane.era': 'early', 'L4.eno.album': 'thursday', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': false, 'L3.r.drums': false, 'L3.r.bass': false, 'L3.r.harmony': false, 'L3.r.lead': true, 'L4.r.drums': false, 'L4.r.bass': false, 'L4.r.harmony': true, 'L4.r.lead': true, 'L4.gain': 70 } },
+  };
+  window.MixStroll = { ENG, RECIPES, ROLES, harmonyOf, roleOf, layerSettings, MixScore };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const insts = addEngineControls();
+    window.Proc.start({
+      name: 'mixstroll', Score: MixScore, seed: 2026, instruments: insts,
+      lead: { parts: [...new Set(KEYS.flatMap(e => (cfgOf(e).lead && cfgOf(e).lead.parts) || []))], note: 'each layer\'s tune, head, theme or sung line' },
+      defaults, controls, linked,
+      instFilter: s => activeInst(s),
+      onControl(key, value, kit, settings) {
+        if (!kit || this._busy) return; this._busy = true;
+        try {
+          for (let k = 1; k <= NL; k++) { const e = settings['L' + k]; if (!e || e === 'none' || !ENG[e]) continue; const C = cfgOf(e), ls = layerSettings(settings, k, e); if (C.onControl) for (const kk of Object.keys(C.defaults)) C.onControl.call(C, kk, ls[kk], kit, ls);
+            const need = C.instruments.filter(n => settings.ens.includes(n) && !kit.asked.has(n)); if (need.length) { kit.loading.want.push(...need); kit.load(need); } }
+        } finally { this._busy = false; }
+      },
+      describe: s => { const act = []; for (let k = 1; k <= NL; k++) if (s['L' + k] && s['L' + k] !== 'none') act.push(`${ENG[s['L' + k]].label} (${ROLES.filter(r => s[`L${k}.r.${r}`]).map(r => ROLE_LABEL[r].toLowerCase()).join(', ') || 'silent'})`); return act.join(' + ') + (s.harmony === 'free' ? ', each in its own key.' : `, in the harmony of layer ${s.harmony.slice(1)}.`); },
+      draw,
+    });
+    buildUI();
+  });
+
+  // ── the page around the core: layer headings, recipes, scenes ──
+  function buildUI() {
+    const P = window.ProcPlayer, host = document.getElementById('pr-controls'); if (!P || !host) return;
+    // headings before each layer's controls
+    for (let k = 1; k <= NL; k++) { const row = host.querySelector(`[data-key="L${k}"]`); if (!row) continue; const h = document.createElement('h4'); h.className = 'mx-layer'; h.dataset.layer = k; h.textContent = 'Layer ' + k; row.before(h); }
+    host.querySelectorAll('.ag-row').forEach(r => { const m = (r.dataset.key || '').match(/^L(\d)/); if (m) r.classList.add('mx-l' + m[1]); });
+    // the scenes card
+    const grid = document.querySelector('.ag-grid'), card = document.createElement('section'); card.className = 'ag-card'; card.id = 'mx-scenes';
+    card.innerHTML = `<h3>Mash-ups and scenes</h3>
+      <div class="ag-row"><span class="ag-read" style="width:96px">Try</span><select class="pr-sel" id="mx-recipe"><option value="">Choose a mash-up…</option>${Object.entries(RECIPES).map(([k, r]) => `<option value="${k}">${r.label}</option>`).join('')}</select></div>
+      <div class="ag-row"><span class="ag-read" style="width:96px">Crossfade</span><span class="ag-seg" id="mx-fade">${[0, 2, 4, 8, 16].map(n => `<label><input type="radio" name="mx-fade" value="${n}"${n === 4 ? ' checked' : ''}>${n ? n + ' bars' : 'cut'}</label>`).join('')}</span></div>
+      <div class="ag-row mx-scenes">${['A', 'B', 'C', 'D'].map(x => `<div class="mx-scene"><button class="btn tonal" data-go="${x}" type="button" disabled>Scene ${x}</button><button class="btn text" data-save="${x}" type="button">Save</button></div>`).join('')}</div>
+      <p class="ag-read" id="mx-scene-msg" style="font-size:12px"></p>`;
+    grid.prepend(card);
+    const SKEY = 'mixstroll.scenes', scenes = (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } })();
+    const refresh = () => card.querySelectorAll('[data-go]').forEach(b => { b.disabled = !scenes[b.dataset.go]; });
+    refresh();
+    const snap = () => { const s = P.settings(), o = {}; for (const [k, v] of Object.entries(s)) if (!['vol', 'oct', 'seed', 'lead'].includes(k)) o[k] = JSON.parse(JSON.stringify(v)); return o; };
+    card.querySelectorAll('[data-save]').forEach(b => b.addEventListener('click', () => { scenes[b.dataset.save] = snap(); try { localStorage.setItem(SKEY, JSON.stringify(scenes)); } catch (e) { } refresh(); msg(`Scene ${b.dataset.save} saved.`); }));
+    card.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(scenes[b.dataset.go], 'Scene ' + b.dataset.go)));
+    card.querySelector('#mx-recipe').addEventListener('change', e => { const r = RECIPES[e.target.value]; if (r) go(r.s, r.label); e.target.value = ''; });
+    function msg(t) { card.querySelector('#mx-scene-msg').textContent = t; }
+    let fadeTimer = null;
+    // go to a scene: a cut, or a crossfade over some bars. Every change goes through the core, so it is logged at the step
+    // it took effect and a saved session replays the fade exactly.
+    function go(target, name) {
+      if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+      const s = P.settings(), bars = +card.querySelector('input[name=mx-fade]:checked').value, diff = Object.entries(target).filter(([k, v]) => JSON.stringify(s[k]) !== JSON.stringify(v));
+      const layerSwap = k => target['L' + k] !== undefined && target['L' + k] !== s['L' + k];
+      if (!bars || !P.playing) { for (const [k, v] of diff) P.change(k, v); msg(`${name}: ${diff.length} change${diff.length === 1 ? '' : 's'}.`); return; }
+      // fade: layers changing engine fade out, switch at the middle and fade back in; the others glide to their new level
+      const steps = bars * 16, start = P.score.step, g0 = {}, g1 = {}, n = 8;
+      for (let k = 1; k <= NL; k++) { g0[k] = s[`L${k}.gain`] ?? 100; g1[k] = target[`L${k}.gain`] ?? g0[k]; }
+      let stage = 0, switched = false;
+      msg(`${name}: crossfading over ${bars} bars…`);
+      fadeTimer = setInterval(() => {
+        const at = P.score.step - start, want = Math.min(n, Math.floor(at / (steps / n)) + 1); if (!P.playing) return;
+        while (stage < want) {
+          stage++; const f = stage / n;
+          if (!switched && f >= 0.5) { switched = true; for (const [k, v] of diff) if (!/^L\d\.gain$/.test(k)) P.change(k, v); }
+          for (let k = 1; k <= NL; k++) {
+            let g; if (layerSwap(k)) g = f < 0.5 ? g0[k] * (1 - f * 2) : g1[k] * (f * 2 - 1); else g = g0[k] + (g1[k] - g0[k]) * f;
+            g = Math.round(g); if (g !== P.settings()[`L${k}.gain`]) P.change(`L${k}.gain`, g);
+          }
+        }
+        if (stage >= n) { clearInterval(fadeTimer); fadeTimer = null; msg(`${name}: done.`); }
+      }, 60);
+    }
+    if (window.OedioExplain) {
+      window.OedioExplain.add(card.querySelector('h3'), 'Mash-ups are ready-made combinations to start from. A scene is a whole combination you save (the layers, their engines and settings, roles, levels, the harmony and the tempo) to come back to. Recalling one cuts to it, or crossfades over the bars you choose: layers changing engine fade out, switch at the middle and fade back in; the rest glide to their new levels. Scenes are kept in this browser; the fades are logged like any change, so a saved session replays them exactly.', { label: 'Mash-ups and scenes' });
+    }
+  }
+})();

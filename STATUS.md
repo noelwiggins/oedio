@@ -1073,3 +1073,10 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
 - core: new instruments lgtr/rgtr/steel (jazz guitar samples), hammond (synth voice 'tonewheel'), kit2, timp; decoded-sample cache shared across instruments (_dec). jazz.js STYLES jerry/jerryJam/phil.
 - Labs: page.labs = ['jazz','dead'] (template loops labs). lab-jazz gained keyHint (Lab.config.keyHint), soloSections, per-bar beat count, free-section messages. lab-dead: Show, Energy, Bass & lead, Drummers, Modes.
 - Levels set from measured bus RMS (lead guitar driven, so vol 0.4). Replay exact (535/535) incl. era/ens/lead changes.
+
+## MixStroll (2026-11-30) — /darwin/mixstroll
+- Engines now register with `Proc.engine(cfg)` (core keeps `Proc.engines`; a page starts its engine unless `window.PROC_MIX`). Template sets PROC_MIX when `page.mix`; MixStroll loads all engines via `pre`.
+- static/darwin/algo/proc/mix.js: MixScore runs up to 4 child scores on one clock (master step = sixteenth; jazz/head step every 4, Riley every 2, Kraft/Reich/Eno every 1; Eno pace = 5/3 × tempo); notes rescaled to master steps and tagged with layer (n[8]). Roles per layer (drums/bass/harmony/lead via roleOf); harmony leader's chord/scale read from its view (beatsL, key/mode text, In C) or by ear (recent pitch classes); followers' notes bent to chord tones on strong beats, scale tones otherwise. Per-layer level. Engine controls namespaced `L{k}.{engine}.{key}` (when = layer runs that engine), linked wrappers drop tempo/ens. Stage draws each layer's own picture in a 2×2 grid.
+- Core: cfg.instFilter (chips/mixer/lead/preload limited to active layers), quoted seg selectors, `[hidden]` CSS fix for rows/chips (the "when" controls were never actually hiding before), driveOn merged not overwritten.
+- Scenes card: 6 mash-up recipes, scenes A–D (localStorage), cut or crossfade 2–16 bars (layer swaps fade out/switch at midpoint/fade in) — all through ProcPlayer.change, so replay stays exact (684/684 incl. crossfade).
+- lab-mix.js: Form rows per layer + harmony; Layers panel (notes per role per layer, % bent to fit).

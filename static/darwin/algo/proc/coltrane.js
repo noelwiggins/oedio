@@ -205,7 +205,7 @@
 
   const INSTS = ['tenor', 'soprano', 'piano', 'upright', 'kit', 'perc', 'bassclar', 'flute', 'trumpet'];
   const songs = Object.entries(J.SONGBOOK).map(([k, s]) => [k, s.title]);
-  window.addEventListener('DOMContentLoaded', () => window.Proc.start({
+  window.Proc.engine({
     name: 'algocoltrane', Score: ColtraneScore, seed: 1926, instruments: INSTS,
     lead: { parts: ['head'], note: 'the head (solos stay with each soloist)' },
     defaults: { era: 'early', source: 'changes', changes: 'thirds', song: 'rhythm', chart: '', sub: false, horn: 'tenor', tempo: 200, choruses: 2, ens: ['tenor', 'piano', 'upright', 'kit', 'perc'], vol: { tenor: 1, soprano: 1, bassclar: 1, flute: 1, trumpet: 1, piano: 0.3, upright: 0.4 } },
@@ -231,6 +231,6 @@
     describe: s => s.era === 'late' ? 'Free: an invocation, a storm with no fixed beat, a calm. Bells, cries, clusters.'
       : `${s.era === 'early' ? 'Hard bop' : 'The classic quartet'} over ${s.source === 'songbook' ? (J.SONGBOOK[s.song] || {}).title : s.source === 'own' ? 'your chart' : (J.CHANGES[s.changes] || {}).title}${s.sub ? ', with the Coltrane substitution' : ''}: head, solos, ${s.era === 'early' ? 'trading fours, ' : ''}head.`,
     draw,
-  }));
+  });
   window.ColtraneScore = ColtraneScore;
 })();

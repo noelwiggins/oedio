@@ -176,7 +176,7 @@
   }
 
   const INSTS = ['piano', 'marimba', 'vibes', 'glock', 'claps', 'clarinet', 'flute', 'choir', 'violin', 'cello', 'organ'];
-  window.addEventListener('DOMContentLoaded', () => window.Proc.start({
+  window.Proc.engine({
     name: 'algoreich', Score: ReichScore, seed: 1967, instruments: INSTS,
     lead: { parts: ['A', 'voice'], note: 'the steady player of Phase and the voices that pick out patterns in Build-up' },
     defaults: { piece: 'phase', tempo: 76, hold: 8, drift: 96, breaths: 6, ens: ['piano', 'marimba', 'vibes', 'glock', 'claps', 'clarinet', 'choir', 'violin', 'cello'], vol: {} },
@@ -193,6 +193,6 @@
       buildup: 'A pattern grows out of silence a beat at a time; a second player builds it a few beats away; voices pick out what results.',
       pulses: 'A cycle of eleven chords. Each pulses in eighths and breathes; a vibraphone calls the change.' })[s.piece],
     draw,
-  }));
+  });
   window.ReichScore = ReichScore;
 })();

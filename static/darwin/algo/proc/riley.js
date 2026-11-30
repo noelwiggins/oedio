@@ -219,7 +219,7 @@
   }
 
   const INSTS = ['piano', 'marimba', 'vibes', 'glock', 'organ', 'pipe', 'saxello', 'tenorsax', 'clarinet', 'flute', 'violin', 'cello', 'choir'];
-  window.addEventListener('DOMContentLoaded', () => window.Proc.start({
+  window.Proc.engine({
     name: 'algoriley', Score: RileyScore, seed: 1964, instruments: INSTS,
     lead: { parts: ['sax', 'melody'], note: 'the saxophone line of Time-lag and the melody of New Albion (In C has no single lead)' },
     defaults: { piece: 'inc', tempo: 116, players: 8, flow: 50, spread: 3, pulse: true, tuning: 'equal', ens: ['piano', 'marimba', 'vibes', 'glock', 'organ', 'saxello', 'clarinet', 'flute', 'violin', 'cello'], vol: {} },
@@ -242,6 +242,6 @@
       : s.piece === 'rainbow' ? 'A modal organ ostinato and drone; the sax improvises into two tape loops that build its phrases into canons.'
       : 'A piano retuned in just intonation: slow arpeggios under the pedal, a few notes of melody above.',
     draw,
-  }));
+  });
   window.RileyScore = RileyScore;
 })();

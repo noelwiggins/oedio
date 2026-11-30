@@ -432,7 +432,21 @@ PROC_PAGES["algohead"] = dict(
             "VSCO 2 CE timpani and tam-tam (CC0). The Grateful Dead's records are not sampled or quoted.")
 
 
-@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead):name>")
+PROC_PAGES["mixstroll"] = dict(
+    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno"], labs=["mix"], mix=True,
+    eyebrow="MixStroll · every algo engine in one performance",
+    lede="Run up to four of the algo engines at once, locked to one clock, and mash them up: Kraftwerk's machines under "
+         "Miles Davis's trumpet, the Grateful Dead jamming over Terry Riley's In C, Coltrane blowing over Steve Reich's "
+         "phases. Pick an engine for each layer, give each layer the roles it should play (drums, bass, harmony, lead), and "
+         "choose which layer leads the harmony: the others bend their notes to its chords and scale. Save combinations as "
+         "scenes and crossfade between them over a few bars.",
+    canvas="Each layer's own picture, side by side, with the harmony they share",
+    about="Every engine plays its own instruments; the instrument panel shows those of the layers in play. Saved sessions replay "
+          "exactly, scene changes and fades included.",
+    credits="The recordings of every algo tab (see each tab for its credits). No recordings of the musicians are sampled or quoted.")
+
+
+@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, mixstroll):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])

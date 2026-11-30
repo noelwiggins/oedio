@@ -624,7 +624,7 @@
     function ensureKit() {
       if (!kit) {
         // only the chosen instruments load at first; others load when switched on
-        kit = new Kit(INST, INST.filter(n => settings.ens.includes(n))); kit.onload = showLoading; showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
+        kit = new Kit(INST, instNow().filter(n => settings.ens.includes(n))); kit.onload = showLoading; showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
         for (const n of INST) kit.bus[n].gain.value = settings.vol[n];
         if (cfg.onControl) for (const k of Object.keys(cfg.defaults)) cfg.onControl(k, settings[k], kit, settings);
       }
@@ -636,7 +636,7 @@
     let waitTimer = null;
     function play() {
       ensureKit();
-      const need = INST.filter(n => settings.ens.includes(n));
+      const need = instNow().filter(n => settings.ens.includes(n));
       if (!need.every(n => kit.ready(n))) {
         if (waitTimer) return;
         const t0 = Date.now(); $('pr-play').textContent = 'Loading…';
@@ -708,9 +708,10 @@
       if (pitched(n)) octDials[n] = makeDial(d, ['−2', '−1', '0', '+1', '+2'], 2, i => change('oct.' + n, i - 2), { small: true, label: INSTRUMENTS[n].label + ' octave' });
     }
     // the lead dial: Auto (as the piece is written) or any chosen instrument, rebuilt when the instruments change
+    const instNow = () => cfg.instFilter ? cfg.instFilter(settings) : INST;
     function buildLead() {
       const box = $('pr-lead'); if (!box || !cfg.lead) { if (box) box.closest('.pr-leadrow').hidden = true; return; }
-      const opts = ['auto', ...INST.filter(n => settings.ens.includes(n) && pitched(n))], key = opts.join(',');
+      const opts = ['auto', ...instNow().filter(n => settings.ens.includes(n) && pitched(n))], key = opts.join(',');
       const cur = Math.max(0, opts.indexOf(settings.lead));
       if (key === leadKey) { leadDial.set(cur); return; }
       leadKey = key; box.innerHTML = '';
@@ -720,14 +721,16 @@
     }
     function syncControls() {
       for (const c of cfg.controls) {
-        if (c.type === 'seg') document.querySelectorAll(`input[name=pr-${c.key}]`).forEach(i => { i.checked = String(settings[c.key]) === i.value; });
+        if (c.type === 'seg') document.querySelectorAll(`input[name="pr-${c.key}"]`).forEach(i => { i.checked = String(settings[c.key]) === i.value; });
         else if (c.type === 'range') { $('pr-' + c.key).value = settings[c.key]; $('pr-' + c.key + '-out').textContent = (c.fmt || (x => x))(settings[c.key]); }
         else if (c.type === 'check') $('pr-' + c.key).checked = !!settings[c.key];
         else if (c.type === 'select') $('pr-' + c.key).value = String(settings[c.key]);
         else if (c.type === 'text' && document.activeElement !== $('pr-' + c.key)) $('pr-' + c.key).value = c.show ? c.show(settings) : (settings[c.key] || '');
         const row = host.querySelector(`[data-key="${c.key}"]`); if (row && c.when) row.hidden = !c.when(settings);
       }
-      document.querySelectorAll('#pr-chips input').forEach(i => { i.checked = settings.ens.includes(i.dataset.inst); });
+      const shown = new Set(instNow());
+      document.querySelectorAll('#pr-chips input').forEach(i => { i.checked = settings.ens.includes(i.dataset.inst); i.closest('label').hidden = !shown.has(i.dataset.inst); });
+      for (const n of INST) { const r = $('pr-vol-' + n); if (r) { const on = shown.has(n); r.hidden = !on; r.previousElementSibling.hidden = !on; r.nextElementSibling.hidden = !on; } }
       for (const n of INST) { $('pr-vol-' + n).value = settings.vol[n]; if (octDials[n]) octDials[n].set((settings.oct[n] || 0) + 2); }
       buildLead();
       if (cfg.describe) $('pr-note').textContent = cfg.describe(settings);
@@ -797,5 +800,8 @@
     window.ProcPlayer = { cfg, get score() { return score; }, get kit() { return kit; }, ensureKit, get timeline() { return timeline; }, get start0() { return start0; }, get playing() { return playing; }, change, play, pause, restart, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS };
   }
 
-  window.Proc = { rng, Kit, INSTRUMENTS, midiFile, start };
+  // each tab's engine registers its configuration; a page plays it, unless the page is MixStroll, which combines them
+  const engines = {};
+  function engine(cfg) { engines[cfg.name] = cfg; if (!window.PROC_MIX) window.addEventListener('DOMContentLoaded', () => start(cfg)); }
+  window.Proc = { rng, Kit, INSTRUMENTS, midiFile, start, engine, engines };
 })();

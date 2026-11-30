@@ -302,7 +302,7 @@
   }
 
   const INSTS = ['moog', 'lead', 'strings', 'seq', 'vox', 'edrums', 'road', 'flute', 'piano', 'glock', 'vibes'];
-  window.addEventListener('DOMContentLoaded', () => window.Proc.start({
+  window.Proc.engine({
     name: 'algokraft', Score: KraftScore, seed: 1974, instruments: INSTS,
     lead: { parts: ['lead', 'flute', 'voice'], note: 'the tune: the lead synth, the flute verses and the sung line' },
     defaults: { piece: 'autobahn', tempo: 120, energy: 70, echo: true, journey: true, ens: ['moog', 'lead', 'strings', 'seq', 'vox', 'edrums', 'road', 'flute', 'glock'], vol: { road: 0.6 } },
@@ -323,6 +323,6 @@
       : s.piece === 'tee' ? 'A rail journey: metal on the joints, a riff walking down, chords sliding in parallel, a whistle and a new key at each station.'
       : 'A slow glow: sequencer arpeggios, a soft bass, a sung line, then the lead, and flickers of neon.',
     draw,
-  }));
+  });
   window.KraftScore = KraftScore;
 })();
