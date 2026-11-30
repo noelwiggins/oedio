@@ -377,17 +377,17 @@ PROC_PAGES = {
 
 
 PROC_PAGES["algomiles"] = dict(
-    title="AlgoMiles", script="miles", pre=["jazz"], eyebrow="AlgoMiles · classic and electric, after Miles Davis",
+    title="AlgoMiles", script="miles", pre=["jazz"], lab="jazz", eyebrow="AlgoMiles · classic and electric, after Miles Davis",
     lede="Build performances the way Miles Davis's bands did. The classic quintet and sextet of the late 1950s: a modal "
          "form, a songbook ballad with the trumpet in a Harmon mute, a blues; walking bass, a light piano, ride cymbal; head, "
          "solos, head. The electric bands of 1969–75: a pedal with chords drifting over it, a dark minor vamp with a bass "
          "ostinato and congas, a one-chord funk groove with the trumpet through echo and a wah pedal. Every head, riff and "
          "solo is written by rule from the seed, played on recordings of the instruments his bands used.",
     canvas="The lead sheet with the bar being played and the notes of each instrument; for the electric bands, notes thrown out around the pedal",
-    about="Switch instruments off and their parts pass to the others in the band (an electric piano covers the piano, and so on). The trumpet is open or in a Harmon mute.",
+    about="Switch an instrument off and it stops at once; its solo passes to the next player in that role or to the lead, and with no keyboard the band plays without one. The trumpet is open or in a Harmon mute.",
     credits="Recordings: VSCO 2 CE trumpet (open, Harmon and straight mutes; CC0); Versilian Studios VCSL tenor saxophone, saxello and hand percussion (CC0); University of Iowa Musical Instrument Samples (soprano saxophone, bass clarinet); Salamander Grand Piano (Alexander Holm, CC BY 3.0); jRhodes3d electric piano (Jeff Learman, samples CC BY); Karoryfer Black And Green Guitars and Meatbass double bass (CC0); FreePats Finger Bass YR (CC0); Virtuosity Drums (CC0); VSCO 2 CE flute (CC0).")
 PROC_PAGES["algocoltrane"] = dict(
-    title="AlgoColtrane", script="coltrane", pre=["jazz"], eyebrow="AlgoColtrane · from changes or the songbook, after John Coltrane",
+    title="AlgoColtrane", script="coltrane", pre=["jazz"], lab="jazz", eyebrow="AlgoColtrane · from changes or the songbook, after John Coltrane",
     lede="Build a jazz performance in John Coltrane's manner. Start from chord transitions (a cycle of major thirds, ii–V–I "
          "through the keys, blues, modal, rhythm changes, a pedal point), from a song in the American songbook, or from a chart "
          "you type, and put any of them through the Coltrane substitution. Then choose the era: early hard bop with sheets of "

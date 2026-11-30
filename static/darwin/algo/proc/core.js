@@ -775,7 +775,7 @@
       $('pr-replay').hidden = false; $('pr-replay').textContent = `Replaying a session: seed ${settings.seed}, ${s.log.length} control changes`;
       play();
     }
-    window.ProcPlayer = { get score() { return score; }, get kit() { return kit; }, ensureKit, get timeline() { return timeline; }, get start0() { return start0; }, get playing() { return playing; }, change, play, pause, restart, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS };
+    window.ProcPlayer = { cfg, get score() { return score; }, get kit() { return kit; }, ensureKit, get timeline() { return timeline; }, get start0() { return start0; }, get playing() { return playing; }, change, play, pause, restart, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS };
   }
 
   window.Proc = { rng, Kit, INSTRUMENTS, midiFile, start };

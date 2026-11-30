@@ -66,6 +66,27 @@
   .ag-dial .cap { font-size: 12px; color: var(--md-sys-color-on-surface-variant); display: inline-flex; align-items: center; }
   .ag-mix.pr-mix3 { grid-template-columns: 110px 1fr 76px; align-items: center; }
   .pr-octcell { display: flex; justify-content: center; }
+  .pr-lab { margin-top: 16px; }
+  .lab-tabs { display: flex; gap: 2px; flex-wrap: wrap; border-bottom: 1px solid var(--md-sys-color-outline-variant); margin-bottom: 10px; }
+  .lab-tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px 8px; font: 500 14px "IBM Plex Sans", sans-serif; color: var(--md-sys-color-on-surface-variant); cursor: pointer; border-radius: 4px 4px 0 0; }
+  .lab-tab:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+  .lab-tab.on { color: var(--md-sys-color-primary); border-bottom-color: var(--md-sys-color-primary); }
+  .lab-opts { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
+  .lab-opts:empty { display: none; }
+  .lab-seg { display: inline-flex; border: 1px solid var(--md-sys-color-outline); border-radius: 8px; overflow: hidden; }
+  .lab-seg button { background: none; border: 0; border-right: 1px solid var(--md-sys-color-outline); padding: 0 12px; height: 32px; font: 500 13px "IBM Plex Sans", sans-serif; color: var(--md-sys-color-on-surface-variant); cursor: pointer; }
+  .lab-seg button:last-child { border-right: 0; }
+  .lab-seg button.on { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .lab-stage { border-radius: 12px; overflow-x: auto; overflow-y: hidden; border: 1px solid var(--md-sys-color-outline-variant); background: #0a0c0f; -webkit-overflow-scrolling: touch; }
+  .lab-inner { min-width: 860px; aspect-ratio: 2 / 1; }
+  .lab-stage canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: pan-x pan-y; }
+  .lab-hint { display: none; font-size: 12px; color: var(--md-sys-color-on-surface-variant); margin: 4px 2px 0; }
+  @media (max-width: 900px) { .lab-hint { display: block; } }
+  .lab-cap { font: 500 13px "IBM Plex Sans", sans-serif; color: var(--md-sys-color-on-surface); margin: 10px 2px 4px; min-height: 1.2em; }
+  .lab-note { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--md-sys-color-surface-container-high); border-radius: 12px; padding: 10px 14px; font-size: 13px; line-height: 1.5; color: var(--md-sys-color-on-surface); margin: 6px 0; }
+  .lab-note[hidden] { display: none; }
+  .lab-note span { flex: 1 1 300px; }
+  .lab-about { font-size: 13px; }
   .pr-text { flex: 1 1 100%; min-height: 84px; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 8px 10px; font: 13px/1.5 "IBM Plex Mono", monospace; resize: vertical; }
   .pr-textrow { align-items: flex-start; }
   .ks-row select, .pr-sel { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 6px 8px; font: 13px "IBM Plex Sans", sans-serif; }
@@ -155,6 +176,16 @@
     <p class="ag-read">{{ page.about }}</p>
   </section>
 </div>
+<section class="ag-card pr-lab" id="pr-lab">
+  <h3>Analysis</h3>
+  <div class="lab-tabs" role="tablist" aria-label="Analysis views"></div>
+  <div class="lab-opts"></div>
+  <div class="lab-stage"><div class="lab-inner"><canvas aria-label="Analysis view of the performance"></canvas></div></div>
+  <p class="lab-hint">Swipe the picture sideways to see all of it.</p>
+  <p class="lab-cap" id="lab-cap" aria-live="polite"></p>
+  <div class="lab-note" id="lab-note" hidden><span id="lab-note-text"></span> <button class="btn tonal" id="lab-follow" type="button">Follow</button></div>
+  <p class="ag-read lab-about" id="lab-about"></p>
+</section>
 <p class="ag-read pr-credits">{{ page.credits }}</p>
 {% endblock %}
 {% block scripts %}
@@ -164,4 +195,6 @@
 {% for js in page.pre or [] %}<script src="/static/darwin/algo/proc/{{ js }}.js?v=1"></script>
 {% endfor %}<script src="/static/darwin/algo/proc/{{ page.script }}.js?v=9"></script>
 {% if page.studio %}<script src="/static/darwin/algo/proc/kraft-studio.js?v=1"></script>{% endif %}
+<script src="/static/darwin/algo/proc/analysis.js?v=1"></script>
+<script src="/static/darwin/algo/proc/lab-{{ page.lab or page.script }}.js?v=1"></script>
 {% endblock %}
