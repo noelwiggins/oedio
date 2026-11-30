@@ -200,6 +200,7 @@
   const ECHO = { discreet: [['soft', 3.6, 0.62]], evening: [['guitar', 4.4, 0.72]], plateaux: [['piano', 1.7, 0.45]], neroli: [['rhodes', 1.3, 0.4], ['vibes', 1.3, 0.4]], apollo: [['guitar', 1.1, 0.35]], airports: [['piano', 2.3, 0.3]], reflection: [['glock', 1.9, 0.35], ['vibes', 1.9, 0.35]], lux: [['piano', 2.1, 0.3]] };
   window.addEventListener('DOMContentLoaded', () => window.Proc.start({
     name: 'algoeno', Score: EnoScore, seed: 1978, instruments: INSTS,
+    lead: { parts: ['phrase', 'guitar', 'melody', 'steel', 'line', 'voice'], note: 'each album\'s melodic voice: phrases, guitar, melody, pedal steel, the single line, the sung notes' },
     defaults: { album: 'airports', pace: 100, density: 60, space: true, evolve: 40, ens: INSTS.slice(), vol: {} },
     controls: [
       { type: 'select', key: 'album', label: 'Album', options: Object.entries(ALBUMS).map(([k, a]) => [k, `${a.title} (${a.year})`]),

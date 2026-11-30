@@ -193,6 +193,7 @@
   const songs = Object.entries(J.SONGBOOK).map(([k, s]) => [k, s.title]);
   window.addEventListener('DOMContentLoaded', () => window.Proc.start({
     name: 'algocoltrane', Score: ColtraneScore, seed: 1926, instruments: INSTS,
+    lead: { parts: ['head'], note: 'the head (solos stay with each soloist)' },
     defaults: { era: 'early', source: 'changes', changes: 'thirds', song: 'rhythm', chart: '', sub: false, horn: 'tenor', tempo: 200, choruses: 2, ens: ['tenor', 'piano', 'upright', 'kit', 'perc'], vol: {} },
     controls: [
       { type: 'seg', key: 'era', label: 'Era', options: [['early', 'Early'], ['quartet', 'Quartet'], ['late', 'Late']],

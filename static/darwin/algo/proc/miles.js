@@ -197,6 +197,7 @@
   const INSTS = ['trumpet', 'harmon', 'tenor', 'soprano', 'piano', 'rhodes', 'guitar', 'bassclar', 'upright', 'ebass', 'kit', 'perc'];
   window.addEventListener('DOMContentLoaded', () => window.Proc.start({
     name: 'algomiles', Score: MilesScore, seed: 1959, instruments: INSTS,
+    lead: { parts: ['head', 'theme'], note: 'the head and the theme (solos stay with each soloist)' },
     defaults: { piece: 'modal', tempo: 136, mute: 'auto', song: 'body', choruses: 2, echo: false, wah: false, ens: INSTS.slice(), vol: {} },
     controls: [
       { type: 'select', key: 'piece', label: 'Music', options: [['modal', 'Classic · Modal'], ['ballad', 'Classic · Ballad'], ['blues', 'Classic · Blues'], ['silentway', 'Electric · Silent Way'], ['brew', 'Electric · Brew'], ['funk', 'Electric · Funk']],

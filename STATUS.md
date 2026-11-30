@@ -1046,3 +1046,9 @@ audio engine (algo.html, proc.html, barricelli.html, algo/panel.html, algo/cabin
 - Safari records MP4: Proc recordings save as .m4a there.
 Tests: work/wk.js (pages load in WebKit), work/wkplay.js / wkplay-light.js / wkiphone.js (play + decoded MB in WebKit,
 light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent switch.
+
+## Instrument panel on all proc tabs (2026-11-30)
+- core.js v10: AlgoGlass-style lead dial (Auto + every chosen pitched instrument) and a −2…+2 octave dial per pitched instrument in the mixer (drums/fx/env/kit/clap skipped).
+- Applied at play time in `arrange()` (tick): lead parts listed in each page's `cfg.lead.parts` are rerouted to the chosen instrument (deduped), octave shift folded into the instrument range. The score is untouched; `lead` and `oct.*` changes are logged, so sessions replay exactly; old sessions load with Auto/0.
+- Lead parts: Riley sax/melody · Reich A/voice · Kraft lead/flute/voice · Miles head/theme · Coltrane head · Eno phrase/guitar/melody/steel/line/voice.
+- Verified locally on all six tabs: lead reroute, octave shift, exact replay, iPhone layout.

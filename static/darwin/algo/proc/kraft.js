@@ -304,6 +304,7 @@
   const INSTS = ['moog', 'lead', 'strings', 'seq', 'vox', 'edrums', 'road', 'flute', 'piano', 'glock', 'vibes'];
   window.addEventListener('DOMContentLoaded', () => window.Proc.start({
     name: 'algokraft', Score: KraftScore, seed: 1974, instruments: INSTS,
+    lead: { parts: ['lead', 'flute', 'voice'], note: 'the tune: the lead synth, the flute verses and the sung line' },
     defaults: { piece: 'autobahn', tempo: 120, energy: 70, echo: true, journey: true, ens: ['moog', 'lead', 'strings', 'seq', 'vox', 'edrums', 'road', 'flute', 'glock'], vol: { road: 0.6 } },
     controls: [
       { type: 'seg', key: 'piece', label: 'Track', options: [['autobahn', 'Autobahn'], ['tee', 'Trans-Europe'], ['neon', 'Neon Lights']],

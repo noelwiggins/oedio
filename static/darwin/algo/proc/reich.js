@@ -178,6 +178,7 @@
   const INSTS = ['piano', 'marimba', 'vibes', 'glock', 'claps', 'clarinet', 'flute', 'choir', 'violin', 'cello', 'organ'];
   window.addEventListener('DOMContentLoaded', () => window.Proc.start({
     name: 'algoreich', Score: ReichScore, seed: 1967, instruments: INSTS,
+    lead: { parts: ['A', 'voice'], note: 'the steady player of Phase and the voices that pick out patterns in Build-up' },
     defaults: { piece: 'phase', tempo: 76, hold: 8, drift: 96, breaths: 6, ens: ['piano', 'marimba', 'vibes', 'glock', 'claps', 'clarinet', 'choir', 'violin', 'cello'], vol: {} },
     controls: [
       { type: 'seg', key: 'piece', label: 'Process', options: [['phase', 'Phase'], ['clapping', 'Clapping'], ['buildup', 'Build-up'], ['pulses', 'Pulses']],

@@ -505,7 +505,8 @@
   function start(cfg) {
     const $ = id => document.getElementById(id);
     const G = cfg.Score, INST = cfg.instruments;
-    let settings = Object.assign({ seed: cfg.seed, vol: {} }, JSON.parse(JSON.stringify(cfg.defaults)));
+    let octDials = {}, leadDial = null, leadKey = '';
+    let settings = Object.assign({ seed: cfg.seed, vol: {}, oct: {}, lead: 'auto' }, JSON.parse(JSON.stringify(cfg.defaults)));
     for (const n of INST) if (settings.vol[n] === undefined) settings.vol[n] = 0.8;
     let score = new G(settings.seed), kit = null, playing = false, timer = null, nextT = 0, start0 = null, log = [], pending = [], replay = null;
     const timeline = [], noteLog = [];
@@ -519,8 +520,11 @@
       if (playing) pending.push([key, value]); else apply(key, value);
     }
     function apply(key, value) {
+      if (key.startsWith('oct.')) { const n = key.slice(4); settings.oct[n] = value; if (playing || replay) log.push([score.step, key, value]); if (octDials[n]) octDials[n].set(value + 2); return; }
+      if (key === 'lead') { settings.lead = value; if (playing || replay) log.push([score.step, key, value]); if (leadDial) buildLead(); return; }
       settings[key] = clone(value); score.ctl[key] = clone(value);
       if (playing || replay) log.push([score.step, key, clone(value)]);
+      if (key === 'ens' && leadDial) buildLead();
       // a choice that sets others with it (a piece and its tempo): applied and logged together, so replay is exact
       if (cfg.linked && cfg.linked[key] && !(replay && replay.has(score.step) && replay.get(score.step).some(([k]) => k !== key && k in (cfg.linked[key](value, settings) || {})))) {
         for (const [k2, v2] of Object.entries(cfg.linked[key](value, settings) || {})) { settings[k2] = clone(v2); score.ctl[k2] = clone(v2); if (playing || replay) log.push([score.step, k2, clone(v2)]); }
@@ -537,6 +541,7 @@
         else while (pending.length) { const [k, v] = pending.shift(); apply(k, v); }
         const d = stepSec(), r = score.advance();
         if (r.tuning !== undefined) kit.tuning = r.tuning;
+        r.notes = arrange(r.notes);
         for (const n of r.notes) {
           const [inst, m, len, vel, , off, pan, shape] = n;
           const t = nextT + (off || 0) * d;
@@ -548,6 +553,52 @@
         if (timeline.length > 600) timeline.splice(0, 100);
         nextT += d;
       }
+    }
+    // the instrument panel, as in AlgoGlass: the lead line can go to any chosen instrument, and every instrument can be
+    // moved up or down two octaves. Both act on the notes as they are played (folded back into each instrument's real
+    // range), so the score is untouched; the changes are logged, so a session still replays exactly.
+    const pitched = n => INSTRUMENTS[n] && !INSTRUMENTS[n].drum && !['env', 'fx', 'edrum', 'kit', 'clap'].includes(INSTRUMENTS[n].type);
+    function arrange(notes) {
+      const L = settings.lead, lp = cfg.lead && cfg.lead.parts, useLead = L && L !== 'auto' && lp && settings.ens.includes(L) && pitched(L);
+      if (!useLead && !Object.values(settings.oct).some(Boolean)) return notes;
+      const out = [], seen = new Set();
+      for (const n of notes) {
+        let inst = n[0];
+        if (useLead && lp.includes(n[4]) && pitched(inst)) inst = L;
+        const o = pitched(inst) ? (settings.oct[inst] || 0) : 0;
+        if (inst === n[0] && !o) { out.push(n); continue; }
+        const R = INSTRUMENTS[inst].range; let m = n[1] + 12 * o; while (m < R[0]) m += 12; while (m > R[1]) m -= 12;
+        if (inst !== n[0]) { const k = inst + ':' + m + ':' + (n[5] || 0); if (seen.has(k)) continue; seen.add(k); }
+        const x = n.slice(); x[0] = inst; x[1] = m; out.push(x);
+      }
+      return out;
+    }
+    // a rotary dial with detents, after AlgoGlass's
+    function makeDial(host, steps, value, onChange, o = {}) {
+      const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), n = steps.length, A0 = -135, A1 = 135, big = !o.small;
+      const pad = o.labels === false ? 10 : big ? 78 : 34; svg.setAttribute('viewBox', big && o.labels !== false ? `${-pad} -12 ${200 + 2 * pad} 200` : `${-pad} ${-pad} ${200 + 2 * pad} ${200 + 2 * pad}`); svg.setAttribute('role', 'slider'); svg.setAttribute('tabindex', '0');
+      svg.setAttribute('aria-label', o.label || 'dial'); svg.setAttribute('aria-valuemin', 0); svg.setAttribute('aria-valuemax', n - 1); svg.classList.add(o.small ? 'pr-oct' : 'pr-lead');
+      const el = (tag, at, parent = svg) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); parent.appendChild(e); return e; };
+      el('circle', { class: 'face', cx: 100, cy: 100, r: big ? 58 : 46 });
+      const mark = el('g', { class: 'mark' }); el('line', { x1: 100, y1: 100, x2: 100, y2: big ? 52 : 62 }, mark);
+      const ang = i => A0 + (n === 1 ? 0.5 : i / (n - 1)) * (A1 - A0), dets = [];
+      for (let i = 0; i < n; i++) {
+        const a = ang(i) * Math.PI / 180, r = big ? 76 : 70, g = el('g', { class: 'det' }); dets.push(g);
+        el('circle', { cx: 100 + r * Math.sin(a), cy: 100 - r * Math.cos(a), r: big ? 8 : 11 }, g);
+        if (o.labels !== false && (big || true)) { const R2 = big ? 98 : 92, t = el('text', { x: 100 + R2 * Math.sin(a), y: 100 - R2 * Math.cos(a) + 5, 'text-anchor': Math.sin(a) > 0.3 ? 'start' : Math.sin(a) < -0.3 ? 'end' : 'middle' }, g); t.textContent = steps[i]; }
+        g.addEventListener('pointerdown', e => { e.stopPropagation(); set(i, true); });
+      }
+      let v = value;
+      function render() { mark.setAttribute('transform', `rotate(${ang(v)} 100 100)`); dets.forEach((d, i) => d.classList.toggle('on', i === v)); svg.setAttribute('aria-valuenow', v); svg.setAttribute('aria-valuetext', steps[v]); if (o.out) o.out.textContent = o.outText ? o.outText(v) : steps[v]; }
+      function set(i, fire) { i = Math.max(0, Math.min(n - 1, Math.round(i))); if (i === v) return; v = i; render(); if (fire) onChange(v); }
+      const fromPointer = e => { const r = svg.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2); let a = Math.atan2(x, -y) * 180 / Math.PI; a = Math.max(A0, Math.min(A1, a)); set((a - A0) / (A1 - A0) * (n - 1), true); };
+      let drag = false;
+      svg.addEventListener('pointerdown', e => { drag = true; svg.setPointerCapture(e.pointerId); fromPointer(e); });
+      svg.addEventListener('pointermove', e => { if (drag) fromPointer(e); });
+      svg.addEventListener('pointerup', () => { drag = false; });
+      svg.addEventListener('keydown', e => { if (['ArrowRight', 'ArrowUp'].includes(e.key)) { set(v + 1, true); e.preventDefault(); } if (['ArrowLeft', 'ArrowDown'].includes(e.key)) { set(v - 1, true); e.preventDefault(); } });
+      host.appendChild(svg); render();
+      return { set: i => set(i, false), get: () => v, el: svg };
     }
     function ensureKit() {
       if (!kit) {
@@ -615,8 +666,23 @@
     for (const n of INST) { const L = document.createElement('label'), i = document.createElement('input'); L.className = 'ag-chip'; i.type = 'checkbox'; i.dataset.inst = n; L.appendChild(i); L.append(INSTRUMENTS[n].label); chips.appendChild(L);
       i.addEventListener('change', () => { let on = INST.filter(x => x === n ? i.checked : settings.ens.includes(x)); if (!on.length) { i.checked = true; return; } change('ens', on); }); }
     // mixer
-    const mix = $('pr-mixer');
-    for (const n of INST) { const s = document.createElement('span'); s.textContent = INSTRUMENTS[n].label; const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 1; r.step = 0.01; r.id = 'pr-vol-' + n; r.addEventListener('input', () => change('vol.' + n, +r.value)); mix.appendChild(s); mix.appendChild(r); }
+    const mix = $('pr-mixer'); mix.classList.add('pr-mix3');
+    for (const n of INST) {
+      const s = document.createElement('span'); s.textContent = INSTRUMENTS[n].label; const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 1; r.step = 0.01; r.id = 'pr-vol-' + n; r.setAttribute('aria-label', INSTRUMENTS[n].label + ' volume'); r.addEventListener('input', () => change('vol.' + n, +r.value));
+      const d = document.createElement('span'); d.className = 'ag-dial pr-octcell'; mix.appendChild(s); mix.appendChild(r); mix.appendChild(d);
+      if (pitched(n)) octDials[n] = makeDial(d, ['−2', '−1', '0', '+1', '+2'], 2, i => change('oct.' + n, i - 2), { small: true, label: INSTRUMENTS[n].label + ' octave' });
+    }
+    // the lead dial: Auto (as the piece is written) or any chosen instrument, rebuilt when the instruments change
+    function buildLead() {
+      const box = $('pr-lead'); if (!box || !cfg.lead) { if (box) box.closest('.pr-leadrow').hidden = true; return; }
+      const opts = ['auto', ...INST.filter(n => settings.ens.includes(n) && pitched(n))], key = opts.join(',');
+      const cur = Math.max(0, opts.indexOf(settings.lead));
+      if (key === leadKey) { leadDial.set(cur); return; }
+      leadKey = key; box.innerHTML = '';
+      const cap = $('pr-lead-cap'); if (cap && cap.firstChild && cap.firstChild.nodeType === 3) cap.firstChild.textContent = 'Lead: ' + (cfg.lead.note || 'the tune');
+      const short = n => n === 'auto' ? 'Auto' : INSTRUMENTS[n].label.replace(/ (synth|sax|machine|trumpet)$/i, m => m === ' trumpet' ? '' : m).split(' ').slice(0, 2).join(' ');
+      leadDial = makeDial(box, opts.map(short), cur, i => change('lead', opts[i]), { label: 'Lead instrument', labels: opts.length <= 13, out: $('pr-lead-out'), outText: i => i === 0 ? 'Auto: ' + (cfg.lead.auto || 'as written') : INSTRUMENTS[opts[i]].label });
+    }
     function syncControls() {
       for (const c of cfg.controls) {
         if (c.type === 'seg') document.querySelectorAll(`input[name=pr-${c.key}]`).forEach(i => { i.checked = String(settings[c.key]) === i.value; });
@@ -627,7 +693,8 @@
         const row = host.querySelector(`[data-key="${c.key}"]`); if (row && c.when) row.hidden = !c.when(settings);
       }
       document.querySelectorAll('#pr-chips input').forEach(i => { i.checked = settings.ens.includes(i.dataset.inst); });
-      for (const n of INST) $('pr-vol-' + n).value = settings.vol[n];
+      for (const n of INST) { $('pr-vol-' + n).value = settings.vol[n]; if (octDials[n]) octDials[n].set((settings.oct[n] || 0) + 2); }
+      buildLead();
       if (cfg.describe) $('pr-note').textContent = cfg.describe(settings);
     }
     syncControls();
@@ -649,7 +716,8 @@
       '#pr-restart': ['New performance', 'Starts again from the beginning with the next seed in a fixed sequence, so you hear a new performance of the same process: new patterns, new choices, same rules and settings.'],
       '#pr-seed-go': ['Seed', 'Every choice the process makes that is not set by a control comes from a sequence of numbers that starts from this seed. Type any whole number and press Use seed (or Enter) to hear that performance from the beginning.\n\nThe same seed with the same settings always plays the same piece, note for note, so you can share a number or come back to a performance you liked.'],
       '#pr-chips': ['Instruments', 'Choose which instruments play. The process assigns its players to whichever are chosen; switch one off and its part passes to the others. At least one stays on.'],
-      '#pr-mixer': ['Mixer', 'The volume of each instrument. Unlike the other controls, these act at once and are not part of the score, so they never change what is played.'],
+      '#pr-mixer': ['Mixer', 'Each instrument\'s volume and octave. The volume acts at once and never changes what is played. The octave dial moves an instrument up or down as much as two octaves, lead line included; notes that would fall outside the instrument\'s real range fold back by an octave. Octave changes are kept in saved sessions.'],
+      '#pr-lead-cap': ['Lead', 'Turn the dial to choose which instrument plays the lead line (the tune, theme or head; what counts as the lead is listed under the dial). Auto plays it as the piece is written. Only instruments that are switched on appear on the dial.'],
       '#pr-rec': ['Record audio', 'Records what you hear, from now until you press it again, and downloads it as a sound file (m4a on iPhone and Safari, webm elsewhere). The file name carries the seed.'],
       '#pr-midi': ['MIDI file', 'Downloads every note played so far as a standard MIDI file, one track per instrument, to open in a notation program or a music workstation.'],
       '#pr-save': ['Save session', 'Downloads a small file holding the seed, the settings you started with and every change you made, timed to the beat it took effect on. Loading it replays the performance exactly.'],
@@ -684,6 +752,7 @@
     $('pr-load').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; loadSession(JSON.parse(await f.text())); e.target.value = ''; });
     function loadSession(s) {
       if (s.app !== cfg.name) { $('pr-replay').hidden = false; $('pr-replay').textContent = 'That session belongs to another piece.'; return; }
+      settings.oct = {}; settings.lead = 'auto';           // sessions saved before the instrument panel had neither
       settings = Object.assign(settings, JSON.parse(JSON.stringify(s.settings))); $('pr-seed').value = settings.seed;
       replay = new Map(); for (const [st, k, v] of s.log) { if (!replay.has(st)) replay.set(st, []); replay.get(st).push([k, v]); }
       restart(true); syncControls(); if (kit) for (const n of INST) kit.bus[n].gain.value = settings.vol[n];
