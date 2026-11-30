@@ -17,7 +17,9 @@
 
   // ── harmonic analysis of a form: chords collapsed into spans, each with a key, a Roman numeral and a function ──
   const cache = new WeakMap();
-  function analyze(beats) {
+  // a tab can name the key itself (a modal vamp's tonic is its first chord, whatever the chords around it suggest)
+  const hintOf = v => Lab.config.keyHint ? Lab.config.keyHint(v) : null;
+  function analyze(beats, hint) {
     if (!beats || !beats.length) return null;
     if (cache.has(beats)) return cache.get(beats);
     const segs = [];
@@ -31,7 +33,7 @@
     segs.forEach((s, i) => {
       let key = null;
       for (let k = 0; k < Math.min(N, 12); k++) { const j = (i + k) % N; if (tonicLike(j)) { const c = segs[j].c; key = { pc: c.root, minor: c.kind !== 'maj' && c.kind !== 'dom' && c.kind !== 'sus', mode: modal(j) ? { min: 'Dorian', dom: 'Mixolydian', sus: 'Mixolydian', maj: c.scale.includes(6) ? 'Lydian' : 'Ionian' }[c.kind] : null }; break; } }
-      s.key = key || fallback;
+      s.key = hint || key || fallback;
     });
     const base = (c, key) => { const d = ((c.root - key.pc) % 12 + 12) % 12; let r = ROM[d]; if (['min', 'hdim', 'dim', 'mmaj'].includes(c.kind)) r = r.toLowerCase().replace('♭', '♭'); return r; };
     const suf = c => ({ maj: /6/.test(c.sym) ? '6' : /maj7/.test(c.sym) ? 'maj7' : '', min: /6/.test(c.sym) ? '6' : /m7/.test(c.sym) ? '7' : '', hdim: 'ø7', dim: '°7', dom: c.sym.includes('♭9') ? '7♭9' : '7', alt: '7alt', sus: '7sus', mmaj: '(maj7)' }[c.kind] || '');
@@ -74,14 +76,14 @@
     form: [
       { label: 'Section', get: v => SECTION[v.section] || v.section || '' },
       { label: 'Player', get: v => v.who && ['solo', 'trade', 'head', 'storm'].includes(v.section) ? (v.section === 'head' ? 'head: ' : '') + label(v.who) : '' },
-      { label: 'Key area', get: v => { if (v.free || !v.beatsL) return v.free ? 'free' : ''; const A = analyze(v.beatsL); return A ? A.keyName(A.segAt(v.idx).key) : ''; } },
+      { label: 'Key area', get: v => { if (v.free || !v.beatsL) return v.free ? 'free' : ''; const A = analyze(v.beatsL, hintOf(v)); return A ? A.keyName(A.segAt(v.idx).key) : ''; } },
       { label: 'Chorus', get: (v, e) => chorusOf(v, e) },
     ],
     drumName: m => GM[m] || 'drum ' + m,
     why(f, S) {
       if (window.Proc.INSTRUMENTS[f.inst] && window.Proc.INSTRUMENTS[f.inst].drum) return `${GM[f.m] || 'drum'}${f.off % 1 ? `, ${(f.off % 1).toFixed(2)} of the way through beat ${(f.e.view.beat || 0) + 1}` : ` on beat ${(f.e.view.beat || 0) + 1}`} of bar ${(f.e.view.bar || 0) + 1}.`;
       const c = chordOf(f.e); if (!c || f.e.view.free) return 'Free section: no fixed chord, so the note is chosen for its contour and register.';
-      const A = analyze(f.e.view.beatsL), s = A.segAt(f.e.view.idx), k = classify(f.m, c);
+      const A = analyze(f.e.view.beatsL, hintOf(f.e.view)), s = A.segAt(f.e.view.idx), k = classify(f.m, c);
       return `Played over <b>${c.sym}</b> (${s.rn} in ${A.keyName(s.key)}, ${FNNAME[s.fn]}${f.e.view.subs && f.e.view.subs[f.e.view.idx] ? ', a Coltrane substitution' : ''}): it is the chord's <b>${DEG[k.rel]}</b>, so a <b>${k.kind === 'chord' ? 'chord tone' : k.kind === 'tension' ? 'tension from the chord-scale' : 'note outside the chord-scale'}</b>${k.guide ? ' and a guide tone' : ''}. Chord-scale: ${NAMES[c.root]} ${scaleName(c)}. Bar ${(f.e.view.bar || 0) + 1}, beat ${(f.e.view.beat || 0) + 1}.`;
     },
   };
@@ -100,14 +102,14 @@
     about: 'The form as a lead sheet, analysed. Under each chord, its Roman numeral in the key it belongs to, coloured by function: green tonic, blue predominant, orange dominant, violet secondary (a V or ii–V of a chord other than the tonic), pink tritone substitute; Coltrane substitutions in teal. Brackets join ii–V pairs; a key name marks each new key area. The numerals come from the chords\' own motion (a dominant falling a fifth or a half step to its target), so they are an analysis, and a cautious one.',
     draw(cx, W, H, S) {
       const e = lastEntry(S), v = e && e.view, sc = W / 1000;
-      if (!v || !v.beatsL) return 'Press Play to see the changes analysed.';
-      const A = analyze(v.beatsL), bars = v.bars, perRow = bars.length > 32 ? 8 : 4, rows = Math.ceil(bars.length / perRow);
+      if (!v || !v.beatsL) return v && v.free ? 'No chord changes in this section (free playing).' : 'Press Play to see the changes analysed.';
+      const A = analyze(v.beatsL, hintOf(v)), bars = v.bars, perRow = bars.length > 32 ? 8 : 4, rows = Math.ceil(bars.length / perRow);
       const top = 64 * sc, rh = Math.min(62 * sc, (H - top - 10 * sc) / rows), bw = (W - 40 * sc) / perRow, cur = A.segAt(v.idx);
       cx.textBaseline = 'alphabetic'; cx.textAlign = 'left';
       cx.fillStyle = INK; cx.font = `600 ${Math.round(16 * sc)}px "IBM Plex Serif", Georgia, serif`; cx.fillText(v.title || '', 20 * sc, 26 * sc);
       cx.font = `${Math.round(12.5 * sc)}px "IBM Plex Sans", sans-serif`; cx.fillStyle = DIM;
       cx.fillText(v.free ? 'Free: no changes in this section.' : `Now: ${cur.c.sym} = ${cur.rn} in ${A.keyName(cur.key)} · ${FNNAME[cur.fn]} · scale: ${NAMES[cur.c.root]} ${scaleName(cur.c)}`, 20 * sc, 46 * sc);
-      const xy = b => { const bi = v.barStart.findIndex((s, i) => s <= b && (v.barStart[i + 1] === undefined || v.barStart[i + 1] > b)); const q = b - v.barStart[bi]; return [20 * sc + (bi % perRow) * bw + 6 * sc + q * (bw - 10 * sc) / 4, top + Math.floor(bi / perRow) * rh, bi]; };
+      const xy = b => { const bi = v.barStart.findIndex((s, i) => s <= b && (v.barStart[i + 1] === undefined || v.barStart[i + 1] > b)); const q = b - v.barStart[bi], bl = (v.barStart[bi + 1] ?? v.beatsL.length) - v.barStart[bi]; return [20 * sc + (bi % perRow) * bw + 6 * sc + q * (bw - 10 * sc) / Math.max(4, bl), top + Math.floor(bi / perRow) * rh, bi]; };
       for (let i = 0; i < bars.length; i++) { const x = 20 * sc + (i % perRow) * bw, y = top + Math.floor(i / perRow) * rh; cx.fillStyle = i === v.bar && !v.free ? 'rgba(232,162,58,.16)' : 'rgba(255,255,255,.03)'; cx.fillRect(x + 1, y + 1, bw - 2, rh - 2); cx.fillStyle = 'rgba(255,255,255,.18)'; cx.fillRect(x, y + 4, 1, rh - 8); }
       let prevKey = null; const fs = Math.round((rows > 12 ? 10 : 12.5) * sc);
       A.segs.forEach((s, i) => {
@@ -130,8 +132,8 @@
     about: 'The keys the form passes through, round the circle of fifths (major keys outside, minor keys inside, under their relative majors). Each arrow is a move to a new key area; a dot grows with the time the form spends in that key. Coltrane changes appear as a triangle: three keys a major third apart, equally spaced round the circle. With the Coltrane substitution on, the dashed path is the chart before substitution. The strip below is the form, coloured by key, with the playhead.',
     draw(cx, W, H, S) {
       const e = lastEntry(S), v = e && e.view, sc = W / 1000;
-      if (!v || !v.beatsL) return 'Press Play to see the key centres.';
-      const A = analyze(v.beatsL), cxm = W * 0.34, cym = H * 0.46, R1 = Math.min(H * 0.36, W * 0.24), R2 = R1 * 0.64;
+      if (!v || !v.beatsL) return v && v.free ? 'No key centre in this section (free playing).' : 'Press Play to see the key centres.';
+      const A = analyze(v.beatsL, hintOf(v)), cxm = W * 0.34, cym = H * 0.46, R1 = Math.min(H * 0.36, W * 0.24), R2 = R1 * 0.64;
       const posOf = k => { const pc = k.minor ? (k.pc + 3) % 12 : k.pc, a = ((pc * 7) % 12) / 12 * Math.PI * 2 - Math.PI / 2, r = k.minor ? R2 : R1; return [cxm + Math.cos(a) * r, cym + Math.sin(a) * r]; };
       cx.strokeStyle = FAINT; cx.lineWidth = 1; for (const r of [R1, R2]) { cx.beginPath(); cx.arc(cxm, cym, r, 0, Math.PI * 2); cx.stroke(); }
       cx.font = `${Math.round(11 * sc)}px "IBM Plex Sans", sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle';
@@ -241,7 +243,7 @@
   function spanBeats(inst) {
     const P = window.ProcPlayer, tl = P.timeline, now = P.kit ? P.kit.ctx.currentTime : 0;
     if (spanMemo.n > tl.length) { spanMemo.n = 0; spanMemo.by = {}; }
-    for (; spanMemo.n < tl.length && tl[spanMemo.n].t <= now; spanMemo.n++) { const v = tl[spanMemo.n].view; if (v && v.who && (v.section === SOLO.part || (SOLO.part === 'head' && v.section === 'theme') || (SOLO.part === 'solo' && v.section === 'trade'))) spanMemo.by[v.who] = (spanMemo.by[v.who] || 0) + 1; }
+    for (; spanMemo.n < tl.length && tl[spanMemo.n].t <= now; spanMemo.n++) { const v = tl[spanMemo.n].view; if (v && v.who && ((SOLO.part === 'solo' && (Lab.config.soloSections || ['solo']).includes(v.section)) || v.section === SOLO.part || (SOLO.part === 'head' && v.section === 'theme') || (SOLO.part === 'solo' && v.section === 'trade'))) spanMemo.by[v.who] = (spanMemo.by[v.who] || 0) + 1; }
     return spanMemo.by[inst] || 1;
   }
 
@@ -287,7 +289,7 @@
       // per beat: does the soloist sound? how many comp notes, drum accents?
       const beatInfo = i => { const B = IP.beats[i]; if (B) return B; return (IP.beats[i] = { s: 0, c: 0, d: 0 }); };
       for (; IP.n < S.flat.length; IP.n++) {
-        const f = S.flat[IP.n]; if (f.t > S.now) break; const v = f.e.view; if (!v || v.section !== 'solo') continue;
+        const f = S.flat[IP.n]; if (f.t > S.now) break; const v = f.e.view; if (!v || !(Lab.config.soloSections || ['solo']).includes(v.section)) continue;
         const B = beatInfo(f.i);
         if (f.part === 'solo') { B.s++; for (let k = 1; k < Math.ceil(f.len); k++) beatInfo(f.i + k).s += 0.01; }
         else if (window.Proc.INSTRUMENTS[f.inst].drum) { if ([38, 40, 49, 57].includes(f.m) || ([35, 36].includes(f.m) && f.vel >= 0.45)) B.d++; /* the feathered bass drum on every beat is not an accent */ }

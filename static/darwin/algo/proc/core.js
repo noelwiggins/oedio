@@ -57,6 +57,14 @@
     pad:      { label: 'Pad synth', type: 'synth', voice: 'pad', range: [36, 88], pan: -0.1, send: 0.55, gain: 0.09, gm: 89 },
     drone:    { label: 'Drone', type: 'synth', voice: 'drone', range: [24, 60], pan: 0, send: 0.4, gain: 0.14, gm: 95 },
     land:     { label: 'Landscape', type: 'env', range: [0, 127], pan: 0, send: 0.5, gain: 0.2, nomidi: true },
+    // AlgoHead: a rock band of the late 1960s and 1970s (the guitars share the electric guitar's recordings; the organ is a
+    // tonewheel organ modelled as a circuit: drawbar sines, a percussion harmonic, key click and the rotating speaker)
+    lgtr:     { label: 'Lead guitar', type: 'pluck', set: m => m.jazz.guitar, short: m => m.jazz.guitarstac, range: [40, 88], pan: 0.28, send: 0.3, gain: 0.46, gm: 29, drive: 2.2 },
+    rgtr:     { label: 'Rhythm guitar', type: 'pluck', set: m => m.jazz.guitar, short: m => m.jazz.guitarstac, range: [40, 80], pan: -0.38, send: 0.22, gain: 0.7, gm: 27, drive: 1.3 },
+    steel:    { label: 'Pedal steel', type: 'pluck', set: m => m.jazz.guitar, range: [52, 88], pan: 0.45, send: 0.42, gain: 1.0, gm: 25, ring: 1.6 },
+    hammond:  { label: 'Organ (tonewheel)', type: 'synth', voice: 'tonewheel', range: [36, 91], pan: -0.2, send: 0.25, gain: 0.16, gm: 16 },
+    kit2:     { label: 'Drums 2', type: 'kit', drum: true, set: m => m.jazz.kit, range: [0, 127], pan: 0.3, send: 0.2, gain: 0.42 },
+    timp:     { label: 'Timpani', type: 'kit', drum: true, set: m => ({ 41: m.drums.timp, 43: m.drums.troll }), range: [0, 127], pan: 0.2, send: 0.4, gain: 0.5 },
     gong:     { label: 'Tam-tam', type: 'kit', drum: true, set: m => ({ 52: m.drums.gong, 57: m.drums.swell }), range: [0, 127], pan: -0.2, send: 0.5, gain: 0.5 },
   };
 
@@ -92,7 +100,8 @@
     async load(which) {
       which.forEach(n => this.asked.add(n));
       const A = this.ctx, man = this.man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=7', { cache: 'no-cache' }).then(r => r.json()));
-      const OA = window.OedioAudio, light = !!(OA && OA.light), get = async f => { const b = await A.decodeAudioData(await (await fetch(BASE + f)).arrayBuffer()); return OA ? OA.shrink(A, b, f) : b; };
+      const OA = window.OedioAudio, light = !!(OA && OA.light), dec = this._dec = this._dec || {};   // instruments that share recordings share the decoded audio
+      const get = f => dec[f] || (dec[f] = (async () => { const b = await A.decodeAudioData(await (await fetch(BASE + f)).arrayBuffer()); return OA ? OA.shrink(A, b, f) : b; })().catch(er => { delete dec[f]; throw er; }));
       const list = async l => (await Promise.all((l || []).map(async e => { try { return Object.assign({}, e, { buf: await get(e.f) }); } catch (er) { return null; } }))).filter(Boolean);
       const layers = async o => { const r = {}; for (const [k, l] of Object.entries(o || {})) r[k] = await list(l); return r; };
       const done = n => { this.loading.done.push(n); if (this.onload) this.onload(this.loading); };
@@ -361,6 +370,16 @@
         const mix = A.createGain(); mix.gain.value = 0.5; nodes.push(mix); oscs.forEach((o, i) => { const h = A.createGain(); h.gain.value = [0.8, 0.45, 0.12][i]; o.connect(h); h.connect(mix); nodes.push(h); });
         filt = this.ladder(t, Math.min(5000, f * 3 + 800 * vel), 0.6, nodes); mix.connect(filt[0]);
         g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + Math.min(0.35, L * 0.3)); g.gain.setTargetAtTime(amp * 0.7, t + 0.4, 1.2); g.gain.setValueAtTime(amp * 0.7, t + L); g.gain.setTargetAtTime(0, t + L, rel);
+      } else if (v === 'tonewheel') {                                  // tonewheel organ: drawbar sines, percussion, click, rotating speaker
+        rel = 0.06; stop = t + L + 0.6;
+        const mix = A.createGain(); mix.gain.value = 0.2; nodes.push(mix);
+        const lfo = this.osc('sine', 6.3, t, stop, 0, nodes), dep = A.createGain(); dep.gain.value = 8; lfo.connect(dep); nodes.push(dep);
+        oscs = [[0.5, 0.5], [1, 1], [1.5, 0.6], [2, 0.5], [3, 0.22], [4, 0.28]].map(([h, a]) => { const o = this.osc('sine', f * h, t, stop, drift() * 0.3, nodes), og = A.createGain(); og.gain.value = a; o.connect(og); og.connect(mix); dep.connect(o.detune); nodes.push(og); return o; });
+        const perc = this.osc('sine', f * 3, t, t + 0.8, 0, nodes), pg = A.createGain(); pg.gain.setValueAtTime(0.55 * vel, t); pg.gain.setTargetAtTime(0, t + 0.004, 0.14); perc.connect(pg); pg.connect(mix); nodes.push(pg);
+        const ck = this.noise(t, 0.012, nodes), cg = A.createGain(); cg.gain.setValueAtTime(0.08, t); cg.gain.setTargetAtTime(0, t + 0.001, 0.003); ck.connect(cg); cg.connect(mix); nodes.push(cg);
+        const trem = A.createGain(); trem.gain.value = 0.82; const td = A.createGain(); td.gain.value = 0.16; lfo.connect(td); td.connect(trem.gain); nodes.push(trem, td); mix.connect(trem);
+        filt = this.ladder(t, Math.min(7000, 2600 + f * 4), 0.4, nodes); trem.connect(filt[0]);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.006); g.gain.setValueAtTime(amp, t + L); g.gain.setTargetAtTime(0, t + L, rel);
       } else if (v === 'pad' || v === 'drone') {                       // slow pads and drones: detuned saws (pad) or sines (drone), a slowly breathing filter
         const pad = v === 'pad'; rel = pad ? 2.5 : 4; stop = t + L + rel * 5;
         oscs = (pad ? [-8, 0, 7] : [-3, 3]).map(c => this.osc(pad ? 'sawtooth' : 'triangle', f, t, stop, c + drift(), nodes));
@@ -483,7 +502,7 @@
   }
 
   // ── a standard MIDI file from the note log (seconds → ticks at a fixed 120 BPM, so any tempo changes are exact) ──
-  const GM = { soft: 88, pad: 89, drone: 95, trumpet: 56, harmon: 59, tenor: 66, soprano: 64, bassclar: 71, rhodes: 4, guitar: 27, upright: 32, ebass: 33, moog: 38, lead: 81, strings: 50, seq: 87, vox: 54, piano: 0, marimba: 12, vibes: 11, glock: 9, organ: 19, pipe: 19, saxello: 64, tenorsax: 66, clarinet: 71, flute: 73, violin: 40, cello: 42, choir: 52 };
+  const GM = { lgtr: 29, rgtr: 27, steel: 25, hammond: 16, soft: 88, pad: 89, drone: 95, trumpet: 56, harmon: 59, tenor: 66, soprano: 64, bassclar: 71, rhodes: 4, guitar: 27, upright: 32, ebass: 33, moog: 38, lead: 81, strings: 50, seq: 87, vox: 54, piano: 0, marimba: 12, vibes: 11, glock: 9, organ: 19, pipe: 19, saxello: 64, tenorsax: 66, clarinet: 71, flute: 73, violin: 40, cello: 42, choir: 52 };
   function midiFile(log) {
     log = log.filter(e => !(INSTRUMENTS[e[1]] || {}).nomidi);
     const insts = [...new Set(log.map(e => e[1]))], tracks = [];

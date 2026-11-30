@@ -278,6 +278,11 @@
     murmur: { cells: { s: 3, tr: 3, w: 2, r: 4 }, start: 0.35, end: 0.2, rest: [2, 6], range: [38, 62], leap: 0.2, tone: 0.3, blue: 0.1, vel: [0.35, 0.6], chroma: 0.25 },
     guitar: { cells: { s: 4, e: 3, w: 1, r: 6 }, start: 0.35, end: 0.25, rest: [2, 6], range: [52, 79], leap: 0.2, tone: 0.4, blue: 0.3, vel: [0.45, 0.8] },
     piano:  { cells: { e: 7, tr: 3, s: 1, q: 1, r: 2 }, start: 0.55, end: 0.12, rest: [1, 3], range: [60, 86], leap: 0.15, tone: 0.45, blue: 0.08, vel: [0.45, 0.75] },
+    // AlgoHead: a rock lead guitarist's lines (eighth and triplet runs through the mode, chromatic passing notes, a few bent
+    // high notes), the same opened up for long jams, and a bass that plays melodies of its own
+    jerry:    { cells: { e: 6, tr: 3, s: 1, q: 2, off: 2, r: 3 }, start: 0.55, end: 0.14, rest: [1, 3], range: [55, 86], leap: 0.15, tone: 0.45, blue: 0.12, vel: [0.5, 0.82], chroma: 0.07, scream: 0.02 },
+    jerryJam: { cells: { e: 5, tr: 4, s: 3, sx: 1, q: 1, off: 1, r: 1 }, start: 0.72, end: 0.08, rest: [1, 2], range: [52, 90], leap: 0.2, tone: 0.35, blue: 0.1, vel: [0.55, 0.92], chroma: 0.12, scream: 0.05, pattern: 0.12 },
+    phil:     { cells: { e: 4, q: 4, tr: 1, h: 1, r: 1 }, start: 0.75, end: 0.1, rest: [1, 2], range: [28, 55], leap: 0.28, tone: 0.42, blue: 0.05, vel: [0.55, 0.82] },
     bass:   { cells: { e: 4, q: 4, tr: 2, r: 2 }, start: 0.5, end: 0.15, rest: [1, 3], range: [33, 57], leap: 0.15, tone: 0.5, blue: 0.08, vel: [0.55, 0.8] },
   };
   function pickW(R, w) { let tot = 0; for (const v of Object.values(w)) tot += v; let x = R() * tot; for (const [k, v] of Object.entries(w)) { x -= v; if (x <= 0) return k; } return Object.keys(w)[0]; }

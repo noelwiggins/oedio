@@ -191,10 +191,11 @@
 {% block scripts %}
 <script src="/static/darwin/algo/ios-audio.js?v=1"></script>
 <script src="/static/darwin/algo/explain.js?v=1"></script>
-<script src="/static/darwin/algo/proc/core.js?v=14"></script>
-{% for js in page.pre or [] %}<script src="/static/darwin/algo/proc/{{ js }}.js?v=1"></script>
-{% endfor %}<script src="/static/darwin/algo/proc/{{ page.script }}.js?v=9"></script>
+<script src="/static/darwin/algo/proc/core.js?v=15"></script>
+{% for js in page.pre or [] %}<script src="/static/darwin/algo/proc/{{ js }}.js?v=2"></script>
+{% endfor %}<script src="/static/darwin/algo/proc/{{ page.script }}.js?v=10"></script>
 {% if page.studio %}<script src="/static/darwin/algo/proc/kraft-studio.js?v=1"></script>{% endif %}
-<script src="/static/darwin/algo/proc/analysis.js?v=1"></script>
-<script src="/static/darwin/algo/proc/lab-{{ page.lab or page.script }}.js?v=1"></script>
+<script src="/static/darwin/algo/proc/analysis.js?v=2"></script>
+{% for l in page.labs or [page.lab or page.script] %}<script src="/static/darwin/algo/proc/lab-{{ l }}.js?v=2"></script>
+{% endfor %}
 {% endblock %}

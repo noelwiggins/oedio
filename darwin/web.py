@@ -415,7 +415,24 @@ PROC_PAGES["algoeno"] = dict(
             "Green Guitars (CC0); University of Iowa violin and cello; VSCO 2 CE tam-tam (CC0). Eno's records are not sampled or quoted.")
 
 
-@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno):name>")
+PROC_PAGES["algohead"] = dict(
+    title="AlgoHead", script="dead", pre=["jazz"], labs=["jazz", "dead"], eyebrow="AlgoHead · songs, jams and segues, after the Grateful Dead",
+    lede="Build a show the way the Grateful Dead did. Songs on country, folk and rock changes sung in three-part harmony, "
+         "with a pedal steel and a guitar solo; long modal jams on two-chord vamps that climb to a peak and drift away; the "
+         "Bo Diddley beat; riffs in seven and ten; two drummers playing against each other; and Drums and Space, free sound "
+         "without a beat. In a show each piece runs into the next (a segue, written >), the new key chosen to share the most "
+         "notes with the last. The ways of playing are theirs: the lead guitar running lines through the mode, the rhythm "
+         "guitar in high inversions, the bass playing counter-melodies. Every song, melody and solo is written by rule from "
+         "the seed, and the titles are made up; nothing is taken from their records.",
+    canvas="An oil-and-water light show, one pool of colour for each instrument swelling with what it plays; the set list with its segues",
+    about="Recorded guitars, bass, piano, drums, percussion, choir, timpani and tam-tam, with a tonewheel organ and the drone "
+          "modelled as circuits. Two drum kits, left and right. Choosing 1968–70 brings in the organ in place of the piano.",
+    credits="Recordings: Karoryfer Black And Green Guitars (CC0); FreePats Finger Bass YR (CC0); Salamander Grand Piano (Alexander "
+            "Holm, CC BY 3.0); Virtuosity Drums (CC0); Versilian Studios VCSL hand percussion (CC0); epic-choir from VocalSet (CC BY 4.0); "
+            "VSCO 2 CE timpani and tam-tam (CC0). The Grateful Dead's records are not sampled or quoted.")
+
+
+@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])

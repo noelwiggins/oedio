@@ -1067,3 +1067,9 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
   - eno: Loops (rings, coincidences, LCM repeat time), Changes (rule-driven mutation log + user changes), Albums (lineage by method).
 - AlgoGlass: Structure card (glass/structure.js): additive phrase + rhythm, phrase-length history, count, 5/7/11/voice cycles vs bar with next alignment, movement.
 - Canvases are min-width 860px in a horizontal scroller on phones.
+
+## AlgoHead (2026-11-30) — /darwin/algohead
+- static/darwin/algo/proc/dead.js (HeadScore, step = beat): pieces show (song > jam > Drums > Space > jam > song, segues by common tones), song (verse/chorus by degree, J.compose melodies sung by the choir + diatonic third harmony, pedal steel, fills, solo), modal jam (VAMPS: Mixolydian/Dorian/Lydian/Aeolian; theme > jam > peak > drift > transition), Bo Diddley shuffle, odd meter (7/4 2+2+3, 10/4 3+3+2+2 riffs), Drums (4 vs cycles of 3 then 5 eighths) > Space (feedback swells, bass bombs, drone, gong, clusters). Eras 1968–70 (organ via linked ens), 1972–74, 1977–78. Roles cast every beat from ens.
+- core: new instruments lgtr/rgtr/steel (jazz guitar samples), hammond (synth voice 'tonewheel'), kit2, timp; decoded-sample cache shared across instruments (_dec). jazz.js STYLES jerry/jerryJam/phil.
+- Labs: page.labs = ['jazz','dead'] (template loops labs). lab-jazz gained keyHint (Lab.config.keyHint), soloSections, per-bar beat count, free-section messages. lab-dead: Show, Energy, Bass & lead, Drummers, Modes.
+- Levels set from measured bus RMS (lead guitar driven, so vol 0.4). Replay exact (535/535) incl. era/ens/lead changes.
