@@ -285,11 +285,11 @@
   <p class="ag-read" style="font-size:13px">Left: the phrase, its notes as boxes as long as each note lasts (in additive rhythm they grow an eighth note at a time), the number of notes in it over the performance, and the count. Middle: each instrument's cycle against the bar of eight eighths, the dot where it is now. Right: when the cycles next all line up, and where the piece is in its five movements.</p>
 </section>
 
-<script src="/static/darwin/algo/ios-audio.js?v=1"></script>
-<script src="/static/darwin/algo/glass/engine.js?v=18"></script>
-<script src="/static/darwin/algo/glass/ui.js?v=15"></script>
-<script src="/static/darwin/algo/glass/structure.js?v=1"></script>
-<script src="/static/darwin/algo/explain.js?v=1"></script>
+<script src="{{ asset('darwin/algo/ios-audio.js') }}"></script>
+<script src="{{ asset('darwin/algo/glass/engine.js') }}"></script>
+<script src="{{ asset('darwin/algo/glass/ui.js') }}"></script>
+<script src="{{ asset('darwin/algo/glass/structure.js') }}"></script>
+<script src="{{ asset('darwin/algo/explain.js') }}"></script>
 <script>
 (function () {
   const X = window.OedioExplain, q = s => document.querySelector(s), lab = id => document.getElementById(id) && document.getElementById(id).closest('label');

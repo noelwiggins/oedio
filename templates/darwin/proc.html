@@ -201,14 +201,14 @@
 <p class="ag-read pr-credits">{{ page.credits }}</p>
 {% endblock %}
 {% block scripts %}
-<script src="/static/darwin/algo/ios-audio.js?v=1"></script>
-<script src="/static/darwin/algo/explain.js?v=1"></script>
+<script src="{{ asset('darwin/algo/ios-audio.js') }}"></script>
+<script src="{{ asset('darwin/algo/explain.js') }}"></script>
 {% if page.mix %}<script>window.PROC_MIX = true;</script>{% endif %}
-<script src="/static/darwin/algo/proc/core.js?v=16"></script>
-{% for js in page.pre or [] %}<script src="/static/darwin/algo/proc/{{ js }}.js?v=3"></script>
-{% endfor %}<script src="/static/darwin/algo/proc/{{ page.script }}.js?v=12"></script>
-{% if page.studio %}<script src="/static/darwin/algo/proc/kraft-studio.js?v=1"></script>{% endif %}
-<script src="/static/darwin/algo/proc/analysis.js?v=2"></script>
-{% for l in page.labs or [page.lab or page.script] %}<script src="/static/darwin/algo/proc/lab-{{ l }}.js?v=2"></script>
+<script src="{{ asset('darwin/algo/proc/core.js') }}"></script>
+{% for js in page.pre or [] %}<script src="{{ asset('darwin/algo/proc/' ~ js ~ '.js') }}"></script>
+{% endfor %}<script src="{{ asset('darwin/algo/proc/' ~ page.script ~ '.js') }}"></script>
+{% if page.studio %}<script src="{{ asset('darwin/algo/proc/kraft-studio.js') }}"></script>{% endif %}
+<script src="{{ asset('darwin/algo/proc/analysis.js') }}"></script>
+{% for l in page.labs or [page.lab or page.script] %}<script src="{{ asset('darwin/algo/proc/lab-' ~ l ~ '.js') }}"></script>
 {% endfor %}
 {% endblock %}

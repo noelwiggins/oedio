@@ -14,7 +14,7 @@ from datetime import datetime, timezone, timedelta
 
 import numpy as np
 import sqlalchemy as sa
-from flask import Blueprint, Response, abort, jsonify, make_response, redirect, render_template, request
+from flask import current_app, Blueprint, Response, abort, jsonify, make_response, redirect, render_template, request
 
 from . import bench, core, costs, life, memory, openlab, schedule, snapshot, store, suite, world_live
 
@@ -77,9 +77,29 @@ def _bg():
 SYSTEM_SOURCES = ("practice", "benchmark", "dev", "final")
 
 
+_ASSET_V = {}
+
+
+def asset(path):
+    """A static file's URL with a version taken from its contents: the files are cached for a year, so a fixed ?v= that
+    a browser once saw for an older file would serve that old file forever (it did, for riley.js and reich.js)."""
+    import hashlib, os
+    full = os.path.join(current_app.static_folder, path)
+    try:
+        mt = os.path.getmtime(full)
+    except OSError:
+        return "/static/" + path
+    hit = _ASSET_V.get(full)
+    if not hit or hit[0] != mt:
+        with open(full, "rb") as f:
+            hit = (mt, hashlib.md5(f.read()).hexdigest()[:10])
+        _ASSET_V[full] = hit
+    return "/static/%s?h=%s" % (path, hit[1])
+
+
 @bp.context_processor
 def _ctx():
-    return {"is_owner": is_owner(), "fmt_exp": S.fmt_exp, "year": datetime.now().year}
+    return {"is_owner": is_owner(), "fmt_exp": S.fmt_exp, "year": datetime.now().year, "asset": asset}
 
 
 @bp.after_request
