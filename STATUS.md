@@ -1139,3 +1139,13 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
 - AlgoKraft's own synth keyboard card was removed (kraft-studio.js keeps only the voice recorder; the shared keyboard plays its synths).
 - Tests: work/kbtest.js <base> [pages] (every dial instrument sounds; sustain holds/lifts), kbplay.js <base> <page> (in key / on the beat while playing),
   kbshot.js (desktop + iPhone screenshots).
+
+## Voice recorder: two voices, Stop, 36 s, Harmonize (2026-12-04)
+- voice-studio.js: st.tr[0..1] {raw, buf, shift, level, pan, undo}; MAXSEC 36; Stop (stopAll releases every active playback handle); Play both / Play per
+  voice; Voice 2 overdub plays Voice 1 (monitor) and keeps its start (cut = 0.25 s lead + base/output latency).
+- Harmony engine (all offline in JS): pitchTrack (YIN on a 16 kHz copy, 10 ms hop), notesOf (runs within 0.8 st of running median), keyOf (piece's scale
+  via OedioKeys adapter, else Krumhansl–Kessler from the singing), PSOLA with a per-frame ratio (pitch marks moved to local peaks; Hann grains of 2 periods;
+  normalised by window sum), align (envelope cross-correlation ±1.5 s). Modes: fit (Voice 2 aligned, each note moved to the in-key note that makes a
+  3rd/6th > 5th > 4th > octave with Voice 1's concurrent pitch), 3up/3down/6down/5up/8down (diatonic copies of Voice 1). Undo restores Voice 2.
+  Per-voice Pitch select uses PSOLA at a fixed ratio (timing unchanged).
+- AlgoKraft recorder limit 8 → 24 s. Test: work/harmtest.js <base> [page] (fake mic = work/wr/sung.wav, a melody stitched from VocalSet alto samples).

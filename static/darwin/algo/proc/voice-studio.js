@@ -1,5 +1,6 @@
 /* Voice recorder for the algo tabs: your own voice, recorded at the microphone and treated the way the artist's was.
-   Up to twelve seconds, trimmed of silence. Each tab offers its own treatments (the card's data-modes); all are built
+   Two voices of up to thirty-six seconds each, so harmonies can be sung over each other; a Harmonize button
+   pitch-shifts Voice 2, note by note, onto a harmony with Voice 1 in the piece's key. Each tab offers its own treatments (the card's data-modes); all are built
    from Web Audio nodes on any BaseAudioContext, so the same chain plays live and renders the download offline.
    AlgoWaits: Gravel, Bullet mic, 78 rpm. AlgoHorse: AM radio, Fuzz mic, Whisper double, Slowed tape. Every tab: Plain.
    Grit sets how hard a treatment is driven. The take can be played now, brought back by itself on the downbeat every
@@ -8,7 +9,11 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const P = () => window.ProcPlayer;
-  const st = { rec: null, buf: null, mode: 'plain', grit: 0.6, every: 0, downs: 0 };
+  const MAXSEC = 36;
+  // two voices; buf is what plays (after pitch or harmony), raw what was sung
+  const st = { rec: null, recIdx: 0, mode: 'plain', grit: 0.6, every: 0, downs: 0, active: [],
+    tr: [1, 2].map(() => ({ raw: null, buf: null, shift: 0, level: 0.9, pan: 0, undo: null })) };
+  Object.defineProperty(st, 'buf', { get: () => st.tr[0].buf || st.tr[1].buf });   // keyboard and older callers: the first take
 
   const INFO = {
     gravel: 'Gravel: the late Tom Waits roar. An uneven overdrive with the chest and the bark lifted, and the loudness shaken by a low, irregular rattle, which is what makes a voice sound rough rather than just loud.',
@@ -121,25 +126,38 @@
     return end;
   }
 
-  // ── the voice's own bus: into the mix (and so into the audio recording) and the reverb ──
+  // ── the voices' bus: into the mix (and so into the audio recording) and the reverb ──
   function mineBus(kit) {
     if (kit.bus.mine) return kit.bus.mine;
-    const A = kit.ctx, g = A.createGain(), pan = A.createStereoPanner(), sd = A.createGain();
-    g.gain.value = +$('wr-vol').value; pan.pan.value = 0.05; sd.gain.value = 0.22; g.connect(pan); pan.connect(kit.out); pan.connect(sd); sd.connect(kit.verbIn);
+    const A = kit.ctx, g = A.createGain(), sd = A.createGain();
+    g.gain.value = +$('wr-vol').value; sd.gain.value = 0.22; g.connect(kit.out); g.connect(sd); sd.connect(kit.verbIn);
     kit.bus.mine = g; kit.send.mine = sd;
     return g;
   }
-  function voice(kit, t) {
-    if (!st.buf) return;
-    const A = kit.ctx, nodes = [], end = chain(A, st.buf, mineBus(kit), st.mode, st.grit, t, nodes);
-    nodes.forEach(n => { if (n instanceof AudioBufferSourceNode && !n.loop) try { n.stop(end); } catch (e) {} });
-    setTimeout(() => nodes.forEach(n => { try { n.disconnect(); } catch (e) {} }), (end - A.currentTime + 1) * 1000);
+  // play voice i (or both) from time t through the treatment; everything started is kept so Stop can silence it
+  function playTrack(A, dest, i, t, nodes) {
+    const T = st.tr[i]; if (!T.buf) return t;
+    const g = A.createGain(), pan = A.createStereoPanner(); g.gain.value = T.level; pan.pan.value = T.pan; g.connect(pan); pan.connect(dest); nodes.push(g, pan);
+    return chain(A, T.buf, g, st.mode, st.grit, t, nodes);
   }
-  // the take with its treatment printed in, rendered offline (for the download, and for tests)
+  function voice(kit, t, which) {
+    const A = kit.ctx, nodes = [], dest = mineBus(kit); let end = t;
+    for (const i of which === undefined ? [0, 1] : [which]) end = Math.max(end, playTrack(A, dest, i, t, nodes));
+    if (!nodes.length) return;
+    const h = { nodes, end }; st.active.push(h);
+    nodes.forEach(n => { if (n instanceof AudioBufferSourceNode && !n.loop) try { n.stop(end); } catch (e) {} });
+    h.timer = setTimeout(() => release(h), (end - A.currentTime + 1) * 1000);
+    return h;
+  }
+  function release(h) { clearTimeout(h.timer); h.nodes.forEach(n => { try { if (n.stop) n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} }); st.active = st.active.filter(x => x !== h); }
+  function stopAll() { [...st.active].forEach(release); if (st.monitor) { release(st.monitor); st.monitor = null; } }
+  // both takes with the treatment printed in, rendered offline (for the download, and for tests)
   async function render(mode, grit) {
-    if (!st.buf) return null;
-    const m = mode || st.mode, sr = st.buf.sampleRate, len = Math.ceil((st.buf.duration / (m === 'slowed' ? 0.76 : 1) + 0.6) * sr), A = new OfflineAudioContext(2, len, sr);
-    chain(A, st.buf, A.destination, m, grit === undefined ? st.grit : grit, 0, []);
+    const bufs2 = st.tr.map(T => T.buf).filter(Boolean); if (!bufs2.length) return null;
+    const m = mode || st.mode, sr = bufs2[0].sampleRate, dur = Math.max(...bufs2.map(b => b.duration)), len = Math.ceil((dur / (m === 'slowed' ? 0.76 : 1) + 0.6) * sr), A = new OfflineAudioContext(2, len, sr);
+    const keepMode = st.mode, keepGrit = st.grit; st.mode = m; if (grit !== undefined) st.grit = grit;
+    for (const i of [0, 1]) playTrack(A, A.destination, i, 0, []);
+    st.mode = keepMode; st.grit = keepGrit;
     return A.startRendering();
   }
   function wav(b) {
@@ -151,53 +169,198 @@
     return new Blob([v], { type: 'audio/wav' });
   }
 
+  // ── pitch: YIN on a 16 kHz copy, one estimate every 10 ms ──
+  const HOP = 0.01;
+  function mono16(b) {
+    const x = b.getChannelData(0), r = b.sampleRate / 16000, n = Math.floor(x.length / r), y = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const j = i * r, j0 = Math.floor(j), f = j - j0; y[i] = x[j0] * (1 - f) + (x[j0 + 1] || 0) * f; }
+    return y;
+  }
+  function pitchTrack(b) {
+    const x = mono16(b), sr = 16000, W = 640, hop = sr * HOP, minL = Math.floor(sr / 900), maxL = Math.floor(sr / 70), N = Math.max(0, Math.floor((x.length - W - maxL) / hop));
+    const f0 = new Float32Array(N), rms = new Float32Array(N), d = new Float32Array(maxL + 1);
+    let peak = 0; for (let i = 0; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
+    for (let k = 0; k < N; k++) {
+      const o = Math.floor(k * hop); let e = 0; for (let j = 0; j < W; j++) e += x[o + j] * x[o + j]; rms[k] = Math.sqrt(e / W);
+      if (rms[k] < peak * 0.04) continue;
+      let cum = 0, best = -1; d[0] = 1;
+      for (let L = 1; L <= maxL; L++) { let s = 0; for (let j = 0; j < W; j += 2) { const q = x[o + j] - x[o + j + L]; s += q * q; } cum += s; d[L] = s * L / (cum || 1); }
+      for (let L = minL; L < maxL; L++) if (d[L] < 0.18 && d[L] <= d[L - 1] && d[L] <= d[L + 1]) { best = L; break; }
+      if (best < 0) continue;
+      const a = d[best - 1], c = d[best], z = d[best + 1], den = a - 2 * c + z, L = best + (den > 1e-9 ? 0.5 * (a - z) / den : 0);
+      f0[k] = sr / L;
+    }
+    return { f0, rms };
+  }
+  const midiOf = f => 69 + 12 * Math.log2(f / 440);
+  // notes: runs of voiced frames that stay within a semitone of their running median
+  function notesOf(f0) {
+    const out = []; let cur = null;
+    for (let k = 0; k < f0.length; k++) {
+      const m = f0[k] > 0 ? midiOf(f0[k]) : null;
+      if (m !== null && cur && Math.abs(m - cur.med) < 0.8) { cur.ms.push(m); cur.b = k; if (cur.ms.length % 4 === 0) cur.med = [...cur.ms].sort((p, q) => p - q)[cur.ms.length >> 1]; }
+      else { if (cur && cur.ms.length >= 5) out.push(cur); cur = m === null ? null : { a: k, b: k, ms: [m], med: m }; }
+    }
+    if (cur && cur.ms.length >= 5) out.push(cur);
+    for (const n of out) n.med = [...n.ms].sort((p, q) => p - q)[n.ms.length >> 1];
+    return out;
+  }
+  // the key: the piece's, if a keyboard or score knows it; otherwise guessed from the sung notes (Krumhansl–Kessler profiles)
+  function keyOf(notes) {
+    const sc = window.OedioKeys && OedioKeys.state.ad && OedioKeys.state.ad.scale && OedioKeys.state.ad.scale();
+    if (sc && sc.steps && sc.steps.length >= 6) return { root: sc.root, steps: sc.steps, name: sc.name };
+    const h = new Array(12).fill(0); for (const n of notes) h[((Math.round(n.med) % 12) + 12) % 12] += n.b - n.a + 1;
+    const MA = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88], MI = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+    let best = { s: -1e9 };
+    for (let r = 0; r < 12; r++) for (const [prof, steps, q] of [[MA, [0, 2, 4, 5, 7, 9, 11], 'major'], [MI, [0, 2, 3, 5, 7, 8, 10], 'minor']]) {
+      let s = 0; for (let i = 0; i < 12; i++) s += h[(i + r) % 12] * prof[i]; if (s > best.s) best = { s, root: r, steps, name: ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'][r] + ' ' + q + ' (from your singing)' };
+    }
+    return best;
+  }
+  const inKey = (K, m) => K.steps.includes((((Math.round(m) - K.root) % 12) + 12) % 12);
+  const snap = (K, m) => { for (let d = 0; d < 7; d++) for (const s of [0, -1, 1]) { const x = Math.round(m) + s * d; if (inKey(K, x)) return x; } return Math.round(m); };
+  function diatonic(K, m, steps) {                       // the note `steps` scale degrees away from m (snapped into the key first)
+    let x = snap(K, m); const dir = Math.sign(steps); let n = Math.abs(steps);
+    while (n > 0) { x += dir; if (inKey(K, x)) n--; }
+    return x;
+  }
+
+  // ── pitch shifting that keeps the timing: pitch-synchronous overlap-add (PSOLA) with a ratio per 10 ms frame ──
+  function psola(b, f0, ratio, A) {
+    const x = b.getChannelData(0), sr = b.sampleRate, n = x.length, hop = sr * HOP, y = new Float32Array(n), w = new Float32Array(n);
+    const fAt = s => f0[Math.min(f0.length - 1, Math.max(0, Math.floor(s / hop)))] || 0;
+    // analysis marks: one per pitch period, each moved onto the waveform's local peak; a mark every 10 ms where unvoiced
+    const marks = []; let t = 0;
+    while (t < n) {
+      const f = fAt(t), T = f > 0 ? sr / f : hop;
+      if (f > 0 && marks.length) { const lo = Math.max(0, Math.floor(t - T * 0.25)), hi = Math.min(n - 1, Math.floor(t + T * 0.25)); let bi = Math.round(t), bv = -1; for (let i = lo; i <= hi; i++) if (x[i] > bv) { bv = x[i]; bi = i; } t = Math.max(marks[marks.length - 1][0] + T * 0.5, bi); }
+      marks.push([Math.round(t), T]); t += T;
+    }
+    let ts = 0, k = 0;
+    while (ts < n) {
+      const fi = Math.min(ratio.length - 1, Math.floor(ts / hop)), r = ratio[fi] || 1, f = fAt(ts);
+      while (k + 1 < marks.length && marks[k + 1][0] <= ts) k++;
+      const m = k + 1 < marks.length && marks[k + 1][0] - ts < ts - marks[k][0] ? marks[k + 1] : marks[k], T = m[1], L = Math.max(16, Math.round(f > 0 ? T : hop));
+      for (let j = -L; j < L; j++) { const ia = m[0] + j, io = Math.round(ts) + j; if (ia < 0 || ia >= n || io < 0 || io >= n) continue; const win = 0.5 + 0.5 * Math.cos(Math.PI * j / L); y[io] += x[ia] * win; w[io] += win; }
+      ts += f > 0 ? T / r : hop;
+    }
+    for (let i = 0; i < n; i++) y[i] = w[i] > 0.15 ? y[i] / w[i] : y[i] / 0.15;
+    const out = A.createBuffer(1, n, sr); out.getChannelData(0).set(y); return out;
+  }
+  // ratio per frame from per-note shifts (in semitones), with short glides between notes
+  function ratios(len, notes, shiftOf) {
+    const st2 = new Float32Array(len).fill(NaN);
+    for (const nt of notes) { const s = shiftOf(nt); if (s === null) continue; for (let k = nt.a; k <= nt.b; k++) st2[k] = s; }
+    let last = 0; for (let k = 0; k < len; k++) { if (isNaN(st2[k])) st2[k] = last; else last = st2[k]; }   // hold the shift through breaths
+    const r = new Float32Array(len); let s = st2[0];
+    for (let k = 0; k < len; k++) { s += (st2[k] - s) * 0.35; r[k] = Math.pow(2, s / 12); }
+    return r;
+  }
+  function shifted(A, raw, semis) {                       // a whole take moved by a fixed interval, same length
+    if (!semis) return raw;
+    const P = pitchTrack(raw); return psola(raw, P.f0, new Float32Array(P.f0.length).fill(Math.pow(2, semis / 12)), A);
+  }
+  // line two takes up: the lag of Voice 2 against Voice 1 that best matches their loudness over time (±1.5 s)
+  function align(a, b) {
+    const n = Math.min(a.length, b.length), R = 150; let best = 0, bv = -1e9;
+    const ma = a.reduce((p, q) => p + q, 0) / a.length, mb = b.reduce((p, q) => p + q, 0) / b.length;
+    for (let lag = -R; lag <= R; lag++) { let s = 0; for (let k = 0; k < n; k++) { const j = k + lag; if (j < 0 || j >= b.length) continue; s += (a[k] - ma) * (b[j] - mb); } if (s > bv) { bv = s; best = lag; } }
+    return best;                                         // in 10 ms frames: Voice 2 is late by `best`
+  }
+  function slide(A, b, frames) {                          // move a take earlier (frames > 0) or later
+    const sr = b.sampleRate, d = Math.round(frames * HOP * sr), n = b.length, out = A.createBuffer(1, n, sr), x = b.getChannelData(0), y = out.getChannelData(0);
+    for (let i = 0; i < n; i++) { const j = i + d; y[i] = j >= 0 && j < n ? x[j] : 0; }
+    return out;
+  }
+  const PREF = { 3: 0, 4: 0, 8: 0.1, 9: 0.1, 7: 0.35, 5: 0.6, 0: 0.8 };   // thirds and sixths first, then fifths, fourths, octaves
+  async function harmonize() {
+    const A = P().ensureKit().ctx, mode = $('wr-hmode').value, [T1, T2] = st.tr;
+    if (!T1.raw) { status('Record Voice 1 first.'); return; }
+    if (mode === 'fit' && !T2.raw) { status('Record Voice 2 too, or choose a harmony made from Voice 1.'); return; }
+    status('Listening for the notes…'); await new Promise(r => setTimeout(r, 30));
+    const P1 = pitchTrack(T1.raw), n1 = notesOf(P1.f0), K = keyOf(n1);
+    if (n1.length < 2) { status('Voice 1 has too few clear sung notes to harmonize (speech and whispers have no steady pitch).'); return; }
+    T2.undo = { raw: T2.raw, buf: T2.buf, shift: T2.shift };
+    if (mode !== 'fit') {
+      const STEPS = { '3up': 2, '3down': -2, '6down': -5, '5up': 4, '8down': -7 }[mode];
+      const r = ratios(P1.f0.length, n1, nt => diatonic(K, nt.med, STEPS) - snap(K, nt.med));
+      T2.raw = psola(T1.raw, P1.f0, r, A); T2.buf = T2.raw; T2.shift = 0; $('wr-shift2').value = 0;
+      status(`Voice 2 now sings ${$('wr-hmode').selectedOptions[0].textContent.replace('Voice 2 = Voice 1, ', '')} Voice 1, note by note in ${K.name}. Undo puts the old Voice 2 back.`);
+    } else {
+      let P2 = pitchTrack(T2.raw); const lag = align(P1.rms, P2.rms);
+      const raw2 = lag ? slide(A, T2.raw, lag) : T2.raw; if (lag) P2 = pitchTrack(raw2);
+      const n2 = notesOf(P2.f0); let moved = 0;
+      const v1At = (a, b) => { const ms = []; for (let k = a; k <= b && k < P1.f0.length; k++) if (P1.f0[k] > 0) ms.push(midiOf(P1.f0[k])); return ms.length ? ms.sort((p, q) => p - q)[ms.length >> 1] : null; };
+      const r = ratios(P2.f0.length, n2, nt => {
+        const m1 = v1At(nt.a, nt.b); let best = snap(K, nt.med), bs = 1e9;
+        for (let x = Math.round(nt.med) - 7; x <= Math.round(nt.med) + 7; x++) {
+          if (!inKey(K, x)) continue; let cost = Math.abs(x - nt.med) * 0.25;
+          if (m1 !== null) { const iv = (((x - Math.round(m1)) % 12) + 12) % 12; cost += PREF[iv] ?? 2; if (x === Math.round(m1)) cost += 0.6; }
+          if (cost < bs) { bs = cost; best = x; }
+        }
+        if (Math.abs(best - nt.med) > 0.3) moved++;
+        return best - nt.med;
+      });
+      T2.raw = psola(raw2, P2.f0, r, A); T2.buf = shifted(A, T2.raw, T2.shift);
+      status(`Voice 2 lined up with Voice 1 (${lag ? (lag > 0 ? 'moved ' : 'delayed ') + Math.abs(lag * 10) + ' ms' : 'already in time'}) and ${moved} of its ${n2.length} notes moved onto a harmony in ${K.name}. Undo puts it back.`);
+    }
+    $('wr-undo').disabled = false; drawWave(1);
+  }
+  function undo() { const T = st.tr[1]; if (!T.undo) return; Object.assign(T, T.undo); T.undo = null; $('wr-shift2').value = T.shift; $('wr-undo').disabled = true; drawWave(1); status('Voice 2 is back as it was.'); }
+
   // ── recording ──
   function status(t) { $('wr-status').textContent = t; }
-  async function record() {
-    if (st.rec) { st.rec.stop(); return; }
-    const kit = P().ensureKit();
+  async function record(i) {
+    if (st.rec) { const same = st.recIdx === i; st.rec.stop(); if (same) return; }
+    const kit = P().ensureKit(), A = kit.ctx;
     let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } }); }
     catch (e) { status('The microphone is not available: allow it for this site and try again.'); return; }
-    const parts = [], r = new MediaRecorder(stream); st.rec = r;
+    const parts = [], r = new MediaRecorder(stream), btn = $('wr-rec' + (i + 1)); st.rec = r; st.recIdx = i;
+    // overdub: Voice 1 plays while Voice 2 is sung, and Voice 2 keeps its place against it
+    const over = i === 1 && st.tr[0].buf && $('wr-monitor').checked, lead = 0.25;
+    if (over) st.monitor = voice(kit, A.currentTime + lead, 0);
     r.ondataavailable = e => parts.push(e.data);
     r.onstop = async () => {
-      stream.getTracks().forEach(t => t.stop()); st.rec = null; $('wr-rec').textContent = 'Record'; $('wr-rec').classList.remove('on'); clearTimeout(st.cut);
-      try { st.buf = trim(kit.ctx, await kit.ctx.decodeAudioData(await new Blob(parts).arrayBuffer())); }
-      catch (e) { status('That recording could not be read. Try again.'); return; }
-      if (!st.buf) { status('Nothing was heard. Try again, a little closer to the microphone.'); return; }
-      drawWave(); status(`Recorded ${st.buf.duration.toFixed(1)} s. Press Play to hear it through the ${LABEL[st.mode]}.`);
+      stream.getTracks().forEach(t => t.stop()); st.rec = null; btn.textContent = 'Record'; btn.classList.remove('on'); clearTimeout(st.cut); if (st.monitor) { release(st.monitor); st.monitor = null; }
+      let b; try { b = await A.decodeAudioData(await new Blob(parts).arrayBuffer()); } catch (e) { status('That recording could not be read. Try again.'); return; }
+      const cut = over ? lead + (A.baseLatency || 0) + (A.outputLatency || 0) : 0;
+      const t = trim(A, b, over, cut); if (!t) { status('Nothing was heard. Try again, a little closer to the microphone.'); return; }
+      const T = st.tr[i]; T.raw = t; T.undo = null; T.buf = shifted(A, t, T.shift); if (i === 1) $('wr-undo').disabled = true;
+      drawWave(i); status(`Voice ${i + 1}: ${t.duration.toFixed(1)} s. Play it, or ${i === 0 ? 'record Voice 2 over it' : 'press Harmonize'}.`);
     };
-    r.start(); $('wr-rec').textContent = 'Stop'; $('wr-rec').classList.add('on'); status('Recording… (up to 12 seconds). Sing or speak close to the microphone.');
-    st.cut = setTimeout(() => st.rec && st.rec.stop(), 12000);
+    r.start(); btn.textContent = 'Stop'; btn.classList.add('on');
+    status(`Recording Voice ${i + 1}… (up to ${MAXSEC} seconds; press Stop when done)${over ? '. Voice 1 is playing: sing along (headphones keep it out of the take).' : ''}`);
+    st.cut = setTimeout(() => st.rec && st.rec.stop(), MAXSEC * 1000);
   }
-  function trim(A, b) {                                   // cut the silence at both ends, fold to mono, even out the level
+  // trim silence (only at the end for an overdub, which keeps its place), fold to mono, even out the level
+  function trim(A, b, keepStart, cut) {
     const x = b.getChannelData(0), y = b.numberOfChannels > 1 ? b.getChannelData(1) : x, n = x.length, sr = b.sampleRate;
     let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(x[i] + y[i]) / 2);
     if (peak < 0.01) return null;
     const th = peak * 0.06; let a = 0, z = n - 1; while (a < n && Math.abs(x[a]) < th) a++; while (z > a && Math.abs(x[z]) < th) z--;
-    a = Math.max(0, a - Math.floor(sr * 0.03)); z = Math.min(n - 1, z + Math.floor(sr * 0.1));
+    a = keepStart ? Math.min(n - 1, Math.floor(cut * sr)) : Math.max(0, a - Math.floor(sr * 0.03)); z = Math.min(n - 1, Math.max(a + 1, z + Math.floor(sr * 0.1)));
     const out = A.createBuffer(1, z - a + 1, sr), o = out.getChannelData(0), k = 0.8 / peak;
     for (let i = a; i <= z; i++) { const f = Math.min(1, (i - a) / (sr * 0.005), (z - i) / (sr * 0.02)); o[i - a] = (x[i] + y[i]) / 2 * k * f; }
     return out;
   }
-  function drawWave() {
-    const c = $('wr-wave'), r = c.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); c.width = r.width * dpr; c.height = r.height * dpr;
-    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); if (!st.buf) return;
-    const d = st.buf.getChannelData(0), W = c.width, H = c.height, step = Math.max(1, Math.floor(d.length / W));
+  function drawWave(i) {
+    const c = $('wr-wave' + (i + 1)), r = c.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); c.width = r.width * dpr; c.height = r.height * dpr;
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); const b = st.tr[i].buf; if (!b) return;
+    const all = Math.max(...st.tr.map(T => T.buf ? T.buf.duration : 0)), d = b.getChannelData(0), W = Math.floor(c.width * b.duration / all), H = c.height, step = Math.max(1, Math.floor(d.length / W));
     g.fillStyle = getComputedStyle(c).color;
-    for (let x = 0; x < W; x++) { let mx = 0; for (let i = x * step; i < (x + 1) * step && i < d.length; i++) mx = Math.max(mx, Math.abs(d[i])); const h = Math.max(1, mx * H * 0.9); g.fillRect(x, (H - h) / 2, 1, h); }
+    for (let x = 0; x < W; x++) { let mx = 0; for (let j = x * step; j < (x + 1) * step && j < d.length; j++) mx = Math.max(mx, Math.abs(d[j])); const h = Math.max(1, mx * H * 0.9); g.fillRect(x, (H - h) / 2, 1, h); }
   }
-  function playNow() { if (!st.buf) { status('Nothing recorded yet.'); return; } const kit = P().ensureKit(); voice(kit, kit.ctx.currentTime + 0.05); }
+  function playNow(which) { if (!st.tr.some(T => T.buf)) { status('Nothing recorded yet.'); return; } const kit = P().ensureKit(); voice(kit, kit.ctx.currentTime + 0.05, which); }
   async function download() {
-    if (!st.buf) { status('Nothing recorded yet.'); return; }
-    const b = await render(), a = document.createElement('a'); a.href = URL.createObjectURL(wav(b)); a.download = `${(P() && P().cfg && P().cfg.name) || 'algo'}-voice-${st.mode}.wav`;
+    if (!st.tr.some(T => T.buf)) { status('Nothing recorded yet.'); return; }
+    const b = await render(), a = document.createElement('a'); a.href = URL.createObjectURL(wav(b)); a.download = `${(P() && P().cfg && P().cfg.name) || 'algo'}-voices-${st.mode}.wav`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
-  // called by the score at every step: the take comes back on the downbeat every 4 or 8 bars
+  // called by the score at every step: the takes come back on the downbeat every 4 or 8 bars
   function onStep(r, t, d, kit) {
     if (!r.view || r.view.beat !== 0) return;
     st.downs++;
-    if (st.buf && st.every && st.downs > 1 && (st.downs - 1) % st.every === 0) voice(kit, t);
+    if (st.tr.some(T => T.buf) && st.every && st.downs > 1 && (st.downs - 1) % st.every === 0) voice(kit, t);
   }
 
   window.addEventListener('DOMContentLoaded', () => {
@@ -205,25 +368,38 @@
     const modes = [...document.querySelectorAll('input[name=wr-mode]')].map(i => i.value), first = document.querySelector('input[name=wr-mode]:checked');
     st.mode = first ? first.value : modes[0];
     const glab = (card.dataset.grit || 'light|heavy|wrecked').split('|');
-    $('wr-rec').addEventListener('click', record);
-    $('wr-play').addEventListener('click', playNow);
+    for (const i of [0, 1]) {
+      const v = i + 1, T = st.tr[i]; T.pan = +$('wr-pan' + v).value;
+      $('wr-rec' + v).addEventListener('click', () => record(i));
+      $('wr-solo' + v).addEventListener('click', () => { if (!T.buf) { status(`Voice ${v} is empty.`); return; } playNow(i); });
+      $('wr-clear' + v).addEventListener('click', () => { T.raw = T.buf = null; T.undo = null; if (i === 1) $('wr-undo').disabled = true; drawWave(0); drawWave(1); status(`Voice ${v} cleared.`); });
+      $('wr-shift' + v).addEventListener('change', e => { T.shift = +e.target.value; if (T.raw) { status(`Moving Voice ${v} ${T.shift > 0 ? 'up' : 'down'} ${Math.abs(T.shift)} semitones…`); setTimeout(() => { T.buf = shifted(P().ensureKit().ctx, T.raw, T.shift); drawWave(i); status(`Voice ${v} is ${T.shift ? (T.shift > 0 ? '+' : '') + T.shift + ' semitones' : 'at its own pitch'}, same timing.`); }, 20); } });
+      $('wr-lvl' + v).addEventListener('input', e => { T.level = +e.target.value; });
+      $('wr-pan' + v).addEventListener('input', e => { T.pan = +e.target.value; });
+    }
+    $('wr-play').addEventListener('click', () => playNow());
+    $('wr-stop').addEventListener('click', () => { stopAll(); status('Stopped.'); });
     $('wr-save').addEventListener('click', download);
-    $('wr-clear').addEventListener('click', () => { st.buf = null; drawWave(); status('No recording.'); });
+    $('wr-harm').addEventListener('click', () => harmonize().catch(e => status('Harmonize failed: ' + e.message)));
+    $('wr-undo').addEventListener('click', undo);
     document.querySelectorAll('input[name=wr-mode]').forEach(i => i.addEventListener('change', () => { if (i.checked) st.mode = i.value; }));
     const gr = $('wr-grit'), gro = $('wr-grit-out'), fmt = v => glab[v < 0.34 ? 0 : v < 0.67 ? 1 : 2];
     gr.addEventListener('input', () => { st.grit = +gr.value; gro.textContent = fmt(st.grit); }); gro.textContent = fmt(st.grit);
     $('wr-every').addEventListener('change', e => { st.every = +e.target.value; st.downs = 0; });
     $('wr-vol').addEventListener('input', e => { const k = P() && P().kit; if (k && k.bus.mine) k.bus.mine.gain.setTargetAtTime(+e.target.value, k.ctx.currentTime, 0.05); });
-    if (!navigator.mediaDevices || !window.MediaRecorder) { $('wr-rec').disabled = true; status('This browser cannot record from the microphone.'); }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { $('wr-rec1').disabled = $('wr-rec2').disabled = true; status('This browser cannot record from the microphone.'); }
     if (window.OedioExplain) window.OedioExplain.addAll({
-      '#wr-rec': ['Record', 'Records up to twelve seconds from your microphone (the browser asks permission the first time). Silence is trimmed from both ends and the level evened out. Press again to stop early.'],
-      '#wr-play': ['Play', 'Plays your take now, through the treatment chosen below, over whatever the band is playing.'],
-      '#wr-save': ['Download', 'Saves your take as a WAV file with the treatment and grit printed in.'],
+      '#wr-rec1': ['Record', `Records up to ${MAXSEC} seconds from your microphone (the browser asks permission the first time). Press again to stop. Silence is trimmed and the level evened out.`],
+      '#wr-rec2': ['Record Voice 2', 'Records a second voice. If "Hear Voice 1" is ticked, Voice 1 plays while you sing so you can harmonise with it, and Voice 2 keeps its place against Voice 1. Wear headphones so Voice 1 stays out of the new take.'],
+      '#wr-shift1': ['Pitch', 'Moves a whole voice up or down by semitones without changing its speed (the voice is re-pitched period by period). +3 or +4 is a third above, −5 a fourth below, +7 a fifth, ±12 an octave.'],
+      '#wr-stop': ['Stop', 'Silences every voice that is playing, including any brought back by "In the song".'],
+      '#wr-harm': ['Harmonize', 'Fit Voice 2 to Voice 1: lines Voice 2 up in time with Voice 1, then moves each of its sung notes to the nearest note in the piece\'s key that makes a third, sixth, fifth or octave with what Voice 1 is singing at that moment (thirds and sixths preferred). The other choices make Voice 2 from Voice 1: the same melody a third above, a third below, a sixth below, a fifth above or an octave below, each note moved within the key, so the harmony follows the scale the way a singer would. The key is the piece\'s; with no piece playing it is guessed from your singing. Works on sung notes; speech and whispers have no steady pitch to follow.'],
+      '#wr-undo': ['Undo', 'Puts Voice 2 back as it was before the last Harmonize.'],
       '#wr-modes': ['Treatment', modes.map(m => INFO[m]).join('\n\n')],
       '#wr-grit-lab': ['Grit', `How hard the treatment is driven: from ${glab[0]} to ${glab[2]}.`],
-      '#wr-every': ['In the song', 'Brings your take back by itself on the first beat of every 4th or 8th bar, so it becomes part of the song.'],
-      '#wr-vol-lab': ['Voice level', 'How loud your take is, against the band.'],
+      '#wr-every': ['In the song', 'Brings both voices back by themselves on the first beat of every 4th or 8th bar, so they become part of the song.'],
+      '#wr-vol-lab': ['Voice level', 'How loud both voices are, against the band. Each voice also has its own level and pan.'],
     });
   });
-  window.VoiceStudio = { onStep, state: st, voice, render, chain };
+  window.VoiceStudio = { onStep, state: st, voice, render, chain, harmonize, pitchTrack, notesOf, psola, stopAll };
 })();

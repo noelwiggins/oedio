@@ -3,7 +3,7 @@
      octaves). Plays the track's own circuits (bass, lead, string machine, sequencer) or your recorded voice, through
      the same mixer and tape echo. "In key" moves a wrong note to the nearest note of the track's scale; "On the beat"
      holds a note back to the next sixteenth of the drum machine. Notes go into the audio recording and the MIDI file.
-   · Voice recorder: up to eight seconds from the microphone, trimmed of silence. Heard three ways: through a vocoder
+   · Voice recorder: up to twenty-four seconds from the microphone, trimmed of silence. Heard three ways: through a vocoder
      (the voice shapes a chord of the track's synths, the robot voice Kraftwerk made famous), as a robot (ring
      modulated and narrowed, like a speaking toy), or plain. It can come back in the track every 4 or 8 bars, on the
      downbeat, singing the chord in force. */
@@ -127,8 +127,8 @@
       if (!st.buf) { status('Nothing was heard. Try again, a little closer to the microphone.'); return; }
       drawWave(); status(`Recorded ${st.buf.duration.toFixed(1)} s. Press Play to hear it, or choose "Your voice" on the keyboard.`);
     };
-    r.start(); $('ks-rec').textContent = 'Stop'; $('ks-rec').classList.add('on'); status('Recording… (up to 8 seconds)');
-    st.cut = setTimeout(() => st.rec && st.rec.stop(), 8000);
+    r.start(); $('ks-rec').textContent = 'Stop'; $('ks-rec').classList.add('on'); status('Recording… (up to 24 seconds)');
+    st.cut = setTimeout(() => st.rec && st.rec.stop(), 24000);
   }
   function trim(kit, b) {                                // cut the silence at both ends, fold to mono, even out the level
     const x = b.getChannelData(0), y = b.numberOfChannels > 1 ? b.getChannelData(1) : x, n = x.length, sr = b.sampleRate;
@@ -203,7 +203,7 @@
     $('ks-voice-vol').addEventListener('input', e => { const k = P() && P().kit; if (k && k.bus.mine) k.bus.mine.gain.setTargetAtTime(+e.target.value, k.ctx.currentTime, 0.05); });
     if (!navigator.mediaDevices || !window.MediaRecorder) { $('ks-rec').disabled = true; status('This browser cannot record from the microphone.'); }
     if (window.OedioExplain) window.OedioExplain.addAll({
-      '#ks-rec': ['Record', 'Records up to eight seconds from your microphone (the browser asks permission the first time). Silence is trimmed from both ends and the level evened out. Press again to stop early.'],
+      '#ks-rec': ['Record', 'Records up to twenty-four seconds from your microphone (the browser asks permission the first time). Silence is trimmed from both ends and the level evened out. Press again to stop early.'],
       '#ks-play': ['Play the voice', 'Plays your recording now, through the treatment chosen below, singing the chord the track is on.'],
       '#ks-modes': ['Treatment', 'Vocoder: your voice shapes a chord of synthesizers in sixteen bands, the robot voice heard on Kraftwerk\'s records; it sings the track\'s current chord. Robot: ring modulated and narrowed, like a talking toy. Plain: as recorded.'],
       '#ks-every': ['In the track', 'Brings your recording back by itself on the first beat of every 4th or 8th bar, through the chosen treatment and on the chord in force, so it becomes part of the track.'],
