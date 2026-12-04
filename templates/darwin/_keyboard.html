@@ -1,0 +1,70 @@
+{# The keyboard on every algo tab (static/darwin/algo/keys.js). #}
+<style>
+  .kb-card { margin-top: 16px; }
+  .kb-top { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .kb-dialbox { display: flex; align-items: center; gap: 10px; }
+  .kb-dial { width: 58px; height: 58px; cursor: grab; touch-action: none; outline: none; }
+  .kb-dial:focus-visible .kb-knob { stroke: var(--md-sys-color-primary); stroke-width: 3; }
+  .kb-knob { fill: var(--md-sys-color-surface-container-highest, #2b2d31); stroke: var(--md-sys-color-outline-variant, #555); stroke-width: 1.5; }
+  .kb-ptr { stroke: var(--md-sys-color-primary, #2e8b6e); stroke-width: 4; stroke-linecap: round; }
+  .kb-tick { stroke: var(--md-sys-color-outline, #888); stroke-width: 1.5; }
+  .kb-inst { font: 600 15px "IBM Plex Sans", sans-serif; min-width: 150px; }
+  .kb-play { display: flex; gap: 10px; align-items: stretch; margin: 12px 0 6px; }
+  .kb-wheels { display: flex; gap: 8px; }
+  .kb-wheel { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; opacity: .85; }
+  .kb-wheel input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 30px; height: 132px; margin: 0; accent-color: var(--md-sys-color-primary); }
+  .kb-keys { position: relative; flex: 1; height: 150px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .kb-key { position: absolute; top: 0; box-sizing: border-box; border-radius: 0 0 8px 8px; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
+  .kb-key.white { height: 100%; background: #f4f1ea; border: 1px solid #2b2d31; z-index: 1; }
+  .kb-key.black { height: 62%; background: #17181b; border: 1px solid #000; z-index: 2; }
+  .kb-key.white.inkey { background: #fff9e3; }
+  .kb-key.white.root { box-shadow: inset 0 -5px 0 var(--dw-amber, #f0b44c); }
+  .kb-key.black.inkey { background: #3a3326; }
+  .kb-key.black.root { box-shadow: inset 0 -4px 0 var(--dw-amber, #f0b44c); }
+  .kb-key.down.white { background: var(--md-sys-color-primary-container, #9ee2c8); }
+  .kb-key.down.black { background: var(--md-sys-color-primary, #2e8b6e); }
+  .kb-key span { font: 500 11px "IBM Plex Mono", monospace; color: #6b6e75; margin-bottom: 8px; }
+  .kb-ctl { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+  .kb-ctl label { display: inline-flex; align-items: center; gap: 6px; }
+  .kb-ctl input[type=range] { width: 110px; accent-color: var(--md-sys-color-primary); }
+  .kb-ctl select { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 5px 8px; }
+  #kb-sus.on, #kb-midi.on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  @media (max-width: 600px) {
+    .kb-play { flex-direction: column-reverse; }
+    .kb-keys { flex: none; width: 100%; height: 140px; }
+    .kb-wheels { gap: 18px; flex-wrap: wrap; }
+    .kb-wheel { flex-direction: row; font-size: 13px; }
+    .kb-wheel input[type=range] { writing-mode: horizontal-tb; direction: ltr; width: 120px; height: 28px; }
+    .kb-inst { min-width: 0; }
+  }
+</style>
+<section class="ag-card kb-card" aria-label="Keyboard">
+  <h3>Keyboard</h3>
+  <div class="kb-top">
+    <div class="kb-dialbox"><span id="kb-dial"></span><span class="kb-inst" id="kb-inst">Lead</span></div>
+    <span class="kb-ctl" id="kb-oct-lab"><span class="ag-read">Octave</span>
+      <button class="btn tonal" id="kb-oct-down" aria-label="Octave down">−</button><output class="ag-read" id="kb-oct"></output><button class="btn tonal" id="kb-oct-up" aria-label="Octave up">+</button>
+      <label>Transpose <select id="kb-trans">{% for t in range(-6, 7) %}<option value="{{ t }}"{% if t == 0 %} selected{% endif %}>{{ '+' if t > 0 }}{{ t }}</option>{% endfor %}</select></label>
+    </span>
+    <button class="btn tonal" id="kb-sus" aria-pressed="false">Sustain</button>
+  </div>
+  <div class="kb-play">
+    <div class="kb-wheels">
+      <label class="kb-wheel" id="kb-bend-lab"><input type="range" id="kb-bend" min="-1" max="1" step="0.01" value="0" aria-label="Pitch bend">Bend</label>
+      <label class="kb-wheel" id="kb-mod-lab"><input type="range" id="kb-mod" min="0" max="1" step="0.01" value="0" aria-label="Modulation (vibrato)">Mod</label>
+    </div>
+    <div class="kb-keys" id="kb-keys" aria-label="Keyboard"></div>
+  </div>
+  <div class="kb-ctl">
+    <label id="kb-vol-lab">Volume <input type="range" id="kb-vol" min="0" max="1.5" step="0.01" value="1"></label>
+    <label id="kb-vel-lab">Velocity <input type="range" id="kb-vel" min="0.1" max="1" step="0.01" value="0.75"><output class="ag-read" id="kb-vel-out"></output>
+      <input type="checkbox" id="kb-touch"> Touch</label>
+    <label>Bend range <select id="kb-brange"><option value="2" selected>±2</option><option value="7">±7</option><option value="12">±12</option></select></label>
+    <label id="kb-inkey-lab"><input type="checkbox" id="kb-inkey"> In key</label>
+    <label id="kb-beat-lab"><input type="checkbox" id="kb-beat"> On the beat</label>
+    <button class="btn tonal" id="kb-midi">MIDI</button>
+    <span class="ag-read" id="kb-scale"></span>
+  </div>
+  <p class="ag-read" id="kb-status" style="min-height:1.2em"></p>
+  <p class="ag-read pr-note">Computer keys: A W S E D F T G Y H U J K O L P ; ' · Z and X change octave · hold Space for sustain.</p>
+</section>

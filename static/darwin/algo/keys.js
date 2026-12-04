@@ -1,0 +1,337 @@
+/* The keyboard on every algo tab: play along with the piece on any of its recorded instruments.
+   It starts on the lead instrument (the one carrying the melody, and it follows the lead dial) and an Instrument dial
+   turns it to any other instrument of the tab. The usual keyboard controls: sustain pedal (button, Space, MIDI CC 64),
+   pitch-bend wheel (springs back; range 2 or 12 semitones; MIDI pitch bend), modulation wheel (vibrato; MIDI CC 1),
+   volume (MIDI CC 7), velocity (fixed, or by where you press the key), octave and transpose, "In key" (wrong notes move
+   to the nearest note of the piece's scale) and "On the beat" (notes wait for the next beat), a MIDI keyboard over Web
+   MIDI, and the computer keyboard (A W S E D F T G Y H U J K O L P ; ' , Z/X octave, Space sustain).
+   Notes go through the instrument's own channel (its fader, reverb and effects) and so into audio recordings.
+   One module for two engines: the process-music core (window.ProcPlayer) and AlgoGlass (window.GlassPlayer). */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const PC_KEYS = ['a', 'w', 's', 'e', 'd', 'f', 't', 'g', 'y', 'h', 'u', 'j', 'k', 'o', 'l', 'p', ';', "'"];
+  const WHITES = [0, 2, 4, 5, 7, 9, 11];
+  const st = { choice: 'lead', inst: null, oct: 0, trans: 0, vel: 0.75, touch: false, vol: 1, sus: false, susHeld: false, bendRange: 2, bend: 0, mod: 0,
+    inkey: false, beat: false, held: new Map(), voices: [], midi: null, ad: null, ctx: null, nodes: null, lo: 48, hi: 72 };
+
+  // ── a seamless loop for a held recording (cached on the sample entry, as both engines do) ──
+  function loopOf(e, a0, b0) {
+    if (e.loop) return e.loop;
+    const buf = e.buf, x = buf.getChannelData(0), sr = buf.sampleRate, W = Math.floor(sr * 0.012), R = Math.floor(sr * 0.025);
+    const a = Math.floor(Math.min(a0, buf.duration * 0.3) * sr), bc = Math.floor(Math.max(a / sr + 0.3, Math.min(b0, buf.duration - 0.2)) * sr);
+    let ea = 0; for (let j = 0; j < W; j += 2) ea += x[a + j] * x[a + j];
+    let best = -2, bi = bc;
+    for (let b = bc - R; b < bc + R && b + W < x.length; b++) { let s = 0, eb = 0; for (let j = 0; j < W; j += 2) { s += x[a + j] * x[b + j]; eb += x[b + j] * x[b + j]; } const cr = s / Math.sqrt(ea * eb + 1e-12); if (cr > best) { best = cr; bi = b; } }
+    return (e.loop = [a / sr, bi / sr]);
+  }
+  const nearest = (list, m) => { let best = list[0], bd = Infinity; for (const e of list) { const d = Math.abs(e.m - m) + (e.m < m ? 0.01 : 0); if (d < bd) { bd = d; best = e; } } return best; };
+
+  // ── adapters: what each engine offers ──
+  function procAdapter() {
+    const P = window.ProcPlayer, I = () => P.INSTRUMENTS;
+    const pitched = n => { const t = (I()[n] || {}).type; return t && !['kit', 'edrum', 'fx', 'env', 'clap'].includes(t); };
+    return {
+      ctx: () => P.ensureKit().ctx,
+      list: () => (P.cfg.instruments || []).filter(n => I()[n]).map(n => ({ id: n, label: I()[n].label, range: I()[n].range, drum: !pitched(n) })),
+      lead() {                                            // the lead dial's choice, else whoever has been carrying the melody
+        const s = P.settings(), parts = (P.cfg.lead && P.cfg.lead.parts) || ['lead', 'melody', 'vocal', 'solo'];
+        if (s.lead && s.lead !== 'auto' && s.ens.includes(s.lead)) return s.lead;
+        const tl = P.timeline, cnt = {};
+        for (let i = tl.length - 1, k = 0; i >= 0 && k < 48; i--, k++) for (const n of tl[i].notes) if (parts.includes(n[4]) && pitched(n[0])) cnt[n[0]] = (cnt[n[0]] || 0) + 1;
+        const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]; if (top) return top[0];
+        const MEL = ['lead', 'trumpet', 'harmon', 'tenor', 'soprano', 'alto', 'sax', 'flute', 'psaltery', 'steel', 'violin', 'clarinet', 'lgtr', 'toy', 'vibes', 'piano', 'rhodes'];
+        return MEL.find(n => (s.ens || []).includes(n) && pitched(n)) || (s.ens || []).find(pitched) || this.list().find(x => !x.drum)?.id;
+      },
+      dest: n => { const k = P.kit; return (k.bus && k.bus[n]) || k.out; },
+      drumKeys: n => { const S = P.kit && P.kit.samples[n]; return S ? Object.keys(S).map(Number).filter(Number.isFinite).sort((a, b) => a - b) : []; },
+      ready(n) { const k = P.ensureKit(); if (I()[n].type === 'synth') return true; if (k.samples[n]) return true; if (!k.asked.has(n)) { k.loading.want.push(n); k.load([n]); } return false; },
+      // the keys play at a like level whatever the instrument: quiet recordings lifted, and the page's own fader for the
+      // instrument (often low, so it sits back in the piece) partly offset
+      trim(n) { const QUIET = { glock: 2.4, harmon: 2.4, trombone: 2, pipe: 2.8, tenorsax: 2, drone: 2.4, violin: 1.4, flute: 1.3, upiano: 0.5, upright: 0.6, rhodes: 0.6 }, g = P.kit.bus[n] ? P.kit.bus[n].gain.value : 1; return Math.min(4, (QUIET[n] || 1) * Math.min(2, Math.max(1, 0.9 / Math.max(0.05, g)))); },
+      spec(n, vel) {                                       // how to sound one note of n: sample set, loudness, loop, release
+        const k = P.kit, D = I()[n], S = k.samples[n], t = D.type, sp = this.spec0(n, vel, k, D, S, t); if (sp.amp) sp.amp *= this.trim(n); return sp;
+      },
+      spec0(n, vel, k, D, S, t) {
+        if (t === 'synth') return { synth: true };
+        if (!pitched(n)) return { oneshot: true };
+        if (t === 'bowed') return { set: S[vel < 0.5 ? 'mf' : 'ff'] || S.mf || S.pp, amp: (D.gain || 0.4) * (0.45 + 0.55 * vel), loop: true, rel: 0.15, attack: 0.04 };
+        const set = t === 'piano' ? S.p : k.layer(S, vel);
+        if (t === 'piano') return { set, amp: 0.5 * (0.12 + 0.88 * Math.pow(vel, 1.4)), rel: 0.25, bright: true };
+        if (t === 'keys') return { set, amp: (D.gain || 0.5) * (0.15 + 0.85 * Math.pow(vel, 1.3)), rel: 0.15, bright: true };
+        if (t === 'pluck') return { set, amp: (D.gain || 0.5) * (0.3 + 0.7 * vel), rel: 0.09, drive: D.drive && k.driveOn && k.driveOn[n] ? D.drive : 0 };
+        if (t === 'mallet') return { set, amp: 0.55 * (D.level || 1) * (0.25 + 0.75 * vel), rel: Math.max(0.3, (D.ring || 1) * 0.35) };
+        return { set, amp: (D.gain || 0.4) * (0.35 + 0.65 * vel), loop: true, rel: 0.1, attack: 0.015 };
+      },
+      synth: (n, m, vel, t, dest) => { const k = P.kit; return k.synth(I()[n], n, m, 30, vel, t, dest, []); },
+      release: (h) => P.kit.release(h),
+      oneshot: (n, m, vel, t) => P.kit.play(n, m, 0.6, vel, t),
+      tanh: () => P.kit._drv || (P.kit._drv = P.kit.tanhCurve(3.2)),
+      scale() {                                           // the piece's key at this moment, from the score's picture
+        const tl = P.timeline, kit = P.kit; if (!tl || !tl.length || !kit) return null;
+        const now = kit.ctx.currentTime; let v = null; for (let i = tl.length - 1; i >= 0; i--) if (tl[i].t <= now) { v = tl[i].view; break; }
+        v = v || tl[0].view; if (!v) return null;
+        if (v.keyPc !== undefined) return { root: v.keyPc, steps: v.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], name: NAMES[v.keyPc] + (v.minor ? ' minor' : ' major') };
+        if (v.beatsL && v.idx !== undefined && v.beatsL[v.idx] && v.beatsL[v.idx].scale) { const c = v.beatsL[v.idx]; return { root: c.root, steps: c.scale, name: 'over ' + (c.sym || NAMES[c.root]) }; }
+        const S = P.score && P.score.st; if (S && S.key !== undefined) return { root: S.key % 12, steps: S.piece === 'tee' ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], name: NAMES[S.key % 12] };
+        return null;
+      },
+      beat(now) {                                         // the next step the score has already scheduled (exact, even when the tempo bends)
+        const tl = P.timeline; if (!P.playing || !tl.length) return now;
+        for (let i = tl.length - 1; i >= 0; i--) { if (tl[i].t < now - 1e-4) { const nx = tl[i + 1]; if (nx) return nx.t; const e = tl[i]; return e.t + Math.ceil((now - e.t) / e.d - 1e-6) * e.d; } }
+        return tl[0].t;
+      },
+      log(n, m, t, dur, vel) { if (P.start0 !== null && P.noteLog) P.noteLog.push([+(t - P.start0).toFixed(4), n, m, +dur.toFixed(4), vel]); },
+      mine: () => { const k = P.kit; if (!k.bus.mine) { const g = k.ctx.createGain(); g.connect(k.out); k.bus.mine = g; } return k.bus.mine; },
+    };
+  }
+  function glassAdapter() {
+    const G = window.GlassPlayer, A = () => G.audio;
+    const INST = [['piano', 'Piano', [21, 108]], ['organ', 'Organ', [36, 91]], ['violin', 'Violin', [55, 100]], ['cello', 'Cello', [36, 76]], ['bass', 'Double bass', [28, 60]],
+      ['saxello', 'Saxello', [56, 87]], ['flute', 'Flute', [60, 96]], ['renfull', 'Renaissance organ', [36, 84]], ['ebass', 'Electric bass', [28, 55]]];
+    const SRC = { piano: a => a.samples.piano, organ: a => a.samples.organ, violin: a => a.samples.violin2, cello: a => a.samples.cello, bass: a => a.samples.bass,
+      saxello: a => a.samples.ens && a.samples.ens.saxello, flute: a => a.samples.ens && a.samples.ens.flute, renfull: a => a.samples.ens && a.samples.ens.renfull, ebass: a => a.samples.ens && a.samples.ens.ebass };
+    const BUS = { saxello: 'violin', flute: 'violin', renfull: 'organ', ebass: 'bass' };
+    return {
+      ctx: () => { G.ensureAudio(); return A().ctx; },
+      list: () => INST.map(([id, label, range]) => ({ id, label, range, drum: false })),
+      lead: () => { const L = G.LEAD[G.settings.lead]; return L === 'voice' || !L ? 'piano' : L; },
+      dest: n => A().bus[BUS[n] || n] || A().out,
+      ready(n) { const a = A(); if (SRC[n](a)) return true; if (['saxello', 'flute', 'renfull', 'ebass'].includes(n) && a.loadEnsemble) a.loadEnsemble(); return false; },
+      spec(n, vel) {
+        const S = SRC[n](A());
+        if (n === 'piano') return { set: S, amp: 0.55 * (0.12 + 0.88 * Math.pow(vel, 1.4)), rel: 0.25, bright: true };
+        if (n === 'violin' || n === 'cello') return { set: S[vel < 0.5 ? 'mf' : 'ff'] || S.mf, amp: (n === 'violin' ? 0.42 : 0.5) * (0.45 + 0.55 * vel), loop: true, rel: 0.15, attack: 0.04 };
+        if (n === 'bass') return { set: S[vel < 0.5 ? 'p' : 'f'] || S.p, amp: 0.75 * (0.4 + 0.6 * vel), loop: true, rel: 0.08, attack: 0.02 };
+        if (n === 'ebass') return { set: S, amp: 0.6 * (0.3 + 0.7 * vel), rel: 0.08 };
+        return { set: S, amp: 0.45 * (0.3 + 0.7 * vel), loop: true, rel: 0.1, attack: 0.015 };
+      },
+      scale: () => null, beat: now => now, log() {},
+      mine: () => A().bus.voice || A().out,
+    };
+  }
+
+  // ── shared controllers: one bend and one vibrato feed every note's detune ──
+  function ctl() {
+    const A = st.ad.ctx(); if (st.nodes && st.ctx === A) return st.nodes;
+    st.ctx = A;
+    const bend = A.createConstantSource(); bend.offset.value = st.bend * st.bendRange * 100; bend.start();
+    const lfo = A.createOscillator(), depth = A.createGain(); lfo.frequency.value = 5.6; depth.gain.value = st.mod * 45; lfo.connect(depth); lfo.start();
+    const volOf = {};                                   // one volume node per channel the keyboard plays into
+    const vol = dest => { const k = dest.__kbid || (dest.__kbid = 'd' + Math.random()); if (!volOf[k]) { const g = A.createGain(); g.gain.value = st.vol; g.connect(dest); volOf[k] = g; } return volOf[k]; };
+    return (st.nodes = { bend, depth, vol, volOf });
+  }
+  function velAt(e, key) { if (!st.touch || !key) return st.vel; const r = key.getBoundingClientRect(); return Math.max(0.15, Math.min(1, 0.25 + 0.85 * (e.clientY - r.top) / r.height)); }
+  function snap(m) {
+    if (!st.inkey) return m; const sc = st.ad.scale(); if (!sc) return m;
+    for (let k = 0; k < 7; k++) for (const d of [0, -1, 1]) { const x = m + d * k; if (sc.steps.includes((((x - sc.root) % 12) + 12) % 12)) return x; }
+    return m;
+  }
+  function instNow() { return st.choice === 'lead' ? (st.ad.lead() || st.ad.list()[0].id) : st.choice; }
+
+  // ── one note ──
+  function noteOn(m0, id, vel) {
+    if (!st.ad) return; const A = st.ad.ctx(); if (A.state === 'suspended') A.resume();
+    if (st.held.has(id)) noteOff(id);
+    const n = instNow(), info = st.ad.list().find(x => x.id === n) || { drum: false, range: [0, 127] }, C = ctl();
+    let m = m0 + 12 * st.oct + st.trans; if (!info.drum) m = snap(m);
+    const now = A.currentTime + 0.004, t = st.beat ? Math.max(now, st.ad.beat(now)) : now;
+    light(m0, true);
+    if (n === 'mine') return startMine(m, vel, t, id, m0);
+    if (!st.ad.ready(n)) { status(`Loading the ${info.label ? info.label.toLowerCase() : n}…`); setTimeout(() => status(''), 2500); st.held.set(id, { m0, dead: true }); return; }
+    const sp = st.ad.spec(n, vel);
+    if (sp.oneshot) { st.ad.oneshot(n, m, vel, t); st.ad.log(n, m, t, 0.3, vel); st.held.set(id, { m0, dead: true }); return; }
+    if (sp.synth) {
+      const h = st.ad.synth(n, m, vel, t, C.vol(st.ad.dest(n))); if (!h) return;
+      for (const o of h.oscs || []) if (o.detune) { C.bend.connect(o.detune); C.depth.connect(o.detune); }
+      return keep(id, { m0, m, n, t, vel, synth: h, extra: [] });
+    }
+    if (!sp.set || !sp.set.length) return;
+    const e = nearest(sp.set, m), src = A.createBufferSource(), lp = A.createBiquadFilter(), g = A.createGain(), out = A.createGain(), extra = [];
+    src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (m - e.m) / 12);
+    C.bend.connect(src.detune); C.depth.connect(src.detune);
+    if (sp.loop && e.buf.duration > 1.2) { const [a, b] = loopOf(e, 1.0, Math.min(4.2, e.buf.duration - 0.4)); if (b - a > 0.15) { src.loop = true; src.loopStart = a; src.loopEnd = b; } }
+    lp.type = 'lowpass'; lp.frequency.value = (sp.bright ? 1800 : 2600) + 11000 * vel * vel; lp.Q.value = 0.3;
+    if (sp.attack) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(sp.amp, t + sp.attack); } else g.gain.setValueAtTime(sp.amp, t);
+    let head = src;
+    if (sp.drive) { const pre = A.createGain(), sh = A.createWaveShaper(); pre.gain.value = sp.drive; sh.curve = st.ad.tanh(); src.connect(pre); pre.connect(sh); head = sh; lp.frequency.value = 3400; extra.push(pre, sh); }
+    head.connect(lp); lp.connect(g); g.connect(out); out.connect(C.vol(st.ad.dest(n)));
+    src.start(t); if (!src.loop) src.stop(t + e.buf.duration / src.playbackRate.value + 0.05);
+    src.onended = () => drop(v);
+    const v = { m0, m, n, t, vel, src, g, lp, out, rel: sp.rel, extra };
+    keep(id, v);
+  }
+  function startMine(m, vel, t, id, m0) {
+    const buf = (window.VoiceStudio && VoiceStudio.state.buf) || (window.KraftStudio && KraftStudio.state.buf) || (window.GlassPlayer && GlassPlayer.audio && GlassPlayer.audio.voice && GlassPlayer.audio.voice.buffer);
+    if (!buf) { status('Record your voice first (in the voice recorder), then play it from the keys.'); st.held.set(id, { m0, dead: true }); return; }
+    const A = st.ad.ctx(), C = ctl(), src = A.createBufferSource(), g = A.createGain(), out = A.createGain(); src.buffer = buf; src.playbackRate.value = Math.pow(2, (m - 60) / 12);
+    C.bend.connect(src.detune); C.depth.connect(src.detune);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9 * (0.4 + 0.6 * vel), t + 0.01); src.connect(g); g.connect(out); out.connect(C.vol(st.ad.mine())); src.start(t);
+    const v = { m0, m, n: 'mine', t, vel, src, g, out, rel: 0.06, extra: [] }; src.onended = () => drop(v); keep(id, v);
+  }
+  function keep(id, v) {
+    st.held.set(id, v); st.voices.push(v);
+    while (st.voices.length > 32) { const o = st.voices.shift(); kill(o, 0.03); }
+  }
+  function noteOff(id) {
+    const v = st.held.get(id); if (!v) return; st.held.delete(id); light(v.m0, false);
+    if (v.dead) return;
+    if (st.sus || st.susHeld) { v.sustained = true; return; }
+    kill(v);
+  }
+  function kill(v, fast) {
+    if (v.gone) return; v.gone = true; const A = st.ctx, now = Math.max(A.currentTime, v.t + 0.02);
+    st.ad.log(v.n, v.m, v.t, Math.max(0.05, now - v.t), v.vel);
+    if (v.synth) { setTimeout(() => st.ad.release(v.synth), Math.max(0, (now - A.currentTime) * 1000)); return; }
+    const r = fast || v.rel; v.g.gain.cancelScheduledValues(now); v.g.gain.setValueAtTime(v.g.gain.value, now); v.g.gain.setTargetAtTime(0, now, r);
+    try { v.src.stop(now + r * 7 + 0.05); } catch (e) {}
+  }
+  function drop(v) { const i = st.voices.indexOf(v); if (i >= 0) st.voices.splice(i, 1); for (const x of [v.src, v.lp, v.g, v.out, ...(v.extra || [])]) { try { x && x.disconnect(); } catch (e) {} } }
+  function pedal(on) {
+    if (on) return; if (st.sus || st.susHeld) return;
+    for (const v of [...st.voices]) if (v.sustained && ![...st.held.values()].includes(v)) kill(v);
+  }
+
+  // ── the keys ──
+  function light(m, on) { const k = document.querySelector(`#kb-keys [data-m="${m}"]`); if (k) k.classList.toggle('down', on); }
+  function build() {
+    const box = $('kb-keys'); box.innerHTML = '';
+    const w = box.getBoundingClientRect().width || 600; st.lo = 48; st.hi = w < 420 ? 64 : w < 640 ? 67 : 72;
+    let wi = 0; const nW = [...Array(st.hi - st.lo + 1).keys()].filter(i => WHITES.includes((st.lo + i) % 12)).length;
+    for (let m = st.lo; m <= st.hi; m++) {
+      const pc = m % 12, black = !WHITES.includes(pc), k = document.createElement('div');
+      k.className = 'kb-key ' + (black ? 'black' : 'white'); k.dataset.m = m; k.setAttribute('aria-label', NAMES[pc] + (Math.floor(m / 12) - 1));
+      if (black) { k.style.left = `calc(${(wi / nW) * 100}% - ${100 / nW * 0.32}%)`; k.style.width = `${100 / nW * 0.64}%`; }
+      else { k.style.left = `${(wi / nW) * 100}%`; k.style.width = `${100 / nW}%`; wi++; }
+      const pk = PC_KEYS[m - st.lo]; if (pk && !black) k.innerHTML = `<span>${pk.toUpperCase()}</span>`;
+      box.appendChild(k);
+    }
+    shade(); octText();
+  }
+  function wire() {
+    const box = $('kb-keys'), down = new Map();
+    const at = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.closest('.kb-key'); };
+    box.addEventListener('pointerdown', e => { e.preventDefault(); const k = at(e); if (!k) return; box.setPointerCapture(e.pointerId); down.set(e.pointerId, +k.dataset.m); noteOn(+k.dataset.m, 'p' + e.pointerId, velAt(e, k)); });
+    box.addEventListener('pointermove', e => { if (!down.has(e.pointerId)) return; const k = at(e); if (!k || +k.dataset.m === down.get(e.pointerId)) return; noteOff('p' + e.pointerId); down.set(e.pointerId, +k.dataset.m); noteOn(+k.dataset.m, 'p' + e.pointerId, velAt(e, k)); });
+    const up = e => { if (!down.has(e.pointerId)) return; down.delete(e.pointerId); noteOff('p' + e.pointerId); };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); box.addEventListener('contextmenu', e => e.preventDefault());
+    const typing = () => /input|select|textarea/i.test(document.activeElement && document.activeElement.tagName) && !(document.activeElement.type === 'range' || document.activeElement.type === 'checkbox');
+    document.addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || typing()) return;
+      const k = e.key.toLowerCase();
+      if (e.code === 'Space' && !(document.activeElement && /button/i.test(document.activeElement.tagName))) { e.preventDefault(); if (!e.repeat) { st.susHeld = true; susUI(); } return; }
+      if (e.repeat) return;
+      if (k === 'z' || k === 'x') { setOct(st.oct + (k === 'x' ? 1 : -1)); return; }
+      const i = PC_KEYS.indexOf(k); if (i < 0 || st.lo + i > st.hi + 5) return; e.preventDefault(); noteOn(st.lo + i, 'k' + k, st.vel);
+    });
+    document.addEventListener('keyup', e => {
+      if (e.code === 'Space' && st.susHeld) { st.susHeld = false; susUI(); pedal(false); return; }
+      const k = e.key.toLowerCase(); if (PC_KEYS.includes(k)) noteOff('k' + k);
+    });
+    window.addEventListener('blur', () => { [...st.held.keys()].forEach(noteOff); st.susHeld = false; susUI(); pedal(false); });
+    let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
+  }
+  function shade() {
+    const sc = st.ad && st.ad.scale();
+    document.querySelectorAll('#kb-keys .kb-key').forEach(k => { const pc = (+k.dataset.m + 12 * st.oct + st.trans) % 12; k.classList.toggle('inkey', !!sc && sc.steps.includes(((pc - sc.root) % 12 + 12) % 12)); k.classList.toggle('root', !!sc && ((pc - sc.root) % 12 + 12) % 12 === 0); });
+    $('kb-scale').textContent = sc ? `Piece: ${sc.name}` : '';
+  }
+  const noteName = m => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+  function octText() { $('kb-oct').textContent = `${noteName(st.lo + 12 * st.oct + st.trans)}–${noteName(st.hi + 12 * st.oct + st.trans)}`; }
+  function setOct(o) { st.oct = Math.max(-3, Math.min(3, o)); octText(); shade(); }
+  function susUI() { const b = $('kb-sus'), on = st.sus || st.susHeld; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Sustain on' : 'Sustain'; }
+  function status(t) { $('kb-status').textContent = t; }
+
+  // ── the instrument dial: a knob with a click per instrument ──
+  function dial(host, n, value, onChange) {
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 64 64'); svg.setAttribute('class', 'kb-dial'); svg.setAttribute('tabindex', '0'); svg.setAttribute('role', 'slider');
+    svg.setAttribute('aria-label', 'Keyboard instrument'); svg.setAttribute('aria-valuemin', 0); svg.setAttribute('aria-valuemax', n - 1);
+    const A0 = -135, A1 = 135, ang = i => A0 + (A1 - A0) * (n > 1 ? i / (n - 1) : 0), pt = (a, r) => [32 + r * Math.sin(a * Math.PI / 180), 32 - r * Math.cos(a * Math.PI / 180)];
+    for (let i = 0; i < n; i++) { const [x1, y1] = pt(ang(i), 27), [x2, y2] = pt(ang(i), 31), l = document.createElementNS(NS, 'line'); l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2); l.setAttribute('class', 'kb-tick'); svg.appendChild(l); }
+    const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', 32); c.setAttribute('cy', 32); c.setAttribute('r', 23); c.setAttribute('class', 'kb-knob'); svg.appendChild(c);
+    const p = document.createElementNS(NS, 'line'); p.setAttribute('x1', 32); p.setAttribute('y1', 32); p.setAttribute('class', 'kb-ptr'); svg.appendChild(p);
+    let v = value;
+    const draw = () => { const [x, y] = pt(ang(v), 18); p.setAttribute('x2', x); p.setAttribute('y2', y); svg.setAttribute('aria-valuenow', v); };
+    const set = (i, fire) => { i = Math.max(0, Math.min(n - 1, i)); if (i === v && !fire) return; v = i; draw(); if (fire) onChange(v); };
+    let drag = null;
+    svg.addEventListener('pointerdown', e => { svg.setPointerCapture(e.pointerId); drag = { y: e.clientY, x: e.clientX, v }; e.preventDefault(); });
+    svg.addEventListener('pointermove', e => { if (!drag) return; const d = (drag.y - e.clientY + e.clientX - drag.x) / 14; set(drag.v + Math.round(d), true); });
+    svg.addEventListener('pointerup', e => { if (drag && Math.abs(e.clientY - drag.y) + Math.abs(e.clientX - drag.x) < 4) set(v + 1 >= n ? 0 : v + 1, true); drag = null; });
+    svg.addEventListener('wheel', e => { e.preventDefault(); set(v + (e.deltaY > 0 ? -1 : 1), true); }, { passive: false });
+    svg.addEventListener('keydown', e => { if (['ArrowRight', 'ArrowUp'].includes(e.key)) { set(v + 1, true); e.preventDefault(); } if (['ArrowLeft', 'ArrowDown'].includes(e.key)) { set(v - 1, true); e.preventDefault(); } });
+    host.appendChild(svg); draw();
+    return { set: i => set(i, false), get: () => v };
+  }
+  let D = null, opts = [];
+  function buildDial() {
+    const host = $('kb-dial'); host.innerHTML = '';
+    opts = ['lead', ...st.ad.list().map(x => x.id), 'mine'];
+    D = dial(host, opts.length, Math.max(0, opts.indexOf(st.choice)), i => { st.choice = opts[i]; instText(); autoOct(); });
+    instText();
+  }
+  function labelOf(n) { if (n === 'mine') return 'Your voice'; const x = st.ad.list().find(y => y.id === n); return x ? x.label : n; }
+  function instText() { const n = instNow(); $('kb-inst').textContent = st.choice === 'lead' ? `Lead: ${labelOf(n)}` : labelOf(n); st.inst = n; }
+  function autoOct() {                                     // put the keys where the instrument lives
+    const n = instNow(), x = st.ad.list().find(y => y.id === n); if (!x) return;
+    const dk = x.drum && st.ad.drumKeys ? st.ad.drumKeys(n) : [], mid = x.drum ? (dk.length ? dk[Math.floor(dk.length / 2)] : 42) : (x.range[0] + x.range[1]) / 2, keysMid = (st.lo + st.hi) / 2;
+    setOct(Math.round((mid - keysMid) / 12));
+  }
+
+  // ── MIDI ──
+  async function midi() {
+    if (!navigator.requestMIDIAccess) { status('This browser has no Web MIDI (Chrome, Edge and Opera do).'); return; }
+    try {
+      const acc = await navigator.requestMIDIAccess(); st.midi = acc; const ins = [...acc.inputs.values()];
+      const hook = i => i.onmidimessage = ev => {
+        const [s, a, b] = ev.data, cmd = s & 0xf0;
+        if (cmd === 0x90 && b > 0) noteOn(a - 12 * st.oct - st.trans, 'm' + a, b / 127);
+        else if (cmd === 0x80 || (cmd === 0x90 && b === 0)) noteOff('m' + a);
+        else if (cmd === 0xb0 && a === 64) { st.sus = b >= 64; susUI(); pedal(st.sus); }
+        else if (cmd === 0xb0 && a === 1) { $('kb-mod').value = b / 127; $('kb-mod').dispatchEvent(new Event('input')); }
+        else if (cmd === 0xb0 && a === 7) { $('kb-vol').value = 1.5 * b / 127; $('kb-vol').dispatchEvent(new Event('input')); }
+        else if (cmd === 0xe0) { const x = ((b << 7) | a) - 8192; setBend(x / 8192); $('kb-bend').value = x / 8192; }
+      };
+      ins.forEach(hook); acc.onstatechange = () => [...acc.inputs.values()].forEach(hook);
+      status(ins.length ? `MIDI: ${ins.map(i => i.name).join(', ')}` : 'MIDI is on; no keyboard is connected yet.');
+      $('kb-midi').classList.add('on');
+    } catch (e) { status('MIDI was not allowed.'); }
+  }
+  function setBend(x) { st.bend = x; if (st.nodes) st.nodes.bend.offset.setTargetAtTime(x * st.bendRange * 100, st.ctx.currentTime, 0.008); }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    if (!$('kb-keys')) return;
+    const start = () => {
+      st.ad = window.ProcPlayer ? procAdapter() : window.GlassPlayer ? glassAdapter() : null; if (!st.ad) return setTimeout(start, 200);
+      build(); wire(); buildDial(); autoOct();
+      $('kb-oct-down').onclick = () => setOct(st.oct - 1); $('kb-oct-up').onclick = () => setOct(st.oct + 1);
+      $('kb-trans').onchange = e => { st.trans = +e.target.value; octText(); shade(); };
+      $('kb-vel').oninput = e => { st.vel = +e.target.value; $('kb-vel-out').textContent = Math.round(st.vel * 127); }; $('kb-vel-out').textContent = Math.round(st.vel * 127);
+      $('kb-touch').onchange = e => { st.touch = e.target.checked; };
+      $('kb-vol').oninput = e => { st.vol = +e.target.value; if (st.nodes) for (const g of Object.values(st.nodes.volOf)) g.gain.setTargetAtTime(st.vol, st.ctx.currentTime, 0.03); };
+      $('kb-mod').oninput = e => { st.mod = +e.target.value; if (st.nodes) st.nodes.depth.gain.setTargetAtTime(st.mod * 45, st.ctx.currentTime, 0.05); };
+      const bend = $('kb-bend'); bend.oninput = () => setBend(+bend.value);
+      const spring = () => { bend.value = 0; setBend(0); }; bend.addEventListener('pointerup', spring); bend.addEventListener('pointercancel', spring); bend.addEventListener('keyup', spring); bend.addEventListener('touchend', spring);
+      $('kb-brange').onchange = e => { st.bendRange = +e.target.value; setBend(st.bend); };
+      $('kb-sus').onclick = () => { st.sus = !st.sus; susUI(); pedal(st.sus); };
+      $('kb-inkey').onchange = e => { st.inkey = e.target.checked; }; $('kb-beat').onchange = e => { st.beat = e.target.checked; };
+      if (!window.ProcPlayer) { $('kb-inkey-lab').hidden = true; $('kb-beat-lab').hidden = true; }
+      $('kb-midi').onclick = midi;
+      setInterval(() => { if (st.choice === 'lead') { const before = st.inst; instText(); if (before && before !== st.inst) autoOct(); } shade(); }, 1000);
+      if (window.OedioExplain) window.OedioExplain.addAll({
+        '#kb-dial': ['Instrument', 'Turn the dial (drag, scroll, tap or the arrow keys) to choose what the keys play. The first click is the lead: whichever instrument is carrying the melody right now, following the lead dial. Then every instrument of this tab, and last your own voice if you have recorded it.'],
+        '#kb-sus': ['Sustain', 'The sustain pedal: notes keep sounding after you let go of the keys, until the pedal is lifted. Tap to latch it, hold Space, or use a MIDI pedal (CC 64).'],
+        '#kb-bend-lab': ['Pitch bend', 'Bends every sounding note up or down, and springs back to centre when you let go, like a pitch wheel. The range is 2 semitones (a whole step) or 12 (an octave). A MIDI keyboard\'s pitch wheel works too.'],
+        '#kb-mod-lab': ['Modulation', 'The mod wheel: adds vibrato to every note, from none to wide. MIDI CC 1.'],
+        '#kb-vol-lab': ['Volume', 'How loud the keyboard is against the piece (it also goes through the instrument\'s own mixer fader). MIDI CC 7.'],
+        '#kb-vel-lab': ['Velocity', 'How hard each key is struck (1–127): louder and brighter as it rises. With "Touch", the lower on the key you press, the harder the note; a MIDI keyboard sends its own velocity.'],
+        '#kb-oct-lab': ['Octave and transpose', 'Moves the keys down or up by octaves (also Z and X), or by semitones with Transpose. Choosing an instrument moves the keys to its range.'],
+        '#kb-inkey-lab': ['In key', 'A note outside the piece\'s scale (shaded on the keys) moves to the nearest note that is in it, so you can\'t play a wrong note.'],
+        '#kb-beat-lab': ['On the beat', 'Each note waits for the next beat of the piece before it sounds, so it lands in time.'],
+        '#kb-midi': ['MIDI', 'Play from a MIDI keyboard plugged into this computer (Chrome, Edge or Opera): notes with their velocity, the sustain pedal, the pitch and mod wheels and the volume slider.'],
+      });
+    };
+    start();
+  });
+  window.OedioKeys = { state: st, noteOn, noteOff, instNow };
+})();

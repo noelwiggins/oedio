@@ -102,6 +102,7 @@
   <span>Lanes, top to bottom: piano (5), violin (11), voice, organ (7). Dotted lines: cycles meeting.</span>
 </div>
 <div class="ag-banner" id="ag-replay" hidden></div>
+{% include 'darwin/_keyboard.html' %}
 
 <div class="ag-grid">
   <section class="ag-card">
@@ -289,6 +290,7 @@
 <script src="{{ asset('darwin/algo/glass/ui.js') }}"></script>
 <script src="{{ asset('darwin/algo/glass/structure.js') }}"></script>
 <script src="{{ asset('darwin/algo/explain.js') }}"></script>
+<script src="{{ asset('darwin/algo/keys.js') }}"></script>
 <script>
 (function () {
   const X = window.OedioExplain, q = s => document.querySelector(s), lab = id => document.getElementById(id) && document.getElementById(id).closest('label');

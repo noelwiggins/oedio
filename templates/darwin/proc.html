@@ -34,6 +34,7 @@
   .pr-note { text-align: center; font-size: 12px; opacity: .75; margin: 2px 0 8px; }
   .pr-credits { font-size: 12px; opacity: .7; margin-top: 18px; }
   .ks-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); margin-top: 16px; }
+  .ks-grid.ks-solo { grid-template-columns: 1fr; }
   @media (max-width: 860px) { .ks-grid { grid-template-columns: 1fr; } }
   .ks-keys { position: relative; height: 150px; margin: 10px 0 6px; touch-action: none; user-select: none; -webkit-user-select: none; }
   .ks-key { position: absolute; top: 0; box-sizing: border-box; border-radius: 0 0 8px 8px; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
@@ -122,25 +123,9 @@
   <span class="ag-read" id="pr-loadstat" style="font-size:12px;opacity:.75"></span>
 </div>
 <p class="ag-read" id="pr-replay" hidden></p>
+{% include 'darwin/_keyboard.html' %}
 {% if page.studio %}
-<div class="ks-grid">
-  <section class="ag-card">
-    <h3>Synth keyboard</h3>
-    <div class="ag-row ks-row">
-      <label>Sound <select id="ks-voice" class="pr-sel">
-        <option value="lead" selected>Lead synth</option><option value="moog">Bass synth</option><option value="strings">String machine</option>
-        <option value="seq">Sequencer</option><option value="mine">Your voice</option></select></label>
-      <span class="ag-read">Octave</span>
-      <button class="btn tonal" id="ks-oct-down" aria-label="Octave down">−</button><output class="ag-read" id="ks-oct">C3–C5</output><button class="btn tonal" id="ks-oct-up" aria-label="Octave up">+</button>
-    </div>
-    <div class="ag-row">
-      <label id="ks-inkey-lab"><input type="checkbox" id="ks-inkey"> In key</label>
-      <label id="ks-beat-lab"><input type="checkbox" id="ks-beat"> On the beat</label>
-      <span class="ag-read" id="ks-key"></span>
-    </div>
-    <div class="ks-keys" id="ks-keys" aria-label="Synth keyboard, two octaves"></div>
-    <p class="ag-read pr-note">Play along with the track, or on its own. Computer keys: A W S E D F T G Y H U J K … ; Z and X change octave.</p>
-  </section>
+<div class="ks-grid ks-solo">
   <section class="ag-card">
     <h3>Voice recorder</h3>
     <div class="ag-row">
@@ -225,6 +210,7 @@
 {% block scripts %}
 <script src="{{ asset('darwin/algo/ios-audio.js') }}"></script>
 <script src="{{ asset('darwin/algo/explain.js') }}"></script>
+<script src="{{ asset('darwin/algo/keys.js') }}"></script>
 {% if page.mix %}<script>window.PROC_MIX = true;</script>{% endif %}
 <script src="{{ asset('darwin/algo/proc/core.js') }}"></script>
 {% for js in page.pre or [] %}<script src="{{ asset('darwin/algo/proc/' ~ js ~ '.js') }}"></script>

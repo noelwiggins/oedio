@@ -193,27 +193,16 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    if (!$('ks-keys')) return;
-    build();
-    $('ks-voice').addEventListener('change', e => { st.voice = e.target.value; });
-    $('ks-oct-down').addEventListener('click', () => { st.oct = Math.max(-2, st.oct - 1); $('ks-oct').textContent = fmtOct(); });
-    $('ks-oct-up').addEventListener('click', () => { st.oct = Math.min(2, st.oct + 1); $('ks-oct').textContent = fmtOct(); });
-    $('ks-inkey').addEventListener('change', e => { st.inkey = e.target.checked; });
-    $('ks-beat').addEventListener('change', e => { st.beat = e.target.checked; });
+    if (!$('ks-rec')) return;
+    // the keys are now the shared keyboard (keys.js); this card keeps the voice recorder
     $('ks-rec').addEventListener('click', record);
     $('ks-play').addEventListener('click', playNow);
     $('ks-clear').addEventListener('click', () => { st.buf = null; drawWave(); status('No recording.'); });
     document.querySelectorAll('input[name=ks-mode]').forEach(i => i.addEventListener('change', () => { if (i.checked) st.mode = i.value; }));
     $('ks-every').addEventListener('change', e => { st.every = +e.target.value; });
     $('ks-voice-vol').addEventListener('input', e => { const k = P() && P().kit; if (k && k.bus.mine) k.bus.mine.gain.setTargetAtTime(+e.target.value, k.ctx.currentTime, 0.05); });
-    $('ks-oct').textContent = fmtOct(); shade();
     if (!navigator.mediaDevices || !window.MediaRecorder) { $('ks-rec').disabled = true; status('This browser cannot record from the microphone.'); }
     if (window.OedioExplain) window.OedioExplain.addAll({
-      '#ks-voice': ['Keyboard sound', 'Which sound the keys play: the track\'s own bass synth, lead synth, string machine or sequencer (through the same mixer faders and tape echo as the track), or your recorded voice, pitched by the keys (middle C plays it as recorded).'],
-      '#ks-oct-up': ['Octave', 'Moves the keyboard down or up an octave (also Z and X on the computer keyboard).'],
-      '#ks-inkey-lab': ['In key', 'Moves any note outside the track\'s scale to the nearest note inside it, so nothing you play clashes. The track\'s scale is shaded on the keys, its key note marked.'],
-      '#ks-beat-lab': ['On the beat', 'Holds each note back to the next sixteenth of the drum machine, so what you play lands in time with the track, the way a sequencer would play it. Only while the track is playing.'],
-      '#ks-keys': ['Keyboard', 'Two octaves. Tap or click the keys, slide across them, or use several fingers at once. On a computer, the letters on the white keys play them (A W S E D F T G Y H U J K for one octave, with the black keys on the row above). What you play is in the audio recording and the MIDI file.'],
       '#ks-rec': ['Record', 'Records up to eight seconds from your microphone (the browser asks permission the first time). Silence is trimmed from both ends and the level evened out. Press again to stop early.'],
       '#ks-play': ['Play the voice', 'Plays your recording now, through the treatment chosen below, singing the chord the track is on.'],
       '#ks-modes': ['Treatment', 'Vocoder: your voice shapes a chord of synthesizers in sixteen bands, the robot voice heard on Kraftwerk\'s records; it sings the track\'s current chord. Robot: ring modulated and narrowed, like a talking toy. Plain: as recorded.'],

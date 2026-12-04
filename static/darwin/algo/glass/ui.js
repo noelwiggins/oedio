@@ -87,6 +87,8 @@
     const ch = G.MIDI_CH(name), at = performance.now() + (t - audio.ctx.currentTime) * 1000;
     try { midiOut.send([0x90 | ch, midi, Math.round(vel * 127)], at); midiOut.send([0x80 | ch, midi, 0], at + dur * 1000); } catch (e) {}
   }
+  // for the shared keyboard (keys.js)
+  window.GlassPlayer = { get audio() { return audio; }, ensureAudio: () => ensureAudio(), settings, LEAD: G.LEAD };
   function ensureAudio() {
     if (audio) return;
     audio = new G.Audio();

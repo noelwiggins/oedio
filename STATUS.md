@@ -1125,3 +1125,17 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
 - MixStroll: ENG gains waits (WaitsScore) and horse (HorseScore); pre list adds them; recipes junkAutobahn, toyInC, horseJunk, lullabyAirport.
 - Tests: work/horsescore.js (ranges, determinism, sparse ensembles), horsereplay.js (374/374), labshot algohorse, wrtest2.js (PG, MODES env), mixscore.js
   (now with waits/horse), mixhorse.js, iosone2.js <base> <pages> (WebKit iPhone 13, 45 s).
+
+## Keyboard on every algo tab (2026-12-04)
+- static/darwin/algo/keys.js (window.OedioKeys) + templates/darwin/_keyboard.html (included in proc.html and algo.html; CSS inside).
+  Adapters: procAdapter (ProcPlayer: list = cfg.instruments; lead = settings.lead if set, else the instrument playing cfg.lead.parts most in the last
+  48 steps, else a melody-instrument preference list; spec per core type: piano/keys/pluck(+drive)/mallet/held/bowed loop; synth via kit.synth(...,30 s)
+  + kit.release; drums/fx one-shots via kit.play; trim() lifts quiet sets and offsets the page's fader) and glassAdapter (window.GlassPlayer exported
+  from glass/ui.js: piano, organ, violin2, cello, bass, ensemble saxello/flute/renfull/ebass).
+- Controls: instrument dial (lead + every instrument + "Your voice" from VoiceStudio/KraftStudio/Glass recording), octave (Z/X), transpose ±6, sustain
+  (button latch, hold Space, MIDI CC64), pitch bend (springs back, ±2/7/12, MIDI pitch bend), mod wheel (vibrato 0–45 ¢, CC1), volume (CC7), velocity
+  (fixed or Touch = key position), In key (snap to the piece's scale from view.keyPc/minor or chord scale), On the beat (next scheduled timeline step),
+  Web MIDI input. One shared ConstantSource (bend) and LFO (mod) feed every voice's detune; one volume node per destination channel.
+- AlgoKraft's own synth keyboard card was removed (kraft-studio.js keeps only the voice recorder; the shared keyboard plays its synths).
+- Tests: work/kbtest.js <base> [pages] (every dial instrument sounds; sustain holds/lifts), kbplay.js <base> <page> (in key / on the beat while playing),
+  kbshot.js (desktop + iPhone screenshots).
