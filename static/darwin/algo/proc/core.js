@@ -70,6 +70,13 @@
     tuba:     { label: 'Tuba', type: 'held', set: m => m.waits.tuba, short: m => m.waits.tubastac, range: [28, 60], pan: -0.08, send: 0.18, gain: 0.62, gm: 58 },
     upiano:   { label: 'Upright piano', type: 'mallet', set: m => m.waits.upright, range: [28, 103], pan: -0.25, send: 0.26, ring: 3.2, gm: 3, level: 3.5 },
     junk:     { label: 'Junkyard', type: 'kit', drum: true, set: m => m.waits.junk, range: [0, 127], pan: 0.22, send: 0.32, gain: 0.5 },
+    // AlgoHorse: toys and folk instruments of a home studio: a toy piano (struck rods, recorded through a guitar pickup), a
+    // finger-picked strumstick, a bowed psaltery (a thin, eerie bowed tone, like a singing saw) and a toy box of shakers,
+    // wind chimes and a toy train whistle
+    toy:      { label: 'Toy piano', type: 'mallet', set: m => m.horse.toy, range: [60, 84], pan: 0.22, send: 0.32, ring: 1.8, gm: 8, level: 2 },
+    strum:    { label: 'Strumstick', type: 'pluck', set: m => m.horse.strum, range: [50, 81], pan: -0.3, send: 0.24, gain: 0.7, gm: 105, ring: 1.4 },
+    psaltery: { label: 'Bowed psaltery', type: 'held', set: m => m.horse.psaltery, range: [70, 90], pan: 0.12, send: 0.5, gain: 3.0, gm: 110 },
+    toys:     { label: 'Toy box', type: 'kit', drum: true, set: m => m.horse.toys, range: [0, 127], pan: 0.3, send: 0.36, gain: 0.5 },
     gong:     { label: 'Tam-tam', type: 'kit', drum: true, set: m => ({ 52: m.drums.gong, 57: m.drums.swell }), range: [0, 127], pan: -0.2, send: 0.5, gain: 0.5 },
   };
 
@@ -85,7 +92,7 @@
       const air = A.createBiquadFilter(); air.type = 'lowpass'; air.frequency.value = 15000;
       const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 35;
       const comp = A.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 2.5; comp.knee.value = 12; comp.attack.value = 0.015; comp.release.value = 0.3;
-      this.out.connect(drive); drive.connect(sat); sat.connect(trim); trim.connect(air); air.connect(hp); hp.connect(comp); comp.connect(A.destination);
+      this._drive = drive; this.out.connect(drive); drive.connect(sat); sat.connect(trim); trim.connect(air); air.connect(hp); hp.connect(comp); comp.connect(A.destination);
       this.rec = A.createMediaStreamDestination(); comp.connect(this.rec);
       this.verb = A.createConvolver(); this.verb.buffer = this.impulse(3.2);
       this.verbIn = A.createGain(); this.verbIn.gain.value = 0.35;
@@ -318,6 +325,23 @@
         src.connect(sg); sg.connect(g); src.start(t); src.stop(t + L + 0.8); nodes.push(src, sg); last = src;
       }
       if (last) this.done(nodes, last);
+    }
+    // ── a four-track cassette on the whole mix (AlgoHorse): wow and flutter in the speed, the top end worn away, a little
+    // saturation and hiss. Built the first time a page asks for it, between the mix and the master chain; 0 = off ──
+    tape(x) {
+      const A = this.ctx, now = A.currentTime;
+      if (!this._tape) {
+        const d = A.createDelay(0.1), lp = A.createBiquadFilter(), w = A.createOscillator(), fl = A.createOscillator(), wg = A.createGain(), fg = A.createGain();
+        d.delayTime.value = 0.02; lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = 0.5;
+        w.frequency.value = 0.6; fl.frequency.value = 7.3; wg.gain.value = 0; fg.gain.value = 0; w.connect(wg); fl.connect(fg); wg.connect(d.delayTime); fg.connect(d.delayTime); w.start(); fl.start();
+        const hiss = A.createBufferSource(), hb = A.createBiquadFilter(), hg = A.createGain(); hiss.buffer = this.noiseBuf(); hiss.loop = true; hb.type = 'bandpass'; hb.frequency.value = 6000; hb.Q.value = 0.5; hg.gain.value = 0;
+        hiss.connect(hb); hb.connect(hg); hg.connect(this._drive); hiss.start();
+        this.out.disconnect(this._drive); this.out.connect(d); d.connect(lp); lp.connect(this._drive);
+        this._tape = { lp, wg, fg, hg };
+      }
+      const T = this._tape, k = Math.max(0, Math.min(1, x));
+      T.wg.gain.setTargetAtTime(0.0012 * k, now, 0.2); T.fg.gain.setTargetAtTime(0.0001 * k, now, 0.2);
+      T.lp.frequency.setTargetAtTime(20000 - 13500 * Math.pow(k, 0.7), now, 0.2); T.hg.gain.setTargetAtTime(0.02 * k, now, 0.3);
     }
     // ── circuits (AlgoKraft) ──
     noiseBuf() {

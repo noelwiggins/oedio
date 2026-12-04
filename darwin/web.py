@@ -453,11 +453,11 @@ PROC_PAGES["algohead"] = dict(
 
 
 PROC_PAGES["mixstroll"] = dict(
-    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno"], labs=["mix"], mix=True,
+    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse"], labs=["mix"], mix=True,
     eyebrow="MixStroll · every algo engine in one performance",
     lede="Run up to four of the algo engines at once, locked to one clock, and mash them up: Kraftwerk's machines under "
          "Miles Davis's trumpet, the Grateful Dead jamming over Terry Riley's In C, Coltrane blowing over Steve Reich's "
-         "phases. Pick an engine for each layer, give each layer the roles it should play (drums, bass, harmony, lead), and "
+         "phases, Tom Waits's junkyard under Sparklehorse's toy piano. Pick an engine for each layer, give each layer the roles it should play (drums, bass, harmony, lead), and "
          "choose which layer leads the harmony: the others bend their notes to its chords and scale. Save combinations as "
          "scenes and crossfade between them over a few bars.",
     canvas="Each layer's own picture, side by side, with the harmony they share",
@@ -467,7 +467,8 @@ PROC_PAGES["mixstroll"] = dict(
 
 
 PROC_PAGES["algowaits"] = dict(
-    title="AlgoWaits", script="waits", pre=["jazz"], recorder="waits", labs=["jazz", "waits"],
+    title="AlgoWaits", script="waits", pre=["jazz"],
+    recorder=dict(modes=[("gravel", "Gravel"), ("bullet", "Bullet mic"), ("shellac", "78 rpm"), ("plain", "Plain")], grit="a rasp|gravel|a cement mixer"), labs=["jazz", "waits"],
     eyebrow="AlgoWaits · Tom Waits's songs, early and late",
     lede="Write songs the way Tom Waits did, in his two periods. Early (1973–80): the late-night piano ballad on Tin Pan Alley "
          "changes, the tune on tenor saxophone over a two-feel bass and brushes, a muted trumpet answering, strings at the bridge and rubato at every "
@@ -487,7 +488,31 @@ PROC_PAGES["algowaits"] = dict(
             "not sampled or quoted.")
 
 
-@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, mixstroll):name>")
+PROC_PAGES["algohorse"] = dict(
+    title="AlgoHorse", script="horse", pre=["jazz"], labs=["jazz", "horse"],
+    recorder=dict(modes=[("radio", "AM radio"), ("fuzz", "Fuzz mic"), ("double", "Whisper double"), ("slowed", "Slowed tape"), ("plain", "Plain")], grit="a hush|worn|blown out"),
+    eyebrow="AlgoHorse · toy lullabies, fuzz and tape, after Sparklehorse",
+    lede="Write songs the way Mark Linkous did as Sparklehorse, from the four-track records of 1995–99 to the wider ones of "
+         "2001–10. Whispered lullabies in three or four on a toy piano, a finger-picked strumstick and a pump-organ drone, "
+         "the melody sighing downward; short fuzz rockers on two or three power chords with a break of feedback; country "
+         "waltzes on pedal steel; wide-screen ballads with piano and strings; and fragments of a music box heard through "
+         "a worn tape between the songs. Major keys darkened by chords borrowed from the minor (the minor four, the flat "
+         "seven). Every song, melody and riff is written by rule from the seed and the titles are made up; nothing is "
+         "taken from his records.",
+    canvas="A four-track cassette deck in a dark room: the reels turn and wobble with the tape, four meters show the four tracks, fireflies drift when the toys play",
+    about="Recorded instruments only: a toy piano, glockenspiel and a toy box of shakers, wind chimes and a toy train whistle; "
+          "a strumstick and a bowed psaltery; pump organ, upright and grand piano; pedal steel, clean and fuzz guitars; "
+          "double and electric bass; drums; cello and violin. No synthetic voices: the melody is carried by the psaltery, "
+          "steel, fuzz guitar or toy piano, and the voice recorder puts your own voice through AM radio, fuzz mic, whisper "
+          "double or slowed tape. The Tape control puts a four-track cassette (wow, flutter, worn top, hiss) on the mix.",
+    credits="Recordings: toy piano by Kurt James Werner (CCRMA, Stanford; CC BY 3.0); VCSL strumstick, bowed psaltery, small "
+            "shaker, wind chimes and toy train whistle (Versilian Studios, CC0); Versilian Studios glockenspiel (CC0); VSCO 2 "
+            "CE upright piano (CC0); Salamander Grand Piano (Alexander Holm, CC BY 3.0); VCSL Renaissance organ (CC0); "
+            "Karoryfer Black And Green Guitars (CC0); FreePats Finger Bass YR (CC0); Virtuosity Drums (CC0); University of Iowa "
+            "violin and cello. Sparklehorse's records are not sampled or quoted.")
+
+
+@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, mixstroll):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])

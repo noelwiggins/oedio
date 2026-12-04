@@ -1103,3 +1103,25 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
 - Still synthesized (modelled circuits): AlgoKraft moog/lead/strings/seq/edrums/road, AlgoEno soft/pad/drone/land, AlgoHead hammond/drone. Free recordings of real
   analog synths/tonewheel organs reachable from the sandbox were not found (Patreon/Kontakt-only or unclear provenance); next step if Noel wants it:
   sample sets of real hardware (e.g. Legowelt Minimoog library, Monosounds Model D, HamOrg) supplied by Noel or another reachable host.
+
+## AlgoHorse (2026-12-04) — /darwin/algohorse — Sparklehorse; MixStroll now has every artist
+- static/darwin/algo/proc/horse.js (HorseScore, step = beat; own chord(key, minor, degree) with sus2/sus4/add9/maj7/7/5 and slash basses '/3', '/b7';
+  chord objects carry deg and borrowed (any tone outside the major key) and a scale with the borrowed notes swapped in). Pieces: lullaby (3 or 4,
+  strumstick finger-picking, toy-piano ostinato, organ drone, 'sigh' melody on psaltery), fuzz (power chords I–♭VII–IV on driven rgtr/lgtr, backbeat,
+  toy piano doubling the riff 2 octaves up, feedback break, dead stop), waltz (bass on 1, guitar on 2–3, steel melody), dream (piano broken eighths,
+  cello/violin swells, organ, soft kit), radio (music-box fragment winding down; stepSec stretches). 'side' = radio + shuffled songs + radio + …
+  Controls: era (linked → tape 55/25), play, tempo (0 = as written), tape, toys, fuzz (driveOn lgtr/rgtr/guitar). Seed 1995. No voices: SING lists per piece.
+- New samples (work/tools/prephorse.py → samples/horse, manifest key 'horse'): Kurt James Werner toy piano (CCRMA, CC BY 3.0, C4–C6), VCSL strumstick
+  (vl2/vl3, D3–A5), bowed psaltery long bow (A#4–F#6 measured), toy box kit (70/82 shakers, 84 wind chimes, 72/73 toy train whistle). Octave per
+  instrument = median of per-file autocorrelation guesses (toy rods lock on an overtone +19 st), fine tuning kept when within 0.6 st.
+- core: toy (mallet, level 2), strum (pluck), psaltery (held, gain 3), toys (kit); Kit.tape(x): lazily inserts delay (wow 0.6 Hz/flutter 7.3 Hz,
+  depth 0.0012/0.0001 s at x=1 ≈ 16 ¢) + lowpass (20 k → 6.5 k) + bandpassed hiss between kit.out and the master drive.
+- Labs ['jazz','horse']: Toy box, Quiet & loud, Borrowed chords, Tape. Default mix from measured bus RMS (work/busrms4.js <base> <page> '<json settings list>' <secs>;
+  note: its analysers on silent buses report stale values — probe a bus directly when a reading looks wrong).
+- Voice recorder generalised: static/darwin/algo/proc/voice-studio.js (window.VoiceStudio), page.recorder = dict(modes=[(id,label)], grit='a|b|c');
+  chain(A, buf, dest, mode, grit, t, nodes) builds its own sources. Waits: gravel/bullet/shellac; Horse: radio (450 Hz–2.8 kHz, drifting peak, fading,
+  static + crackle), fuzz (pedal clip + amp), double (two takes ±cents, 16–26 ms late, panned, air shelf, comp, slapback), slowed (rate 0.86−0.1·grit, wow on
+  playbackRate, dark, hiss). Download renders stereo WAV offline. waits-studio.js removed.
+- MixStroll: ENG gains waits (WaitsScore) and horse (HorseScore); pre list adds them; recipes junkAutobahn, toyInC, horseJunk, lullabyAirport.
+- Tests: work/horsescore.js (ranges, determinism, sparse ensembles), horsereplay.js (374/374), labshot algohorse, wrtest2.js (PG, MODES env), mixscore.js
+  (now with waits/horse), mixhorse.js, iosone2.js <base> <pages> (WebKit iPhone 13, 45 s).

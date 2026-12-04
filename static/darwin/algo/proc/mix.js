@@ -15,6 +15,8 @@
     reich: { cls: 'ReichScore', name: 'algoreich', label: 'AlgoReich', artist: 'Steve Reich', spb: 4 },
     riley: { cls: 'RileyScore', name: 'algoriley', label: 'AlgoRiley', artist: 'Terry Riley', spb: 2 },
     eno: { cls: 'EnoScore', name: 'algoeno', label: 'AlgoEno', artist: 'Brian Eno', spb: 4 },
+    waits: { cls: 'WaitsScore', name: 'algowaits', label: 'AlgoWaits', artist: 'Tom Waits', spb: 1 },
+    horse: { cls: 'HorseScore', name: 'algohorse', label: 'AlgoHorse', artist: 'Sparklehorse', spb: 1 },
   };
   const KEYS = Object.keys(ENG), NL = 4, ROLES = ['drums', 'bass', 'harmony', 'lead'];
   const ROLE_LABEL = { drums: 'Drums', bass: 'Bass', harmony: 'Harmony', lead: 'Lead' };
@@ -190,6 +192,10 @@
     enoMiles: { label: 'Silent Way in an airport', s: { tempo: 90, harmony: 'L2', L1: 'eno', L2: 'miles', L3: 'none', L4: 'none', 'L1.eno.album': 'airports', 'L2.miles.piece': 'silentway', 'L1.r.drums': false, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': true, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
     neonSpace: { label: 'Neon Lights through Space', s: { tempo: 104, harmony: 'L1', L1: 'kraft', L2: 'head', L3: 'eno', L4: 'none', 'L1.kraft.piece': 'neon', 'L2.head.piece': 'drums', 'L3.eno.album': 'reflection', 'L1.r.drums': false, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': true, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': false, 'L3.r.drums': false, 'L3.r.bass': false, 'L3.r.harmony': true, 'L3.r.lead': false } },
     fourWay: { label: 'All four: Head, Kraft, Coltrane, Eno', s: { tempo: 118, harmony: 'L1', L1: 'head', L2: 'kraft', L3: 'coltrane', L4: 'eno', 'L1.head.piece': 'jam', 'L2.kraft.piece': 'autobahn', 'L3.coltrane.era': 'early', 'L4.eno.album': 'thursday', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': false, 'L3.r.drums': false, 'L3.r.bass': false, 'L3.r.harmony': false, 'L3.r.lead': true, 'L4.r.drums': false, 'L4.r.bass': false, 'L4.r.harmony': true, 'L4.r.lead': true, 'L4.gain': 70 } },
+    junkAutobahn: { label: 'Tom Waits\'s junkyard on the Autobahn', s: { tempo: 112, harmony: 'L1', L1: 'kraft', L2: 'waits', L3: 'none', L4: 'none', 'L1.kraft.piece': 'autobahn', 'L2.waits.period': 'late', 'L2.waits.late': 'junkyard', 'L1.r.drums': false, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': true, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': true } },
+    toyInC: { label: 'Toy piano In C', s: { tempo: 96, harmony: 'L1', L1: 'riley', L2: 'horse', L3: 'none', L4: 'none', 'L1.riley.piece': 'inc', 'L2.horse.play': 'lullaby', 'L2.horse.era': 'early', 'L1.r.drums': false, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': true, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
+    horseJunk: { label: 'Sparklehorse in the junkyard', s: { tempo: 140, harmony: 'L1', L1: 'horse', L2: 'waits', L3: 'none', L4: 'none', 'L1.horse.play': 'fuzz', 'L1.horse.era': 'early', 'L2.waits.period': 'late', 'L2.waits.late': 'junkyard', 'L1.r.drums': false, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': true, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': false } },
+    lullabyAirport: { label: 'A lullaby in an airport', s: { tempo: 78, harmony: 'L1', L1: 'eno', L2: 'horse', L3: 'none', L4: 'none', 'L1.eno.album': 'airports', 'L2.horse.play': 'lullaby', 'L2.horse.era': 'late', 'L1.r.drums': false, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
   };
   window.MixStroll = { ENG, RECIPES, ROLES, harmonyOf, roleOf, layerSettings, MixScore };
 

@@ -366,7 +366,7 @@
     ],
     linked: { period: v => ({ grit: v === 'late' ? 60 : 30 }) },
     onControl(key, value, kit, settings) { if (!kit) return; kit.driveOn = Object.assign(kit.driveOn || {}, { guitar: settings.period === 'late' }); },
-    onStep: (r, t, d, kit) => { if (window.WaitsStudio) window.WaitsStudio.onStep(r, t, d, kit); },
+    onStep: (r, t, d, kit) => { if (window.VoiceStudio) window.VoiceStudio.onStep(r, t, d, kit); },
     describe: s => s.period === 'early' ? 'Early Tom Waits: the piano ballad and the nighthawk blues, with rubato.' : 'Late Tom Waits: junkyard stomps, Weill cabaret, sideshow marches and parlor ballads.',
     draw,
   });

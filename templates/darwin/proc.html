@@ -162,8 +162,8 @@
   </section>
 </div>
 {% endif %}
-{% if page.recorder == 'waits' %}
-<section class="ag-card wr-card">
+{% if page.recorder %}
+<section class="ag-card wr-card" data-grit="{{ page.recorder.grit }}">
   <h3>Voice recorder</h3>
   <div class="ag-row">
     <button class="btn" id="wr-rec">Record</button>
@@ -173,10 +173,7 @@
   </div>
   <canvas class="ks-wave" id="wr-wave"></canvas>
   <div class="ag-row"><span class="ag-seg" id="wr-modes">
-    <label><input type="radio" name="wr-mode" value="gravel" checked>Gravel</label>
-    <label><input type="radio" name="wr-mode" value="bullet">Bullet mic</label>
-    <label><input type="radio" name="wr-mode" value="shellac">78 rpm</label>
-    <label><input type="radio" name="wr-mode" value="plain">Plain</label>
+    {% for id, label in page.recorder.modes %}<label><input type="radio" name="wr-mode" value="{{ id }}"{% if loop.first %} checked{% endif %}>{{ label }}</label>{% endfor %}
   </span></div>
   <div class="ag-row"><label id="wr-grit-lab">Grit <input type="range" id="wr-grit" min="0" max="1" step="0.01" value="0.6"></label><output class="ag-read" id="wr-grit-out"></output></div>
   <div class="ag-row ks-row">
@@ -233,7 +230,7 @@
 {% for js in page.pre or [] %}<script src="{{ asset('darwin/algo/proc/' ~ js ~ '.js') }}"></script>
 {% endfor %}<script src="{{ asset('darwin/algo/proc/' ~ page.script ~ '.js') }}"></script>
 {% if page.studio %}<script src="{{ asset('darwin/algo/proc/kraft-studio.js') }}"></script>{% endif %}
-{% if page.recorder == 'waits' %}<script src="{{ asset('darwin/algo/proc/waits-studio.js') }}"></script>{% endif %}
+{% if page.recorder %}<script src="{{ asset('darwin/algo/proc/voice-studio.js') }}"></script>{% endif %}
 <script src="{{ asset('darwin/algo/proc/analysis.js') }}"></script>
 {% for l in page.labs or [page.lab or page.script] %}<script src="{{ asset('darwin/algo/proc/lab-' ~ l ~ '.js') }}"></script>
 {% endfor %}
