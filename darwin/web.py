@@ -466,7 +466,28 @@ PROC_PAGES["mixstroll"] = dict(
     credits="The recordings of every algo tab (see each tab for its credits). No recordings of the musicians are sampled or quoted.")
 
 
-@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, mixstroll):name>")
+PROC_PAGES["algowaits"] = dict(
+    title="AlgoWaits", script="waits", pre=["jazz"], labs=["jazz", "waits"],
+    eyebrow="AlgoWaits · Tom Waits's songs, early and late",
+    lede="Write songs the way Tom Waits did, in his two periods. Early (1973–80): the late-night piano ballad on Tin Pan Alley "
+         "changes, sung over a two-feel bass and brushes, a muted trumpet answering, strings at the bridge and rubato at every "
+         "phrase's end; and the nighthawk blues, a tenor saxophone talking in syllables over a walking bass. Late (1983–2011): "
+         "the junkyard stomp of brake drums, anvil and marimba with a voice through a bullhorn; the cabaret waltz or tango after "
+         "Kurt Weill, with oom-pah tuba and a lament in the bass; the sideshow march for a street band; the parlor ballad on a "
+         "tired upright and a pump organ. Every song, melody and solo is written by rule from the seed and the titles are made "
+         "up; nothing is taken from his records.",
+    canvas="Early, a wet street under a streetlight with the title in neon; late, a junkyard under a bare bulb, each object shaking when struck",
+    about="Recorded instruments throughout: grand and upright pianos, double bass, tuba, trombone, trumpets, saxophone, clarinets, "
+          "strings, organ, marimba, glockenspiel, guitar, drums and a junkyard of struck metal and wood; the voice is the recorded "
+          "choir, clean or through a modelled bullhorn.",
+    credits="Recordings: VSCO 2 CE tenor trombone, tuba, trumpet and upright piano (Versilian Studios, CC0); VCSL brake drums, anvil, "
+            "cowbells, ratchet, slapstick, woodblock, cymbals, tambourine, bass drum, rope snare, tenor sax and percussion (CC0); "
+            "Salamander Grand Piano (Alexander Holm, CC BY 3.0); Karoryfer Meatbass and guitars (CC0); Virtuosity Drums (CC0); "
+            "University of Iowa bass clarinet; VSCO 2 strings (CC0); epic-choir from VocalSet (CC BY 4.0). Tom Waits's records are "
+            "not sampled or quoted.")
+
+
+@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, mixstroll):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])

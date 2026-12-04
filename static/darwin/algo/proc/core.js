@@ -65,6 +65,13 @@
     hammond:  { label: 'Organ (tonewheel)', type: 'synth', voice: 'tonewheel', range: [36, 91], pan: -0.2, send: 0.25, gain: 0.16, gm: 16 },
     kit2:     { label: 'Drums 2', type: 'kit', drum: true, set: m => m.jazz.kit, range: [0, 127], pan: 0.3, send: 0.2, gain: 0.42 },
     timp:     { label: 'Timpani', type: 'kit', drum: true, set: m => ({ 41: m.drums.timp, 43: m.drums.troll }), range: [0, 127], pan: 0.2, send: 0.4, gain: 0.5 },
+    // AlgoWaits: brass of a street band, a tired upright piano, a junkyard of struck metal and wood, and a voice through a
+    // bullhorn (the choir, band-limited and overdriven on its way to the speakers)
+    trombone: { label: 'Trombone', type: 'held', set: m => m.waits.trombone, short: m => m.waits.trombonestac, range: [34, 72], pan: 0.22, send: 0.3, gain: 1.2, gm: 57, air: true },
+    tuba:     { label: 'Tuba', type: 'held', set: m => m.waits.tuba, short: m => m.waits.tubastac, range: [28, 60], pan: -0.08, send: 0.18, gain: 0.62, gm: 58 },
+    upiano:   { label: 'Upright piano', type: 'mallet', set: m => m.waits.upright, range: [28, 103], pan: -0.25, send: 0.26, ring: 3.2, gm: 3, level: 3.5 },
+    junk:     { label: 'Junkyard', type: 'kit', drum: true, set: m => m.waits.junk, range: [0, 127], pan: 0.22, send: 0.32, gain: 0.5 },
+    bullhorn: { label: 'Voice (bullhorn)', type: 'choir', set: m => m.choir, range: [43, 74], pan: 0.04, send: 0.2, gain: 1.1, gm: 52, radio: true },
     gong:     { label: 'Tam-tam', type: 'kit', drum: true, set: m => ({ 52: m.drums.gong, 57: m.drums.swell }), range: [0, 127], pan: -0.2, send: 0.5, gain: 0.5 },
   };
 
@@ -88,7 +95,13 @@
       this.bus = {}; this.send = {};
       for (const n of insts) {
         const I = INSTRUMENTS[n], g = A.createGain(); g.gain.value = 0.8;
-        const pan = A.createStereoPanner(); pan.pan.value = I.pan; g.connect(pan); pan.connect(this.out);
+        const pan = A.createStereoPanner(); pan.pan.value = I.pan; pan.connect(this.out);
+        if (I.radio) {                                           // a bullhorn: band-limited, overdriven, a little boxy
+          const hp = A.createBiquadFilter(), sh = A.createWaveShaper(), lp = A.createBiquadFilter(), pk = A.createBiquadFilter(), mk = A.createGain();
+          hp.type = 'highpass'; hp.frequency.value = 520; hp.Q.value = 0.9; lp.type = 'lowpass'; lp.frequency.value = 3300; lp.Q.value = 1.4; pk.type = 'peaking'; pk.frequency.value = 1500; pk.Q.value = 1.2; pk.gain.value = 7;
+          const c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; c[i] = Math.tanh(x * 4.5) / Math.tanh(4.5); } sh.curve = c; mk.gain.value = 0.55;
+          g.connect(hp); hp.connect(sh); sh.connect(pk); pk.connect(lp); lp.connect(mk); mk.connect(pan);
+        } else g.connect(pan);
         const sd = A.createGain(); sd.gain.value = I.send; pan.connect(sd); sd.connect(this.verbIn);
         this.bus[n] = g; this.send[n] = sd;
       }
@@ -274,7 +287,7 @@
           lp.frequency.value = 3400; src._driven = true;
         }
       } else if (I.type === 'mallet') {
-        const amp = 0.55 * (0.25 + 0.75 * vel); g.gain.setValueAtTime(amp, t);
+        const amp = 0.55 * (I.level || 1) * (0.25 + 0.75 * vel); g.gain.setValueAtTime(amp, t);
         const hold = Math.max(dur * 1.3, 0.25); if (hold < I.ring) g.gain.setTargetAtTime(0, t + hold, I.ring * 0.25);   // the player damps it
         stop = t + Math.min(len, hold + I.ring);
       } else {                                              // held: organ, saxes, clarinet, flute
