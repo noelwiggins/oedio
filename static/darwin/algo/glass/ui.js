@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const G = window.Glass, $ = id => document.getElementById(id), TAU = Math.PI * 2;
-  const INST = G.LEAD, LABEL = { piano: 'Piano', organ: 'Organ', violin: 'Violin', voice: 'Choir', cello: 'Cello', bass: 'Bass' };
+  const INST = G.LEAD, LABEL = { piano: 'Piano', organ: 'Organ', violin: 'Violin', voice: 'Your voice', cello: 'Cello', bass: 'Bass' };
 
   // ── state ─────────────────────────────────────────────────────────────
   let audio = null, score = new G.Score(1976), playing = false, timer = null, nextT = 0, startT = 0;
@@ -13,7 +13,7 @@
   const tempoLog = [[0, 112]];
   const settings = { seed: 1976, complexity: 55, tempo: 112, lead: 0, master: 0.8, duration: 0,
     vol: { piano: 0.8, organ: 0.7, violin: 0.75, voice: 0.8, bass: 0.75, drums: 0.7, cello: 0.75 }, oct: { piano: 0, organ: 0, violin: 0, voice: 0, bass: 0, drums: 0, cello: 0 },
-    period: 1, rhythm: 'euclid', triplets: true, knees: true, drums: true, cello: true, ens: null, harmony: 'glass', text: 'choir', preset: 'chamber', engineer: false, picture: 'score', counting: true, intermission: 0, concert: false,
+    period: 1, rhythm: 'euclid', triplets: true, knees: true, drums: true, cello: true, ens: null, harmony: 'glass', text: 'numbers', preset: 'chamber', engineer: false, picture: 'score', counting: true, intermission: 0, concert: false,
     voice: { mode: 'harmonizer', clarity: 0.6, wet: 0.45, reverb: 0.35, layers: 2, speed: 1, reps: 1, loop: false, trim: [0, 1] } };
   score.ctl.drums = settings.drums; score.ctl.text = settings.text; score.ctl.cello = settings.cello;              // a new page plays the percussion; the Score's own default stays off for old sessions
   let midiOut = null;
@@ -33,7 +33,7 @@
     else if (k[0] === 'master') { settings.master = value; if (audio) audio.out.gain.setTargetAtTime(value, at || audio.ctx.currentTime, 0.03); }
     else if (['period', 'rhythm', 'triplets', 'knees', 'drums', 'cello', 'ens', 'harmony', 'text', 'intermission'].includes(k[0])) {
       settings[k[0]] = value; score.ctl[k[0]] = value;
-      if (k[0] === 'ens' || k[0] === 'cello') showEns();
+      if (k[0] === 'ens' || k[0] === 'cello' || k[0] === 'text') showEns();
       if (k[0] === 'text' && audio) audio.text = value;
     }
     else if (k[0] === 'preset') { settings.preset = value; relabel(); if (audio) { audio.preset = value; if (value === 'ensemble') audio.loadEnsemble(); } }
@@ -70,10 +70,7 @@
         audio.currentChord = r.chord.v; audio.rideMix(r.chord, nextT);
         // in the time-lapse picture, a low chanted voice enters on the slow chords
         const C = r.chord;
-        if (settings.picture === 'timelapse' && !C.knee && (C.mi === 2 || C.mi === 4 || C.sil.sustain)) {
-          let m = C.v[0] - 24; while (m < 43) m += 12;                       // the choir's basses, low
-          audio.choirNote(m, C.len * d * 0.9, 0.5, nextT, 'B:' + (C.mi === 4 ? 'oh' : 'ah'));
-        }
+        if (false && C) {}                                                // (the time-lapse chant was the choir; retired)
       }
       for (const [inst, midi, len, vel, part, off, syl] of r.notes) {
         audio.play(inst, midi, len * d, vel, nextT + (off || 0) * d, syl, part);
@@ -100,12 +97,10 @@
     audio.onload = L => {
       const names = { piano: 'piano', organ: 'organ', violin2: 'violin', cello: 'cello', bass: 'double bass', drums: 'percussion' };
       const wait = L.want.filter(k => !L.done.includes(k)).map(k => names[k]);
-      if (!audio.samples.choir) wait.push('choir');
       if (settings.preset === 'ensemble' && !audio.samples.ens) wait.push('ensemble');
       const el = $('ag-loadstat'); if (el) el.textContent = wait.length ? 'Loading recordings: ' + wait.join(', ') + '…' : '';
     };
     audio.onload({ want: ['piano', 'organ', 'violin2', 'cello', 'bass', 'drums'], done: [] });
-    if (settings.text === 'choir') audio.loadChoir();
     Object.assign(audio.voice, { mode: settings.voice.mode, clarity: settings.voice.clarity, layers: settings.voice.layers, speed: settings.voice.speed, reps: settings.voice.reps, trim: settings.voice.trim });
     audio.verbIn.gain.value = settings.voice.reverb; audio.send.voice.gain.value = settings.voice.wet;
     if (pendingVoice) { pendingVoice(audio.ctx); pendingVoice = null; }
@@ -466,8 +461,8 @@
   const chosen = () => settings.ens ? settings.ens.slice() : [...CORE, ...(settings.cello ? ['cello'] : [])];
   // the names follow the players: in the Glass Ensemble each part is played by the ensemble's own instruments
   const NAMES = {
-    chamber: { piano: 'Piano', organ: 'Organ', violin: 'Violin', voice: 'Choir', cello: 'Cello', bass: 'Bass' },
-    ensemble: { piano: 'Organ & sax', organ: 'Organ', violin: 'Sax & flute', voice: 'Sopranos', cello: 'Cello', bass: 'Electric bass' },
+    chamber: { piano: 'Piano', organ: 'Organ', violin: 'Violin', voice: 'Your voice', cello: 'Cello', bass: 'Bass' },
+    ensemble: { piano: 'Organ & sax', organ: 'Organ', violin: 'Sax & flute', voice: 'Your voice', cello: 'Cello', bass: 'Electric bass' },
   };
   const MIXTAG = { piano: ' · 5', organ: ' · 7', violin: ' · 11', voice: '', cello: '', bass: '' };
   function relabel() {
@@ -481,7 +476,8 @@
   }
   function showEns() {
     const on = chosen();
-    document.querySelectorAll('#ag-ens input[data-inst]').forEach(i => { i.checked = on.includes(i.dataset.inst); });
+    const mine = settings.text === 'recording';            // the voice chip is your recording; it is off until you make one
+    document.querySelectorAll('#ag-ens input[data-inst]').forEach(i => { const v = i.dataset.inst === 'voice'; i.checked = on.includes(i.dataset.inst) && (!v || mine); i.disabled = v && !mine; });
     $('ag-inst').querySelectorAll('.det').forEach((d, i) => d.classList.toggle('off', !on.includes(INST[i])));
     const names = on.map(n => LABEL[n]);
     $('ag-ens-note').textContent = !settings.ens ? 'All instruments. Switch any off and the piece is rearranged for the rest: their parts pass to the instruments still playing, written for them.'
@@ -497,6 +493,7 @@
     settings.ens = CORE.every(n => list.includes(n)) ? null : list; if (inst === 'cello') settings.cello = on; showEns();
   }
   document.querySelectorAll('#ag-ens input[data-inst]').forEach(i => i.addEventListener('change', () => setInstrument(i.dataset.inst, i.checked)));
+  showEns();                                                           // the voice chip starts off: no recording yet
   const octDials = {};
   for (const n of G.PARTS) if ($('ag-oct-' + n)) octDials[n] = dial($('ag-oct-' + n), { min: 0, max: 4, value: 2, steps: ['−2', '−1', '0', '+1', '+2'], onChange: v => change('oct.' + n, v - 2) });
   const cxDial = dial($('ag-cx'), { min: 0, max: 100, value: 55, out: $('ag-cx-out'), onChange: v => change('complexity', Math.round(v)) });
@@ -520,13 +517,13 @@
   seg('ag-period', 'period', Number); seg('ag-preset', 'preset'); seg('ag-picture', 'picture');
   for (const [id, key] of [['ag-triplets', 'triplets'], ['ag-knees', 'knees'], ['ag-drums', 'drums'], ['ag-engineer', 'engineer'], ['ag-counting', 'counting']]) $(id).addEventListener('change', () => change(key, $(id).checked));
   $('ag-additive').addEventListener('change', () => change('rhythm', $('ag-additive').checked ? 'additive' : 'euclid'));
-  $('ag-text').addEventListener('change', () => { if ($('ag-text').value === 'choir' && audio) audio.loadChoir(); change('text', $('ag-text').value); });
+  $('ag-text').addEventListener('change', () => change('text', $('ag-text').value));
   $('ag-harmony').addEventListener('change', () => change('harmony', $('ag-harmony').value));
   function syncStyleControls() {
     const set = (name, v) => document.querySelectorAll(`input[name=${name}]`).forEach(r => { r.checked = String(r.value) === String(v); });
     set('ag-period', settings.period); set('ag-preset', settings.preset); set('ag-picture', settings.picture);
     $('ag-triplets').checked = settings.triplets; $('ag-drums').checked = settings.drums; relabel(); $('ag-knees').checked = settings.knees; $('ag-engineer').checked = settings.engineer;
-    $('ag-counting').checked = settings.counting; $('ag-additive').checked = settings.rhythm === 'additive'; $('ag-text').value = ['choir', 'recording'].includes(settings.text) ? settings.text : 'numbers';   // older sessions' solfège and vowel are the line too $('ag-harmony').value = settings.harmony;
+    $('ag-counting').checked = settings.counting; $('ag-additive').checked = settings.rhythm === 'additive'; $('ag-text').value = settings.text === 'recording' ? 'recording' : 'numbers';   // older sessions' solfège and vowel are the line too $('ag-harmony').value = settings.harmony;
   }
   // concert: four hours, an intermission after each full cycle, full screen, nothing on screen but the picture
   $('ag-concert').onclick = () => {
@@ -572,7 +569,7 @@
     src.onended = () => { preview = null; $('ag-vplay').textContent = 'Play'; src.disconnect(); };
     preview = src; $('ag-vplay').textContent = 'Stop';
   };
-  $('ag-vclear').onclick = () => { if (audio) audio.setVoice(null); log.push([score.step, 'voice.cleared', 1]); drawWave(); $('ag-voice-status').textContent = 'No recording: the choir sings.'; };
+  $('ag-vclear').onclick = () => { if (audio) audio.setVoice(null); log.push([score.step, 'voice.cleared', 1]); change('text', 'numbers'); drawWave(); $('ag-voice-status').textContent = 'No recording: the instruments carry the voice\'s line.'; };
   $('ag-loop').onchange = () => change('voice.loop', $('ag-loop').checked);
   for (const [id, k] of [['ag-trim0', 0], ['ag-trim1', 1]]) $(id).addEventListener('input', () => {
     const t = [+$('ag-trim0').value, +$('ag-trim1').value]; if (t[1] - t[0] < 0.02) return;

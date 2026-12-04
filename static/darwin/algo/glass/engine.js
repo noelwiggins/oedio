@@ -241,8 +241,17 @@
     // rewritten for the ones that remain, so the piece is rebuilt around them rather than merely muted.
     advance() {
       const r = this._advance();
-      if (this.ctl.ens && r.notes.length) r.notes = arrange(r.notes, this.ctl.ens);
+      const ens = this.players();
+      if (ens && r.notes.length) r.notes = arrange(r.notes, ens);
       return r;
+    }
+    // no synthetic or sampled choir: the voice part sounds only when it is your own microphone recording; otherwise
+    // its line passes to the instruments, as if the voice were switched off
+    players() {
+      const e = this.ctl.ens;
+      if (this.ctl.text === 'recording') return e;
+      const all = e || ['piano', 'organ', 'violin', 'voice', 'bass', ...(this.ctl.cello ? ['cello'] : [])], out = all.filter(n => n !== 'voice');
+      return out.length ? out : ['piano'];
     }
     _advance() {
       const s = this.step;
@@ -575,11 +584,11 @@
       this.voice = { buffer: null, mode: 'harmonizer', clarity: 0.6, wet: 0.45, layers: 2, speed: 1, reps: 1, trim: [0, 1], base: 57, bands: null };
       this.live = 0;                                                      // notes sounding, for a polyphony cap
       this.oct = { piano: 0, organ: 0, violin: 0, voice: 0, bass: 0, drums: 0, cello: 0 };     // each instrument's octave dial
-      this.preset = 'chamber'; this.engineer = false; this.text = 'choir';
+      this.preset = 'chamber'; this.engineer = false; this.text = 'numbers';
       this.ks = false;                                                    // the physically modelled piano, once its worklet has loaded
       if (A.audioWorklet) A.audioWorklet.addModule('/static/darwin/algo/glass/strings-worklet.js?v=1').then(() => { this.ks = true; }).catch(() => {});
       this.samples = { piano: null, violin: null, organ: null, bass: null, drums: null }; this.rr = 0;
-      this.loadSamples(); this.loadChoir();     // the choir is the voice now; it follows the other recordings
+      this.loadSamples();
     }
     // ── recorded instruments: a Yamaha grand (Salamander, CC BY 3.0) and a solo violin (VSCO 2 CE, CC0) ──
     // Until they have loaded, the modelled piano and synthesized violin play instead.
@@ -716,6 +725,7 @@
       } catch (e) { this.choirLoading = false; }
     }
     choirNote(m, dur, vel, t, syl) {
+      return;                                       // the choir is retired: only real recordings of instruments and your own voice
       const [sec, vw] = syl.split(':');
       if (!this.samples.choir) { this.loadChoir(); return; }                       // silent for the few seconds until the singers arrive
       const A = this.ctx, list = this.samples.choir[sec][vw] && this.samples.choir[sec][vw].length ? this.samples.choir[sec][vw] : this.samples.choir[sec].ah;

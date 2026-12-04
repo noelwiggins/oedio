@@ -218,7 +218,7 @@
     }
   }
 
-  const INSTS = ['piano', 'marimba', 'vibes', 'glock', 'organ', 'pipe', 'saxello', 'tenorsax', 'clarinet', 'flute', 'violin', 'cello', 'choir'];
+  const INSTS = ['piano', 'marimba', 'vibes', 'glock', 'organ', 'pipe', 'saxello', 'tenorsax', 'clarinet', 'flute', 'violin', 'cello'];
   window.Proc.engine({
     name: 'algoriley', Score: RileyScore, seed: 1964, instruments: INSTS,
     lead: { parts: ['sax', 'melody'], note: 'the saxophone line of Time-lag and the melody of New Albion (In C has no single lead)' },

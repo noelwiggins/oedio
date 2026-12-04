@@ -26,8 +26,8 @@
     reflection: { title: 'Reflection', year: 2017, info: 'Generative bells: eight loops of glockenspiel, vibraphone, electric piano and piano notes of different lengths, whose notes mutate by a step now and then, the whole mode sinking slowly over a low pad, as in the software that plays the album differently every time.' },
   };
   const ROLE = {
-    voice: ['choir', 'vox', 'pad', 'organ'], piano: ['piano', 'rhodes', 'vibes'], keys: ['rhodes', 'vibes', 'piano', 'glock'], soft: ['soft', 'pad', 'rhodes', 'vibes'],
-    guitar: ['guitar', 'soft', 'violin', 'cello'], pad: ['pad', 'strings', 'organ', 'choir'], drone: ['drone', 'pad', 'cello', 'organ'], land: ['land'], gong: ['gong'],
+    voice: ['cello', 'violin', 'guitar', 'piano'], piano: ['piano', 'rhodes', 'vibes'], keys: ['rhodes', 'vibes', 'piano', 'glock'], soft: ['soft', 'pad', 'rhodes', 'vibes'],
+    guitar: ['guitar', 'soft', 'violin', 'cello'], pad: ['pad', 'strings', 'organ', 'cello'], drone: ['drone', 'pad', 'cello', 'organ'], land: ['land'], gong: ['gong'],
     bell: ['glock', 'vibes', 'rhodes', 'marimba', 'piano'], mallet: ['marimba', 'vibes', 'glock', 'piano'], cello: ['cello', 'drone', 'pad'], violin: ['violin', 'pad', 'strings', 'flute'],
   };
 
@@ -196,7 +196,7 @@
     cx.fillStyle = 'rgba(255,255,255,.45)'; cx.font = `${Math.round(12 * sc)}px "IBM Plex Sans", sans-serif`; cx.fillText(`${v.key}${v.scene ? ' · scene: ' + v.scene : ''} · ${Math.floor(v.k / 240)}:${String(Math.floor(v.k / 4) % 60).padStart(2, '0')}`, 24 * sc, H - 24 * sc);
   }
 
-  const INSTS = ['piano', 'rhodes', 'choir', 'vibes', 'marimba', 'glock', 'guitar', 'violin', 'cello', 'soft', 'pad', 'drone', 'land', 'gong'];
+  const INSTS = ['piano', 'rhodes', 'vibes', 'marimba', 'glock', 'guitar', 'violin', 'cello', 'soft', 'pad', 'drone', 'land', 'gong'];
   const ECHO = { discreet: [['soft', 3.6, 0.62]], evening: [['guitar', 4.4, 0.72]], plateaux: [['piano', 1.7, 0.45]], neroli: [['rhodes', 1.3, 0.4], ['vibes', 1.3, 0.4]], apollo: [['guitar', 1.1, 0.35]], airports: [['piano', 2.3, 0.3]], reflection: [['glock', 1.9, 0.35], ['vibes', 1.9, 0.35]], lux: [['piano', 2.1, 0.3]] };
   window.Proc.engine({
     name: 'algoeno', Score: EnoScore, seed: 1978, instruments: INSTS,

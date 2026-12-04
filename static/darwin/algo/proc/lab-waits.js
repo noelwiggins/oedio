@@ -7,7 +7,7 @@
   const Lab = window.ProcLab, { NAMES, PAL, INK, DIM, FAINT, mmss, noteName } = Lab.util, WL = window.WaitsLab;
   const label = n => (window.Proc.INSTRUMENTS[n] || {}).label || n, drum = n => { const I = window.Proc.INSTRUMENTS[n]; return !I || I.drum; };
   const SECTION = { intro: 'Intro', verse: 'Verse', bridge: 'Bridge', solo: 'Solo', tag: 'Tag', patter: 'Talking', piano: 'Piano solo', vamp: 'Vamp', break: 'Guitar break', brass: 'Brass', outro: 'Outro', chorus: 'Chorus', interlude: 'Interlude', tune: 'Tune', trio: 'Trio', shout: 'Shout chorus' };
-  const FAM = { keys: ['piano', 'upiano', 'organ'], strings: ['violin', 'cello', 'upright', 'guitar'], reeds: ['tenor', 'clarinet', 'bassclar'], brass: ['harmon', 'trumpet', 'trombone', 'tuba'], mallets: ['marimba', 'glock'], voice: ['choir', 'bullhorn'], struck: ['kit', 'junk'] };
+  const FAM = { keys: ['piano', 'upiano', 'organ'], strings: ['violin', 'cello', 'upright', 'guitar'], reeds: ['tenor', 'clarinet', 'bassclar'], brass: ['harmon', 'trumpet', 'trombone', 'tuba'], mallets: ['marimba', 'glock'], struck: ['kit', 'junk'] };
   const FCOL = { keys: '#7fb7d9', strings: '#6fc2a6', reeds: '#e8a23a', brass: '#e06f6f', mallets: '#c8b6ff', voice: '#f2d16b', struck: '#9aa0a6' };
   const famOf = n => Object.keys(FAM).find(k => FAM[k].includes(n)) || 'keys';
   const last = S => { const i = S.entryAt(Lab.frozen ?? S.now); return i >= 0 ? S.tl[i] : null; };
@@ -25,7 +25,7 @@
   });
   const baseWhy = Lab.config.why;
   Lab.config.why = (f, S) => {
-    const extra = { patter: 'Talking: a syllable on the reciting tone, as the words of a beat recitation fall on one pitch and drop at the end of the line.', junk: 'Struck junk: ' + ((WL.JUNKS.find(j => j[0] === f.m) || [0, 'an object'])[1]) + '.', counter: 'The trombone a tenth above the bass, following its chromatic fall: the lament of the Weill songs.', crowd: 'The crowd joining the shout chorus.', drone: 'The pump organ\'s drone: root and fifth held under the stomp.', riff: 'The ostinato the stomp is built on.', strings: 'The strings: long chord tones swelling in, as in his string-orchestra ballads.', fill: 'A fill between the sung lines.', vocal: f.inst === 'bullhorn' ? 'The voice through a bullhorn: band-limited and overdriven.' : 'The sung melody (on a vowel; the words are left out).' }[f.part];
+    const extra = { patter: 'Talking: a syllable on the reciting tone, as the words of a beat recitation fall on one pitch and drop at the end of the line.', junk: 'Struck junk: ' + ((WL.JUNKS.find(j => j[0] === f.m) || [0, 'an object'])[1]) + '.', counter: 'The trombone a tenth above the bass, following its chromatic fall: the lament of the Weill songs.', crowd: 'The crowd joining the shout chorus.', drone: 'The pump organ\'s drone: root and fifth held under the stomp.', riff: 'The ostinato the stomp is built on.', strings: 'The strings: long chord tones swelling in, as in his string-orchestra ballads.', fill: 'A fill between the sung lines.', vocal: 'The song\'s melody, carried by the horn or string that stands in for the singer (no synthetic voices: record your own in the voice recorder).' }[f.part];
     return [extra, baseWhy(f, S)].filter(Boolean).join(' ');
   };
 

@@ -365,7 +365,7 @@ PROC_PAGES = {
         about="Choose the instruments and the players are dealt among them; a player's instrument changes at their next pattern.",
         credits="Recordings: Salamander Grand Piano (Alexander Holm, CC BY 3.0); Versilian Studios VCSL and VSCO 2 CE "
                 "(marimba, vibraphone, glockenspiel, Renaissance and pipe organs, saxello, tenor saxophone, clarinet, flute; CC0); "
-                "University of Iowa Musical Instrument Samples (violin, cello); epic-choir from VocalSet (CC BY 4.0)."),
+                "University of Iowa Musical Instrument Samples (violin, cello)."),
     "algoreich": dict(
         title="AlgoReich", script="reich", eyebrow="AlgoReich · music as a gradual process, after Steve Reich",
         lede="Four of Steve Reich's processes, played on recorded instruments. Phase: two players repeat one pattern and one "
@@ -377,7 +377,7 @@ PROC_PAGES = {
         about="Choose the instruments and each process takes its players from them: pianos or marimbas phase, claps clap, voices and clarinets breathe.",
         credits="Recordings: Salamander Grand Piano (Alexander Holm, CC BY 3.0); Versilian Studios VCSL and VSCO 2 CE "
                 "(marimba, vibraphone, glockenspiel, claps, clarinet, flute, organ; CC0); University of Iowa Musical "
-                "Instrument Samples (violin, cello); epic-choir from VocalSet (CC BY 4.0)."),
+                "Instrument Samples (violin, cello)."),
     "algokraft": dict(
         title="AlgoKraft", script="kraft", studio=True, eyebrow="AlgoKraft · man, machine and music, after Kraftwerk",
         lede="Three ways Kraftwerk built a track in the 1970s. Autobahn: a long drive, a synth bass bouncing on the octave, "
@@ -388,10 +388,10 @@ PROC_PAGES = {
              "riff, chord sequence and melody here is written by rule from the seed.",
         canvas="The track drawn as it plays: the motorway at dusk with passing cars, the train's lit windows and its stations, a ring of neon tubes",
         about="The electronic instruments are modelled the way the 1970s circuits worked (drifting oscillators, a four-pole "
-              "resonant filter, a rhythm unit's analogue voices); the flute, glockenspiel, vibraphone, piano and vox machine "
+              "resonant filter, a rhythm unit's analogue voices); the flute, glockenspiel, vibraphone and piano "
               "are recordings. Switch an instrument off and its part passes to the next in line.",
         credits="Recordings: VSCO 2 CE flute and Versilian Studios glockenspiel and vibraphone (CC0); Salamander Grand Piano "
-                "(Alexander Holm, CC BY 3.0); the vox machine is epic-choir from VocalSet (CC BY 4.0). Kraftwerk's records "
+                "(Alexander Holm, CC BY 3.0). Kraftwerk's records "
                 "are not sampled or quoted."),
 }
 
@@ -427,11 +427,11 @@ PROC_PAGES["algoeno"] = dict(
          "swells (Apollo), a single wandering line (Neroli), falling piano over strings (Lux), mutating bells (Reflection). "
          "The systems are his; the notes are chosen by rule from the seed. It never repeats.",
     canvas="Soft fields of colour, one for each note, fading as it fades; loop systems drawn as rings with their playheads",
-    about="Recorded instruments (piano, electric piano, choir, vibraphone, marimba, glockenspiel, guitar, violin, cello, tam-tam) "
+    about="Recorded instruments (piano, electric piano, vibraphone, marimba, glockenspiel, guitar, violin, cello, tam-tam) "
           "with synthesizers modelled as circuits (the soft Synthi voice, pads, drones) and landscapes made from filtered noise, "
           "as Eno's own records mixed them.",
     credits="Recordings: Salamander Grand Piano (Alexander Holm, CC BY 3.0); jRhodes3d electric piano (Jeff Learman, CC BY); "
-            "epic-choir from VocalSet (CC BY 4.0); Versilian Studios vibraphone, marimba, glockenspiel (CC0); Karoryfer Black And "
+            "Versilian Studios vibraphone, marimba, glockenspiel (CC0); Karoryfer Black And "
             "Green Guitars (CC0); University of Iowa violin and cello; VSCO 2 CE tam-tam (CC0). Eno's records are not sampled or quoted.")
 
 
@@ -445,10 +445,10 @@ PROC_PAGES["algohead"] = dict(
          "guitar in high inversions, the bass playing counter-melodies. Every song, melody and solo is written by rule from "
          "the seed, and the titles are made up; nothing is taken from their records.",
     canvas="An oil-and-water light show, one pool of colour for each instrument swelling with what it plays; the set list with its segues",
-    about="Recorded guitars, bass, piano, drums, percussion, choir, timpani and tam-tam, with a tonewheel organ and the drone "
+    about="Recorded guitars, bass, piano, drums, percussion, timpani and tam-tam, with a tonewheel organ and the drone "
           "modelled as circuits. Two drum kits, left and right. Choosing 1968–70 brings in the organ in place of the piano.",
     credits="Recordings: Karoryfer Black And Green Guitars (CC0); FreePats Finger Bass YR (CC0); Salamander Grand Piano (Alexander "
-            "Holm, CC BY 3.0); Virtuosity Drums (CC0); Versilian Studios VCSL hand percussion (CC0); epic-choir from VocalSet (CC BY 4.0); "
+            "Holm, CC BY 3.0); Virtuosity Drums (CC0); Versilian Studios VCSL hand percussion (CC0); "
             "VSCO 2 CE timpani and tam-tam (CC0). The Grateful Dead's records are not sampled or quoted.")
 
 
@@ -467,23 +467,23 @@ PROC_PAGES["mixstroll"] = dict(
 
 
 PROC_PAGES["algowaits"] = dict(
-    title="AlgoWaits", script="waits", pre=["jazz"], labs=["jazz", "waits"],
+    title="AlgoWaits", script="waits", pre=["jazz"], recorder="waits", labs=["jazz", "waits"],
     eyebrow="AlgoWaits · Tom Waits's songs, early and late",
     lede="Write songs the way Tom Waits did, in his two periods. Early (1973–80): the late-night piano ballad on Tin Pan Alley "
-         "changes, sung over a two-feel bass and brushes, a muted trumpet answering, strings at the bridge and rubato at every "
+         "changes, the tune on tenor saxophone over a two-feel bass and brushes, a muted trumpet answering, strings at the bridge and rubato at every "
          "phrase's end; and the nighthawk blues, a tenor saxophone talking in syllables over a walking bass. Late (1983–2011): "
-         "the junkyard stomp of brake drums, anvil and marimba with a voice through a bullhorn; the cabaret waltz or tango after "
+         "the junkyard stomp of brake drums, anvil and marimba with the tune hollered on trumpet; the cabaret waltz or tango after "
          "Kurt Weill, with oom-pah tuba and a lament in the bass; the sideshow march for a street band; the parlor ballad on a "
          "tired upright and a pump organ. Every song, melody and solo is written by rule from the seed and the titles are made "
          "up; nothing is taken from his records.",
     canvas="Early, a wet street under a streetlight with the title in neon; late, a junkyard under a bare bulb, each object shaking when struck",
     about="Recorded instruments throughout: grand and upright pianos, double bass, tuba, trombone, trumpets, saxophone, clarinets, "
-          "strings, organ, marimba, glockenspiel, guitar, drums and a junkyard of struck metal and wood; the voice is the recorded "
-          "choir, clean or through a modelled bullhorn.",
+          "strings, organ, marimba, glockenspiel, guitar, drums and a junkyard of struck metal and wood. There are no synthetic voices: the horns and strings carry "
+          "the songs' melodies, and the voice recorder puts your own voice through a gravel, bullet-mic or 78 rpm treatment.",
     credits="Recordings: VSCO 2 CE tenor trombone, tuba, trumpet and upright piano (Versilian Studios, CC0); VCSL brake drums, anvil, "
             "cowbells, ratchet, slapstick, woodblock, cymbals, tambourine, bass drum, rope snare, tenor sax and percussion (CC0); "
             "Salamander Grand Piano (Alexander Holm, CC BY 3.0); Karoryfer Meatbass and guitars (CC0); Virtuosity Drums (CC0); "
-            "University of Iowa bass clarinet; VSCO 2 strings (CC0); epic-choir from VocalSet (CC BY 4.0). Tom Waits's records are "
+            "University of Iowa bass clarinet; VSCO 2 strings (CC0). Tom Waits's records are "
             "not sampled or quoted.")
 
 

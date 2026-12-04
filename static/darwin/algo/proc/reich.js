@@ -87,7 +87,7 @@
       if (hasA.includes(k)) notes.push([inst, fold(S.pitch[k], inst), 1, 0.55, 'A', 0, -0.5]);
       const kb = (k - S.sh + 12) % 12; if (hasB.includes(kb)) notes.push([inst, fold(S.pitch[kb], inst), 1, 0.5, 'B', 0, 0.5]);
       if (S.stage === 'voices' && S.voice.includes(k)) {   // voices sing a melody that the two patterns make together
-        const v = pick(ens, ['choir', 'clarinet', 'flute', 'violin']); const m = hasA.includes(k) ? S.pitch[k] : S.pitch[kb];
+        const v = pick(ens, ['clarinet', 'flute', 'violin']); const m = hasA.includes(k) ? S.pitch[k] : S.pitch[kb];
         if (m && v) notes.push([v, fold(m, v), 3, 0.45, 'voice', 0, 0]);
       }
       S.t++;
@@ -110,7 +110,7 @@
       const pul = ['piano', 'marimba'].filter(x => ens.includes(x)); if (!pul.length) pul.push(pick(ens, ['vibes', 'glock', 'organ']));
       if (S.t % 2 === 0) pul.forEach((p, i) => { const tones = i ? ch.slice(1, 4) : ch.slice(3); tones.forEach((m, j) => notes.push([p, fold(m, p), 1.6, 0.2 + 0.4 * env, 'pulse', i ? 1 : 0, i ? 0.45 : -0.45])); });
       if (tb === 0) {                                      // the breathing instruments: one swell per breath
-        const winds = ['clarinet', 'choir', 'cello', 'violin', 'organ'].filter(x => ens.includes(x));
+        const winds = ['clarinet', 'cello', 'violin', 'organ'].filter(x => ens.includes(x));
         winds.forEach((w, i) => { const tones = w === 'cello' ? [ch[0]] : w === 'violin' ? [ch[5]] : i % 2 ? [ch[2], ch[4]] : [ch[1], ch[3]]; tones.forEach(m => notes.push([w, fold(m, w), B - 1, 0.55, 'breath', 0, i % 2 ? 0.3 : -0.3, 'swell'])); });
       }
       if (S.t === secLen - B && ens.includes('vibes')) [3, 4, 5, 4].forEach((j, i) => notes.push(['vibes', fold(next[j], 'vibes'), 3, 0.6, 'cue', i * 3, 0.2]));
@@ -175,11 +175,11 @@
     }
   }
 
-  const INSTS = ['piano', 'marimba', 'vibes', 'glock', 'claps', 'clarinet', 'flute', 'choir', 'violin', 'cello', 'organ'];
+  const INSTS = ['piano', 'marimba', 'vibes', 'glock', 'claps', 'clarinet', 'flute', 'violin', 'cello', 'organ'];
   window.Proc.engine({
     name: 'algoreich', Score: ReichScore, seed: 1967, instruments: INSTS,
     lead: { parts: ['A', 'voice'], note: 'the steady player of Phase and the voices that pick out patterns in Build-up' },
-    defaults: { piece: 'phase', tempo: 76, hold: 8, drift: 96, breaths: 6, ens: ['piano', 'marimba', 'vibes', 'glock', 'claps', 'clarinet', 'choir', 'violin', 'cello'], vol: {} },
+    defaults: { piece: 'phase', tempo: 76, hold: 8, drift: 96, breaths: 6, ens: ['piano', 'marimba', 'vibes', 'glock', 'claps', 'clarinet', 'violin', 'cello'], vol: {} },
     controls: [
       { type: 'seg', key: 'piece', label: 'Process', options: [['phase', 'Phase'], ['clapping', 'Clapping'], ['buildup', 'Build-up'], ['pulses', 'Pulses']],
         info: 'Which of Reich\'s processes plays.\n\nPhase: as in Piano Phase, two players play one pattern; one holds steady while the other gradually pulls ahead until they line up again a note apart.\n\nClapping: as in Clapping Music, one rhythm against itself; after each section the second player jumps one beat on, until they are back together.\n\nBuild-up: as in Drumming and Music for Pieces of Wood, a pattern appears out of silence a beat at a time, a second player builds it a few beats away, and voices pick out the patterns that result.\n\nPulses: as in Music for 18 Musicians, a cycle of chords, each pulsing in eighth notes and swelling with the breath, with a vibraphone calling each change.' },

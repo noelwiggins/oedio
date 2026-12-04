@@ -1088,3 +1088,18 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
 - New samples (tools: work/tools/prepwaits.py → samples/waits, manifest key "waits"): VSCO 2 CE tenor trombone (+stac), tuba (+stac), upright piano (detuned ±15 c, nominal pitch kept); VCSL junk kit (35 bass drum, 37/38 rope snare, 39 slapstick, 49/57 clash cymbals, 52/53 brake drums, 54 tambourine, 55 anvil, 56/58 cowbells, 69 ratchet, 76 woodblock).
 - core: trombone, tuba, upiano (mallet, I.level 3.5 — mallet amp now honours I.level), junk, bullhorn (choir with I.radio: bus HP 520 → tanh → peak 1.5 k → LP 3.3 k). 
 - Labs ['jazz','waits']: Junkyard, Early & late (chords rich %, changes/bar, struck %, rubato, instrument families), Rubato (tempo per beat), Accents (onset position in bar per instrument), Bass line (falling runs, chromatic lament).
+
+## No synthetic or sampled voices (2026-12-04, Noel: the bullhorn and the choir sound synthetic; all algo tracks should use real recordings)
+- core: bullhorn instrument and the I.radio bus chain removed. Choir removed from every tab's INSTS/defaults; role lists re-pointed:
+  Waits cast(kind) sends the sung line to a horn/string per song (ballad tenor, junkyard/cabaret trumpet, march clarinet, parlor violin; crowd dropped);
+  Dead voice → steel, else lead guitar; Eno voice → cello/violin/guitar/piano; Reich and Riley lose the choir; Kraft loses the vox machine (voice role → strings/flute/lead).
+- AlgoGlass: Score.players() drops 'voice' from the arrangement unless ctl.text === 'recording' (your own microphone take), so the voice line passes
+  to the instruments via arrange(); Audio.choirNote is a no-op, loadChoir never called; default text 'numbers'; the "Your voice" chip is disabled until
+  a recording exists; Choir picker row hidden; time-lapse chant removed. Old sessions with the choir now replay with the line on instruments (not byte-identical).
+- AlgoWaits voice recorder (static/darwin/algo/proc/waits-studio.js, page.recorder == 'waits' in proc.html): 12 s mic take, treatments Gravel (asymmetric
+  overdrive + chest/bark EQ + 40–90 Hz irregular AM rattle + dry blend), Bullet mic (350 Hz–3.8 kHz, boxy comb, hard clip, cab), 78 rpm (wow/flutter delay,
+  narrow band, hiss + crackle), Plain; Grit 0–1; "In the song" every 4/8 bars via cfg.onStep (beat 0 count); Download renders through OfflineAudioContext to WAV.
+  Levels matched ≈ −18 to −20 dB RMS. Test: work/wrtest.js <base> <speech.wav> (fake mic file), work/nochoir.js <base> [tabs] (no choir fetches, no errors).
+- Still synthesized (modelled circuits): AlgoKraft moog/lead/strings/seq/edrums/road, AlgoEno soft/pad/drone/land, AlgoHead hammond/drone. Free recordings of real
+  analog synths/tonewheel organs reachable from the sandbox were not found (Patreon/Kontakt-only or unclear provenance); next step if Noel wants it:
+  sample sets of real hardware (e.g. Legowelt Minimoog library, Monosounds Model D, HamOrg) supplied by Noel or another reachable host.

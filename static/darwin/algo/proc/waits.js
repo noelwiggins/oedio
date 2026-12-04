@@ -1,9 +1,9 @@
 /* AlgoWaits: songs built the way Tom Waits built his, in his two periods.
    Early (1973–80): the piano ballad of the late-night lounge, on Tin Pan Alley changes (ii–V–I, turnarounds, secondary
-   dominants, a diminished passing chord), sung over a two-feel bass and brushes with strings and a muted trumpet, played
+   dominants, a diminished passing chord), played on tenor sax over a two-feel bass and brushes with strings and a muted trumpet, played
    with rubato; and the "nighthawk" blues, a talking tenor over a walking bass, as in his beat-poetry pieces.
    Late (1983–2011): the junkyard stomp (brake drums, anvil, bass drum, a marimba and bass ostinato, low brass blasts, an
-   angular guitar, a voice through a bullhorn, a minor blues or a one-chord vamp); the cabaret waltz or tango after Kurt
+   angular guitar, the tune hollered on trumpet, a minor blues or a one-chord vamp); the cabaret waltz or tango after Kurt
    Weill (minor keys, oom-pah tuba, a chromatic lament in the bass, the Neapolitan chord); the sideshow march or sea
    shanty for a street band; and the parlor ballad on a tired upright piano and pump organ.
    All melodies, changes, riffs and solos are written by rule from the seed; nothing is taken from his records, and the
@@ -107,9 +107,12 @@
       return base * f;
     }
     tempo() { const T = this.P && this.P.tune; return this.ctl.tempo || (T ? T.tempo : 90); }
-    cast() {
+    // no voices: the sung line goes to the horn or string that would carry it in that kind of song
+    cast(kind) {
       const e = this.ctl.ens || [], late = this.ctl.period === 'late';
-      return { piano: pick(e, late ? ['upiano', 'piano'] : ['piano', 'upiano']), bass: pick(e, ['upright']), drums: pick(e, ['kit']), junk: pick(e, ['junk']), voice: pick(e, late && this.ctl.grit > 30 && !(this.P && this.P.tune && this.P.tune.kind === 'parlor') ? ['bullhorn', 'choir'] : ['choir', 'bullhorn']), crowd: pick(e, ['choir']),
+      const SING = { ballad: ['tenor', 'harmon', 'trumpet', 'clarinet'], junkyard: ['trumpet', 'clarinet', 'trombone'], cabaret: ['trumpet', 'clarinet', 'violin'],
+        march: ['clarinet', 'trombone'], parlor: ['violin', 'harmon', 'clarinet'], nighthawk: ['tenor'] };
+      return { piano: pick(e, late ? ['upiano', 'piano'] : ['piano', 'upiano']), bass: pick(e, ['upright']), drums: pick(e, ['kit']), junk: pick(e, ['junk']), voice: pick(e, SING[kind] || ['tenor', 'trumpet', 'clarinet']), crowd: null,
         mute: pick(e, ['harmon', 'trumpet']), trumpet: pick(e, ['trumpet', 'harmon']), tenor: pick(e, ['tenor']), clar: pick(e, ['clarinet']), bcl: pick(e, ['bassclar']), tbn: pick(e, ['trombone']), tuba: pick(e, ['tuba']),
         vln: pick(e, ['violin']), vc: pick(e, ['cello']), organ: pick(e, ['organ']), mar: pick(e, ['marimba']), glock: pick(e, ['glock']), gtr: pick(e, ['guitar']) };
     }
@@ -163,7 +166,7 @@
       if (P.si >= P.tune.segs.length) { P.ti++; P.si = 0; P.segT = 0; if (P.ti >= P.tunes.length) { const perf = P.perf + 1; this.build(); P = this.P; P.perf = perf; } else P.tune = P.tunes[P.ti]; }
       const T = P.tune, [kind, fname, reps, role] = T.segs[P.si], F = T.forms[fname], L = F.beats.length, segLen = L * reps, b = P.segT % L;
       const ch = F.beats[b], next = F.beats[(b + 1) % L], bar = F.barStart.filter(x => x <= b).length - 1, barLen = (F.barStart[bar + 1] ?? L) - F.barStart[bar], bib = b - F.barStart[bar];
-      const chStart = b === 0 || F.beats[b - 1] !== ch, X = this.cast(), notes = [], D = this.st, prog = P.segT / segLen;
+      const chStart = b === 0 || F.beats[b - 1] !== ch, X = this.cast(T.kind), notes = [], D = this.st, prog = P.segT / segLen;
       const push = (inst, m, len, vel, part, off, pan, shape) => { if (inst && isFinite(m)) notes.push([inst, inst && !I()[inst].drum ? fit(m, inst) : m, len, Math.max(0.05, Math.min(1, vel)), part, off || 0, pan === undefined ? null : pan, shape]); };
       const tones = ch.tones.map(x => ch.root + x), vo = (lo, hi, n = 4) => { const v = J.rootless(ch, D.vo, lo, hi); D.vo = v; return v.slice(0, n); };
       const mel = T.mel && T.mel[fname], melHere = mel ? mel.filter(n => n[0] === b) : [], melBusy = mel && mel.some(n => n[0] === b || n[0] === (b + 1) % L);
@@ -344,25 +347,26 @@
     } else { cx.font = `${Math.round(18 * sc)}px "IBM Plex Sans", sans-serif`; cx.fillStyle = 'rgba(255,255,255,.6)'; cx.textAlign = 'center'; cx.fillText('Press Play', W / 2, H / 2); }
   }
 
-  const INSTS = ['piano', 'upiano', 'upright', 'kit', 'junk', 'choir', 'bullhorn', 'harmon', 'trumpet', 'tenor', 'clarinet', 'bassclar', 'trombone', 'tuba', 'violin', 'cello', 'organ', 'marimba', 'glock', 'guitar'];
+  const INSTS = ['piano', 'upiano', 'upright', 'kit', 'junk', 'harmon', 'trumpet', 'tenor', 'clarinet', 'bassclar', 'trombone', 'tuba', 'violin', 'cello', 'organ', 'marimba', 'glock', 'guitar'];
   window.Proc.engine({
     name: 'algowaits', Score: WaitsScore, seed: 1973, instruments: INSTS,
-    lead: { parts: ['vocal', 'melody', 'patter'], note: 'the sung melody, the band\'s tune in the march and the talking tenor of the nighthawk blues' },
+    lead: { parts: ['vocal', 'melody', 'patter'], note: 'the song\'s melody, the band\'s tune in the march and the talking tenor of the nighthawk blues' },
     defaults: { period: 'early', early: 'side', late: 'side', tempo: 0, grit: 50, rubato: 50, ens: INSTS.slice(),
-      vol: { piano: 0.9, upiano: 0.85, upright: 0.5, kit: 0.9, junk: 0.75, choir: 0.85, bullhorn: 0.9, harmon: 0.8, trumpet: 0.75, tenor: 1, clarinet: 0.75, bassclar: 0.7, trombone: 0.8, tuba: 0.8, violin: 0.6, cello: 0.9, organ: 0.55, marimba: 1, glock: 0.5, guitar: 0.6 } },
+      vol: { piano: 0.9, upiano: 0.85, upright: 0.5, kit: 0.9, junk: 0.75, harmon: 0.8, trumpet: 0.75, tenor: 1, clarinet: 0.75, bassclar: 0.7, trombone: 0.8, tuba: 0.8, violin: 0.6, cello: 0.9, organ: 0.55, marimba: 1, glock: 0.5, guitar: 0.6 } },
     controls: [
       { type: 'seg', key: 'period', label: 'Period', options: [['early', '1973–80'], ['late', '1983–2011']],
-        info: 'Which Tom Waits. 1973–80: the late-night piano man of the lounges and diners, on jazz and Tin Pan Alley changes, with strings, muted trumpet, a walking bass and brushes. 1983–2011: the songs rebuilt from the junkyard up, after Harry Partch, Kurt Weill, Captain Beefheart and the field holler: struck metal, marimba, brass bands, pump organ, a tired upright piano and a voice through a bullhorn.' },
+        info: 'Which Tom Waits. 1973–80: the late-night piano man of the lounges and diners, on jazz and Tin Pan Alley changes, with strings, muted trumpet, a walking bass and brushes. 1983–2011: the songs rebuilt from the junkyard up, after Harry Partch, Kurt Weill, Captain Beefheart and the field holler: struck metal, marimba, brass bands, pump organ, a tired upright piano and horns hollering the tune. Record your own voice below and run it through his gravel.' },
       { type: 'select', key: 'early', label: 'Play', when: s => s.period === 'early', options: [['side', 'An album side'], ['ballad', 'Piano ballad'], ['nighthawk', 'Nighthawk blues']],
-        info: 'Piano ballad: thirty-two bars in the AABA form of the standards, on Tin Pan Alley changes (ii–V–I, the I–vi–ii–V turnaround, secondary dominants, a diminished passing chord), sung over a two-feel bass and brushes, a muted trumpet answering the voice and strings entering at the bridge, slowing at the end of every phrase.\n\nNighthawk blues: a jazz blues for the hour before dawn; the tenor sax "talks" in short syllables on one reciting tone, as the words did in his beat recitations, over a walking bass, brushes and spare piano; then a tenor solo.\n\nAn album side: three of these in a row.' },
+        info: 'Piano ballad: thirty-two bars in the AABA form of the standards, on Tin Pan Alley changes (ii–V–I, the I–vi–ii–V turnaround, secondary dominants, a diminished passing chord), the tune on tenor saxophone over a two-feel bass and brushes, a muted trumpet answering the tune and strings entering at the bridge, slowing at the end of every phrase.\n\nNighthawk blues: a jazz blues for the hour before dawn; the tenor sax "talks" in short syllables on one reciting tone, as the words did in his beat recitations, over a walking bass, brushes and spare piano; then a tenor solo.\n\nAn album side: three of these in a row.' },
       { type: 'select', key: 'late', label: 'Play', when: s => s.period === 'late', options: [['side', 'An album side'], ['junkyard', 'Junkyard stomp'], ['cabaret', 'Cabaret waltz or tango'], ['march', 'Sideshow march or shanty'], ['parlor', 'Parlor ballad']],
-        info: 'Junkyard stomp: a minor blues or a one-chord vamp beaten out on brake drums, anvil, bass drum and a muted cowbell, a marimba and bass ostinato, low trombone and bass clarinet blasts, a guitar that picks tritones and flat ninths, and a voice hollering through a bullhorn.\n\nCabaret waltz or tango, after Kurt Weill: a minor key, an oom-pah tuba (or the habanera rhythm of the tango), a lament in the bass falling by step to the dominant, the Neapolitan flat-two chord, a trombone line a tenth above the bass, clarinet and violin.\n\nSideshow march or shanty: a street band in two, tuba on one and three, bass drum and cymbals, a rope snare, the tune in trumpet with trombone a third below, a glockenspiel trio, and a crowd shouting the last chorus.\n\nParlor ballad: a hymn-like song in three or four on an out-of-tune upright piano and a pump organ, with cello and clarinet.\n\nAn album side: all four, in an order the seed chooses.' },
+        info: 'Junkyard stomp: a minor blues or a one-chord vamp beaten out on brake drums, anvil, bass drum and a muted cowbell, a marimba and bass ostinato, low trombone and bass clarinet blasts, a guitar that picks tritones and flat ninths, and a trumpet hollering the tune over it.\n\nCabaret waltz or tango, after Kurt Weill: a minor key, an oom-pah tuba (or the habanera rhythm of the tango), a lament in the bass falling by step to the dominant, the Neapolitan flat-two chord, a trombone line a tenth above the bass, clarinet and violin.\n\nSideshow march or shanty: a street band in two, tuba on one and three, bass drum and cymbals, a rope snare, the tune in trumpet with trombone a third below, a glockenspiel trio, and a crowd shouting the last chorus.\n\nParlor ballad: a hymn-like song in three or four on an out-of-tune upright piano and a pump organ, with cello and clarinet.\n\nAn album side: all four, in an order the seed chooses.' },
       { type: 'range', key: 'tempo', label: 'Tempo', min: 0, max: 180, fmt: x => x ? x + ' BPM' : 'as written', info: 'Beats per minute. At 0 each piece plays at its own tempo (a ballad slow, a march brisk).' },
-      { type: 'range', key: 'grit', label: 'Grit', min: 0, max: 100, fmt: x => x < 34 ? 'clean' : x < 67 ? 'worn' : 'rusted', info: 'How rough the late band is: more junk percussion and harder strokes, the bullhorn voice rather than the clean one, flat ninths in the brass, the guitar\'s stray notes, and fingers that land between the upright\'s keys. The early ballads are not affected.' },
+      { type: 'range', key: 'grit', label: 'Grit', min: 0, max: 100, fmt: x => x < 34 ? 'clean' : x < 67 ? 'worn' : 'rusted', info: 'How rough the late band is: more junk percussion and harder strokes, flat ninths in the brass, the guitar\'s stray notes, and fingers that land between the upright\'s keys. The early ballads are not affected.' },
       { type: 'range', key: 'rubato', label: 'Rubato', min: 0, max: 100, fmt: x => x < 20 ? 'strict' : x < 60 ? 'breathing' : 'free', info: 'How freely the ballads take their time: slowing into the end of each phrase, broadening at the end of the song. 0 keeps strict time.' },
     ],
     linked: { period: v => ({ grit: v === 'late' ? 60 : 30 }) },
     onControl(key, value, kit, settings) { if (!kit) return; kit.driveOn = Object.assign(kit.driveOn || {}, { guitar: settings.period === 'late' }); },
+    onStep: (r, t, d, kit) => { if (window.WaitsStudio) window.WaitsStudio.onStep(r, t, d, kit); },
     describe: s => s.period === 'early' ? 'Early Tom Waits: the piano ballad and the nighthawk blues, with rubato.' : 'Late Tom Waits: junkyard stomps, Weill cabaret, sideshow marches and parlor ballads.',
     draw,
   });

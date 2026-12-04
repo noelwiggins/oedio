@@ -16,8 +16,8 @@
   const fold = (m, inst) => { const r = window.Proc.INSTRUMENTS[inst].range; while (m < r[0]) m += 12; while (m > r[1]) m -= 12; return m; };
   // who plays each part: the first chosen instrument in the part's list (drums and road noise have no stand-ins)
   const ROLE = {
-    bass: ['moog', 'seq', 'piano', 'strings'], lead: ['lead', 'flute', 'vox', 'glock', 'piano', 'seq'], pad: ['strings', 'vox', 'piano', 'lead'],
-    seq: ['seq', 'piano', 'glock', 'vibes', 'lead', 'moog'], voice: ['vox', 'strings', 'flute', 'lead', 'piano'], flute: ['flute', 'lead', 'vox', 'glock', 'piano'],
+    bass: ['moog', 'seq', 'piano', 'strings'], lead: ['lead', 'flute', 'glock', 'piano', 'seq'], pad: ['strings', 'piano', 'lead'],
+    seq: ['seq', 'piano', 'glock', 'vibes', 'lead', 'moog'], voice: ['strings', 'flute', 'lead', 'piano'], flute: ['flute', 'lead', 'glock', 'piano'],
     bell: ['glock', 'vibes', 'seq', 'piano'], drums: ['edrums'], road: ['road'],
   };
   const STATIONS = ['Paris', 'Vienna', 'Düsseldorf', 'Salzburg', 'Cologne', 'Brussels', 'Basel', 'Munich', 'Zürich', 'Milan', 'Amsterdam', 'Hamburg', 'Strasbourg', 'Innsbruck'];
@@ -301,11 +301,11 @@
     cx.stroke(); cx.globalAlpha = 1;
   }
 
-  const INSTS = ['moog', 'lead', 'strings', 'seq', 'vox', 'edrums', 'road', 'flute', 'piano', 'glock', 'vibes'];
+  const INSTS = ['moog', 'lead', 'strings', 'seq', 'edrums', 'road', 'flute', 'piano', 'glock', 'vibes'];
   window.Proc.engine({
     name: 'algokraft', Score: KraftScore, seed: 1974, instruments: INSTS,
     lead: { parts: ['lead', 'flute', 'voice'], note: 'the tune: the lead synth, the flute verses and the sung line' },
-    defaults: { piece: 'autobahn', tempo: 120, energy: 70, echo: true, journey: true, ens: ['moog', 'lead', 'strings', 'seq', 'vox', 'edrums', 'road', 'flute', 'glock'], vol: { road: 0.6 } },
+    defaults: { piece: 'autobahn', tempo: 120, energy: 70, echo: true, journey: true, ens: ['moog', 'lead', 'strings', 'seq', 'edrums', 'road', 'flute', 'glock'], vol: { road: 0.6 } },
     controls: [
       { type: 'seg', key: 'piece', label: 'Track', options: [['autobahn', 'Autobahn'], ['tee', 'Trans-Europe'], ['neon', 'Neon Lights']],
         info: 'Which way of building a track plays. Everything is written fresh from the seed; nothing is copied from the records.\n\nAutobahn: a long drive in a major key: a bass synth bouncing between root and octave, a plain motor beat, slow chords, a simple tune repeated like a hook, flute verses, cars passing left and right; the key lifts each time round.\n\nTrans-Europe: a journey by rail in a minor key: metal clatter on the rail joints, a riff walking down the scale, one chord shape sliding in parallel, long synth tones; at each station a whistle, the city\'s name and a new key.\n\nNeon Lights: a slow glow: sixteenth-note sequencer arpeggios through a gentle major progression, a sung line on the vox machine, then the same tune on the lead synth, with glockenspiel flickers.' },
@@ -316,7 +316,7 @@
     ],
     onControl(key, value, kit, settings) {
       if (!kit) return;
-      if (key === 'echo' || key === 'tempo' || key === 'ens') for (const n of ['lead', 'vox', 'seq']) kit.echo(n, !!settings.echo, Math.min(1.9, 3 * 15 / settings.tempo));
+      if (key === 'echo' || key === 'tempo' || key === 'ens') for (const n of ['lead', 'seq']) kit.echo(n, !!settings.echo, Math.min(1.9, 3 * 15 / settings.tempo));
     },
     onStep: (r, t, d, kit) => { if (window.KraftStudio) window.KraftStudio.onStep(r, t, d, kit); },
     describe: s => s.piece === 'autobahn' ? 'A long drive: bass bouncing on the octave, a motor beat, slow chords, a hook, flute verses and passing cars.'

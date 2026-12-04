@@ -130,7 +130,7 @@
       <label class="ag-chip"><input type="checkbox" data-inst="piano" checked>Piano</label>
       <label class="ag-chip"><input type="checkbox" data-inst="organ" checked>Organ</label>
       <label class="ag-chip"><input type="checkbox" data-inst="violin" checked>Violin</label>
-      <label class="ag-chip"><input type="checkbox" data-inst="voice" checked>Choir</label>
+      <label class="ag-chip"><input type="checkbox" data-inst="voice" checked>Your voice</label>
       <label class="ag-chip"><input type="checkbox" data-inst="cello" id="ag-cello" checked>Cello</label>
       <label class="ag-chip"><input type="checkbox" data-inst="bass" checked>Bass</label>
       <label class="ag-chip" title="Military snare, bass drum, timpani, tam-tam and suspended cymbal, as in the score for Mishima"><input type="checkbox" id="ag-drums" checked>Percussion</label>
@@ -144,7 +144,7 @@
           <g class="det"><circle cx="40.6" cy="159.4" r="8"/><text x="20.8" y="184.2" text-anchor="end">Piano</text></g>
           <g class="det"><circle cx="17.0" cy="86.9" r="8"/><text x="-10.6" y="87.5" text-anchor="end">Organ</text></g>
           <g class="det"><circle cx="61.9" cy="25.2" r="8"/><text x="49.2" y="5.2" text-anchor="end">Violin</text></g>
-          <g class="det"><circle cx="138.1" cy="25.2" r="8"/><text x="150.8" y="5.2" text-anchor="start">Choir</text></g>
+          <g class="det"><circle cx="138.1" cy="25.2" r="8"/><text x="150.8" y="5.2" text-anchor="start">Your voice</text></g>
           <g class="det"><circle cx="183.0" cy="86.9" r="8"/><text x="210.6" y="87.5" text-anchor="start">Cello</text></g>
           <g class="det"><circle cx="159.4" cy="159.4" r="8"/><text x="179.2" y="184.2" text-anchor="start">Bass</text></g>
         </svg>
@@ -174,12 +174,12 @@
       </span></div>
     <div class="ag-row"><span class="ag-read" style="width:64px">Players</span>
       <span class="ag-seg">
-        <label title="Piano, organ, violin, choir"><input type="radio" name="ag-preset" value="chamber" checked>Chamber</label>
-        <label title="Organs doubled by a soprano saxophone (saxello), a flute above the line, sopranos, electric bass"><input type="radio" name="ag-preset" value="ensemble">Glass Ensemble</label>
+        <label title="Piano, organ, violin, cello, double bass"><input type="radio" name="ag-preset" value="chamber" checked>Chamber</label>
+        <label title="Organs doubled by a soprano saxophone (saxello), a flute above the line, electric bass"><input type="radio" name="ag-preset" value="ensemble">Glass Ensemble</label>
       </span></div>
-    <div class="ag-row"><span class="ag-read" style="width:64px">Choir</span>
-      <select class="ag-sel" id="ag-text" title="The recorded choir (real singers) sings the chords in four parts, or one section sings the voice's line">
-        <option value="choir">sings the chords · four parts</option><option value="numbers">sings the line · one section</option><option value="recording">your recording, shaped</option>
+    <div class="ag-row" hidden><span class="ag-read" style="width:64px">Voice</span>
+      <select class="ag-sel" id="ag-text" title="Who carries the voice's line">
+        <option value="numbers">the instruments carry the line</option><option value="recording">your recording, shaped</option>
       </select></div>
     <div class="ag-row"><span class="ag-read" style="width:64px">Harmony</span>
       <select class="ag-sel" id="ag-harmony" title="Which chord progression the numbers walk through; a change takes effect at the next chord">
@@ -194,8 +194,8 @@
       <label><input type="checkbox" id="ag-knees" checked> Knee plays</label>
       <label><input type="checkbox" id="ag-engineer"> Sound engineer</label>
     </div>
-    <p class="ag-read">The choir is a recording of real singers: by default its four sections hold each chord, voice-led from the last, a new breath each bar; or one section sings the voice's line.
-      Knee plays turn the end of each movement into a spare interlude of organ and a softly pulsing choir. The percussion (switched in the instrument chips) follows the score's accents: timpani on the roots, a military snare doubling the arpeggios, a tam-tam at each new movement. The sound engineer rides the mix, as Kurt Munkacsi did live with the Glass Ensemble.</p>
+    <p class="ag-read">No synthetic or sampled voices: the voice's line is carried by the instruments until you record your own voice below, which then sings it.
+      Knee plays turn the end of each movement into a spare interlude of organ. The percussion (switched in the instrument chips) follows the score's accents: timpani on the roots, a military snare doubling the arpeggios, a tam-tam at each new movement. The sound engineer rides the mix, as Kurt Munkacsi did live with the Glass Ensemble.</p>
   </section>
 
   <section class="ag-card">
@@ -208,7 +208,7 @@
       <span>Bass · ground</span><input type="range" id="ag-vol-bass" min="0" max="1" step="0.01" value="0.75"><span class="ag-dial"><svg class="ag-oct" id="ag-oct-bass" viewBox="-12 -12 224 224" role="slider" tabindex="0" aria-label="bass octave" aria-valuemin="0" aria-valuemax="4"><circle class="face" cx="100" cy="100" r="46"/><g class="mark"><line x1="100" y1="100" x2="100" y2="62"/></g><g class="det"><circle cx="50.5" cy="149.5" r="11"/><text x="33.5" y="172.5" text-anchor="middle">−2</text></g><g class="det"><circle cx="35.3" cy="73.2" r="11"/><text x="13.2" y="70.0" text-anchor="middle">−1</text></g><g class="det"><circle cx="100.0" cy="30.0" r="11"/><text x="100.0" y="12.0" text-anchor="middle">0</text></g><g class="det"><circle cx="164.7" cy="73.2" r="11"/><text x="186.8" y="70.0" text-anchor="middle">+1</text></g><g class="det"><circle cx="149.5" cy="149.5" r="11"/><text x="166.5" y="172.5" text-anchor="middle">+2</text></g></svg></span>
       <span>Cello</span><input type="range" id="ag-vol-cello" min="0" max="1" step="0.01" value="0.75"><span class="ag-dial"><svg class="ag-oct" id="ag-oct-cello" viewBox="-12 -12 224 224" role="slider" tabindex="0" aria-label="bass octave" aria-valuemin="0" aria-valuemax="4"><circle class="face" cx="100" cy="100" r="46"/><g class="mark"><line x1="100" y1="100" x2="100" y2="62"/></g><g class="det"><circle cx="50.5" cy="149.5" r="11"/><text x="33.5" y="172.5" text-anchor="middle">−2</text></g><g class="det"><circle cx="35.3" cy="73.2" r="11"/><text x="13.2" y="70.0" text-anchor="middle">−1</text></g><g class="det"><circle cx="100.0" cy="30.0" r="11"/><text x="100.0" y="12.0" text-anchor="middle">0</text></g><g class="det"><circle cx="164.7" cy="73.2" r="11"/><text x="186.8" y="70.0" text-anchor="middle">+1</text></g><g class="det"><circle cx="149.5" cy="149.5" r="11"/><text x="166.5" y="172.5" text-anchor="middle">+2</text></g></svg></span>
       <span>Drums · Mishima</span><input type="range" id="ag-vol-drums" min="0" max="1" step="0.01" value="0.7"><span class="ag-dial"></span>
-      <span>Choir</span><input type="range" id="ag-vol-voice" min="0" max="1" step="0.01" value="0.8"><span class="ag-dial"><svg class="ag-oct" id="ag-oct-voice" viewBox="-12 -12 224 224" role="slider" tabindex="0" aria-label="voice octave" aria-valuemin="0" aria-valuemax="4"><circle class="face" cx="100" cy="100" r="46"/><g class="mark"><line x1="100" y1="100" x2="100" y2="62"/></g><g class="det"><circle cx="50.5" cy="149.5" r="11"/><text x="33.5" y="172.5" text-anchor="middle">−2</text></g><g class="det"><circle cx="35.3" cy="73.2" r="11"/><text x="13.2" y="70.0" text-anchor="middle">−1</text></g><g class="det"><circle cx="100.0" cy="30.0" r="11"/><text x="100.0" y="12.0" text-anchor="middle">0</text></g><g class="det"><circle cx="164.7" cy="73.2" r="11"/><text x="186.8" y="70.0" text-anchor="middle">+1</text></g><g class="det"><circle cx="149.5" cy="149.5" r="11"/><text x="166.5" y="172.5" text-anchor="middle">+2</text></g></svg></span>
+      <span>Your voice</span><input type="range" id="ag-vol-voice" min="0" max="1" step="0.01" value="0.8"><span class="ag-dial"><svg class="ag-oct" id="ag-oct-voice" viewBox="-12 -12 224 224" role="slider" tabindex="0" aria-label="voice octave" aria-valuemin="0" aria-valuemax="4"><circle class="face" cx="100" cy="100" r="46"/><g class="mark"><line x1="100" y1="100" x2="100" y2="62"/></g><g class="det"><circle cx="50.5" cy="149.5" r="11"/><text x="33.5" y="172.5" text-anchor="middle">−2</text></g><g class="det"><circle cx="35.3" cy="73.2" r="11"/><text x="13.2" y="70.0" text-anchor="middle">−1</text></g><g class="det"><circle cx="100.0" cy="30.0" r="11"/><text x="100.0" y="12.0" text-anchor="middle">0</text></g><g class="det"><circle cx="164.7" cy="73.2" r="11"/><text x="186.8" y="70.0" text-anchor="middle">+1</text></g><g class="det"><circle cx="149.5" cy="149.5" r="11"/><text x="166.5" y="172.5" text-anchor="middle">+2</text></g></svg></span>
     </div>
     <p class="ag-read" style="margin-top:10px">Each instrument repeats on its own cycle of eighth notes against one clock; the lead line plays on whichever instrument the dial points to. The octave dials move an instrument up or down as much as two octaves, lead line included.</p>
   </section>
@@ -250,7 +250,7 @@
       <span>Speed <output id="ag-speed-out">1.00×</output></span><input type="range" id="ag-speed" min="0.5" max="2" step="0.05" value="1">
       <span>Repetitions</span><input type="range" id="ag-reps" min="1" max="4" step="1" value="1">
     </div>
-    <div class="ag-read" id="ag-voice-status">No recording: the choir sings.</div>
+    <div class="ag-read" id="ag-voice-status">No recording: the instruments carry the voice's line.</div>
   </section>
 
   <section class="ag-card">
@@ -273,7 +273,6 @@
       and your voice recording, so loading it replays the performance exactly. Video is 16:9 with the sound.</p>
     <p class="ag-read" style="opacity:.7;font-size:12px">Chamber piano: Salamander Grand Piano (Yamaha C5) by Alexander Holm, CC BY 3.0.
       Glass Ensemble: VCSL Renaissance organ and saxello (Versilian Studios, CC0), VSCO 2 CE flute (CC0), FreePats Finger Bass YR by Andrea Biasior (CC0).
-      Choir: epic-choir by thepok, derived from VocalSet (Wilkins, Seetharaman, Wahl, Pardo 2018), CC BY 4.0, doi.org/10.5281/zenodo.1442513.
       Violin and cello: University of Iowa Musical Instrument Samples (anechoic, pp/mf/ff), free for any use.
       Pipe organ (sampled by Simon Dalzell of Ivy Audio), double bass and percussion: VS Chamber Orchestra Community Edition, Versilian Studios, CC0.</p>
   </section>
@@ -307,12 +306,11 @@
   X.add(document.querySelectorAll('.ag-dial .cap')[0], 'Turn the dial to choose which instrument plays the lead line, the melody that runs over the cycles. Any of the six instruments can lead.', { label: 'Lead instrument', inside: true });
   X.add(document.querySelectorAll('.ag-dial .cap')[1], 'How elaborate the structure is. Low: short phrases, few cycles, plain chords, more silence. High: phrases grow longer, more cycles run against each other, arpeggios get denser and three-against-two passages appear more often.', { label: 'Structural complexity', inside: true });
   X.add(q('input[name=ag-period]').closest('.ag-seg'), 'Which stage of Glass\'s career the score follows. 1960s: one line in parallel fifths with additive rhythm and no harmony, as in Music in Fifths. 1970s: cycles over slow-changing harmony, as in Music in Twelve Parts. Operas: a repeating ground bass under everything, as in Einstein on the Beach and Satyagraha.', { label: 'Period' });
-  X.add(q('input[name=ag-preset]').closest('.ag-seg'), 'Which group plays. Chamber: piano, pipe organ, violin and choir. Glass Ensemble: the band Glass toured with: electric organs, a soprano saxophone (saxello) doubling them, a flute above the lead line, sopranos and electric bass. Both are recordings of real instruments.', { label: 'Players' });
-  X.add('#ag-text', 'What the recorded choir sings. Four parts: sopranos, altos, tenors and basses hold each chord, voice-led smoothly from the last. One section: a single section sings the voice\'s line. Your recording: the voice part is sung with your own recording, shaped by the voice sampler.', { label: 'Choir' });
+  X.add(q('input[name=ag-preset]').closest('.ag-seg'), 'Which group plays. Chamber: piano, pipe organ, violin, cello and double bass. Glass Ensemble: the band Glass toured with: electric organs, a soprano saxophone (saxello) doubling them, a flute above the lead line and electric bass. Both are recordings of real instruments.', { label: 'Players' });
   X.add('#ag-harmony', 'The chord progression the numbers walk through: Glass\'s F minor, D flat, A, B7, or the progressions of Metamorphosis One and Two, or a suite that alternates them by movement. A change takes effect at the next chord.', { label: 'Harmony' });
   X.add(lab('ag-triplets'), 'Lets one part play in threes while the others play in twos, a cross-rhythm Glass uses often. How often it happens depends on the complexity.', { label: 'Three against two' });
   X.add(lab('ag-additive'), 'Additive rhythm: instead of even notes, the phrase\'s notes get different lengths that grow and shrink a note at a time (2+2+2, then 2+3+2, …), as in Glass\'s early music.', { label: 'Additive rhythm' });
-  X.add(lab('ag-knees'), 'Knee plays, the interludes of Einstein on the Beach: at the end of each movement the music thins to a spare organ line and a softly pulsing choir before the next movement begins.', { label: 'Knee plays' });
+  X.add(lab('ag-knees'), 'Knee plays, the interludes of Einstein on the Beach: at the end of each movement the music thins to a spare organ line before the next movement begins.', { label: 'Knee plays' });
   X.add(lab('ag-engineer'), 'A live sound engineer, as Kurt Munkacsi mixed the Glass Ensemble from inside the band: at each chord the numbers ease each part\'s level and its place left to right somewhere new, slowly. Without it the mix stays as you set it.', { label: 'Sound engineer' });
   X.add(H('Mixer'), 'Each instrument\'s volume and octave. The volume acts at once and never changes the score. The octave dial moves an instrument up or down while keeping its notes inside its real range; notes that would fall outside fold back by an octave.', { label: 'Mixer', inside: true });
   X.add(H('The numbers'), 'The sixteen digits driving the piece as it plays. The highlighted digit is the one in force; changed digits are marked after each mutation. Below: the movement, the chord, the phrase and a history of the numbers so far.', { label: 'The numbers', inside: true });
