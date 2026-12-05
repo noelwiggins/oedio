@@ -179,6 +179,7 @@
     </div>
     <div class="ag-read" id="ag-voice-status">No recording: the instruments carry the voice's line.</div>
   </section>
+{% with recorder = dict(modes=[("plain", "Plain"), ("chorus", "Chorus double"), ("double", "Whisper double"), ("dub", "Long echo"), ("slowed", "Slowed tape")], grit="clean|room|hall") %}{% include "darwin/_recorder.html" %}{% endwith %}
 
   <section class="ag-card">
     <h3>Record and export</h3>
@@ -217,6 +218,17 @@
 <script src="{{ asset('darwin/algo/glass/structure.js') }}"></script>
 <script src="{{ asset('darwin/algo/explain.js') }}"></script>
 <script src="{{ asset('darwin/algo/keys.js') }}"></script>
+<script>
+/* The two-voice recorder (voice-studio.js) borrows AlgoGlass's audio; "In the song" counts a bar every two seconds while it plays */
+window.VoiceHost = {
+  get kit() { const a = window.GlassPlayer && GlassPlayer.audio; return a && a._vs; },
+  ensureKit() { GlassPlayer.ensureAudio(); const a = GlassPlayer.audio; if (a.ctx.state === 'suspended') a.ctx.resume(); return a._vs || (a._vs = { ctx: a.ctx, out: a.out, verbIn: a.verbIn, bus: {}, send: {} }); },
+  cfg: { name: 'algoglass' },
+};
+setInterval(() => { const a = window.GlassPlayer && GlassPlayer.audio, b = document.getElementById('ag-play'); if (!a || !window.VoiceStudio || !b || !/pause/i.test(b.textContent) || a.ctx.state !== 'running') return;
+  VoiceStudio.onStep({ view: null }, a.ctx.currentTime + 0.1, 0, VoiceHost.ensureKit()); }, 250);
+</script>
+<script src="{{ asset('darwin/algo/proc/voice-studio.js') }}"></script>
 <script>
 (function () {
   const X = window.OedioExplain, q = s => document.querySelector(s), lab = id => document.getElementById(id) && document.getElementById(id).closest('label');

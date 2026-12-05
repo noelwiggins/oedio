@@ -354,7 +354,7 @@ def algo_music():
 
 PROC_PAGES = {
     "algoriley": dict(
-        title="AlgoRiley", script="riley", eyebrow="AlgoRiley · music by process, after Terry Riley",
+        title="AlgoRiley", recorder=dict(modes=[("dub", "Tape delay"), ("slowed", "Slowed tape"), ("double", "Whisper double"), ("plain", "Plain")], grit="dry|tape|loop"), script="riley", eyebrow="AlgoRiley · music by process, after Terry Riley",
         lede="Three of Terry Riley's processes, played on recorded instruments. In C: a steady pulse and a book of short "
              "patterns; every player repeats each pattern for as long as they like and moves on in their own time, never "
              "straying far from the others, until everyone reaches the end. The time-lag accumulator: a modal organ "
@@ -367,7 +367,7 @@ PROC_PAGES = {
                 "(marimba, vibraphone, glockenspiel, Renaissance and pipe organs, saxello, tenor saxophone, clarinet, flute; CC0); "
                 "University of Iowa Musical Instrument Samples (violin, cello)."),
     "algoreich": dict(
-        title="AlgoReich", script="reich", eyebrow="AlgoReich · music as a gradual process, after Steve Reich",
+        title="AlgoReich", recorder=dict(modes=[("plain", "Plain"), ("double", "Whisper double"), ("chorus", "Chorus double"), ("radio", "Tape speech")], grit="clean|tape|worn"), script="reich", eyebrow="AlgoReich · music as a gradual process, after Steve Reich",
         lede="Four of Steve Reich's processes, played on recorded instruments. Phase: two players repeat one pattern and one "
              "slowly pulls ahead until they meet again. Clapping: one rhythm, and after each section the second player moves "
              "one beat on. Build-up: a pattern assembled a beat at a time out of silence, a second player building it a few "
@@ -379,7 +379,7 @@ PROC_PAGES = {
                 "(marimba, vibraphone, glockenspiel, claps, clarinet, flute, organ; CC0); University of Iowa Musical "
                 "Instrument Samples (violin, cello)."),
     "algokraft": dict(
-        title="AlgoKraft", script="kraft", studio=True, eyebrow="AlgoKraft · man, machine and music, after Kraftwerk",
+        title="AlgoKraft", recorder=dict(modes=[("radio", "Radio"), ("chorus", "Chorus double"), ("double", "Whisper double"), ("plain", "Plain")], grit="clean|wired|machine"), script="kraft", studio=True, eyebrow="AlgoKraft · man, machine and music, after Kraftwerk",
         lede="Three ways Kraftwerk built a track in the 1970s. Autobahn: a long drive, a synth bass bouncing on the octave, "
              "a plain motor beat, slow major chords, a tune repeated like a hook, flute verses and cars passing. "
              "Trans-Europe Express: a rail journey, metal clatter on the joints, a riff walking down a minor scale, one "
@@ -397,7 +397,7 @@ PROC_PAGES = {
 
 
 PROC_PAGES["algomiles"] = dict(
-    title="AlgoMiles", script="miles", pre=["jazz"], lab="jazz", eyebrow="AlgoMiles · classic and electric, after Miles Davis",
+    title="AlgoMiles", recorder=dict(modes=[("plain", "Plain"), ("chorus", "Chorus double"), ("dub", "Echo"), ("radio", "Radio")], grit="close|room|smoke"), script="miles", pre=["jazz"], lab="jazz", eyebrow="AlgoMiles · classic and electric, after Miles Davis",
     lede="Build performances the way Miles Davis's bands did. The classic quintet and sextet of the late 1950s: a modal "
          "form, a songbook ballad with the trumpet in a Harmon mute, a blues; walking bass, a light piano, ride cymbal; head, "
          "solos, head. The electric bands of 1969–75: a pedal with chords drifting over it, a dark minor vamp with a bass "
@@ -407,7 +407,7 @@ PROC_PAGES["algomiles"] = dict(
     about="Switch an instrument off and it stops at once; its solo passes to the next player in that role or to the lead, and with no keyboard the band plays without one. The trumpet is open or in a Harmon mute.",
     credits="Recordings: VSCO 2 CE trumpet (open, Harmon and straight mutes; CC0); Versilian Studios VCSL tenor saxophone, saxello and hand percussion (CC0); University of Iowa Musical Instrument Samples (soprano saxophone, bass clarinet); Salamander Grand Piano (Alexander Holm, CC BY 3.0); jRhodes3d electric piano (Jeff Learman, samples CC BY); Karoryfer Black And Green Guitars and Meatbass double bass (CC0); FreePats Finger Bass YR (CC0); Virtuosity Drums (CC0); VSCO 2 CE flute (CC0).")
 PROC_PAGES["algocoltrane"] = dict(
-    title="AlgoColtrane", script="coltrane", pre=["jazz"], lab="jazz", eyebrow="AlgoColtrane · from changes or the songbook, after John Coltrane",
+    title="AlgoColtrane", recorder=dict(modes=[("plain", "Plain"), ("chorus", "Chorus double"), ("double", "Whisper double"), ("radio", "Radio")], grit="close|room|fire"), script="coltrane", pre=["jazz"], lab="jazz", eyebrow="AlgoColtrane · from changes or the songbook, after John Coltrane",
     lede="Build a jazz performance in John Coltrane's manner. Start from chord transitions (a cycle of major thirds, ii–V–I "
          "through the keys, blues, modal, rhythm changes, a pedal point), from a song in the American songbook, or from a chart "
          "you type, and put any of them through the Coltrane substitution. Then choose the era: early hard bop with sheets of "
@@ -419,7 +419,7 @@ PROC_PAGES["algocoltrane"] = dict(
 
 
 PROC_PAGES["algoeno"] = dict(
-    title="AlgoEno", script="eno", eyebrow="AlgoEno · music that makes itself, after Brian Eno",
+    title="AlgoEno", recorder=dict(modes=[("dub", "Long echo"), ("slowed", "Slowed tape"), ("chorus", "Chorus double"), ("plain", "Plain")], grit="still|drift|haze"), script="eno", eyebrow="AlgoEno · music that makes itself, after Brian Eno",
     lede="Brian Eno's generative and ambient systems, one album at a time. Pick an album and the player runs that album's "
          "system with its kind of instruments: loops of different lengths drifting in and out of phase (Music for Airports, "
          "Thursday Afternoon), two phrases in a long tape echo (Discreet Music), guitar notes stacked in a tape loop (Evening "
@@ -436,7 +436,7 @@ PROC_PAGES["algoeno"] = dict(
 
 
 PROC_PAGES["algohead"] = dict(
-    title="AlgoHead", script="dead", pre=["jazz"], labs=["jazz", "dead"], eyebrow="AlgoHead · songs, jams and segues, after the Grateful Dead",
+    title="AlgoHead", recorder=dict(modes=[("chorus", "Chorus double"), ("double", "Whisper double"), ("radio", "AM radio"), ("plain", "Plain")], grit="clean|warm|wild"), script="dead", pre=["jazz"], labs=["jazz", "dead"], eyebrow="AlgoHead · songs, jams and segues, after the Grateful Dead",
     lede="Build a show the way the Grateful Dead did. Songs on country, folk and rock changes sung in three-part harmony, "
          "with a pedal steel and a guitar solo; long modal jams on two-chord vamps that climb to a peak and drift away; the "
          "Bo Diddley beat; riffs in seven and ten; two drummers playing against each other; and Drums and Space, free sound "

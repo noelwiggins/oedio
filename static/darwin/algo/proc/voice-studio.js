@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const P = () => window.ProcPlayer;
+  const P = () => window.VoiceHost || window.ProcPlayer;   // VoiceHost: an engine that is not the process core (AlgoGlass) lends its audio
   const MAXSEC = 36;
   // two voices; buf is what plays (after pitch or harmony), raw what was sung
   const st = { rec: null, recIdx: 0, mode: 'plain', grit: 0.6, every: 0, downs: 0, active: [],
@@ -395,7 +395,10 @@
   }
   // called by the score at every step: the takes come back on the downbeat every 4 or 8 bars
   function onStep(r, t, d, kit) {
-    if (!r.view || r.view.beat !== 0) return;
+    // a bar starts where the engine says (beat or beatInBar 0); an engine that does not count bars gets one every two seconds
+    const v = r.view, b = v ? (v.beatInBar !== undefined ? v.beatInBar : v.beat) : undefined;
+    if (b !== undefined && b !== null) { if (b !== 0) return; } else { if (st.lastDown !== undefined && t - st.lastDown < 2 && t >= st.lastDown) return; }
+    st.lastDown = t;
     st.downs++;
     if (st.tr.some(T => T.buf) && st.every && st.downs > 1 && (st.downs - 1) % st.every === 0) voice(kit, t);
   }

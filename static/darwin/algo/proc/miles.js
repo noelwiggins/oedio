@@ -210,6 +210,7 @@
 
   const INSTS = ['trumpet', 'harmon', 'tenor', 'soprano', 'piano', 'rhodes', 'guitar', 'bassclar', 'upright', 'ebass', 'kit', 'perc'];
   window.Proc.engine({
+    onStep: (r, t, d, kit) => { if (window.VoiceStudio) window.VoiceStudio.onStep(r, t, d, kit); },
     name: 'algomiles', Score: MilesScore, seed: 1959, instruments: INSTS,
     lead: { parts: ['head', 'theme'], note: 'the head and the theme (solos stay with each soloist)' },
     defaults: { piece: 'modal', tempo: 136, mute: 'auto', song: 'body', choruses: 2, echo: false, wah: false, ens: INSTS.slice(), vol: { trumpet: 1, harmon: 1, tenor: 1, soprano: 1, guitar: 0.9, bassclar: 0.9, piano: 0.5, rhodes: 0.25, upright: 0.6, ebass: 0.36 } },

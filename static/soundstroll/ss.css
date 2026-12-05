@@ -176,36 +176,42 @@ section.band + section.band { border-top: 1px solid rgba(255,255,255,.07); }
 .count { color: var(--ss-dim); margin: 14px 0 16px; font-size: 14.5px; }
 .empty { padding: 40px; text-align: center; color: var(--ss-dim); border: 2px dashed rgba(255,255,255,.12); border-radius: 20px; }
 
-/* ── home ── */
-.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 48px; align-items: center; padding: 48px 0 64px; }
-.hero .sign { margin-bottom: 20px; }
-.hero .ss-search { margin: 28px 0 14px; }
-.hero .try { color: var(--ss-dim); font-size: 14.5px; }
-.hero .try a { margin: 0 4px; }
-.board .field canvas { display: block; width: 100%; aspect-ratio: 4 / 5; }
-.board .plate b { font-size: 17px; }
-@media (max-width: 960px) { .hero { grid-template-columns: 1fr; gap: 30px; padding-top: 28px; } }
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; counter-reset: s; list-style: none; padding: 0; margin: 0; }
-.steps li { counter-increment: s; }
-.steps li::before { content: counter(s); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; margin-bottom: 14px; font: 400 18px var(--ss-sign); color: var(--ss-deep);
-  background: radial-gradient(circle at 35% 30%, #fff 0, #dfe3e8 45%, #8f98a3 100%); }
-.steps b { display: block; font-size: 18px; margin-bottom: 6px; }
-.steps p { margin: 0; color: var(--ss-dim); }
-.studio-band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
-.lanes { display: flex; flex-direction: column; gap: 10px; }
-.lane { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #16244f; border-left: 6px solid var(--c); }
-.lane b { flex: 1; }
-.lane em { font-style: normal; font-size: 12.5px; color: var(--ss-dim); }
-@media (max-width: 860px) { .studio-band { grid-template-columns: 1fr; } }
-.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; max-width: 860px; }
-.plan { padding: 26px; border-radius: 24px; background: #16244f; border: 1px solid rgba(255,255,255,.08); }
-.plan.pro { background: linear-gradient(160deg, #e0233f 0, var(--ss-lacquer) 40%, var(--ss-lacquer-dk) 100%); border: none; }
-.plan h3 { font: 400 22px var(--ss-sign); }
-.plan .price { font: 400 34px var(--ss-sign); margin: 10px 0 2px; }
-.plan .price small { font: 500 15px var(--ss-sans); opacity: .8; }
-.plan ul { padding-left: 20px; margin: 14px 0 20px; }
-.plan li { margin: 6px 0; }
-.plan.pro .btn { background: #fff; color: var(--ss-lacquer-dk); }
+/* ── home: shelves of little cabinets ── */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.finder { display: flex; gap: 12px; align-items: center; padding: 34px 0 14px; }
+.finder .ss-search { flex: 1; max-width: 760px; }
+.finder .btn.big { height: 58px; border-radius: 29px; padding: 0 26px; flex: none; }
+.moods { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 4px; scrollbar-width: none; }
+.moods::-webkit-scrollbar { display: none; }
+.moods .fchip { display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
+.shelf { margin-top: 30px; }
+.shelf-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.shelf-head h2 { font: 400 clamp(19px, 2.2vw, 24px)/1.1 var(--ss-sign); }
+.shelf-head .n { color: var(--ss-dim); font-weight: 600; font-size: 14px; }
+.shelf-head .see { margin-left: auto; font-weight: 600; font-size: 14.5px; text-decoration: none; }
+.shelf-head .see:hover { text-decoration: underline; }
+.arrows { display: flex; gap: 6px; align-self: center; }
+.arr { width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer; font: 700 18px/1 var(--ss-sans); color: var(--ss-deep); background: radial-gradient(circle at 35% 30%, #fff 0, #dfe3e8 45%, #8f98a3 100%); }
+.arr:disabled { opacity: .3; cursor: default; }
+@media (hover: none) { .arrows { display: none; } }
+.row { display: grid; grid-auto-flow: column; grid-auto-columns: 196px; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 18px; margin: 0 -4px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+.poster { scroll-snap-align: start; display: flex; flex-direction: column; gap: 9px; padding: 9px 9px 10px; border-radius: 20px; text-decoration: none; color: var(--ss-deep);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 80%, #fff) 0, var(--c) 40%, color-mix(in srgb, var(--c) 55%, #000) 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.35), inset 0 -3px 0 rgba(0,0,0,.3), 0 10px 22px rgba(0,0,0,.35); transition: translate .18s ease; }
+.poster:hover, .poster:focus-visible { translate: 0 -4px; }
+.pf { display: block; border-radius: 13px; padding: 4px; background: linear-gradient(145deg, #fff 0, #9aa3ad 22%, #eef1f4 48%, #7c858f 75%, #dfe3e8 100%); }
+.pf canvas { display: block; width: 100%; aspect-ratio: 6 / 5; border-radius: 9px; }
+.np { display: block; border-radius: 10px; padding: 7px 10px 8px; background: linear-gradient(180deg, #ffe37a 0, var(--ss-brass) 45%, var(--ss-brass-dk) 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); min-height: 58px; }
+.np b { display: block; font: 400 15px/1.15 var(--ss-sign); }
+.np small { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; opacity: .78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px) { .row { grid-auto-columns: 158px; gap: 12px; } .np b { font-size: 13.5px; } .finder { flex-wrap: wrap; } .finder .btn.big { width: 100%; height: 48px; } }
+.studio-strip { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 46px 0 56px; padding: 18px 22px; border-radius: 24px; text-decoration: none; color: #fff;
+  background: linear-gradient(160deg, #e0233f 0, var(--ss-lacquer) 40%, var(--ss-lacquer-dk) 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.3), 0 14px 30px rgba(0,0,0,.35); }
+.studio-strip b { font: 400 24px var(--ss-sign); }
+.studio-strip > span:nth-of-type(2) { color: #ffd6dc; font-weight: 500; }
+.studio-strip .btn { margin-left: auto; background: #fff; color: var(--ss-lacquer-dk); }
+.lanes-mini { display: flex; } .lanes-mini .ball { margin-right: -8px; border: 2px solid var(--ss-lacquer-dk); }
+@media (prefers-reduced-motion: reduce) { .poster { transition: none; } }
 
 /* ── footer ── */
 .ss-foot { border-top: 1px solid rgba(255,255,255,.08); padding: 28px 0 40px; color: var(--ss-dim); font-size: 13.5px; }

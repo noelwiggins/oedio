@@ -206,6 +206,7 @@
   const INSTS = ['tenor', 'soprano', 'piano', 'upright', 'kit', 'perc', 'bassclar', 'flute', 'trumpet'];
   const songs = Object.entries(J.SONGBOOK).map(([k, s]) => [k, s.title]);
   window.Proc.engine({
+    onStep: (r, t, d, kit) => { if (window.VoiceStudio) window.VoiceStudio.onStep(r, t, d, kit); },
     name: 'algocoltrane', Score: ColtraneScore, seed: 1926, instruments: INSTS,
     lead: { parts: ['head'], note: 'the head (solos stay with each soloist)' },
     defaults: { era: 'early', source: 'changes', changes: 'thirds', song: 'rhythm', chart: '', sub: false, horn: 'tenor', tempo: 200, choruses: 2, ens: ['tenor', 'piano', 'upright', 'kit', 'perc'], vol: { tenor: 1, soprano: 1, bassclar: 1, flute: 1, trumpet: 1, piano: 0.3, upright: 0.4 } },

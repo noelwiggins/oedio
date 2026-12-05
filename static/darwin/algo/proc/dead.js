@@ -327,6 +327,7 @@
 
   const INSTS = ['lgtr', 'rgtr', 'ebass', 'piano', 'hammond', 'steel', 'kit', 'kit2', 'perc', 'drone', 'gong', 'timp'];
   window.Proc.engine({
+    onStep: (r, t, d, kit) => { if (window.VoiceStudio) window.VoiceStudio.onStep(r, t, d, kit); },
     name: 'algohead', Score: HeadScore, seed: 1977, instruments: INSTS,
     lead: { parts: ['vocal', 'theme'], note: 'the sung melody and the jam themes (the solos stay with the lead guitar)' },
     defaults: { piece: 'show', era: 'classic', tempo: 112, explore: 55, jam: 3, meter: '7', ens: INSTS.filter(n => n !== 'hammond'),

@@ -18,7 +18,7 @@
     put('sound', byH3('Performance')); put('sound', byH3('Glass'));
     put('band', byH3('Instrument and structure')); put('band', byH3('Mixer'));
     put('keys', src.querySelector('.kb-card'));
-    put('voice', byH3('Voice sampler'));
+    put('voice', src.querySelector('.wr-card')); put('voice', byH3('Voice sampler'));
     put('learn', byH3('The numbers')); put('learn', $('ag-struct-card')); put('learn', src.querySelector('.ag-legend'));
     put('save', byH3('Record and export')); put('save', $('ag-replay'));
     const lede = src.querySelector('.lede'); if (lede) put('about', lede);
@@ -28,7 +28,7 @@
     put('sound', cardOf($('pr-controls')));
     put('band', cardOf($('pr-chips')));
     put('keys', src.querySelector('.kb-card'));
-    put('voice', src.querySelector('.wr-card') || src.querySelector('.ks-grid.ks-solo'));
+    put('voice', src.querySelector('.wr-card')); put('voice', src.querySelector('.ks-grid.ks-solo'));
     put('learn', $('pr-lab'));
     const seed = document.createElement('section'); seed.className = 'ag-card'; seed.innerHTML = '<h3>Seed</h3><p class="ag-read">Every performance comes from a number. Type one in to hear that performance again, on any device.</p>';
     const row = document.createElement('div'); row.className = 'ag-row'; row.append($('pr-seed-lab'), $('pr-seed-go'), $('pr-loadstat')); seed.appendChild(row); seed.appendChild($('pr-replay'));

@@ -1,0 +1,59 @@
+{# the two-voice recorder (voice-studio.js); needs recorder = dict(modes=[(id, label)], grit="a|b|c") #}
+<style>
+  .wr-card { margin-top: 16px; }
+  .wr-track { border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; padding: 8px 12px; margin: 8px 0; }
+  .wr-head { flex-wrap: wrap; gap: 8px 14px; }
+  .wr-head input[type=range] { width: 90px; }
+  .wr-name { min-width: 64px; }
+  .wr-wave { width: 100%; height: 56px; }
+  #wr-t2 .wr-wave { color: var(--dw-amber, #f0b44c); }
+  .wr-harm { gap: 10px; flex-wrap: wrap; }
+  .wr-card .btn.on { background: var(--md-sys-color-error, #b3261e); color: #fff; }
+  .wr-card .pr-sel { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 4px 8px; font: inherit; }
+</style>
+<section class="ag-card wr-card" data-grit="{{ recorder.grit }}">
+  <h3>Voice recorder</h3>
+  {% for v in [1, 2] %}
+  <div class="wr-track" id="wr-t{{ v }}">
+    <div class="ag-row wr-head">
+      <b class="wr-name">Voice {{ v }}</b>
+      <button class="btn" id="wr-rec{{ v }}">Record</button>
+      <button class="btn tonal" id="wr-solo{{ v }}">Play</button>
+      <button class="btn tonal" id="wr-stop{{ v }}">Stop</button>{% if v == 2 %}
+      <button class="btn tonal" id="wr-clone">Clone</button>{% endif %}
+      <button class="btn tonal" id="wr-clear{{ v }}">Clear</button>
+      <label>Pitch <select id="wr-shift{{ v }}" class="pr-sel">{% for t in range(-12, 13) %}<option value="{{ t }}"{% if t == 0 %} selected{% endif %}>{{ '+' if t > 0 }}{{ t }}</option>{% endfor %}</select></label>
+      <label>Level <input type="range" id="wr-lvl{{ v }}" min="0" max="1.5" step="0.01" value="0.9"></label>
+      <label>Pan <input type="range" id="wr-pan{{ v }}" min="-1" max="1" step="0.05" value="{{ '-0.25' if v == 1 else '0.25' }}"></label>
+    </div>
+    <canvas class="ks-wave wr-wave" id="wr-wave{{ v }}"></canvas>
+  </div>
+  {% endfor %}
+  <div class="ag-row">
+    <button class="btn" id="wr-play">Play both</button>
+    <button class="btn tonal" id="wr-stop">Stop all</button>
+    <button class="btn tonal" id="wr-save">Download</button>
+    <label><input type="checkbox" id="wr-monitor" checked> Hear Voice 1 while recording Voice 2</label>
+  </div>
+  <div class="ag-row wr-harm">
+    <button class="btn" id="wr-harm">Harmonize</button>
+    <select id="wr-hmode" class="pr-sel">
+      <option value="fit">Fit Voice 2 to Voice 1 (both recorded)</option>
+      <option value="3up">Voice 2 = Voice 1, a third above</option>
+      <option value="3down">Voice 2 = Voice 1, a third below</option>
+      <option value="6down">Voice 2 = Voice 1, a sixth below</option>
+      <option value="5up">Voice 2 = Voice 1, a fifth above</option>
+      <option value="8down">Voice 2 = Voice 1, an octave below</option>
+    </select>
+    <button class="btn tonal" id="wr-undo" disabled>Undo</button>
+  </div>
+  <div class="ag-row"><span class="ag-seg" id="wr-modes">
+    {% for id, label in recorder.modes %}<label><input type="radio" name="wr-mode" value="{{ id }}"{% if loop.first %} checked{% endif %}>{{ label }}</label>{% endfor %}
+  </span></div>
+  <div class="ag-row"><label id="wr-grit-lab">Grit <input type="range" id="wr-grit" min="0" max="1" step="0.01" value="0.6"></label><output class="ag-read" id="wr-grit-out"></output></div>
+  <div class="ag-row ks-row">
+    <label>In the song <select id="wr-every" class="pr-sel"><option value="0">only when I play it</option><option value="4">every 4 bars</option><option value="8">every 8 bars</option></select></label>
+    <label id="wr-vol-lab">Level <input type="range" id="wr-vol" min="0" max="1.5" step="0.01" value="0.9"></label>
+  </div>
+  <p class="ag-read" id="wr-status">No recording. Up to 36 seconds a voice.</p>
+</section>

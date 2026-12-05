@@ -318,7 +318,7 @@
       if (!kit) return;
       if (key === 'echo' || key === 'tempo' || key === 'ens') for (const n of ['lead', 'seq']) kit.echo(n, !!settings.echo, Math.min(1.9, 3 * 15 / settings.tempo));
     },
-    onStep: (r, t, d, kit) => { if (window.KraftStudio) window.KraftStudio.onStep(r, t, d, kit); },
+    onStep: (r, t, d, kit) => { if (window.KraftStudio) window.KraftStudio.onStep(r, t, d, kit); if (window.VoiceStudio) window.VoiceStudio.onStep(r, t, d, kit); },
     describe: s => s.piece === 'autobahn' ? 'A long drive: bass bouncing on the octave, a motor beat, slow chords, a hook, flute verses and passing cars.'
       : s.piece === 'tee' ? 'A rail journey: metal on the joints, a riff walking down, chords sliding in parallel, a whistle and a new key at each station.'
       : 'A slow glow: sequencer arpeggios, a soft bass, a sung line, then the lead, and flickers of neon.',

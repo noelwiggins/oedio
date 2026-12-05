@@ -1231,3 +1231,13 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
 - Design: pachinko parlour (lacquer red cabinet, chrome rail, brass tray, parlour blue), Bungee + Figtree, MD3 tokens remapped (ss.css).
 - DNS: soundstroll.com registered at Cloudflare 2026-12-05; needs the Railway custom domain + CNAME/TXT records added by hand in Cloudflare.
 - Next: accounts + Pro (saved sessions by link), artist-profile files to scale the library past hand-built engines, legal review of artist naming.
+
+### Soundstroll update (2026-12-05)
+- Home rebuilt: no pachinko board or explainer copy. Search + "Surprise me", shelf chips, then sideways-scrolling shelves (SHELVES in
+  static/soundstroll/shelves.js: Hypnotic and minimal, Jazz, Afrobeat/jùjú/highlife, Rock noise and outsiders, Machines and tape, Late night,
+  Joyful, Everyone A–Z; max 30 per shelf, "See all" → /artists?q=). Each artist is a mini cabinet poster: canvas playfield seeded from the slug
+  (5 pin layouts, 3 centre features, artist-colour glow), brass nameplate; a ball drops on hover/focus. Studio strip at the bottom.
+- Two-voice recorder everywhere: partial templates/darwin/_recorder.html (CSS moved in from _proc_style); recorder added to Riley, Reich,
+  Kraft (alongside its vocoder sampler, renamed "Vocoder sampler"), Miles, Coltrane, Eno, Head; AlgoGlass gets it via window.VoiceHost
+  (shim lending GlassPlayer.audio) and a 250 ms ticker for "In the song". VoiceStudio.onStep: bars from beat/beatInBar, or every 2 s when
+  the engine has no bar count. Verified with ssmic.js (record 2 voices from a fake mic, harmonize, play) on Glass, Kraftwerk, Riley.

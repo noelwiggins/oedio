@@ -177,6 +177,7 @@
 
   const INSTS = ['piano', 'marimba', 'vibes', 'glock', 'claps', 'clarinet', 'flute', 'violin', 'cello', 'organ'];
   window.Proc.engine({
+    onStep: (r, t, d, kit) => { if (window.VoiceStudio) window.VoiceStudio.onStep(r, t, d, kit); },
     name: 'algoreich', Score: ReichScore, seed: 1967, instruments: INSTS,
     lead: { parts: ['A', 'voice'], note: 'the steady player of Phase and the voices that pick out patterns in Build-up' },
     defaults: { piece: 'phase', tempo: 76, hold: 8, drift: 96, breaths: 6, ens: ['piano', 'marimba', 'vibes', 'glock', 'claps', 'clarinet', 'violin', 'cello'], vol: {} },

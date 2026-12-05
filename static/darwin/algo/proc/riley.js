@@ -220,6 +220,7 @@
 
   const INSTS = ['piano', 'marimba', 'vibes', 'glock', 'organ', 'pipe', 'saxello', 'tenorsax', 'clarinet', 'flute', 'violin', 'cello'];
   window.Proc.engine({
+    onStep: (r, t, d, kit) => { if (window.VoiceStudio) window.VoiceStudio.onStep(r, t, d, kit); },
     name: 'algoriley', Score: RileyScore, seed: 1964, instruments: INSTS,
     lead: { parts: ['sax', 'melody'], note: 'the saxophone line of Time-lag and the melody of New Albion (In C has no single lead)' },
     defaults: { piece: 'inc', tempo: 116, players: 8, flow: 50, spread: 3, pulse: true, tuning: 'equal', ens: ['piano', 'marimba', 'vibes', 'glock', 'organ', 'saxello', 'clarinet', 'flute', 'violin', 'cello'], vol: {} },

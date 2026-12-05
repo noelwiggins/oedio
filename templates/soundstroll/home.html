@@ -1,87 +1,24 @@
 {% extends "soundstroll/base.html" %}
-{% block title %}Soundstroll · play music the way your favourite artists made it{% endblock %}
+{% block title %}Soundstroll{% endblock %}
 {% block content %}
+<h1 class="vh">Soundstroll</h1>
 <div class="wrap">
-  <section class="hero">
-    <div>
-      <h1 class="sign">Play music the way your favourite artists made it.</h1>
-      <p class="lead">Each artist here is a small machine that writes new music in their style as you listen: Philip Glass's turning cycles, Fela Kuti's grooves, the Velvet Underground's drones. Pick one and press play, then take the controls.</p>
-      <form class="ss-search" action="{{ u('/artists') }}" role="search" autocomplete="off">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-        <input type="search" name="q" placeholder="Search {{ artists | length }} artists, styles and sounds" aria-label="Search artists, styles and sounds" data-suggest>
-        <div class="ss-suggest" hidden></div>
-      </form>
-      <p class="try">Try <a href="{{ u('/artists?q=drone') }}">drone</a> <a href="{{ u('/artists?q=Nigeria') }}">Nigeria</a> <a href="{{ u('/artists?q=toy') }}">toy instruments</a> <a href="{{ u('/artists?q=1960s') }}">1960s</a></p>
-    </div>
-    <div class="cab board" id="board">
-      <div class="marquee"><h1 style="font-size:clamp(20px,2.6vw,30px)">Drop a ball</h1><div class="meta" style="margin-left:auto">It lands on an artist</div></div>
-      <div class="rail"><div class="field"><canvas id="pk" aria-label="A pachinko board: a ball falls through the pins into a pocket named for an artist"></canvas></div></div>
-      <div class="tray" style="grid-template-columns:auto minmax(0,1fr) auto">
-        <div class="launch"><button class="go" id="pk-drop" type="button">Drop</button></div>
-        <div class="plate"><b id="pk-name">Who will it be?</b><span id="pk-blurb">Press Drop, or tap anywhere on the board.</span></div>
-        <a class="btn red" id="pk-play" href="{{ u('/artists') }}" hidden>Play</a>
-      </div>
-    </div>
-  </section>
+  <div class="finder">
+    <form class="ss-search" action="{{ u('/artists') }}" role="search" autocomplete="off">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" name="q" placeholder="Search {{ artists | length }} artists, styles and sounds" aria-label="Search artists, styles and sounds" data-suggest>
+      <div class="ss-suggest" hidden></div>
+    </form>
+    <button class="btn big red" type="button" id="shuffle">Surprise me</button>
+  </div>
+  <nav class="moods" id="moods" aria-label="Jump to a shelf"></nav>
+  <div id="shelves"></div>
+  <a class="studio-strip" href="{{ u('/studio') }}">
+    <span class="lanes-mini" aria-hidden="true">{% for a in artists[:4] %}<i class="ball" style="--c: {{ a.color }}"></i>{% endfor %}</span>
+    <b>Studio</b><span>Play up to four artists at once</span><span class="btn">Open the Studio</span>
+  </a>
 </div>
-
-<section class="band">
-  <div class="wrap">
-    <div class="band-head"><h2 class="sign-md">The artists</h2><a class="btn outline" href="{{ u('/artists') }}">Browse and search all</a></div>
-    <div class="cards" id="home-cards"></div>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap">
-    <h2 class="sign-md" style="margin-bottom:30px">How it works</h2>
-    <ol class="steps">
-      <li><b>Pick an artist</b><p>Search by name, sound, instrument or decade, or drop a ball and let the board choose.</p></li>
-      <li><b>Press the red button</b><p>A new piece starts in their style, written as it plays. It never repeats unless you ask it to.</p></li>
-      <li><b>Take the controls</b><p>Change the era, the tempo, the band. Play along on the keys, sing into the voice recorder, and watch the music explained as it goes.</p></li>
-      <li><b>Mash them up</b><p>In the Studio, up to four artists play on one clock: Kraftwerk's machines under Miles Davis's trumpet, a drone under a groove.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap studio-band">
-    <div>
-      <h2 class="sign-md" style="margin-bottom:16px">The Studio</h2>
-      <p class="lead">Give each lane an artist and a job (drums, bass, harmony or lead), crown one lane to lead the harmony so the others bend to its chords, and save scenes to crossfade between.</p>
-      <p style="margin-top:22px"><a class="btn big" href="{{ u('/studio') }}">Open the Studio</a></p>
-    </div>
-    <div class="lanes" aria-hidden="true">
-      {% for a, job in [(artists[3], 'Drums and bass'), (artists[4], 'Lead'), (artists[1], 'Harmony'), (artists[12], 'Lead, later')] %}
-      <div class="lane" style="--c: {{ a.color }}"><i class="ball" style="--c: {{ a.color }}"></i><b>{{ a.name }}</b><em>{{ job }}</em></div>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<section class="band">
-  <div class="wrap">
-    <h2 class="sign-md" style="margin-bottom:26px">Plans</h2>
-    <div class="plans">
-      <div class="plan">
-        <h3>Free</h3>
-        <div class="price">$0</div>
-        <ul><li>Every artist, every control</li><li>The keys, with loop recording</li><li>Two-voice recorder with harmonize</li><li>The Studio, up to four artists</li><li>Download audio, MIDI and sessions</li></ul>
-        <a class="btn" href="{{ u('/artists') }}">Start playing</a>
-      </div>
-      <div class="plan pro">
-        <h3>Pro</h3>
-        <div class="price">Soon</div>
-        <ul><li>Sessions saved to your account and shared by link</li><li>Longer voice takes and multitrack export</li><li>Studio scenes you can perform live</li><li>New artists first</li></ul>
-        <span class="btn" aria-disabled="true" style="cursor:default">Coming soon</span>
-      </div>
-    </div>
-  </div>
-</section>
 {% endblock %}
 {% block scripts %}
-<script>
-document.getElementById('home-cards').innerHTML = SS.CAT.slice(0, 8).map(a => SS.card(a)).join('');
-</script>
-<script src="{{ asset('soundstroll/pachinko.js') }}"></script>
+<script src="{{ asset('soundstroll/shelves.js') }}"></script>
 {% endblock %}
