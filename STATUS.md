@@ -1241,3 +1241,8 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
   Kraft (alongside its vocoder sampler, renamed "Vocoder sampler"), Miles, Coltrane, Eno, Head; AlgoGlass gets it via window.VoiceHost
   (shim lending GlassPlayer.audio) and a 250 ms ticker for "In the song". VoiceStudio.onStep: bars from beat/beatInBar, or every 2 s when
   the engine has no bar count. Verified with ssmic.js (record 2 voices from a fake mic, harmonize, play) on Glass, Kraftwerk, Riley.
+
+### Soundstroll moved to its own repo (2026-12-05)
+- noelwiggins/soundstroll (Railway project soundstroll, service web, https://web-production-5407ee2e.up.railway.app) is now the site;
+  engines sync from here with its tools/sync_from_oedio.sh. The /soundstroll copy in this app stays until the domains move, then can go.
+- soundstroll.com / www are still attached to this service until the Railway domain deletion is approved and DNS is re-pointed.
