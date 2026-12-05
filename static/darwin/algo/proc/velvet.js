@@ -219,7 +219,7 @@
     name: 'algovelvet', Score: VelvetScore, seed: 1967, instruments: INSTS,
     lead: { parts: ['melody', 'solo'], inst: 'lgtr', note: 'the sung line, played on guitar, viola or bells, and the guitar solos (no synthetic voices: record your own below)' },
     defaults: { era: 'banana', piece: 'auto', tempo: 0, noise: 50, drone: 60, ens: ['rgtr', 'lgtr', 'ebass', 'kit', 'tamb', 'piano', 'viola', 'organ', 'glock'],
-      vol: { rgtr: 0.6, lgtr: 1.4, ebass: 0.25, kit: 2.6, tamb: 2.5, piano: 1, viola: 0.8, organ: 0.6, glock: 2.2, guitar: 0.7, upright: 0.4, upiano: 0.6, violin: 0.7, cello: 0.7, vibes: 0.6, toy: 0.7, perc: 0.6 } },
+      vol: { rgtr: 0.6, lgtr: 1.4, ebass: 0.25, kit: 2.6, tamb: 2.5, piano: 1, viola: 0.5, organ: 0.6, glock: 2.2, guitar: 0.7, upright: 0.4, upiano: 0.6, violin: 0.7, cello: 0.7, vibes: 0.6, toy: 0.7, perc: 0.6 } },
     controls: [
       { type: 'seg', key: 'era', label: 'Record', options: [['banana', '& Nico'], ['heat', 'White Light'], ['third', 'Third'], ['loaded', 'Loaded']],
         info: 'The Velvet Underground & Nico (1967): drones, pounders and ballads, Moe Tucker standing at the floor tom. White Light/White Heat (1968): everything through fuzz, and the long three-chord jam. The Velvet Underground (1969): quiet, close ballads with clean guitars. Loaded (1970): plain rock and roll with a backbeat.' },

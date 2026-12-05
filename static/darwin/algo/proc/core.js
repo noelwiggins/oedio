@@ -87,8 +87,22 @@
     harp:     { label: 'Harmonica', type: 'held', set: m => ({ p: m.beef.harp.p, f: m.beef.harp.f }), vib: m => ({ p: m.beef.harp.v }), range: [60, 96], pan: 0.18, send: 0.3, gain: 0.55, gm: 22, air: true },
     // AlgoVelvet: a viola (VSCO 2 CE viola section, sustained, soft and loud layers) that can be driven through an amp, as
     // John Cale played his with guitar strings and a pickup; a tambourine (hits, shakes, rolls)
-    viola:    { label: 'Viola', type: 'held', set: m => m.velvet.viola, range: [48, 88], pan: -0.2, send: 0.32, gain: 0.5, gm: 41, drive: 2.4 },
+    viola:    { label: 'Viola', type: 'held', set: m => m.velvet.viola, range: [48, 88], pan: -0.2, send: 0.32, gain: 0.8, gm: 41, drive: 2.4 },
     tamb:     { label: 'Tambourine', type: 'kit', drum: true, set: m => m.velvet.tamb, range: [0, 127], pan: 0.3, send: 0.25, gain: 0.5 },
+    // the classical tabs: VSCO 2 CE oboe, bassoon, horn, violin and cello sections, contrabass, string pizzicato; VCSL Flemish
+    // harpsichord, concert harp and hand chimes
+    orch:     { label: 'Orchestral percussion', type: 'kit', drum: true, set: m => ({ 36: m.drums.kick, 38: m.drums.snare, 39: m.drums.roll, 49: m.drums.crash }), range: [0, 127], pan: 0.12, send: 0.4, gain: 0.5 },
+    hpsi:     { label: 'Harpsichord', type: 'mallet', set: m => m.classic.hpsi, range: [30, 89], pan: -0.1, send: 0.24, ring: 2.6, gm: 7, level: 1.4 },
+    charp:    { label: 'Harp', type: 'mallet', set: m => m.classic.harp, range: [28, 100], pan: 0.25, send: 0.42, ring: 3.6, gm: 47, level: 2.4 },
+    chimes:   { label: 'Chimes', type: 'mallet', set: m => m.classic.chimes, range: [60, 96], pan: 0.15, send: 0.5, ring: 4.5, gm: 15, level: 1.6 },
+    oboe:     { label: 'Oboe', type: 'held', set: m => m.classic.oboe, range: [58, 89], pan: 0.12, send: 0.36, gain: 0.42, gm: 69 },
+    bassoon:  { label: 'Bassoon', type: 'held', set: m => m.classic.bassoon, range: [34, 75], pan: -0.08, send: 0.34, gain: 0.5, gm: 71 },
+    horn:     { label: 'French horn', type: 'held', set: m => ({ p: m.classic.horn.p }), range: [36, 77], pan: -0.28, send: 0.45, gain: 0.48, gm: 61 },
+    vlns:     { label: 'Violins', type: 'held', set: m => m.classic.vlns, range: [55, 96], pan: -0.32, send: 0.42, gain: 0.9, gm: 49 },
+    vcs:      { label: 'Cellos', type: 'held', set: m => m.classic.vcs, range: [36, 77], pan: 0.3, send: 0.4, gain: 0.4, gm: 49 },
+    cb:       { label: 'Double bass (bowed)', type: 'held', set: m => m.classic.cb, range: [28, 60], pan: 0.38, send: 0.38, gain: 0.55, gm: 44 },
+    vpizz:    { label: 'Violins pizzicato', type: 'mallet', set: m => m.classic.vpizz, range: [55, 88], pan: -0.3, send: 0.36, ring: 0.9, gm: 46, level: 2.4 },
+    cpizz:    { label: 'Cellos pizzicato', type: 'mallet', set: m => m.classic.cpizz, range: [36, 79], pan: 0.3, send: 0.34, ring: 1.0, gm: 46, level: 2.4 },
     gong:     { label: 'Tam-tam', type: 'kit', drum: true, set: m => ({ 52: m.drums.gong, 57: m.drums.swell }), range: [0, 127], pan: -0.2, send: 0.5, gain: 0.5 },
   };
 

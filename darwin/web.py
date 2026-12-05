@@ -453,7 +453,7 @@ PROC_PAGES["algohead"] = dict(
 
 
 PROC_PAGES["mixstroll"] = dict(
-    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny", "beefheart", "velvet"], labs=["mix"], mix=True,
+    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny", "beefheart", "velvet", "classic", "vivaldi", "bach", "mozart", "beethoven", "chopin", "debussy", "satie", "bartok", "stravinsky", "part"], labs=["mix"], mix=True,
     recorder=dict(modes=[("plain", "Plain"), ("gravel", "Gravel"), ("bullet", "Bullet mic"), ("shellac", "78 rpm"), ("radio", "AM radio"), ("fuzz", "Fuzz mic"), ("double", "Whisper double"), ("slowed", "Slowed tape"), ("chorus", "Chorus double"), ("dub", "Dub echo")], grit="light|heavy|wrecked"),
     eyebrow="MixStroll · every algo engine in one performance",
     lede="Run up to four of the algo engines at once, locked to one clock, and mash them up: Kraftwerk's machines under "
@@ -601,7 +601,107 @@ PROC_PAGES["algovelvet"] = dict(
             "sampled or quoted.")
 
 
-@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, algovelvet, mixstroll):name>")
+PROC_PAGES["algobach"] = dict(
+    title="AlgoBach", script="bach", pre=["jazz", "classic"], labs=["jazz", "classic"],
+    recorder=dict(modes=[['plain', 'Plain'], ['chorus', 'Chorus double'], ['dub', 'Church echo'], ['double', 'Whisper double']], grit="clean|room|nave"),
+    eyebrow="AlgoBach · counterpoint, after Johann Sebastian Bach",
+    lede="Make music the way Johann Sebastian Bach made it. In an invention a short subject in one hand is answered by the other an octave lower, spun down sequences of fifths, carried to the dominant and the relative key and home again. In a fugue three voices enter one by one with the same subject, each going on with a countersubject against the next, through episodes and middle entries to a pedal point and the final cadence. In a chorale a hymn tune is set in four parts, each voice moving as little as it can, with a pause at every line's end; in a prelude a single broken-chord figure carries a long chain of harmonies. Every subject and tune is written by rule from the seed.",
+    canvas="A score being written on parchment: one staff per voice, notes appearing as they sound and drifting left, bar lines and the sections along the bottom",
+    about="Recorded instruments only: a Flemish harpsichord, a pipe organ, or a small baroque band of violin, flute, oboe, viola, bassoon and cello.",
+    credits="Recordings: Versilian Studios VCSL Flemish harpsichord (CC0); VSCO 2 CE oboe and bassoon (Sam Gossner, CC0); pipe organ, violin, flute and cello as on the other algo tabs. Bach's music is not quoted.",
+)
+
+PROC_PAGES["algobartok"] = dict(
+    title="AlgoBartók", script="bartok", pre=["jazz", "classic"], labs=["jazz", "classic"],
+    recorder=dict(modes=[['plain', 'Plain'], ['radio', 'Field recording'], ['double', 'Whisper double'], ['dub', 'Night echo']], grit="clean|field|night"),
+    eyebrow="AlgoBartók · folk music and night sounds, after Béla Bartók",
+    lede="Make music the way Béla Bartók heard it, in folk song and in the night. Night music holds a cluster of close notes in the high strings at the edge of hearing; out of it come little calls (trills, chirps, flecks of bells, a pizzicato tick) and, in the middle, a lonely chant. The folk dance limps in 2+2+3 over a drone of open fifths, a fiddle tune in the folk modes (Lydian, Dorian, the 'acoustic' scale with its raised fourth and flat seventh) full of grace notes, the piano struck like a drum, faster and faster. The mirror canon answers a tune a bar later with itself upside down, building to a climax placed at the golden section. Everything is written by rule from the seed.",
+    canvas="A score on stone-grey paper: the tune, its mirror, the night sounds and the drone",
+    about="Recorded instruments only: solo violin, violin and cello sections, violas, double bass, pizzicato, piano, glockenspiel, flute, clarinet and timpani.",
+    credits="Recordings: VSCO 2 CE (Sam Gossner, CC0) violin and cello sections, contrabass, pizzicato; Salamander Grand Piano (CC BY 3.0); violin, viola, glockenspiel, flute, clarinet and timpani as on the other algo tabs. Bartók's music is not quoted.",
+)
+
+PROC_PAGES["algobeethoven"] = dict(
+    title="AlgoBeethoven", script="beethoven", pre=["jazz", "classic"], labs=["jazz", "classic"],
+    recorder=dict(modes=[['plain', 'Plain'], ['chorus', 'Chorus double'], ['dub', 'Hall echo'], ['shellac', '78 rpm']], grit="clean|hall|storm"),
+    eyebrow="AlgoBeethoven · music from a motif, after Ludwig van Beethoven",
+    lede="Make music the way Ludwig van Beethoven built it: from a motif of three to five notes. In the symphony the whole orchestra hurls it and holds it on a fermata, passes it from violins to violas to cellos as it piles into a crescendo, lets a horn call open a lyrical second theme, then cuts the motif down to its last two notes and drives them up a sequence over diminished sevenths, drops to a sudden hush and builds again, before a coda that hammers the tonic chord. The piano sonata opens with slow, heavy dotted chords and breaks into an Allegro over a rumbling octave tremolo; the Adagio is a string hymn, varied in eighths, then sixteenths over pizzicato. Every motif is written by rule from the seed.",
+    canvas="A score being written on grey paper: the motif and themes, the winds and chords, the inner strings and the bass with timpani",
+    about="Recorded instruments only: violin and cello sections, violas, double basses, oboe, clarinet, French horn, trumpet, timpani and piano.",
+    credits="Recordings: VSCO 2 CE (Sam Gossner, CC0) violin and cello sections, contrabass, oboe, French horn, pizzicato; Salamander Grand Piano (CC BY 3.0); clarinet, trumpet, timpani and viola as on the other algo tabs. Beethoven's music is not quoted.",
+)
+
+PROC_PAGES["algochopin"] = dict(
+    title="AlgoChopin", script="chopin", pre=["jazz", "classic"], labs=["jazz", "classic"],
+    recorder=dict(modes=[['plain', 'Plain'], ['chorus', 'Chorus double'], ['dub', 'Salon echo'], ['shellac', '78 rpm']], grit="clean|salon|night"),
+    eyebrow="AlgoChopin · the piano, after Frédéric Chopin",
+    lede="Make piano music the way Frédéric Chopin wrote it. In a nocturne the left hand rolls wide arpeggios across two octaves under a singing right-hand line in the bel canto style, more ornamented each time it returns (turns, leaning appoggiaturas, a cascade of fast notes squeezed into one beat), the time breathing with rubato, an agitated middle section, a quiet coda over a held bass. A waltz swings oom-pah-pah under a lilting tune; a mazurka throws its accent onto the second or third beat, with a dotted lilt, the folk sharpened fourth and a drone of open fifths; a prelude holds one idea, a tolling repeated note under slow chords. Every tune is written by rule from the seed.",
+    canvas="A score written in gold and pale blue on a night-blue page: the right hand, the tolling note and the left hand",
+    about="Recorded instruments only: a concert grand piano (or an upright, if you prefer).",
+    credits="Recordings: Salamander Grand Piano (Alexander Holm, CC BY 3.0). Chopin's music is not quoted.",
+)
+
+PROC_PAGES["algodebussy"] = dict(
+    title="AlgoDebussy", script="debussy", pre=["jazz", "classic"], labs=["jazz", "classic"],
+    recorder=dict(modes=[['dub', 'Long echo'], ['chorus', 'Chorus double'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="clear|mist|haze"),
+    eyebrow="AlgoDebussy · harmony as colour, after Claude Debussy",
+    lede="Make music the way Claude Debussy made it, with chords as colours rather than steps toward a cadence. In the piano prelude whole ninth and seventh chords slide in parallel over a pedal note held in the bass, a pentatonic tune sings in octaves above, the middle section dissolves into the whole-tone scale (augmented chords and runs with no pull toward any key), and the opening returns and fades. The arabesque sets harp arpeggios drifting by thirds under a flute; the faun begins with a flute alone in free time and opens into muted strings, harp glissandi and a horn's answer. Every chord path and tune is written by rule from the seed.",
+    canvas="A score drifting over pale water: melody, colour and pedal staves, soft bands of colour moving behind them",
+    about="Recorded instruments only: piano, concert harp, flute, oboe, French horn, violin and cello sections and violas.",
+    credits="Recordings: Salamander Grand Piano (CC BY 3.0); Versilian Studios VCSL (CC0) concert harp; VSCO 2 CE (Sam Gossner, CC0) violin and cello sections, oboe, French horn; flute and viola as on the other algo tabs. Debussy's music is not quoted.",
+)
+
+PROC_PAGES["algomozart"] = dict(
+    title="AlgoMozart", script="mozart", pre=["jazz", "classic"], labs=["jazz", "classic"],
+    recorder=dict(modes=[['plain', 'Plain'], ['chorus', 'Chorus double'], ['double', 'Whisper double'], ['dub', 'Hall echo']], grit="clean|room|hall"),
+    eyebrow="AlgoMozart · the classical style, after Wolfgang Amadeus Mozart",
+    lede="Make music the way Wolfgang Amadeus Mozart made it. A piano sonata movement in sonata form: a first theme in balanced phrases (a four-bar question ending on the dominant, a four-bar answer that begins the same way and closes on the tonic) over an Alberti bass, a transition of running scales, a gentler second theme in the dominant, closing cadences, a development that tosses the first theme through minor keys, and the recapitulation with everything home. A serenade puts the tune in the violins over murmuring violas; a minuet and trio is a courtly dance in three with a trio for oboe, bassoon and horns. Every theme is written by rule from the seed.",
+    canvas="A score being written on cream paper: melody, winds, inner parts and bass, the sonata's sections along the bottom",
+    about="Recorded instruments only: piano; violin and cello sections, violas and double bass; flute, oboe, bassoon and French horn.",
+    credits="Recordings: Salamander Grand Piano (Alexander Holm, CC BY 3.0); VSCO 2 CE (Sam Gossner, CC0) violin and cello sections, contrabass, oboe, bassoon, French horn; viola and flute as on the other algo tabs. Mozart's music is not quoted.",
+)
+
+PROC_PAGES["algopart"] = dict(
+    title="AlgoPärt", script="part", pre=["jazz", "classic"], labs=["jazz", "classic"],
+    recorder=dict(modes=[['dub', 'Long echo'], ['slowed', 'Slowed tape'], ['chorus', 'Chorus double'], ['plain', 'Plain']], grit="still|stone|bell"),
+    eyebrow="AlgoPärt · tintinnabuli, after Arvo Pärt",
+    lede="Make music the way Arvo Pärt has since 1976, in the style he calls tintinnabuli ('little bells'): two kinds of voice bound together, a melodic voice that moves by step through the scale and a triad voice that only plays the notes of the tonic chord, the one nearest the melody note above or below. Phrases grow by one note at a time out of silence and back into it. In the mensuration canon five string layers play the same falling scale pattern, each at half the speed of the one above and an octave lower, a bell tolling in threes; the piece ends when the slowest arrives. In Mirrors a violin steps outward from a central note over a piano rising through the triad. Everything is written by rule from the seed.",
+    canvas="A dark page with white ink: the melodic voice, the triad voice, the slower layers, the bell",
+    about="Recorded instruments only: piano, solo violin, violin and cello sections, violas, double bass and hand chimes.",
+    credits="Recordings: Salamander Grand Piano (CC BY 3.0); VSCO 2 CE (Sam Gossner, CC0) violin and cello sections, contrabass; Versilian Studios VCSL (CC0) hand chimes; violin and viola as on the other algo tabs. Pärt's music is not quoted.",
+)
+
+PROC_PAGES["algosatie"] = dict(
+    title="AlgoSatie", script="satie", pre=["jazz", "classic"], labs=["jazz", "classic"],
+    recorder=dict(modes=[['plain', 'Plain'], ['slowed', 'Slowed tape'], ['radio', 'Radio'], ['double', 'Whisper double']], grit="clean|room|café"),
+    eyebrow="AlgoSatie · plain, still music, after Erik Satie",
+    lede="Make music the way Erik Satie made it: plain and still. In a gymnopédie the left hand swings, in a slow three, between a low bass note and a soft seventh chord, two chords rocking back and forth, while a long modal tune falls gently above and never quite resolves. A gnossienne has no bar lines: one harmony held a long while, a winding tune with an augmented second, its sections marked with the kind of odd instructions Satie wrote to his players. Furniture music (musique d'ameublement) was meant to be half heard, like the wallpaper: a short loop played again and again without change. Choose piano, or the orchestral colours Debussy gave two of the Gymnopédies. Every tune is written by rule from the seed.",
+    canvas="A plain score in black ink on white: tune, chords and bass, and nothing else",
+    about="Recorded instruments only: piano; or concert harp, flute, oboe, clarinet, violins and pizzicato.",
+    credits="Recordings: Salamander Grand Piano (CC BY 3.0); Versilian Studios VCSL (CC0) concert harp; VSCO 2 CE (Sam Gossner, CC0) oboe, violin section and pizzicato; flute and clarinet as on the other algo tabs. Satie's music is not quoted (the section markings are in his manner).",
+)
+
+PROC_PAGES["algostravinsky"] = dict(
+    title="AlgoStravinsky", script="stravinsky", pre=["jazz", "classic"], labs=["jazz", "classic"],
+    recorder=dict(modes=[['plain', 'Plain'], ['radio', 'Radio'], ['fuzz', 'Fuzz mic'], ['dub', 'Hall echo']], grit="clean|hall|ritual"),
+    eyebrow="AlgoStravinsky · rhythm and colour, after Igor Stravinsky",
+    lede="Make music the way Igor Stravinsky made it, from rhythm and colour. The Rite opens with a bassoon alone at the top of its range, singing a modal folk-like tune as other winds enter one by one with their own lines; then a stamping chord in two keys at once is hammered in even eighths with its accents thrown irregularly by the horns and timpani; then a dance in constantly changing meters, the whole orchestra stabbing. Magic murmurs in the octatonic scale (alternating half and whole steps) beneath harp shimmer, opens into a broad horn tune and ends in a stretched hymn. The neoclassical suite is baroque-style music played dry and staccato with wrong notes on purpose. Everything is written by rule from the seed.",
+    canvas="A score in red and black: tunes, accents and colour, strings, and the bass with drums",
+    about="Recorded instruments only: bassoon, clarinet, oboe, flute, French horn, trumpet, trombone, strings, harp, timpani and orchestral bass drum.",
+    credits="Recordings: VSCO 2 CE (Sam Gossner, CC0) bassoon, oboe, French horn, violin and cello sections, contrabass, pizzicato; Versilian Studios VCSL (CC0) concert harp; clarinet, flute, trumpet, trombone, timpani and percussion as on the other algo tabs. Stravinsky's music is not quoted.",
+)
+
+PROC_PAGES["algovivaldi"] = dict(
+    title="AlgoVivaldi", script="vivaldi", pre=["jazz", "classic"], labs=["jazz", "classic"],
+    recorder=dict(modes=[['plain', 'Plain'], ['chorus', 'Chorus double'], ['dub', 'Church echo'], ['double', 'Whisper double']], grit="clean|room|nave"),
+    eyebrow="AlgoVivaldi · the concerto, after Antonio Vivaldi",
+    lede="Make concertos the way Antonio Vivaldi made them. In an Allegro the full band states a ritornello (hammered repeated notes, a rising arpeggio, a running scale, the bass drumming eighths) and the soloist answers with virtuoso figuration over a chain of falling fifths that carries the music to a new key; the ritornello returns there in fragments, and so on round the related keys until it closes the movement whole. A Largo gives the soloist a singing, ornamented line over pizzicato strings; a Storm sets tremolo strings against racing scales. Choose the soloist: violin, flute, oboe, bassoon or cello. Every theme is written by rule from the seed.",
+    canvas="A score being written on old paper: the soloist, two violin parts, violas and the bass with continuo on their own staves",
+    about="Recorded instruments only: a solo violin, flute, oboe, bassoon or cello; violin and cello sections, violas, double bass, pizzicato violins and a Flemish harpsichord continuo.",
+    credits="Recordings: VSCO 2 CE (Sam Gossner, CC0) violin and cello sections, contrabass, pizzicato, oboe, bassoon; Versilian Studios VCSL (CC0) Flemish harpsichord; violin, viola, flute and cello as on the other algo tabs. Vivaldi's music is not quoted.",
+)
+
+@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, algovelvet, algobach, algobartok, algobeethoven, algochopin, algodebussy, algomozart, algopart, algosatie, algostravinsky, algovivaldi, mixstroll):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])

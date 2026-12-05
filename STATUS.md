@@ -1248,3 +1248,24 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
 - soundstroll.com / www are still attached to this service until the Railway domain deletion is approved and DNS is re-pointed.
 - 2026-12-05: soundstroll.com and www verified on the new Soundstroll Railway service; the /soundstroll blueprint, HostRouter,
   templates/soundstroll and static/soundstroll removed from this repo (darwin partials and engines stay; Soundstroll syncs them).
+
+## Ten classical composers (2026-12-05)
+- classic.js: shared toolkit + engine for AlgoVivaldi, AlgoBach, AlgoMozart, AlgoBeethoven, AlgoChopin, AlgoDebussy, AlgoSatie, AlgoBartók,
+  AlgoStravinsky, AlgoPärt. Theory: chord(key, minor, roman) incl. secondary dominants, N6, aug-6ths, inversions; satb() voice-leading;
+  phrase() functional progressions with cadences; fifths(); melody() (chord tones on strong beats, arch); dia() diatonic transposition.
+  A style builds a whole piece up front: secs [{name,label,bars|len,chords(per beat),events:[t,role,midi,len,vel,part,shape],keyPc,minor,
+  tempoAt(t)/tf}], beats, sub (steps per beat; Chopin nocturne 3, Arabesque 6, waltz/Satie 2…). Events indexed by floor(t) (fractional
+  t = ornaments, offsets 0..1). Roles cast to instruments per style (cast(ens, ctl)). view.unit = sub. picture(look): scrolling staves.
+- Pieces: Vivaldi allegro (ritornello) / largo / storm, soloist control; Bach invention / fugue / chorale / prelude, forces control;
+  Mozart sonata form / serenade / minuet & trio; Beethoven symphony (motif) / Pathétique-style sonata / adagio & variations; Chopin
+  nocturne / waltz / mazurka / prelude with rubato & ornaments; Debussy planing prelude / arabesque / faun; Satie gymnopédie /
+  gnossienne / furniture music (piano or orchestra); Bartók night music / 2+2+3 dance / mirror canon (golden section); Stravinsky rite /
+  octatonic magic / neoclassical; Pärt tintinnabuli / mensuration canon / mirrors.
+- lab-classic.js: Voices (outer-voice motion, parallel 5ths/8ves), Cadences, Texture, The line (steps vs leaps, gap fill).
+- New recordings: work/tools/prepclassic.py → samples/classic (VSCO 2 CE oboe, bassoon, horn, violin & cello sections, contrabass,
+  violin & cello pizzicato; VCSL Flemish harpsichord, concert harp, hand chimes). Core instruments hpsi, charp, chimes, oboe, bassoon,
+  horn, vlns, vcs, cb, vpizz, cpizz, orch (orchestral bass drum/snare/crash from the glass drums). Viola gain raised (velvet vol lowered).
+- MixStroll: classical ENG entries use spb 0: the layer's own sub read from its piece, advanced with a fractional accumulator. Recipes
+  bachPhase, satieEno, riteKraft, partGlassless, chopinMiles.
+- Verified: clsscore.js (all pieces: ranges, determinism), labshot on all 10 (no errors), kbtest (no silent instruments), looptest,
+  modetest, mixscore (25 recipes bad 0), busrms balancing. Soundstroll catalog + "Classical, Bach to Pärt" shelf.

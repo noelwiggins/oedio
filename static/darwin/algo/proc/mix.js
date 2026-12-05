@@ -21,6 +21,16 @@
     kingsunny: { cls: 'KingSunnyScore', name: 'algokingsunny', label: 'AlgoKingSunny', artist: 'King Sunny Adé', spb: 1 },
     beefheart: { cls: 'BeefheartScore', name: 'algobeefheart', label: 'AlgoBeefheart', artist: 'Captain Beefheart', spb: 4 },
     velvet: { cls: 'VelvetScore', name: 'algovelvet', label: 'AlgoVelvet', artist: 'The Velvet Underground', spb: 2 },
+    vivaldi: { cls: 'VivaldiScore', name: 'algovivaldi', label: 'AlgoVivaldi', artist: 'Antonio Vivaldi', spb: 0 },
+    bach: { cls: 'BachScore', name: 'algobach', label: 'AlgoBach', artist: 'Johann Sebastian Bach', spb: 0 },
+    mozart: { cls: 'MozartScore', name: 'algomozart', label: 'AlgoMozart', artist: 'Wolfgang Amadeus Mozart', spb: 0 },
+    beethoven: { cls: 'BeethovenScore', name: 'algobeethoven', label: 'AlgoBeethoven', artist: 'Ludwig van Beethoven', spb: 0 },
+    chopin: { cls: 'ChopinScore', name: 'algochopin', label: 'AlgoChopin', artist: 'Frédéric Chopin', spb: 0 },
+    debussy: { cls: 'DebussyScore', name: 'algodebussy', label: 'AlgoDebussy', artist: 'Claude Debussy', spb: 0 },
+    satie: { cls: 'SatieScore', name: 'algosatie', label: 'AlgoSatie', artist: 'Erik Satie', spb: 0 },
+    bartok: { cls: 'BartokScore', name: 'algobartok', label: 'AlgoBartók', artist: 'Béla Bartók', spb: 0 },
+    stravinsky: { cls: 'StravinskyScore', name: 'algostravinsky', label: 'AlgoStravinsky', artist: 'Igor Stravinsky', spb: 0 },
+    part: { cls: 'PartScore', name: 'algopart', label: 'AlgoPärt', artist: 'Arvo Pärt', spb: 0 },
   };
   const KEYS = Object.keys(ENG), NL = 4, ROLES = ['drums', 'bass', 'harmony', 'lead'];
   const ROLE_LABEL = { drums: 'Drums', bass: 'Bass', harmony: 'Harmony', lead: 'Lead' };
@@ -83,10 +93,16 @@
         const e = c['L' + k], cur = this.L[k - 1];
         if (!e || e === 'none' || !ENG[e]) { this.L[k - 1] = null; views.push(null); continue; }
         if (!cur || cur.e !== e) this.L[k - 1] = { e, score: new window[ENG[e].cls](this.seed + 7919 * k + 131 * KEYS.indexOf(e)), view: null, out: [] };
-        const Ly = this.L[k - 1], ratio = 4 / ENG[e].spb, S = Ly.score;
+        const Ly = this.L[k - 1], ratio = 4 / (ENG[e].spb || 4), S = Ly.score;
         Object.assign(S.ctl, layerSettings(c, k, e)); delete S.ctl.vol; delete S.ctl.oct; delete S.ctl.lead; delete S.ctl.seed;
         Ly.out = [];
-        if (this.step % ratio === 0) {
+        if (!ENG[e].spb) {                        // the classical engines: their own step (a sixteenth, a triplet eighth…) read from the piece
+          const inc = (S.P ? S.P.sub : 4) / 4, a0 = Ly.acc || 0; Ly.acc = a0 + inc;
+          for (let j = Math.ceil(a0 - 1e-9); j < a0 + inc - 1e-9; j++) {
+            const r = S.advance(); Ly.view = r.view;
+            for (const n of r.notes) { const x = n.slice(0, 8); x[2] = n[2] / inc; x[5] = (j - a0) / inc + (n[5] || 0) / inc; Ly.out.push(x); }
+          }
+        } else if (this.step % ratio === 0) {
           const r = S.advance(); Ly.view = r.view;
           for (const n of r.notes) { const x = n.slice(0, 8); x[2] = n[2] * ratio; x[5] = (n[5] || 0) * ratio; Ly.out.push(x); }
         }
@@ -210,6 +226,11 @@
     velvetDrone: { label: 'Eternal music: the Velvets\' drone under Riley', s: { tempo: 120, harmony: 'L2', L1: 'riley', L2: 'velvet', L3: 'none', L4: 'none', 'L1.riley.piece': 'inc', 'L2.velvet.era': 'banana', 'L2.velvet.piece': 'drone', 'L1.r.drums': false, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': true, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
     whiteHeatKraft: { label: 'White heat on the Autobahn', s: { tempo: 138, harmony: 'L2', L1: 'kraft', L2: 'velvet', L3: 'none', L4: 'none', 'L2.velvet.era': 'heat', 'L2.velvet.piece': 'jam', 'L1.r.drums': true, 'L1.r.bass': false, 'L1.r.harmony': false, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
     velvetHorse: { label: 'Pale toys: the Velvets\' ballads with Sparklehorse', s: { tempo: 76, harmony: 'L1', L1: 'velvet', L2: 'horse', L3: 'none', L4: 'none', 'L1.velvet.era': 'third', 'L1.velvet.piece': 'ballad', 'L2.horse.play': 'lullaby', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': false } },
+    bachPhase: { label: 'A fugue under Reich\'s pulses', s: { tempo: 76, harmony: 'L1', L1: 'bach', L2: 'reich', L3: 'none', L4: 'none', 'L1.bach.piece': 'fugue', 'L1.bach.forces': 'organ', 'L1.r.drums': false, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': false } },
+    satieEno: { label: 'Furniture for airports: Satie and Eno', s: { tempo: 80, harmony: 'L1', L1: 'satie', L2: 'eno', L3: 'none', L4: 'none', 'L1.satie.piece': 'gymnopedie', 'L1.r.drums': false, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': false } },
+    riteKraft: { label: 'Rite of the machines: Stravinsky and Kraftwerk', s: { tempo: 112, harmony: 'L1', L1: 'stravinsky', L2: 'kraft', L3: 'none', L4: 'none', 'L1.stravinsky.piece': 'rite', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': true, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': false } },
+    partGlassless: { label: 'Bells and drones: Pärt and the Velvets', s: { tempo: 84, harmony: 'L1', L1: 'part', L2: 'velvet', L3: 'none', L4: 'none', 'L1.part.piece': 'canon', 'L2.velvet.piece': 'drone', 'L1.r.drums': false, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': true, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': false } },
+    chopinMiles: { label: 'A nocturne with Miles at the door', s: { tempo: 60, harmony: 'L1', L1: 'chopin', L2: 'miles', L3: 'none', L4: 'none', 'L1.chopin.piece': 'nocturne', 'L1.r.drums': false, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': true, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': true } },
   };
   window.MixStroll = { ENG, RECIPES, ROLES, harmonyOf, roleOf, layerSettings, MixScore };
 
