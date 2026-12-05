@@ -1,0 +1,126 @@
+<p class="eyebrow">{{ page.eyebrow }}</p>
+<h1 class="page">{{ page.title }}</h1>
+<p class="lede">{{ page.lede }}</p>
+
+<div class="ag-stage" id="pr-stage">
+  <canvas id="pr-canvas" aria-label="{{ page.canvas }}"></canvas>
+  <div class="ag-over"><button class="btn tonal" id="pr-full" title="Full screen">Full screen</button></div>
+</div>
+<div class="ag-row" style="margin-top:12px">
+  <button class="btn" id="pr-play">Play</button>
+  <button class="btn tonal" id="pr-restart" title="A new seed: new patterns, a new performance">New performance</button>
+  <label class="ag-read" id="pr-seed-lab">Seed <input class="pr-num" id="pr-seed" type="number" min="1" step="1" inputmode="numeric"></label>
+  <button class="btn tonal" id="pr-seed-go">Use seed</button>
+  <span class="ag-read" id="pr-loadstat" style="font-size:12px;opacity:.75"></span>
+</div>
+<p class="ag-read" id="pr-replay" hidden></p>
+{% include 'darwin/_keyboard.html' %}
+{% if page.studio %}
+<div class="ks-grid ks-solo">
+  <section class="ag-card">
+    <h3>Voice recorder</h3>
+    <div class="ag-row">
+      <button class="btn" id="ks-rec">Record</button>
+      <button class="btn tonal" id="ks-play">Play</button>
+      <button class="btn tonal" id="ks-clear">Clear</button>
+    </div>
+    <canvas class="ks-wave" id="ks-wave"></canvas>
+    <div class="ag-row"><span class="ag-seg" id="ks-modes">
+      <label><input type="radio" name="ks-mode" value="vocoder" checked>Vocoder</label>
+      <label><input type="radio" name="ks-mode" value="robot">Robot</label>
+      <label><input type="radio" name="ks-mode" value="plain">Plain</label>
+    </span></div>
+    <div class="ag-row ks-row">
+      <label>In the track <select id="ks-every" class="pr-sel"><option value="0">only when I play it</option><option value="4">every 4 bars</option><option value="8">every 8 bars</option></select></label>
+    </div>
+    <div class="ag-row"><label id="ks-voice-vol-lab">Level <input type="range" id="ks-voice-vol" min="0" max="1.5" step="0.01" value="0.9"></label></div>
+    <p class="ag-read" id="ks-rec-status">No recording.</p>
+  </section>
+</div>
+{% endif %}
+{% if page.recorder %}
+<section class="ag-card wr-card" data-grit="{{ page.recorder.grit }}">
+  <h3>Voice recorder</h3>
+  {% for v in [1, 2] %}
+  <div class="wr-track" id="wr-t{{ v }}">
+    <div class="ag-row wr-head">
+      <b class="wr-name">Voice {{ v }}</b>
+      <button class="btn" id="wr-rec{{ v }}">Record</button>
+      <button class="btn tonal" id="wr-solo{{ v }}">Play</button>
+      <button class="btn tonal" id="wr-stop{{ v }}">Stop</button>{% if v == 2 %}
+      <button class="btn tonal" id="wr-clone">Clone</button>{% endif %}
+      <button class="btn tonal" id="wr-clear{{ v }}">Clear</button>
+      <label>Pitch <select id="wr-shift{{ v }}" class="pr-sel">{% for t in range(-12, 13) %}<option value="{{ t }}"{% if t == 0 %} selected{% endif %}>{{ '+' if t > 0 }}{{ t }}</option>{% endfor %}</select></label>
+      <label>Level <input type="range" id="wr-lvl{{ v }}" min="0" max="1.5" step="0.01" value="0.9"></label>
+      <label>Pan <input type="range" id="wr-pan{{ v }}" min="-1" max="1" step="0.05" value="{{ '-0.25' if v == 1 else '0.25' }}"></label>
+    </div>
+    <canvas class="ks-wave wr-wave" id="wr-wave{{ v }}"></canvas>
+  </div>
+  {% endfor %}
+  <div class="ag-row">
+    <button class="btn" id="wr-play">Play both</button>
+    <button class="btn tonal" id="wr-stop">Stop all</button>
+    <button class="btn tonal" id="wr-save">Download</button>
+    <label><input type="checkbox" id="wr-monitor" checked> Hear Voice 1 while recording Voice 2</label>
+  </div>
+  <div class="ag-row wr-harm">
+    <button class="btn" id="wr-harm">Harmonize</button>
+    <select id="wr-hmode" class="pr-sel">
+      <option value="fit">Fit Voice 2 to Voice 1 (both recorded)</option>
+      <option value="3up">Voice 2 = Voice 1, a third above</option>
+      <option value="3down">Voice 2 = Voice 1, a third below</option>
+      <option value="6down">Voice 2 = Voice 1, a sixth below</option>
+      <option value="5up">Voice 2 = Voice 1, a fifth above</option>
+      <option value="8down">Voice 2 = Voice 1, an octave below</option>
+    </select>
+    <button class="btn tonal" id="wr-undo" disabled>Undo</button>
+  </div>
+  <div class="ag-row"><span class="ag-seg" id="wr-modes">
+    {% for id, label in page.recorder.modes %}<label><input type="radio" name="wr-mode" value="{{ id }}"{% if loop.first %} checked{% endif %}>{{ label }}</label>{% endfor %}
+  </span></div>
+  <div class="ag-row"><label id="wr-grit-lab">Grit <input type="range" id="wr-grit" min="0" max="1" step="0.01" value="0.6"></label><output class="ag-read" id="wr-grit-out"></output></div>
+  <div class="ag-row ks-row">
+    <label>In the song <select id="wr-every" class="pr-sel"><option value="0">only when I play it</option><option value="4">every 4 bars</option><option value="8">every 8 bars</option></select></label>
+    <label id="wr-vol-lab">Level <input type="range" id="wr-vol" min="0" max="1.5" step="0.01" value="0.9"></label>
+  </div>
+  <p class="ag-read" id="wr-status">No recording. Up to 36 seconds a voice.</p>
+</section>
+{% endif %}
+
+<div class="ag-grid">
+  <section class="ag-card">
+    <h3>Process</h3>
+    <div id="pr-controls"></div>
+  </section>
+  <section class="ag-card">
+    <h3>Instruments</h3>
+    <div class="ag-chips" id="pr-chips" role="group" aria-label="Instruments in the piece"></div>
+    <div class="pr-leadrow"><div class="ag-dial"><div id="pr-lead"></div><output id="pr-lead-out"></output><div class="cap" id="pr-lead-cap">Lead{% if page.lead_note %}: {{ page.lead_note }}{% endif %}</div></div></div>
+    <p class="ag-read pr-note" id="pr-note"></p>
+    <div class="ag-mix" id="pr-mixer"></div>
+  </section>
+  <section class="ag-card">
+    <h3>Record and export</h3>
+    <div class="ag-row">
+      <button class="btn tonal" id="pr-rec">Record audio</button>
+      <button class="btn tonal" id="pr-midi">MIDI file</button>
+    </div>
+    <div class="ag-row">
+      <button class="btn tonal" id="pr-save">Save session</button>
+      <label class="btn tonal" style="cursor:pointer">Load session<input type="file" id="pr-load" accept="application/json" hidden></label>
+    </div>
+    <p class="ag-read">Every control change is applied on a beat and logged by beat, so a saved session plays back exactly as you heard it.</p>
+    <p class="ag-read">{{ page.about }}</p>
+  </section>
+</div>
+<section class="ag-card pr-lab" id="pr-lab">
+  <h3>Analysis</h3>
+  <div class="lab-tabs" role="tablist" aria-label="Analysis views"></div>
+  <div class="lab-opts"></div>
+  <div class="lab-stage"><div class="lab-inner"><canvas aria-label="Analysis view of the performance"></canvas></div></div>
+  <p class="lab-hint">Swipe the picture sideways to see all of it.</p>
+  <p class="lab-cap" id="lab-cap" aria-live="polite"></p>
+  <div class="lab-note" id="lab-note" hidden><span id="lab-note-text"></span> <button class="btn tonal" id="lab-follow" type="button">Follow</button></div>
+  <p class="ag-read lab-about" id="lab-about"></p>
+</section>
+<p class="ag-read pr-credits">{{ page.credits }}</p>

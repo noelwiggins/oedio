@@ -1,0 +1,69 @@
+<style>
+  .ag-stage { position: relative; background: #07090c; border-radius: var(--dw-radius); overflow: hidden; aspect-ratio: 16 / 9; width: 100%;
+    border: 1px solid var(--md-sys-color-outline-variant); }
+  .ag-stage:fullscreen { border-radius: 0; border: 0; aspect-ratio: auto; height: 100%; }
+  .ag-stage canvas { display: block; width: 100%; height: 100%; }
+  .ag-stage .ag-over { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; }
+  .ag-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); margin-top: 16px; }
+  .ag-card { background: var(--md-sys-color-surface-container); border-radius: var(--dw-radius); padding: 16px 18px; border: 1px solid var(--md-sys-color-outline-variant); }
+  .ag-card h3 { margin: 0 0 12px; font: 500 14px/1.3 "IBM Plex Sans", sans-serif; letter-spacing: .02em; color: var(--md-sys-color-on-surface-variant); text-transform: uppercase; }
+  .ag-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .ag-row label { font-size: 13px; color: var(--md-sys-color-on-surface-variant); display: flex; align-items: center; gap: 8px; }
+  .ag-row input[type=range] { width: 150px; accent-color: var(--md-sys-color-primary); }
+  .ag-mix { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; align-items: center; font-size: 13px; color: var(--md-sys-color-on-surface-variant); }
+  .ag-mix input { width: 100%; accent-color: var(--md-sys-color-primary); }
+  .ag-mix3 { grid-template-columns: 90px 1fr 92px; }
+  .ag-colh { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--md-sys-color-outline); text-align: center; }
+  .ag-dial svg.ag-oct { width: 92px; height: 92px; }
+  .ag-dial svg.ag-oct .det text { font-size: 30px; font-weight: 600; }
+  .ag-dials { display: flex; justify-content: space-around; gap: 12px; flex-wrap: wrap; }
+  .ag-dial { text-align: center; }
+  .ag-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 6px; }
+  .ag-chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 1px solid var(--md-sys-color-outline); border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; user-select: none; color: var(--md-sys-color-on-surface-variant); }
+  .ag-chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .ag-chip:has(input:checked) { background: var(--md-sys-color-secondary-container); border-color: transparent; color: var(--md-sys-color-on-secondary-container); }
+  .ag-chip:has(input:checked)::before { content: '✓'; font-size: 13px; }
+  .ag-chip:has(input:focus-visible) { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
+  .ag-ens-note { text-align: center; font-size: 12px; opacity: .75; margin: 0 0 8px; }
+  #ag-inst .det.off { opacity: .3; }
+  .ag-dial svg { width: 190px; height: 190px; touch-action: none; cursor: grab; outline: none; }
+  .ag-dial svg#ag-inst { width: 320px; height: 222px; max-width: 100%; }
+  #ag-inst .det text { font-size: 17px; }
+  .ag-dial svg:focus-visible .face { stroke: var(--md-sys-color-primary); stroke-width: 2; }
+  .ag-dial .face { fill: var(--md-sys-color-surface-container-high); stroke: var(--md-sys-color-outline-variant); }
+  .ag-dial .track { fill: none; stroke: var(--md-sys-color-surface-container-highest); stroke-width: 6; stroke-linecap: round; }
+  .ag-dial .arc { fill: none; stroke: var(--md-sys-color-primary); stroke-width: 6; stroke-linecap: round; }
+  .ag-dial .mark line { stroke: var(--md-sys-color-primary); stroke-width: 4; stroke-linecap: round; }
+  .ag-dial .det circle { fill: var(--md-sys-color-surface-container-highest); stroke: var(--md-sys-color-outline); cursor: pointer; }
+  .ag-dial .det.on circle { fill: var(--md-sys-color-primary); stroke: var(--md-sys-color-primary); }
+  .ag-dial .det text { fill: var(--md-sys-color-on-surface-variant); font: 500 11px "IBM Plex Sans", sans-serif; pointer-events: none; }
+  .ag-dial .det.on text { fill: var(--md-sys-color-on-surface); }
+  .ag-dial output { display: block; font: 500 15px "IBM Plex Sans", sans-serif; color: var(--md-sys-color-on-surface); margin-top: -6px; }
+  .ag-dial .cap { font-size: 12px; color: var(--md-sys-color-on-surface-variant); }
+  .ag-seq { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; margin: 6px 0 8px; }
+  .ag-seq span { font: 600 15px var(--dw-mono); text-align: center; padding: 6px 0; border-radius: 6px; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface-variant); transition: background .15s; }
+  .ag-seq span.now { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+  .ag-seq span.mut { box-shadow: inset 0 0 0 2px var(--dw-amber); }
+  .ag-read { font-size: 13px; color: var(--md-sys-color-on-surface-variant); margin: 4px 0; }
+  .ag-read b { color: var(--md-sys-color-on-surface); font-weight: 500; }
+  .ag-hist { font: 12px var(--dw-mono); color: var(--md-sys-color-outline); word-break: break-all; margin-top: 6px; }
+  .ag-wave { width: 100%; height: 64px; display: block; background: var(--md-sys-color-surface-container-low); border-radius: 8px; margin: 8px 0 2px; }
+  .ag-trim { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ag-trim input { width: 100%; accent-color: var(--md-sys-color-primary); }
+  .ag-seg { display: inline-flex; border: 1px solid var(--md-sys-color-outline); border-radius: 999px; overflow: hidden; }
+  .ag-seg label { padding: 6px 14px; font-size: 13px; cursor: pointer; color: var(--md-sys-color-on-surface); }
+  .ag-seg input { display: none; }
+  .ag-seg label:has(input:checked) { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+  .btn.on { background: var(--dw-amber); color: #2a1d00; }
+  .ag-banner { background: var(--md-sys-color-tertiary-container); color: #ffdea6; padding: 8px 14px; border-radius: 12px; font-size: 13px; margin: 10px 0 0; }
+  .ag-status { font-size: 13px; color: var(--dw-amber); min-height: 1.2em; margin-top: 8px; }
+  .ag-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--md-sys-color-on-surface-variant); margin-top: 8px; }
+  .ag-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+  select.ag-sel, input.ag-num { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 6px 8px; font: 13px "IBM Plex Sans", sans-serif; }
+  input.ag-num { width: 90px; }
+  .ag-pics { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .ag-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 10px 0; font-size: 13px; color: var(--md-sys-color-on-surface); }
+  .ag-checks input, .ag-pics input[type=checkbox] { accent-color: var(--md-sys-color-primary); }
+  .ag-stage.hide-cursor:fullscreen { cursor: none; }
+  .ag-card h3 { display: flex; align-items: center; }
+</style>

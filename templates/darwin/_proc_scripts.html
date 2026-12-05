@@ -1,0 +1,12 @@
+<script src="{{ asset('darwin/algo/ios-audio.js') }}"></script>
+<script src="{{ asset('darwin/algo/explain.js') }}"></script>
+<script src="{{ asset('darwin/algo/keys.js') }}"></script>
+{% if page.mix %}<script>window.PROC_MIX = true;</script>{% endif %}
+<script src="{{ asset('darwin/algo/proc/core.js') }}"></script>
+{% for js in page.pre or [] %}<script src="{{ asset('darwin/algo/proc/' ~ js ~ '.js') }}"></script>
+{% endfor %}<script src="{{ asset('darwin/algo/proc/' ~ page.script ~ '.js') }}"></script>
+{% if page.studio %}<script src="{{ asset('darwin/algo/proc/kraft-studio.js') }}"></script>{% endif %}
+{% if page.recorder %}<script src="{{ asset('darwin/algo/proc/voice-studio.js') }}"></script>{% endif %}
+<script src="{{ asset('darwin/algo/proc/analysis.js') }}"></script>
+{% for l in page.labs or [page.lab or page.script] %}<script src="{{ asset('darwin/algo/proc/lab-' ~ l ~ '.js') }}"></script>
+{% endfor %}

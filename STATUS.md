@@ -1214,3 +1214,20 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
 - MixStroll: ENG velvet; recipes velvetDrone (Riley), whiteHeatKraft (Kraftwerk), velvetHorse (Sparklehorse). Recorder: plain/double/fuzz/slowed/chorus.
 - Verified locally: velscore.js (4 eras × 5 kinds, ranges, determinism), labshot, busrms balance, kbtest, looptest, modetest, mixscore (20 recipes bad 0),
   velreplay.js (317/317).
+
+## Soundstroll (soundstroll.com) — first version (2026-12-04)
+- Lives in this app (no separate repo could be created from the session): blueprint soundstroll/web.py at /soundstroll, and HostRouter
+  (WSGI middleware in app.py) answers soundstroll.com / www.soundstroll.com at the root by prefixing /soundstroll. Links use u(path); JS uses
+  body[data-base]. X-Robots-Tag noindex only on the Oedio-address copy.
+- Pages: / (hero + live pachinko board static/soundstroll/pachinko.js that drops balls into 7 artist pockets; artist cards; how it works; Studio;
+  plans: Free / Pro "coming soon"), /artists (search + facets: genre, mood, technique, decade), /play/<slug> (the cabinet stage), /studio
+  (MixStroll), /api/artists.json. Catalogue: soundstroll/catalog.py (14 artists → engine keys in PROC_PAGES or 'glass').
+- Search (static/soundstroll/search.js): client-side; per-word prefix / substring / one-typo matching over weighted fields, AND across words;
+  header typeahead (top 5, arrow keys) on every page. Move to Postgres FTS + trigram past a few thousand artists.
+- Stage: templates/soundstroll/stage.html renders the Darwin engine page hidden (partials split out of darwin/proc.html and algo.html:
+  _proc_style/_proc_body/_proc_scripts, _glass_style/_glass_body) and static/soundstroll/stage.js rehouses it: picture → playfield, Play/New
+  performance → brass tray, cards → drawers behind the tray keys Sound, Band (Mix in Studio), Keys, Voice, Learn, Save, About (one open at a
+  time, #hash opens one). IDs and listeners unchanged, so engines run as on Darwin. Studio: #mx-artists/#mx-scenes moved after mix.js builds them.
+- Design: pachinko parlour (lacquer red cabinet, chrome rail, brass tray, parlour blue), Bungee + Figtree, MD3 tokens remapped (ss.css).
+- DNS: soundstroll.com registered at Cloudflare 2026-12-05; needs the Railway custom domain + CNAME/TXT records added by hand in Cloudflare.
+- Next: accounts + Pro (saved sessions by link), artist-profile files to scale the library past hand-built engines, legal review of artist naming.
