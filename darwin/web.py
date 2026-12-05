@@ -453,7 +453,7 @@ PROC_PAGES["algohead"] = dict(
 
 
 PROC_PAGES["mixstroll"] = dict(
-    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny"], labs=["mix"], mix=True,
+    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny", "beefheart"], labs=["mix"], mix=True,
     recorder=dict(modes=[("plain", "Plain"), ("gravel", "Gravel"), ("bullet", "Bullet mic"), ("shellac", "78 rpm"), ("radio", "AM radio"), ("fuzz", "Fuzz mic"), ("double", "Whisper double"), ("slowed", "Slowed tape"), ("chorus", "Chorus double"), ("dub", "Dub echo")], grit="light|heavy|wrecked"),
     eyebrow="MixStroll · every algo engine in one performance",
     lede="Run up to four of the algo engines at once, locked to one clock, and mash them up: Kraftwerk's machines under "
@@ -555,7 +555,29 @@ PROC_PAGES["algokingsunny"] = dict(
             "vibraphone (CC0). King Sunny Adé's records are not sampled or quoted.")
 
 
-@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, mixstroll):name>")
+PROC_PAGES["algobeefheart"] = dict(
+    title="AlgoBeefheart", script="beefheart", pre=["jazz"], labs=["jazz", "beefheart"],
+    recorder=dict(modes=[("gravel", "Gravel"), ("bullet", "Bullet mic"), ("shellac", "78 rpm"), ("slowed", "Slowed tape"), ("plain", "Plain")], grit="growl|howl|roar"),
+    eyebrow="AlgoBeefheart · knots, cut-ups and the bent blues, after Captain Beefheart",
+    lede="Make music the way Captain Beefheart (Don Van Vliet) and his Magic Band did, from Safe as Milk to Doc at the "
+         "Radar Station. Each instrument plays its own short phrase and repeats it, often in a cycle of a different length "
+         "from the others (seven against nine against the bar's sixteen), so the parts slip against each other and meet "
+         "only now and then. A piece is a handful of blocks, each in its own meter and often its own tempo, sewn together "
+         "with no transitions, revisited out of order and sometimes cut off mid-bar. Underneath is the Delta blues: slide "
+         "guitar, harmonica, boogie bass; bent by tritones, sevenths and minor ninths. The drums are composed like another "
+         "melody, the marimba answers the guitars, and free saxophone and bass clarinet squall over the top. Every line is "
+         "written by rule from the seed and the titles are made up; nothing is taken from his records.",
+    canvas="A painter's canvas: every note lays down a gestural stroke in its instrument's colour that slowly sinks into the ground; on the right, each part's cycle turns as a ring of its own length, and the cut-up plan runs along the bottom",
+    about="Recorded instruments only: two electric guitars (the lead bending with a slide), electric bass, drums, marimba, "
+          "a Hohner blues harmonica, soprano and tenor sax, bass clarinet, and on Clear Spot trumpet and trombone. No "
+          "synthetic voices: his voice is left out, and the voice recorder puts your own through a growl or a bullet mic.",
+    credits="Recordings: Versilian Studios VCSL Hohner Special 20 harmonica and marimba (CC0); Karoryfer Black And Green "
+            "Guitars (CC0); FreePats bass (CC0); Virtuosity Drums (CC0); University of Iowa Musical Instrument Samples "
+            "(soprano and tenor saxophone, bass clarinet); VSCO 2 CE trumpet and trombone (CC0). Captain Beefheart's "
+            "records are not sampled or quoted.")
+
+
+@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, mixstroll):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])

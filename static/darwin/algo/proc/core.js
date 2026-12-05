@@ -82,6 +82,9 @@
     // 'gl+3:-2' up then down), as the player squeezes the drum's strings
     afro:     { label: 'Hand percussion', type: 'kit', drum: true, set: m => m.afro.kit, range: [0, 127], pan: 0.28, send: 0.26, gain: 0.55 },
     talk:     { label: 'Talking drum', type: 'pluck', set: m => m.afro.talk, range: [36, 84], pan: -0.22, send: 0.3, gain: 0.85, gm: 116, ring: 1.2 },
+    // AlgoBeefheart: a blues harp (Hohner Special 20 in C), soft and normal layers and a vibrato layer for long notes;
+    // bent notes use the glide shape ('gl-1', 'gl+2')
+    harp:     { label: 'Harmonica', type: 'held', set: m => ({ p: m.beef.harp.p, f: m.beef.harp.f }), vib: m => ({ p: m.beef.harp.v }), range: [60, 96], pan: 0.18, send: 0.3, gain: 0.55, gm: 22, air: true },
     gong:     { label: 'Tam-tam', type: 'kit', drum: true, set: m => ({ 52: m.drums.gong, 57: m.drums.swell }), range: [0, 127], pan: -0.2, send: 0.5, gain: 0.5 },
   };
 

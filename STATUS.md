@@ -1184,3 +1184,18 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
   createMediaStreamSource → ScriptProcessor (no codec), elsewhere MediaRecorder (best supported type, 250 ms chunks) + decode with a fallback context.
   voice-studio, kraft-studio and glass/ui.js all record through it; buttons only need getUserMedia. Tests: work/iosmic.js, iosmic2.js (WebKit iPhone 13),
   chromemic.js (Chromium), harmtest.js.
+
+## AlgoBeefheart (2026-12-04)
+- beefheart.js (BeefheartScore, step = sixteenth, spb 4 in MixStroll): eras safe (Safe as Milk: blues/boogie, shuffle, harp), trout (Trout Mask Replica:
+  knots, cut-ups, odd meters 10–22/16, per-block tempo factor, composed tom drums, sax squalls), clear (Clear Spot: tighter blues, horn stabs), radar (Doc at
+  the Radar Station: knots + marimba). A piece = 3–6 parts (A, B, C…), each with its own meter and per-instrument cells whose cycle length differs from the
+  bar with probability ~knots (5, 7, 9, 11, 13…); lines on the blues scale bent by ANGLES (tritone, maj 7, min 9). Form = 7–11 blocks of whole parts,
+  revisited, some cut short (cut-ups), then an 8-step dead stop. Controls: era, tempo, knots, squawk, cut. Slide = 'gl' shapes on lgtr; harp bends.
+  View: meter (sixteenths), unit: 4 (sixteenths per beat: keys.js looper now divides meter by view.unit), beatInBar 0 on each bar, cycles [[label, len, pos]],
+  blocks/cutFlags/blockIdx, beatsL/bars/idx (one blues 7th chord with .bass). Draw: painter's canvas (strokes per note on an offscreen layer) + cycle rings.
+- Labs (lab-beefheart.js): Knots (cycles + LCM realignment), Cut-ups, Angles (interval histogram), Blues root (pitch-class wheel vs blues scale).
+- Harmonica: work/tools/prepbeef.py → samples/beef (VCSL Hohner Special 20 in C, soft/normal/vibrato, manifest key 'beef'); core instrument 'harp' (held).
+- keys.js: engines can name `lead.inst` (keyboard's lead before anything has played).
+- MixStroll: ENG beefheart; recipes knotPhase (Reich), junkMagic (Waits), radarAutobahn (Kraftwerk). Recorder modes gravel/bullet/shellac/slowed/plain.
+- Verified locally: headless (beefscore.js: 4 eras, ranges, determinism), labshot (all panels, MusicXML), busrms balance, kbtest, looptest (bar-synced),
+  modetest, mixscore (all recipes bad 0), mixrec.js in the browser, beefreplay.js (398/398 exact).

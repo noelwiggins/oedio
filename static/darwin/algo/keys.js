@@ -41,6 +41,7 @@
         const tl = P.timeline, cnt = {};
         for (let i = tl.length - 1, k = 0; i >= 0 && k < 48; i--, k++) for (const n of tl[i].notes) if (parts.includes(n[4]) && pitched(n[0])) cnt[n[0]] = (cnt[n[0]] || 0) + 1;
         const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]; if (top) return top[0];
+        const first = P.cfg.lead && P.cfg.lead.inst; if (first && (s.ens || []).includes(first)) return first;   // an engine's own lead before it plays
         const MEL = ['lead', 'trumpet', 'harmon', 'tenor', 'soprano', 'alto', 'sax', 'flute', 'psaltery', 'steel', 'violin', 'clarinet', 'lgtr', 'toy', 'vibes', 'piano', 'rhodes'];
         return MEL.find(n => (s.ens || []).includes(n) && pitched(n)) || (s.ens || []).find(pitched) || this.list().find(x => !x.drum)?.id;
       },
@@ -210,7 +211,7 @@
       const P = window.ProcPlayer;
       if (P && P.playing && P.timeline && P.timeline.length) {
         const tl = P.timeline, down = [];
-        for (let i = tl.length - 1; i >= 0 && down.length < 3; i--) { const bib = bibOf(tl[i].view); if (bib === 0 && (!down.length || down[down.length - 1].t - tl[i].t > 0.2)) down.push({ t: tl[i].t, meter: (tl[i].view && tl[i].view.meter) || 4 }); }
+        for (let i = tl.length - 1; i >= 0 && down.length < 3; i--) { const bib = bibOf(tl[i].view); if (bib === 0 && (!down.length || down[down.length - 1].t - tl[i].t > 0.2)) down.push({ t: tl[i].t, meter: ((tl[i].view && tl[i].view.meter) || 4) / ((tl[i].view && tl[i].view.unit) || 1) }); }
         if (down.length >= 2) { const bar = down[0].t - down[1].t, meter = down[0].meter; return { beat: bar / meter, meter, next: now => { let t = down[0].t; while (t < now) t += bar; return t; } }; }
         const s = P.settings(), bpm = s.tempo || s.bpm || 100, beat = 60 / bpm;
         return { beat, meter: 4, next: now => st.ad.beat(now) };
