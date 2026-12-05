@@ -1246,3 +1246,5 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
 - noelwiggins/soundstroll (Railway project soundstroll, service web, https://web-production-5407ee2e.up.railway.app) is now the site;
   engines sync from here with its tools/sync_from_oedio.sh. The /soundstroll copy in this app stays until the domains move, then can go.
 - soundstroll.com / www are still attached to this service until the Railway domain deletion is approved and DNS is re-pointed.
+- 2026-12-05: soundstroll.com and www verified on the new Soundstroll Railway service; the /soundstroll blueprint, HostRouter,
+  templates/soundstroll and static/soundstroll removed from this repo (darwin partials and engines stay; Soundstroll syncs them).

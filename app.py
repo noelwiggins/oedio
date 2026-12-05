@@ -65,9 +65,6 @@ from darwin.web import bp as darwin_bp  # noqa: E402  (Darwin: the engine behind
 app.register_blueprint(darwin_bp)
 from darwin.weblab.shop import bp as weblab_shop_bp  # noqa: E402  (Web Lab test shops)
 app.register_blueprint(weblab_shop_bp)
-from soundstroll.web import bp as soundstroll_bp, HostRouter as _SoundstrollHosts  # noqa: E402  (soundstroll.com)
-app.register_blueprint(soundstroll_bp)
-app.wsgi_app = _SoundstrollHosts(app.wsgi_app)
 
 
 @app.after_request
