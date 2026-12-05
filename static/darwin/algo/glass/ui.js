@@ -540,26 +540,24 @@
   // ── the voice: record, trim, loop, play ───────────────────────────────
   let recorder = null, chunks = [], pendingVoice = null, preview = null;
   $('ag-rec').onclick = async () => {
-    if (recorder) { recorder.stop(); return; }
-    ensureAudio(); await audio.ctx.resume();
-    let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-    catch (e) { $('ag-voice-status').textContent = 'The microphone is not available: ' + e.message; return; }
-    chunks = []; recorder = new MediaRecorder(stream);
-    recorder.ondataavailable = e => chunks.push(e.data);
-    recorder.onstop = async () => {
-      stream.getTracks().forEach(t => t.stop());
-      const blob = new Blob(chunks, { type: recorder.mimeType }); recorder = null;
+    if (recorder) { recorder.finish(); return; }
+    ensureAudio(); const MIC = window.OedioAudio && OedioAudio.mic;
+    let R; try { R = await MIC.start(audio.ctx, { echoCancellation: true, noiseSuppression: true }); }
+    catch (e) { $('ag-voice-status').textContent = 'The microphone is not available: ' + (e.name || e.message); try { MIC.close({ getTracks: () => [] }, audio.ctx); } catch (e2) {} return; }
+    let finished = false;
+    recorder = { finish: async () => {
+      if (finished) return; finished = true; recorder = null;
       $('ag-rec').textContent = 'Record'; $('ag-rec').classList.remove('on');
       try {
-        const buf = await audio.ctx.decodeAudioData(await blob.arrayBuffer());
+        const buf = await R.stop();
+        if (!buf) throw new Error('the microphone sent no sound; check that this site may use the microphone');
         audio.setVoice(buf); settings.voice.trim = [0, 1]; audio.voice.trim = [0, 1]; $('ag-trim0').value = 0; $('ag-trim1').value = 1;
         log.push([score.step, 'voice.recorded', +buf.duration.toFixed(2)]); change('text', 'recording'); syncStyleControls();
         $('ag-voice-status').textContent = `Recorded ${buf.duration.toFixed(1)} s · sung pitch ≈ ${noteName(audio.voice.base)}`;
         drawWave();
       } catch (e) { $('ag-voice-status').textContent = 'Could not read the recording: ' + e.message; }
-    };
-    recorder.start(); $('ag-rec').textContent = 'Stop'; $('ag-rec').classList.add('on');
+    } };
+    $('ag-rec').textContent = 'Stop'; $('ag-rec').classList.add('on');
     $('ag-voice-status').textContent = 'Recording… say or sing a word or a short phrase.';
   };
   $('ag-vplay').onclick = () => {

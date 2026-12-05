@@ -1175,3 +1175,12 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
   need bars/beatsL/barStart/idx for the jazz Harmony panel.
 - voice-studio: new treatments 'chorus' (4 detuned late copies spread) and 'dub' (3/8 s tape echo, darkening repeats; render adds the tail).
 - MixStroll: ENG fela/kingsunny, pre list, recipes felaKraft, felaMiles, jujuInC, lagosJuju; recorder offers all ten treatments.
+
+## Microphone on iPhone (2026-12-04): Noel reported the voice recorder works on Android but not iPhone
+- Cause: ios-audio.js sets navigator.audioSession.type = 'playback' (so the silent switch doesn't mute music); a playback session can't capture.
+  Also Safari's MediaRecorder (MP4/AAC, sometimes empty without a timeslice) and the "no MediaRecorder → disabled" checks.
+- Fix: OedioAudio.mic in ios-audio.js: open() switches to 'play-and-record' before getUserMedia; close() restores 'playback' and resumes the context
+  (iOS pauses it when the mic opens/closes); start(ctx, constraints) → { stop() → AudioBuffer|null }: on iOS (or without MediaRecorder) raw PCM via
+  createMediaStreamSource → ScriptProcessor (no codec), elsewhere MediaRecorder (best supported type, 250 ms chunks) + decode with a fallback context.
+  voice-studio, kraft-studio and glass/ui.js all record through it; buttons only need getUserMedia. Tests: work/iosmic.js, iosmic2.js (WebKit iPhone 13),
+  chromemic.js (Chromium), harmtest.js.

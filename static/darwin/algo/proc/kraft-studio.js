@@ -114,22 +114,25 @@
   // ── voice recorder ──
   function status(t) { $('ks-rec-status').textContent = t; }
   async function record() {
-    const pl = P(), kit = pl.ensureKit();
-    if (st.rec) { st.rec.stop(); return; }
-    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-    catch (e) { status('The microphone is not available: allow it for this site and try again.'); return; }
-    const parts = [], r = new MediaRecorder(stream); st.rec = r;
-    r.ondataavailable = e => parts.push(e.data);
-    r.onstop = async () => {
-      stream.getTracks().forEach(t => t.stop()); st.rec = null; $('ks-rec').textContent = 'Record'; $('ks-rec').classList.remove('on'); clearTimeout(st.cut);
-      try { st.buf = trim(kit, await kit.ctx.decodeAudioData(await new Blob(parts).arrayBuffer())); }
-      catch (e) { status('That recording could not be read. Try again.'); return; }
+    const pl = P(), kit = pl.ensureKit(), MIC = window.OedioAudio && OedioAudio.mic;
+    if (st.rec) { st.rec.finish(); return; }
+    let R; try { R = await MIC.start(kit.ctx, { echoCancellation: true, noiseSuppression: true }); }
+    catch (e) { status('The microphone is not available (' + (e.name || e.message || e) + '): allow it for this site and try again.'); try { MIC.close({ getTracks: () => [] }, kit.ctx); } catch (e2) {} return; }
+    let finished = false;
+    const finish = async () => {
+      if (finished) return; finished = true;
+      st.rec = null; $('ks-rec').textContent = 'Record'; $('ks-rec').classList.remove('on'); clearTimeout(st.cut);
+      let b; try { b = await R.stop(); } catch (e) { status('That recording could not be read (' + (e.message || e) + '). Try again.'); return; }
+      if (!b) { status('The microphone sent no sound. Check that this site may use the microphone and try again.'); return; }
+      st.buf = trim(kit, b);
       if (!st.buf) { status('Nothing was heard. Try again, a little closer to the microphone.'); return; }
       drawWave(); status(`Recorded ${st.buf.duration.toFixed(1)} s. Press Play to hear it, or choose "Your voice" on the keyboard.`);
     };
-    r.start(); $('ks-rec').textContent = 'Stop'; $('ks-rec').classList.add('on'); status('Recording… (up to 24 seconds)');
-    st.cut = setTimeout(() => st.rec && st.rec.stop(), 24000);
+    st.rec = { finish };
+    $('ks-rec').textContent = 'Stop'; $('ks-rec').classList.add('on'); status('Recording… (up to 24 seconds)');
+    st.cut = setTimeout(finish, 24000);
   }
+
   function trim(kit, b) {                                // cut the silence at both ends, fold to mono, even out the level
     const x = b.getChannelData(0), y = b.numberOfChannels > 1 ? b.getChannelData(1) : x, n = x.length, sr = b.sampleRate;
     let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(x[i] + y[i]) / 2);
@@ -201,7 +204,7 @@
     document.querySelectorAll('input[name=ks-mode]').forEach(i => i.addEventListener('change', () => { if (i.checked) st.mode = i.value; }));
     $('ks-every').addEventListener('change', e => { st.every = +e.target.value; });
     $('ks-voice-vol').addEventListener('input', e => { const k = P() && P().kit; if (k && k.bus.mine) k.bus.mine.gain.setTargetAtTime(+e.target.value, k.ctx.currentTime, 0.05); });
-    if (!navigator.mediaDevices || !window.MediaRecorder) { $('ks-rec').disabled = true; status('This browser cannot record from the microphone.'); }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('ks-rec').disabled = true; status('This browser cannot record from the microphone.'); }
     if (window.OedioExplain) window.OedioExplain.addAll({
       '#ks-rec': ['Record', 'Records up to twenty-four seconds from your microphone (the browser asks permission the first time). Silence is trimmed from both ends and the level evened out. Press again to stop early.'],
       '#ks-play': ['Play the voice', 'Plays your recording now, through the treatment chosen below, singing the chord the track is on.'],

@@ -346,26 +346,28 @@
   // ── recording ──
   function status(t) { $('wr-status').textContent = t; }
   async function record(i) {
-    if (st.rec) { const same = st.recIdx === i; st.rec.stop(); if (same) return; }
-    const kit = P().ensureKit(), A = kit.ctx;
-    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false } }); }
-    catch (e) { status('The microphone is not available: allow it for this site and try again.'); return; }
-    const parts = [], r = new MediaRecorder(stream), btn = $('wr-rec' + (i + 1)); st.rec = r; st.recIdx = i;
+    if (st.rec) { const same = st.recIdx === i; st.rec.finish(); if (same) return; }
+    const kit = P().ensureKit(), A = kit.ctx, btn = $('wr-rec' + (i + 1)), MIC = window.OedioAudio && OedioAudio.mic;
+    let R; try { R = await MIC.start(A, { echoCancellation: true, noiseSuppression: true, autoGainControl: false }); }
+    catch (e) { status('The microphone is not available (' + (e.name || e.message || e) + '): allow it for this site and try again.'); try { MIC.close({ getTracks: () => [] }, A); } catch (e2) {} return; }
     // overdub: Voice 1 plays while Voice 2 is sung, and Voice 2 keeps its place against it
     const over = i === 1 && st.tr[0].buf && $('wr-monitor').checked, lead = 0.25;
     if (over) st.monitor = voice(kit, A.currentTime + lead, 0);
-    r.ondataavailable = e => parts.push(e.data);
-    r.onstop = async () => {
-      stream.getTracks().forEach(t => t.stop()); st.rec = null; btn.textContent = 'Record'; btn.classList.remove('on'); clearTimeout(st.cut); if (st.monitor) { release(st.monitor); st.monitor = null; }
-      let b; try { b = await A.decodeAudioData(await new Blob(parts).arrayBuffer()); } catch (e) { status('That recording could not be read. Try again.'); return; }
+    let finished = false;
+    const finish = async () => {
+      if (finished) return; finished = true;
+      st.rec = null; btn.textContent = 'Record'; btn.classList.remove('on'); clearTimeout(st.cut); if (st.monitor) { release(st.monitor); st.monitor = null; }
+      let b; try { b = await R.stop(); } catch (e) { status('That recording could not be read (' + (e.message || e) + '). Try again.'); return; }
+      if (!b) { status('The microphone sent no sound. Check that this site may use the microphone (on iPhone: Settings › Safari › Microphone) and try again.'); return; }
       const cut = over ? lead + (A.baseLatency || 0) + (A.outputLatency || 0) : 0;
       const t = trim(A, b, over, cut); if (!t) { status('Nothing was heard. Try again, a little closer to the microphone.'); return; }
       const T = st.tr[i]; T.raw = t; T.undo = null; T.buf = shifted(A, t, T.shift); if (i === 1) $('wr-undo').disabled = true;
       drawWave(i); status(`Voice ${i + 1}: ${t.duration.toFixed(1)} s. Play it, or ${i === 0 ? 'record Voice 2 over it' : 'press Harmonize'}.`);
     };
-    r.start(); btn.textContent = 'Stop'; btn.classList.add('on');
+    st.rec = { finish }; st.recIdx = i;
+    btn.textContent = 'Stop'; btn.classList.add('on');
     status(`Recording Voice ${i + 1}… (up to ${MAXSEC} seconds; press Stop when done)${over ? '. Voice 1 is playing: sing along (headphones keep it out of the take).' : ''}`);
-    st.cut = setTimeout(() => st.rec && st.rec.stop(), MAXSEC * 1000);
+    st.cut = setTimeout(finish, MAXSEC * 1000);
   }
   // trim silence (only at the end for an overdub, which keeps its place), fold to mono, even out the level
   function trim(A, b, keepStart, cut) {
@@ -424,7 +426,7 @@
     gr.addEventListener('input', () => { st.grit = +gr.value; gro.textContent = fmt(st.grit); }); gro.textContent = fmt(st.grit);
     $('wr-every').addEventListener('change', e => { st.every = +e.target.value; st.downs = 0; });
     $('wr-vol').addEventListener('input', e => { const k = P() && P().kit; if (k && k.bus.mine) k.bus.mine.gain.setTargetAtTime(+e.target.value, k.ctx.currentTime, 0.05); });
-    if (!navigator.mediaDevices || !window.MediaRecorder) { $('wr-rec1').disabled = $('wr-rec2').disabled = true; status('This browser cannot record from the microphone.'); }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('wr-rec1').disabled = $('wr-rec2').disabled = true; status('This browser cannot record from the microphone.'); }
     if (window.OedioExplain) window.OedioExplain.addAll({
       '#wr-rec1': ['Record', `Records up to ${MAXSEC} seconds from your microphone (the browser asks permission the first time). Press again to stop. Silence is trimmed and the level evened out.`],
       '#wr-rec2': ['Record Voice 2', 'Records a second voice. If "Hear Voice 1" is ticked, Voice 1 plays while you sing so you can harmonise with it, and Voice 2 keeps its place against Voice 1. Wear headphones so Voice 1 stays out of the new take.'],

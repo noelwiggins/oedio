@@ -45,6 +45,64 @@
         ctx.addEventListener && ctx.addEventListener('statechange', () => { if (ctx.state === 'interrupted' && !document.hidden) setTimeout(wake, 300); });
       }
     },
+    // the microphone. On iOS a "playback" audio session (set above so the silent switch doesn't mute the music) cannot
+    // capture: switch to "play-and-record" before asking for the microphone and back afterwards, wake the audio context
+    // that iOS pauses when the microphone opens and closes, record in a format Safari supports (MP4/AAC), and in
+    // chunks (Safari can hand back an empty recording otherwise)
+    mic: {
+      async open(constraints) {
+        try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+        return navigator.mediaDevices.getUserMedia({ audio: constraints || { echoCancellation: true, noiseSuppression: true } });
+      },
+      recorder(stream) {
+        const types = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/mp4;codecs=mp4a.40.2', 'audio/aac', 'audio/webm'];
+        const type = window.MediaRecorder && MediaRecorder.isTypeSupported ? types.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) : null;
+        const r = type ? new MediaRecorder(stream, { mimeType: type }) : new MediaRecorder(stream);
+        const start = r.start.bind(r); r.start = () => start(250);          // chunks every quarter second
+        return r;
+      },
+      blob(parts, r) { return new Blob(parts, { type: (r && r.mimeType) || (parts[0] && parts[0].type) || '' }); },
+      close(stream, ctx) {
+        try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+        const wake = () => { try { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume(); } catch (e) {} };
+        wake(); setTimeout(wake, 300); setTimeout(wake, 1000);
+      },
+      // record: start(ctx, constraints) opens the microphone and returns { stop() → Promise<AudioBuffer|null> }.
+      // On iPhone and iPad (and anywhere without MediaRecorder) the sound is captured raw through the audio context,
+      // with no encoder or decoder in the way; elsewhere MediaRecorder records and the file is decoded.
+      async start(ctx, constraints) {
+        const stream = await this.open(constraints), self = this;
+        try { await ctx.resume(); } catch (e) {}
+        if (iOS || !window.MediaRecorder) {
+          const src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 1, 1), z = ctx.createGain(), chunks = [];
+          z.gain.value = 0; sp.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+          src.connect(sp); sp.connect(z); z.connect(ctx.destination);
+          return { raw: true, stream, async stop() {
+            try { sp.disconnect(); src.disconnect(); z.disconnect(); } catch (e) {}
+            self.close(stream, ctx);
+            const n = chunks.reduce((a, c) => a + c.length, 0); if (!n) return null;
+            const b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); let o = 0; for (const c of chunks) { d.set(c, o); o += c.length; }
+            return b;
+          } };
+        }
+        const r = this.recorder(stream), parts = [];
+        r.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+        const done = new Promise(res => { r.onstop = res; });
+        r.start();
+        return { raw: false, stream, async stop() {
+          if (r.state !== 'inactive') r.stop(); await done; self.close(stream, ctx);
+          if (!parts.length) return null;
+          return self.decode(ctx, self.blob(parts, r));
+        } };
+      },
+      // decode a recording; Safari's decodeAudioData wants a fresh ArrayBuffer and can fail on a short or odd file
+      async decode(ctx, blob) {
+        const ab = await blob.arrayBuffer();
+        try { return await ctx.decodeAudioData(ab.slice(0)); }
+        catch (e) { const C = window.AudioContext || window.webkitAudioContext, c2 = new C(); try { return await c2.decodeAudioData(ab.slice(0)); } finally { c2.close && c2.close(); } }
+      },
+    },
     // after decoding: in light mode, fold to mono and keep only what is used
     shrink(ctx, buf, file) {
       if (!light || !buf) return buf;
