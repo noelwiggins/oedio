@@ -453,8 +453,8 @@ PROC_PAGES["algohead"] = dict(
 
 
 PROC_PAGES["mixstroll"] = dict(
-    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse"], labs=["mix"], mix=True,
-    recorder=dict(modes=[("plain", "Plain"), ("gravel", "Gravel"), ("bullet", "Bullet mic"), ("shellac", "78 rpm"), ("radio", "AM radio"), ("fuzz", "Fuzz mic"), ("double", "Whisper double"), ("slowed", "Slowed tape")], grit="light|heavy|wrecked"),
+    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny"], labs=["mix"], mix=True,
+    recorder=dict(modes=[("plain", "Plain"), ("gravel", "Gravel"), ("bullet", "Bullet mic"), ("shellac", "78 rpm"), ("radio", "AM radio"), ("fuzz", "Fuzz mic"), ("double", "Whisper double"), ("slowed", "Slowed tape"), ("chorus", "Chorus double"), ("dub", "Dub echo")], grit="light|heavy|wrecked"),
     eyebrow="MixStroll · every algo engine in one performance",
     lede="Run up to four of the algo engines at once, locked to one clock, and mash them up: Kraftwerk's machines under "
          "Miles Davis's trumpet, the Grateful Dead jamming over Terry Riley's In C, Coltrane blowing over Steve Reich's "
@@ -513,7 +513,49 @@ PROC_PAGES["algohorse"] = dict(
             "violin and cello. Sparklehorse's records are not sampled or quoted.")
 
 
-@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, mixstroll):name>")
+PROC_PAGES["algofela"] = dict(
+    title="AlgoFela", script="fela", pre=["jazz"], labs=["jazz", "fela"],
+    recorder=dict(modes=[("chorus", "Chorus double"), ("radio", "AM radio"), ("double", "Whisper double"), ("plain", "Plain")], grit="light|full|crowded"),
+    eyebrow="AlgoFela · Afrobeat, after Fela Anikulapo Kuti",
+    lede="Build Afrobeat the way Fela Kuti and his bands did, from Koola Lobitos to Africa 70 and Egypt 80. The groove "
+         "assembles part by part: drums with sixteenth-note hi-hat and a shifting kick, a bass ostinato, the tenor "
+         "guitar's two muted notes going round, the rhythm guitar's chops, shekere, clips and congas, the electric piano. "
+         "Every part repeats its own short cycle and they lock together over a one- or two-chord Dorian vamp. Then the "
+         "horns: a riff theme in unison and octaves, stabs under long saxophone and keyboard solos, a break, call and "
+         "response, the theme again and a hit to end. Every riff and solo is written by rule from the seed; nothing is "
+         "taken from his records.",
+    canvas="A club stage at night: each section of the band stands under its own light, brighter as it plays; a woven band of pattern across the top",
+    about="Recorded instruments only: drums, electric bass, two electric guitars, hand percussion (congas, cabasa for the "
+          "shekere, claves for the clips), electric piano, trumpet, tenor sax, trombone and bass clarinet (standing in "
+          "for the baritone sax). No synthetic voices: the trumpet sings the calls and the horns answer; the voice "
+          "recorder lets you be the lead or the chorus.",
+    credits="Recordings: VSCO 2 CE trumpet and trombone (CC0); University of Iowa tenor sax and bass clarinet; jRhodes3d "
+            "electric piano (CC0); Karoryfer Black And Green Guitars (CC0); FreePats bass (CC0); Virtuosity Drums (CC0); "
+            "VCSL congas, bongos, agogo bells, claves, cabasa and cowbells (Versilian Studios, CC0). Fela Kuti's records "
+            "are not sampled or quoted.")
+
+PROC_PAGES["algokingsunny"] = dict(
+    title="AlgoKingSunny", script="kingsunny", pre=["jazz"], labs=["jazz", "kingsunny"],
+    recorder=dict(modes=[("dub", "Dub echo"), ("chorus", "Chorus double"), ("radio", "AM radio"), ("plain", "Plain")], grit="light|deep|endless"),
+    eyebrow="AlgoKingSunny · jùjú, after King Sunny Adé",
+    lede="Play jùjú the way King Sunny Adé's bands did, from the Green Spot Band of the late 1960s to the African Beats "
+         "of the 1980s. A web of electric guitars, each with its own small part: a picked tenor-guitar ostinato from "
+         "highlife and palm-wine guitar, an offbeat rhythm chop, a lead calling in long lines and answered in thirds, and "
+         "in the later band a Hawaiian pedal steel sliding between them. The talking drum speaks in low, mid and high "
+         "tones with glides, the way it imitates Yoruba, calling to the band and answering it. Songs in major keys on "
+         "highlife changes run together as a medley, each in a new key, joined by talking-drum bridges, with a dub "
+         "section of echo in the middle. Every line is written by rule from the seed; the titles are made up.",
+    canvas="An indigo cloth of resist-dyed circles: each guitar part is a ring that pulses as it plays, and the talking drum's pitch is drawn along the bottom, gliding as it speaks",
+    about="Recorded instruments only: electric guitars (tenor, rhythm and lead), pedal steel, a talking drum made from real "
+          "frame-drum and bongo strokes whose pitch is bent as they sound (as the player squeezes the drum), electric "
+          "bass, drums, hand percussion (agogo bells, cabasa for the shekere, congas) and vibraphone. No synthetic "
+          "voices: the lead guitar and steel carry the calls; the voice recorder adds dub echo and a chorus double.",
+    credits="Recordings: Karoryfer Black And Green Guitars (CC0); VCSL frame drums, bongos, congas, agogo bells, cabasa "
+            "and cowbells (Versilian Studios, CC0); FreePats bass (CC0); Virtuosity Drums (CC0); Versilian Studios "
+            "vibraphone (CC0). King Sunny Adé's records are not sampled or quoted.")
+
+
+@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, mixstroll):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])

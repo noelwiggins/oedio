@@ -1159,3 +1159,19 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
   length from the last two downbeats (engines with no bar info: next step + settings tempo); free (AlgoGlass, or nothing playing): Tempo field + click.
 - MixStroll: view gains meter/beatInBar/beat (sixteenth clock, 16 per bar), cfg.onStep → VoiceStudio; page.recorder with all eight treatments;
   keys.js scale() reads view.harmony. Test: work/looptest.js <base> [pages].
+
+## AlgoFela and AlgoKingSunny (2026-12-04)
+- fela.js (FelaScore, step = beat, sixteenth offsets): eras koola/africa70/egypt80 (tempo, solo length, horn weight, ghost notes); vamps (Dorian i7–IV7 etc.,
+  per bar); per-tune cycles: Tony Allen hats (16 + open accents), sparse kick, ghost snare; 2-bar bass ostinato; tenor guitar 2–3 notes; rhythm-guitar chops;
+  shekere (cabasa 69/70), clips (claves 75), congas (62–65); Rhodes comping; horn riff theme (trumpet+tenor unison/octave, trombone, bass clarinet as bari),
+  stabs, call (trumpet) and response (section); motif-based solos (tenor, Rhodes). Form: intro build (a part every 2 bars) > theme > solo > break > call >
+  keys > theme > hit. Controls: era, tempo, pocket, horns, length. Labs: Build-up, Interlock, Call & response, Vamp.
+- kingsunny.js (KingSunnyScore): eras green/beats; medley of 3 songs in 3 keys (moves of a 4th/5th/whole step) joined by talking-drum bridges; per song:
+  highlife progressions, tenor-guitar picked ostinato, offbeat chop, lead-guitar call + answer in thirds, pedal steel swells/glides (beats), talking drum
+  phrases of low/mid/high tones with 'gl' glides, agogo cycle, shekere, congas, walking-ish bass, vibes; dub section (beats) with kit.echo on talk/steel/
+  guitars at 3/8 beat. Controls: era, tempo, talk, steel, dub. Labs: Guitar web, Talking drum, Medley.
+- core: afro kit (prepafro.py: VCSL congas/bongos/agogo/claves/cabasa/cowbells) and talk (frame drum + bongo strokes, measured pitch); generic note shape
+  'gl±n' / 'gl±a:±b' = detune glide during the note (any sampled instrument). Chord objects in views need .bass for the MusicXML exporter, and views
+  need bars/beatsL/barStart/idx for the jazz Harmony panel.
+- voice-studio: new treatments 'chorus' (4 detuned late copies spread) and 'dub' (3/8 s tape echo, darkening repeats; render adds the tail).
+- MixStroll: ENG fela/kingsunny, pre list, recipes felaKraft, felaMiles, jujuInC, lagosJuju; recorder offers all ten treatments.

@@ -23,9 +23,11 @@
     fuzz: 'Fuzz mic: sung straight into a distortion pedal and a small amplifier, the shouted, blown-out voice of Sparklehorse\'s loud songs.',
     double: 'Whisper double: a hushed, breathy voice sung twice, the second take a hair late and a few cents off, spread left and right, with a short tape slapback: the close, doubled whisper of the quiet songs.',
     slowed: 'Slowed tape: the take played back on a four-track slowed down, so it comes out lower, darker and a little drunk on the wavering tape speed.',
+    dub: 'Dub: the voice thrown into a tape echo whose repeats fall away darker and darker, as on the dub sections of King Sunny Adé\'s records and the reggae they borrowed from. Grit sets how long the echoes ring.',
+    chorus: 'Chorus double: your voice sung back by a ring of slightly late, slightly detuned copies, like the chorus answering the lead in call and response.',
     plain: 'Plain: as recorded.',
   };
-  const LABEL = { gravel: 'gravel', bullet: 'bullet mic', shellac: '78 rpm record', radio: 'AM radio', fuzz: 'fuzz mic', double: 'whisper double', slowed: 'slowed tape', plain: 'plain take' };
+  const LABEL = { gravel: 'gravel', bullet: 'bullet mic', shellac: '78 rpm record', radio: 'AM radio', fuzz: 'fuzz mic', double: 'whisper double', slowed: 'slowed tape', dub: 'dub echo', chorus: 'chorus double', plain: 'plain take' };
 
   // ── shared buffers, per audio context ──
   const cache = new WeakMap();
@@ -71,6 +73,12 @@
       comp.connect(slap); slap.connect(dark); dark.connect(fb); fb.connect(slap); dark.connect(sg); sg.connect(dest);
       return end;
     }
+    if (mode === 'chorus') {
+      // a ring of four late, detuned copies spread across the stereo field, under the dry voice
+      source().connect(gain(0.6)).connect(dest);
+      for (let k = 0; k < 4; k++) { const cents = (k % 2 ? 1 : -1) * (8 + 6 * k) * (0.5 + grit), s2 = source(Math.pow(2, cents / 1200), t + 0.018 + 0.011 * k), pn = keep(A.createStereoPanner()); pn.pan.value = [-0.8, 0.8, -0.4, 0.4][k]; series(s2, bq('highpass', 160, 0.7), gain(0.32), pn).connect(dest); }
+      return end + 0.1;
+    }
     const src = source(rate), hp = bq('highpass', 90, 0.7); src.connect(hp);
     if (mode === 'slowed') {
       // a four-track slowed: lower and longer, the speed wavering, the top end and the tape's hiss
@@ -89,9 +97,14 @@
       const st1 = loopSrc(B.noise, Math.random() * 2), sb = bq('bandpass', 3000, 0.7), sg = gain(0.012 + 0.03 * grit);
       const cr = loopSrc(B.crackle, Math.random() * 5), cb = bq('bandpass', 2200, 0.9), cg = gain(0.12 + 0.25 * grit);
       series(st1, sb, sg).connect(dest); series(cr, cb, cg).connect(dest);
+    } else if (mode === 'dub') {
+      // the dry voice, and a tape echo (three-eighths of a second) whose repeats darken as they fall away
+      const dry = gain(0.75), d = keep(A.createDelay(2)), fb = gain(0.38 + 0.4 * grit), lp = bq('lowpass', 2600, 0.7), hp2 = bq('highpass', 220, 0.7), wet = gain(0.55);
+      d.delayTime.value = 0.375; series(hp, dry).connect(dest); series(hp, d, lp, hp2, fb, d); series(hp2, wet).connect(dest);
+      return end + 3 + 4 * grit;
     } else if (mode === 'fuzz') {
       // into a distortion pedal and a small amplifier
-      const pre = gain(4 + 18 * grit), sh = shaper(6 + 22 * grit, 0.12), tone = bq('lowpass', 3400 - 900 * grit, 0.9), mid = bq('peaking', 1150, 1.1, 5), lo = bq('highpass', 180, 0.8), out = gain(0.13);
+      const pre = gain(4 + 18 * grit), sh = shaper(6 + 22 * grit, 0.12), tone = bq('lowpass', 3400 - 900 * grit, 0.9), mid = bq('peaking', 1150, 1.1, 5), lo = bq('highpass', 180, 0.8), out = gain(0.2);
       series(hp, lo, pre, sh, tone, mid, out).connect(dest);
     } else if (mode === 'gravel') {
       // the rattle: the voice's loudness shaken 40–90 Hz, unevenly
@@ -156,7 +169,7 @@
   // both takes with the treatment printed in, rendered offline (for the download, and for tests)
   async function render(mode, grit) {
     const bufs2 = st.tr.map(T => T.buf).filter(Boolean); if (!bufs2.length) return null;
-    const m = mode || st.mode, sr = bufs2[0].sampleRate, dur = Math.max(...bufs2.map(b => b.duration)), len = Math.ceil((dur / (m === 'slowed' ? 0.76 : 1) + 0.6) * sr), A = new OfflineAudioContext(2, len, sr);
+    const m = mode || st.mode, sr = bufs2[0].sampleRate, dur = Math.max(...bufs2.map(b => b.duration)), len = Math.ceil((dur / (m === 'slowed' ? 0.76 : 1) + (m === 'dub' ? 3.6 + 4 * (grit === undefined ? st.grit : grit) : 0.6)) * sr), A = new OfflineAudioContext(2, len, sr);
     const keepMode = st.mode, keepGrit = st.grit; st.mode = m; if (grit !== undefined) st.grit = grit;
     for (const i of [0, 1]) playTrack(A, A.destination, i, 0, []);
     st.mode = keepMode; st.grit = keepGrit;

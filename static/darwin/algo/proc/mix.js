@@ -17,6 +17,8 @@
     eno: { cls: 'EnoScore', name: 'algoeno', label: 'AlgoEno', artist: 'Brian Eno', spb: 4 },
     waits: { cls: 'WaitsScore', name: 'algowaits', label: 'AlgoWaits', artist: 'Tom Waits', spb: 1 },
     horse: { cls: 'HorseScore', name: 'algohorse', label: 'AlgoHorse', artist: 'Sparklehorse', spb: 1 },
+    fela: { cls: 'FelaScore', name: 'algofela', label: 'AlgoFela', artist: 'Fela Kuti', spb: 1 },
+    kingsunny: { cls: 'KingSunnyScore', name: 'algokingsunny', label: 'AlgoKingSunny', artist: 'King Sunny Adé', spb: 1 },
   };
   const KEYS = Object.keys(ENG), NL = 4, ROLES = ['drums', 'bass', 'harmony', 'lead'];
   const ROLE_LABEL = { drums: 'Drums', bass: 'Bass', harmony: 'Harmony', lead: 'Lead' };
@@ -196,6 +198,10 @@
     toyInC: { label: 'Toy piano In C', s: { tempo: 96, harmony: 'L1', L1: 'riley', L2: 'horse', L3: 'none', L4: 'none', 'L1.riley.piece': 'inc', 'L2.horse.play': 'lullaby', 'L2.horse.era': 'early', 'L1.r.drums': false, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': true, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
     horseJunk: { label: 'Sparklehorse in the junkyard', s: { tempo: 140, harmony: 'L1', L1: 'horse', L2: 'waits', L3: 'none', L4: 'none', 'L1.horse.play': 'fuzz', 'L1.horse.era': 'early', 'L2.waits.period': 'late', 'L2.waits.late': 'junkyard', 'L1.r.drums': false, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': true, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': false } },
     lullabyAirport: { label: 'A lullaby in an airport', s: { tempo: 78, harmony: 'L1', L1: 'eno', L2: 'horse', L3: 'none', L4: 'none', 'L1.eno.album': 'airports', 'L2.horse.play': 'lullaby', 'L2.horse.era': 'late', 'L1.r.drums': false, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
+    felaKraft: { label: 'Afrobeat on the Autobahn', s: { tempo: 112, harmony: 'L1', L1: 'fela', L2: 'kraft', L3: 'none', L4: 'none', 'L1.fela.era': 'africa70', 'L2.kraft.piece': 'autobahn', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': false } },
+    felaMiles: { label: 'Fela and Miles, electric', s: { tempo: 108, harmony: 'L1', L1: 'fela', L2: 'miles', L3: 'none', L4: 'none', 'L1.fela.era': 'egypt80', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': true } },
+    jujuInC: { label: 'Talking drum In C', s: { tempo: 118, harmony: 'L1', L1: 'riley', L2: 'kingsunny', L3: 'none', L4: 'none', 'L1.riley.piece': 'inc', 'L2.kingsunny.era': 'beats', 'L1.r.drums': false, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': true, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
+    lagosJuju: { label: 'Lagos night: Fela meets King Sunny', s: { tempo: 116, harmony: 'L2', L1: 'fela', L2: 'kingsunny', L3: 'none', L4: 'none', 'L1.fela.era': 'africa70', 'L2.kingsunny.era': 'beats', 'L1.r.drums': true, 'L1.r.bass': false, 'L1.r.harmony': false, 'L1.r.lead': true, 'L2.r.drums': false, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
   };
   window.MixStroll = { ENG, RECIPES, ROLES, harmonyOf, roleOf, layerSettings, MixScore };
 

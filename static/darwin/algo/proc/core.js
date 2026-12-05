@@ -77,6 +77,11 @@
     strum:    { label: 'Strumstick', type: 'pluck', set: m => m.horse.strum, range: [50, 81], pan: -0.3, send: 0.24, gain: 0.7, gm: 105, ring: 1.4 },
     psaltery: { label: 'Bowed psaltery', type: 'held', set: m => m.horse.psaltery, range: [70, 90], pan: 0.12, send: 0.5, gain: 3.0, gm: 110 },
     toys:     { label: 'Toy box', type: 'kit', drum: true, set: m => m.horse.toys, range: [0, 127], pan: 0.3, send: 0.36, gain: 0.5 },
+    // AlgoFela and AlgoKingSunny: West African hand percussion (congas, bongos, agogo bells, claves, cabasa for the shekere,
+    // cowbells) and a talking drum: real frame-drum and bongo strokes whose pitch glides during the note (shape 'gl+3', or
+    // 'gl+3:-2' up then down), as the player squeezes the drum's strings
+    afro:     { label: 'Hand percussion', type: 'kit', drum: true, set: m => m.afro.kit, range: [0, 127], pan: 0.28, send: 0.26, gain: 0.55 },
+    talk:     { label: 'Talking drum', type: 'pluck', set: m => m.afro.talk, range: [36, 84], pan: -0.22, send: 0.3, gain: 0.85, gm: 116, ring: 1.2 },
     gong:     { label: 'Tam-tam', type: 'kit', drum: true, set: m => ({ 52: m.drums.gong, 57: m.drums.swell }), range: [0, 127], pan: -0.2, send: 0.5, gain: 0.5 },
   };
 
@@ -265,6 +270,12 @@
       if (!set || !set.length) return;
       const e = this.nearest(set, m), src = A.createBufferSource();
       src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (m - e.m) / 12); src.detune.value = this.detune(m);
+      if (typeof shape === 'string' && shape.startsWith('gl')) {      // a pitch glide during the note: 'gl+3' (semitones), 'gl+3:-2' (there, then on)
+        const [a1, a2] = shape.slice(2).split(':').map(Number), d0 = src.detune.value, T = Math.max(0.06, Math.min(0.6, dur * 0.85));
+        src.detune.setValueAtTime(d0, t + 0.01);
+        if (a2 === undefined || isNaN(a2)) src.detune.linearRampToValueAtTime(d0 + 100 * a1, t + T);
+        else { src.detune.linearRampToValueAtTime(d0 + 100 * a1, t + T * 0.5); src.detune.linearRampToValueAtTime(d0 + 100 * (a1 + a2), t + T); }
+      }
       const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200 + 11000 * vel * vel; lp.Q.value = 0.3;
       const g = A.createGain(), len = e.buf.duration / src.playbackRate.value;
       let stop;
