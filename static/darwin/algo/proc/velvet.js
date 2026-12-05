@@ -185,6 +185,7 @@
   const LIGHT = { 'viola drone': [255, 80, 200], viola: [255, 120, 210], 'ostrich guitar': [80, 220, 255], 'rhythm guitar': [80, 200, 255], melody: [255, 240, 120], solo: [255, 70, 60], piano: [140, 255, 120], organ: [190, 110, 255], bass: [60, 90, 255], bells: [255, 255, 255], drums: [255, 255, 255], tambourine: [255, 220, 160] };
   const glow = {}; let foil = null, lastT = 0, flash = 0;
   function draw(cx, W, H, s) {
+    if (!(W > 1 && H > 1)) return;
     const v = s.at && s.at.view, now = s.now, sc = W / 1000, dt = Math.min(0.1, Math.max(0, now - lastT)); lastT = now;
     if (!foil || foil.width !== W || foil.height !== H) {
       foil = document.createElement('canvas'); foil.width = W; foil.height = H; const g = foil.getContext('2d'); const R = rng(7);

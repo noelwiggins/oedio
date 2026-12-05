@@ -143,6 +143,7 @@
   const PAINT = { slide: '#c8872c', 'second guitar': '#141414', bass: '#6e1f1a', drums: '#2d3e63', marimba: '#e9dcc0', harmonica: '#3f6e4a', squall: '#b0332a', horns: '#d9a441' };
   let layer = null, painted = -1, salt = 0;
   function draw(cx, W, H, s) {
+    if (!(W > 1 && H > 1)) return;
     const v = s.at && s.at.view, now = s.now, sc = W / 1000;
     if (!layer || layer.width !== Math.round(W * 0.68) || layer.height !== H) { layer = document.createElement('canvas'); layer.width = Math.round(W * 0.68); layer.height = H; const g = layer.getContext('2d'); g.fillStyle = '#e8dcc2'; g.fillRect(0, 0, layer.width, H); painted = -1; }
     if (now < painted - 1) { const g0 = layer.getContext('2d'); g0.fillStyle = '#e8dcc2'; g0.fillRect(0, 0, layer.width, H); painted = -1; }
