@@ -91,6 +91,9 @@
     tamb:     { label: 'Tambourine', type: 'kit', drum: true, set: m => m.velvet.tamb, range: [0, 127], pan: 0.3, send: 0.25, gain: 0.5 },
     // the classical tabs: VSCO 2 CE oboe, bassoon, horn, violin and cello sections, contrabass, string pizzicato; VCSL Flemish
     // harpsichord, concert harp and hand chimes
+    // the rock and experimental tabs: FreePats steel-string acoustic (Seagull) and distorted electric (Fender through an amp)
+    acgtr:    { label: 'Acoustic guitar', type: 'pluck', set: m => ({ p: m.rock.acgtr.f, f: m.rock.acgtr.f }), range: [40, 88], pan: -0.22, send: 0.22, gain: 0.1, gm: 25, ring: 2.4 },
+    dgtr:     { label: 'Distorted guitar', type: 'pluck', set: m => m.rock.dgtr, range: [36, 88], pan: 0.3, send: 0.18, gain: 0.09, gm: 30, ring: 3 },
     orch:     { label: 'Orchestral percussion', type: 'kit', drum: true, set: m => ({ 36: m.drums.kick, 38: m.drums.snare, 39: m.drums.roll, 49: m.drums.crash }), range: [0, 127], pan: 0.12, send: 0.4, gain: 0.5 },
     hpsi:     { label: 'Harpsichord', type: 'mallet', set: m => m.classic.hpsi, range: [30, 89], pan: -0.1, send: 0.24, ring: 2.6, gm: 7, level: 1.4 },
     charp:    { label: 'Harp', type: 'mallet', set: m => m.classic.harp, range: [28, 100], pan: 0.25, send: 0.42, ring: 3.6, gm: 47, level: 2.4 },
@@ -291,8 +294,8 @@
       if (!set || !set.length) return;
       const e = this.nearest(set, m), src = A.createBufferSource();
       src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (m - e.m) / 12); src.detune.value = this.detune(m);
-      if (typeof shape === 'string' && shape.startsWith('gl')) {      // a pitch glide during the note: 'gl+3' (semitones), 'gl+3:-2' (there, then on)
-        const [a1, a2] = shape.slice(2).split(':').map(Number), d0 = src.detune.value, T = Math.max(0.06, Math.min(0.6, dur * 0.85));
+      if (typeof shape === 'string' && (shape.startsWith('gl') || shape.startsWith('gs'))) {      // a pitch glide during the note: 'gl+3' (semitones), 'gl+3:-2' (there, then on); 'gs' glides over the whole note (string glissandi)
+        const [a1, a2] = shape.slice(2).split(':').map(Number), d0 = src.detune.value, T = shape[1] === 's' ? Math.max(0.3, dur * 0.95) : Math.max(0.06, Math.min(0.6, dur * 0.85));
         src.detune.setValueAtTime(d0, t + 0.01);
         if (a2 === undefined || isNaN(a2)) src.detune.linearRampToValueAtTime(d0 + 100 * a1, t + T);
         else { src.detune.linearRampToValueAtTime(d0 + 100 * a1, t + T * 0.5); src.detune.linearRampToValueAtTime(d0 + 100 * (a1 + a2), t + T); }

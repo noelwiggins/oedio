@@ -1269,3 +1269,14 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
   bachPhase, satieEno, riteKraft, partGlassless, chopinMiles.
 - Verified: clsscore.js (all pieces: ranges, determinism), labshot on all 10 (no errors), kbtest (no silent instruments), looptest,
   modetest, mixscore (25 recipes bad 0), busrms balancing. Soundstroll catalog + "Classical, Bach to Pärt" shelf.
+
+## Kraut, punk and experimental: twelve artists (2026-12-05)
+Noel: "We need a little kraut, punk and experimental. Please add Can, Television, Radiohead and the bands listed here" (Radiohead's influences).
+- New tabs (nav block between `<!--classical-end-->` and `<!--rock-end-->`, sheet before `<!--rock-sheet-end-->`): AlgoMingus, AlgoPenderecki, AlgoNeilYoung, AlgoCan, AlgoTelevision, AlgoTalkingHeads, AlgoREM, AlgoSmiths, AlgoRadiohead, AlgoPixies, AlgoAutechre, AlgoAphex. Kraftwerk and Miles Davis were already there.
+- `proc/rock.js` (window.Rock), on top of classic.js: GROOVES (rock, half, punk, motorik, can, funk, disco, shuffle, ballad, jazz, break, surf; 16-char strings, k/s/g/h/o/r/t/x/p/c), drums(), gvoice() guitar voicing, strum() (D/U/d/.), arp() (jangle, add9), bass() (roots8, roots4, whole, rootfifth, melodic, octaves, funk, walk, ostinato), riff()/playRiff(), euclid(k, n, rot), progOf(), sections(list, beats) → classic secs, times(), per().
+- Each artist file is a Classic style (register); `pre=["jazz","classic","rock"]`, `labs=["jazz","classic","rock"]`. `lab-rock.js`: Groove (drum grid of the last two bars) and Dynamics (loudness over time with section marks).
+- New samples: `samples/rock` (FreePats steel-string acoustic, GPL + sample exception; FreePats distorted Fender, CC0), instruments `acgtr` (gain 0.1) and `dgtr` (gain 0.09). core.js: `gs` glide shape (glide over the whole note, for Penderecki glissandi).
+- Sung lines use stand-ins, said on each page: violin (Radiohead, R.E.M., Neil Young), muted trumpet (Pixies, Talking Heads), cello (Smiths). Autechre, Aphex and Radiohead's Kid A use modelled synths/drum machines (electronic genres, as with Kraftwerk).
+- Balance (busrms4): ebass sits ~10 dB hot in rock mixes, so rock engines use ebass vol ≈0.15, kit ≈2, guitar ≈1.3–1.5.
+- MixStroll: 12 ENG entries (spb 0) + recipes canKraft, remainLagos, threnodyKidA, warpTwins, mingusTrane, horseHeat, jangleSummit, cbgbBoston. mixscore: all recipes bad 0.
+- Page helper: `/home/claude/work/tools/addrock.py` (PROC_PAGES, route, nav and sheet in one go).

@@ -206,6 +206,7 @@
       name: S.name, Score, seed: S.seed, instruments: S.instruments, lead: S.lead,
       defaults: Object.assign({}, S.defaultsCtl, { ens: S.ens, vol: S.vol }), controls: S.controls,
       onStep: (r, t, d, kit) => { if (window.VoiceStudio) window.VoiceStudio.onStep(r, t, d, kit); },
+      onControl: (key, value, kit, settings) => { if (S.drive && kit) S.drive(kit, settings); },
       describe: S.describe, draw: picture(S.look),
     });
     return Score;

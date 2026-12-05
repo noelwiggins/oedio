@@ -31,6 +31,18 @@
     bartok: { cls: 'BartokScore', name: 'algobartok', label: 'AlgoBartók', artist: 'Béla Bartók', spb: 0 },
     stravinsky: { cls: 'StravinskyScore', name: 'algostravinsky', label: 'AlgoStravinsky', artist: 'Igor Stravinsky', spb: 0 },
     part: { cls: 'PartScore', name: 'algopart', label: 'AlgoPärt', artist: 'Arvo Pärt', spb: 0 },
+    mingus: { cls: 'MingusScore', name: 'algomingus', label: 'AlgoMingus', artist: 'Charles Mingus', spb: 0 },
+    penderecki: { cls: 'PendereckiScore', name: 'algopenderecki', label: 'AlgoPenderecki', artist: 'Krzysztof Penderecki', spb: 0 },
+    neilyoung: { cls: 'NeilYoungScore', name: 'algoneilyoung', label: 'AlgoNeilYoung', artist: 'Neil Young', spb: 0 },
+    can: { cls: 'CanScore', name: 'algocan', label: 'AlgoCan', artist: 'Can', spb: 0 },
+    television: { cls: 'TelevisionScore', name: 'algotelevision', label: 'AlgoTelevision', artist: 'Television', spb: 0 },
+    talkingheads: { cls: 'TalkingHeadsScore', name: 'algotalkingheads', label: 'AlgoTalkingHeads', artist: 'Talking Heads', spb: 0 },
+    rem: { cls: 'REMScore', name: 'algorem', label: 'AlgoREM', artist: 'R.E.M.', spb: 0 },
+    smiths: { cls: 'SmithsScore', name: 'algosmiths', label: 'AlgoSmiths', artist: 'The Smiths', spb: 0 },
+    radiohead: { cls: 'RadioheadScore', name: 'algoradiohead', label: 'AlgoRadiohead', artist: 'Radiohead', spb: 0 },
+    pixies: { cls: 'PixiesScore', name: 'algopixies', label: 'AlgoPixies', artist: 'Pixies', spb: 0 },
+    autechre: { cls: 'AutechreScore', name: 'algoautechre', label: 'AlgoAutechre', artist: 'Autechre', spb: 0 },
+    aphex: { cls: 'AphexScore', name: 'algoaphex', label: 'AlgoAphex', artist: 'Aphex Twin', spb: 0 },
   };
   const KEYS = Object.keys(ENG), NL = 4, ROLES = ['drums', 'bass', 'harmony', 'lead'];
   const ROLE_LABEL = { drums: 'Drums', bass: 'Bass', harmony: 'Harmony', lead: 'Lead' };
@@ -231,6 +243,14 @@
     riteKraft: { label: 'Rite of the machines: Stravinsky and Kraftwerk', s: { tempo: 112, harmony: 'L1', L1: 'stravinsky', L2: 'kraft', L3: 'none', L4: 'none', 'L1.stravinsky.piece': 'rite', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': true, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': false } },
     partGlassless: { label: 'Bells and drones: Pärt and the Velvets', s: { tempo: 84, harmony: 'L1', L1: 'part', L2: 'velvet', L3: 'none', L4: 'none', 'L1.part.piece': 'canon', 'L2.velvet.piece': 'drone', 'L1.r.drums': false, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': true, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': false } },
     chopinMiles: { label: 'A nocturne with Miles at the door', s: { tempo: 60, harmony: 'L1', L1: 'chopin', L2: 'miles', L3: 'none', L4: 'none', 'L1.chopin.piece': 'nocturne', 'L1.r.drums': false, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': true, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': true } },
+    canKraft: { label: 'Motorik meeting: Can and Kraftwerk', s: { tempo: 116, harmony: 'L1', L1: 'can', L2: 'kraft', L3: 'none', L4: 'none', 'L1.can.piece': 'groove', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': true } },
+    remainLagos: { label: 'Remain in Lagos: Talking Heads and Fela', s: { tempo: 112, harmony: 'L1', L1: 'talkingheads', L2: 'fela', L3: 'none', L4: 'none', 'L1.talkingheads.piece': 'remain', 'L1.r.drums': true, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': false, 'L2.r.bass': true, 'L2.r.harmony': false, 'L2.r.lead': false } },
+    threnodyKidA: { label: 'Kid A over a threnody: Radiohead and Penderecki', s: { tempo: 110, harmony: 'L1', L1: 'radiohead', L2: 'penderecki', L3: 'none', L4: 'none', 'L1.radiohead.piece': 'kida', 'L2.penderecki.piece': 'threnody', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': false, 'L1.r.lead': true, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': false } },
+    warpTwins: { label: 'Warp night: Autechre beats under Aphex tunes', s: { tempo: 104, harmony: 'L2', L1: 'autechre', L2: 'aphex', L3: 'none', L4: 'none', 'L1.autechre.piece': 'confield', 'L2.aphex.piece': 'ambient', 'L1.r.drums': true, 'L1.r.bass': false, 'L1.r.harmony': false, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
+    mingusTrane: { label: 'Mingus walks, Coltrane blows', s: { tempo: 150, harmony: 'L1', L1: 'mingus', L2: 'coltrane', L3: 'none', L4: 'none', 'L1.mingus.piece': 'fight', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': false, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': true } },
+    horseHeat: { label: 'Crazy Horse in white heat: Neil Young and the Velvets', s: { tempo: 76, harmony: 'L1', L1: 'neilyoung', L2: 'velvet', L3: 'none', L4: 'none', 'L1.neilyoung.piece': 'horse', 'L2.velvet.piece': 'drone', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': false, 'L1.r.lead': true, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': false } },
+    jangleSummit: { label: 'Jangle summit: R.E.M. and the Smiths', s: { tempo: 132, harmony: 'L1', L1: 'rem', L2: 'smiths', L3: 'none', L4: 'none', 'L1.rem.piece': 'jangle', 'L2.smiths.piece': 'jangle', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': true } },
+    cbgbBoston: { label: 'CBGB to Boston: the Pixies with a Verlaine solo', s: { tempo: 140, harmony: 'L1', L1: 'pixies', L2: 'television', L3: 'none', L4: 'none', 'L1.pixies.piece': 'surf', 'L2.television.piece': 'epic', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': false, 'L2.r.lead': true } },
   };
   window.MixStroll = { ENG, RECIPES, ROLES, harmonyOf, roleOf, layerSettings, MixScore };
 

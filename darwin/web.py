@@ -453,7 +453,7 @@ PROC_PAGES["algohead"] = dict(
 
 
 PROC_PAGES["mixstroll"] = dict(
-    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny", "beefheart", "velvet", "classic", "vivaldi", "bach", "mozart", "beethoven", "chopin", "debussy", "satie", "bartok", "stravinsky", "part"], labs=["mix"], mix=True,
+    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny", "beefheart", "velvet", "classic", "vivaldi", "bach", "mozart", "beethoven", "chopin", "debussy", "satie", "bartok", "stravinsky", "part", "rock", "mingus", "penderecki", "neilyoung", "can", "television", "talkingheads", "rem", "smiths", "radiohead", "pixies", "autechre", "aphex"], labs=["mix"], mix=True,
     recorder=dict(modes=[("plain", "Plain"), ("gravel", "Gravel"), ("bullet", "Bullet mic"), ("shellac", "78 rpm"), ("radio", "AM radio"), ("fuzz", "Fuzz mic"), ("double", "Whisper double"), ("slowed", "Slowed tape"), ("chorus", "Chorus double"), ("dub", "Dub echo")], grit="light|heavy|wrecked"),
     eyebrow="MixStroll · every algo engine in one performance",
     lede="Run up to four of the algo engines at once, locked to one clock, and mash them up: Kraftwerk's machines under "
@@ -701,7 +701,127 @@ PROC_PAGES["algovivaldi"] = dict(
     credits="Recordings: VSCO 2 CE (Sam Gossner, CC0) violin and cello sections, contrabass, pizzicato, oboe, bassoon; Versilian Studios VCSL (CC0) Flemish harpsichord; violin, viola, flute and cello as on the other algo tabs. Vivaldi's music is not quoted.",
 )
 
-@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, algovelvet, algobach, algobartok, algobeethoven, algochopin, algodebussy, algomozart, algopart, algosatie, algostravinsky, algovivaldi, mixstroll):name>")
+PROC_PAGES["algomingus"] = dict(
+    title="AlgoMingus", script="mingus", pre=["jazz", "classic", "rock"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['bullet', 'Bullet mic'], ['shellac', '78 rpm'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a holler|a shout|a sermon"),
+    eyebrow="AlgoMingus · the Jazz Workshop, after Charles Mingus",
+    lede="Make music the way Charles Mingus made it in his Jazz Workshop: the band learned the parts by ear, so the trumpet, tenor saxophone and trombone play loose lines that overlap and drift off the beat against each other; then everyone improvises at once, as in New Orleans and the Holiness churches he heard as a boy. The bass leads from the bottom, walking hard, then stepping out alone. Tempos move: a section speeds up into a shout chorus, then drops to half time. Choose a gospel shout with trombone and sax calling and answering over hand claps, a slow minor blues elegy for tenor, or a fight song that opens with the bass alone.",
+    canvas="Warm brown paper and brass inks: trumpet, tenor, trombone, piano, bass and drums",
+    about="Recorded instruments only: double bass, piano, tenor saxophone, trombone, trumpet, drums and hand claps.",
+    credits="Instruments as on the other algo tabs (Salamander Grand Piano, CC BY 3.0; the jazz and street-band horns, upright bass and drums). Mingus's compositions are not quoted.",
+)
+
+PROC_PAGES["algopenderecki"] = dict(
+    title="AlgoPenderecki", script="penderecki", pre=["jazz", "classic", "rock"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="breath|a cry|a siren"),
+    eyebrow="AlgoPenderecki · sound masses, after Krzysztof Penderecki",
+    lede="Make music the way Krzysztof Penderecki made it around 1960, when he treated the string orchestra as a source of sound rather than melody: clusters filling every semitone in a band that widens and narrows, glissandi that slide the whole mass up or down, the highest note each instrument can reach, a field of single pizzicato notes scattered over the whole range, long silences and blocks that stop dead. Or the dark, slow chromatic harmony of his later works for strings and voices. Choose sound masses, pointillist, or a late lament; the cluster width sets how many neighbouring semitones the strings fill.",
+    canvas="A dark page with pale ink: violins, cellos, basses, pizzicato, voices and percussion",
+    about="Recorded instruments only: violin, cello and double-bass sections, pizzicato, choir, tam-tam and orchestral percussion.",
+    credits="Recordings: VSCO 2 CE (Sam Gossner, CC0) violin and cello sections, contrabass, pizzicato; choir and percussion as on the other algo tabs. Penderecki's scores are not quoted.",
+)
+
+PROC_PAGES["algoneilyoung"] = dict(
+    title="AlgoNeilYoung", script="neilyoung", pre=["jazz", "classic", "rock"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'AM radio'], ['fuzz', 'Fuzz mic']], grit="high and lonesome|ragged|feedback"),
+    eyebrow="AlgoNeilYoung · harvest and horse, after Neil Young",
+    lede="Make music the way Neil Young makes it, in his two moods. Country-folk: an acoustic guitar strummed in open chords, a harmonica on a neck rack answering the voice between lines, a pedal steel sighing in the gaps, brushed drums, three or four chords and a high, plaintive melody. Crazy Horse: a slow, heavy stomp, two distorted guitars, bass and drums that barely change, then a long solo of very few notes, bent, held and repeated, getting louder rather than faster, ending in feedback. Or a hymn-like piano ballad. A violin stands in for the voice; sing over it with the recorder.",
+    canvas="Prairie paper and rust ink: voice and solo, harmonica and steel, guitars and piano, bass, drums",
+    about="Recorded instruments only: steel-string acoustic and distorted electric guitars, electric guitars, harmonica, pedal steel, piano, bass, drums, violin.",
+    credits="FreePats (freepats.zenvoid.org): steel-string acoustic guitar (GPL with the FreePats sample exception) and distorted electric guitar (CC0); harmonica (Hohner Special 20) as on AlgoBeefheart; guitars, bass, drums, electric piano and organ as on the other algo tabs. Neil Young's songs are not quoted.",
+)
+
+PROC_PAGES["algocan"] = dict(
+    title="AlgoCan", script="can", pre=["jazz", "classic", "rock"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Tape echo'], ['slowed', 'Slowed tape'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a chant|a murmur|Damo"),
+    eyebrow="AlgoCan · krautrock, after Can",
+    lede="Make music the way Can made it in Cologne: one groove, played for a long time. Jaki Liebezeit's drums lock into a tight, repeating funk loop, a machine with a human pulse; Holger Czukay's bass stays on one or two notes; Michael Karoli's guitar plays spidery fragments; Irmin Schmidt's organ stabs and drones. Parts come in one at a time and drop out again. Czukay edited the band's long jams on tape, so a section can be cut off mid-bar and spliced straight into the next. Choose a groove, a floating piece of cymbal shimmer and held organ, or a frenzied jam over a pounding motorik beat.",
+    canvas="Brown and amber, like a 1971 sleeve: guitar, keys, bass and drums",
+    about="Recorded instruments: drums, electric bass, electric guitars, organ and electric piano.",
+    credits="Guitars, bass, drums, electric piano and organ as on the other algo tabs. Can's recordings are not quoted.",
+)
+
+PROC_PAGES["algotelevision"] = dict(
+    title="AlgoTelevision", script="television", pre=["jazz", "classic", "rock"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['plain', 'Plain'], ['radio', 'Radio'], ['double', 'Whisper double'], ['bullet', 'Bullet mic']], grit="nervous|strained|Verlaine"),
+    eyebrow="AlgoTelevision · twin guitars, after Television",
+    lede="Make music the way Tom Verlaine and Richard Lloyd made it at CBGB in New York: two clean, trebly guitars that interlock, each playing alternate notes of one figure, so the riff exists only between them; clipped chords on the off-beat; a melodic bass; drums that drive. Then the long solo: over a two-chord vamp, a lead line that climbs, repeats notes in faster and faster rhythms and keeps rising toward a peak before falling back into the song. Choose an epic, a song or a fast punk song; the solo control sets how high and hard it climbs.",
+    canvas="Black and white, like the Marquee Moon photograph: Verlaine, Lloyd, bass, drums",
+    about="Recorded instruments: electric guitars, electric bass and drums.",
+    credits="Guitars, bass, drums, electric piano and organ as on the other algo tabs. Television's songs are not quoted.",
+)
+
+PROC_PAGES["algotalkingheads"] = dict(
+    title="AlgoTalkingHeads", script="talkingheads", pre=["jazz", "classic", "rock"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['double', 'Whisper double'], ['radio', 'Radio'], ['bullet', 'Bullet mic'], ['plain', 'Plain']], grit="jittery|preaching|a big suit"),
+    eyebrow="AlgoTalkingHeads · remain in light, after Talking Heads",
+    lede="Make music the way Talking Heads made it, above all on Remain in Light, where they learned from Fela Kuti's Afrobeat: one chord for the whole song, and the band as a machine of small parts. Each guitar takes a few cells of a sixteenth-note grid, so the parts interlock; congas fill the gaps; the bass locks to the kick; the song changes by parts entering and leaving, with chants, call-and-response and horns. Or an early nervous song on a clipped bass riff, or synth-funk with a bright hook over a disco beat. A muted trumpet stands in for the voice.",
+    canvas="Bold primary colours on white: voices, guitars and horns, congas, bass, drums",
+    about="Recorded instruments: electric guitars, bass, drums, congas and hand percussion, muted trumpet, trumpet, choir; a modelled lead synth for the synth-funk hook.",
+    credits="Guitars, bass, drums, electric piano and organ as on the other algo tabs; congas and hand percussion as on AlgoFela. Talking Heads' songs are not quoted.",
+)
+
+PROC_PAGES["algorem"] = dict(
+    title="AlgoREM", script="rem", pre=["jazz", "classic", "rock"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['double', 'Whisper double'], ['radio', 'College radio'], ['plain', 'Plain'], ['chorus', 'Chorus double']], grit="mumbled|plaintive|Stipe"),
+    eyebrow="AlgoREM · jangle, after R.E.M.",
+    lede="Make music the way R.E.M. made it in Athens, Georgia: Peter Buck's Rickenbacker picked through open chords in steady eighths, the top strings ringing over the changes, never a strummed wall; Mike Mills's bass as a second melody moving against the guitar; Bill Berry's straight, driving drums; a mumbled melody high above, answered by a harmony in the chorus. Choose an early jangle song, a minor-key mandolin song with strings (an acoustic guitar picks the mandolin's part), or a louder anthem. A violin stands in for the voice and a viola for the harmony.",
+    canvas="Kudzu green and clay red on cream: voice, harmony, guitars, strings, bass, drums",
+    about="Recorded instruments: electric guitars, steel-string acoustic, bass, drums, violin section, violin and viola.",
+    credits="FreePats (freepats.zenvoid.org): steel-string acoustic guitar (GPL with the FreePats sample exception); VSCO 2 CE violin section; guitars, bass, drums, electric piano and organ as on the other algo tabs. R.E.M.'s songs are not quoted.",
+)
+
+PROC_PAGES["algosmiths"] = dict(
+    title="AlgoSmiths", script="smiths", pre=["jazz", "classic", "rock"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['chorus', 'Chorus double'], ['plain', 'Plain'], ['radio', 'Radio'], ['double', 'Whisper double']], grit="a croon|a sigh|Morrissey"),
+    eyebrow="AlgoSmiths · jangle and croon, after the Smiths",
+    lede="Make music the way the Smiths made it in Manchester: Johnny Marr's guitar picks chords one string at a time with the open strings ringing (added ninths, suspended notes), several guitar parts layered into one shimmering pattern instead of a solo, an acoustic strummed underneath; Andy Rourke's bass runs busily between the chord tones; a long, crooned melody floats over the bar lines, higher and slower than the band. Choose a jangle song, a ballad with strings, or a fast rockabilly shuffle. A cello stands in for the voice.",
+    canvas="Duotone teal, like a sleeve photograph: voice, guitars, acoustic and strings, bass, drums",
+    about="Recorded instruments: electric guitars, steel-string acoustic, bass, drums, violin and cello sections.",
+    credits="FreePats (freepats.zenvoid.org): steel-string acoustic guitar (GPL with the FreePats sample exception); VSCO 2 CE violin and cello sections; guitars, bass, drums, electric piano and organ as on the other algo tabs. The Smiths' songs are not quoted.",
+)
+
+PROC_PAGES["algoradiohead"] = dict(
+    title="AlgoRadiohead", script="radiohead", pre=["jazz", "classic", "rock"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Tape echo'], ['slowed', 'Slowed tape'], ['double', 'Whisper double'], ['plain', 'Plain']], grit="falsetto|fragile|paranoid"),
+    eyebrow="AlgoRadiohead · from The Bends to In Rainbows",
+    lede="Make music the way Radiohead make it: guitars that pick through chords instead of strumming, keeping one top note while the harmony moves underneath; major-key songs that turn to chords borrowed from the minor; a quiet verse that bursts into distorted guitar. Then the electronic records made by a rock band: a drum machine in 5/4, pads and electric piano, a melody sung through an ondes Martenot (a gliding lead synth here), strings rubbing in clusters; and two guitars picking against each other in 7/4. A violin stands in for the voice.",
+    canvas="Midnight blue with a red-orange accent: voice, guitars, keys and strings, bass, drums",
+    about="Recorded instruments: electric, acoustic and distorted guitars, bass, drums, violin section and violin, electric piano; modelled drum machine, pad and ondes-like lead for the electronic pieces.",
+    credits="FreePats (freepats.zenvoid.org): steel-string acoustic guitar (GPL with the FreePats sample exception) and distorted electric guitar (CC0); VSCO 2 CE violin section; guitars, bass, drums, electric piano and organ as on the other algo tabs. Radiohead's songs are not quoted.",
+)
+
+PROC_PAGES["algopixies"] = dict(
+    title="AlgoPixies", script="pixies", pre=["jazz", "classic", "rock"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['fuzz', 'Fuzz mic'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a yelp|a scream|Black Francis"),
+    eyebrow="AlgoPixies · loud-quiet-loud, after the Pixies",
+    lede="Make music the way the Pixies made it in Boston: loud-quiet-loud. A verse with only Kim Deal's simple, melodic bass hook, a clean guitar and a light beat; then the chorus hits with distorted guitars, crash cymbals and a scream; then back down. Joey Santiago's lead plays surf-style single notes, tremolo picking and bends; the chords jump by odd steps (I to the flat II, I to the flat VI) instead of the usual ones. Choose a surf-punk song, a fast screamer or a slow hanging song. A muted trumpet stands in for the voice.",
+    canvas="Sepia and red, like a 4AD sleeve: voice and lead, guitars, bass, drums",
+    about="Recorded instruments: distorted electric guitar, electric guitars, bass, drums, muted trumpet.",
+    credits="FreePats (freepats.zenvoid.org): distorted electric guitar (CC0); guitars, bass, drums, electric piano and organ as on the other algo tabs. The Pixies' songs are not quoted.",
+)
+
+PROC_PAGES["algoautechre"] = dict(
+    title="AlgoAutechre", script="autechre", pre=["jazz", "classic", "rock"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Tape echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="processed|granular|glitched"),
+    eyebrow="AlgoAutechre · generative rhythm, after Autechre",
+    lede="Make music the way Autechre make it: as a system. Each drum voice is a Euclidean pattern, a number of hits spread as evenly as possible over a number of steps, and each voice has its own length, so they drift against each other and the bar never quite repeats; every few bars one voice gains or loses a hit or rotates. In the later pieces the timing slips off the grid by small, growing amounts. Cold chords in stacked fourths and clusters on a pad, a pinging sequencer, a bass that answers the kick. Choose warm and early, mutating, or fractured and slow.",
+    canvas="Black with orange and steel inks: sequencer, pad, bass, machines",
+    about="Modelled electronic instruments, as Autechre's are: drum machine, pad, sequencer and bass synth.",
+    credits="All voices are synthesised in the browser. Autechre's recordings are not quoted.",
+)
+
+PROC_PAGES["algoaphex"] = dict(
+    title="AlgoAphex", script="aphex", pre=["jazz", "classic", "rock"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['slowed', 'Slowed tape'], ['dub', 'Tape echo'], ['radio', 'Radio'], ['plain', 'Plain']], grit="childlike|warped|a grin"),
+    eyebrow="AlgoAphex · ambient and drill, after Aphex Twin",
+    lede="Make music the way Richard D. James makes it as Aphex Twin. Ambient works: warm, detuned pads and a soft, childlike melody over a gentle machine beat. Drill'n'bass: a breakbeat cut into tiny slices and re-sequenced every bar, snare rolls that speed up into buzzes, under a calm, sad melody that ignores the chaos. Or a Drukqs-style piano piece: slow, rippling minor arpeggios, the tempo drifting. The chop control sets how much of each bar is cut up.",
+    canvas="Black with violet and cyan: melody, pads and piano, bass, beats",
+    about="Modelled electronic instruments (drum machine, pads, synths) for the electronic pieces; the recorded grand piano for the piano pieces.",
+    credits="Salamander Grand Piano (CC BY 3.0); synths and drums synthesised in the browser. Aphex Twin's recordings are not quoted.",
+)
+
+@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, algovelvet, algobach, algobartok, algobeethoven, algochopin, algodebussy, algomozart, algopart, algosatie, algostravinsky, algovivaldi, algomingus, algopenderecki, algoneilyoung, algocan, algotelevision, algotalkingheads, algorem, algosmiths, algoradiohead, algopixies, algoautechre, algoaphex, mixstroll):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])
