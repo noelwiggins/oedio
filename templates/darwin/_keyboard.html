@@ -28,6 +28,11 @@
   .kb-ctl label { display: inline-flex; align-items: center; gap: 6px; }
   .kb-ctl input[type=range] { width: 110px; accent-color: var(--md-sys-color-primary); }
   .kb-ctl select { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 5px 8px; }
+  .kb-loop { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .kb-lp-canvas { display: block; width: 100%; height: 44px; margin: 8px 0 2px; border-radius: 8px; background: var(--md-sys-color-surface-container-high); }
+  .kb-ctl input[type=number] { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 4px 6px; }
+  #kb-lp-rec.on { background: var(--md-sys-color-error, #b3261e); color: #fff; }
+  #kb-lp-play.on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
   #kb-sus.on, #kb-midi.on { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
   @media (max-width: 600px) {
     .kb-play { flex-direction: column-reverse; }
@@ -64,6 +69,20 @@
     <label id="kb-beat-lab"><input type="checkbox" id="kb-beat"> On the beat</label>
     <button class="btn tonal" id="kb-midi">MIDI</button>
     <span class="ag-read" id="kb-scale"></span>
+  </div>
+  <div class="kb-loop">
+    <div class="kb-ctl">
+      <button class="btn" id="kb-lp-rec">Loop record</button>
+      <button class="btn tonal" id="kb-lp-play">Play loop</button>
+      <button class="btn tonal" id="kb-lp-undo" disabled>Undo layer</button>
+      <button class="btn tonal" id="kb-lp-clear">Clear</button>
+      <label>Length <select id="kb-lp-bars"><option value="1">1 bar</option><option value="2" selected>2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option></select></label>
+      <label>Quantize <select id="kb-lp-q"><option value="0">off</option><option value="2">1/8</option><option value="4">1/16</option></select></label>
+      <label>Tempo <input type="number" id="kb-lp-bpm" min="40" max="220" value="100" style="width:64px"> BPM</label>
+      <label><input type="checkbox" id="kb-lp-click" checked> Click</label>
+    </div>
+    <canvas id="kb-lp-canvas" class="kb-lp-canvas"></canvas>
+    <p class="ag-read" id="kb-lp-info"></p>
   </div>
   <p class="ag-read" id="kb-status" style="min-height:1.2em"></p>
   <p class="ag-read pr-note">Computer keys: A W S E D F T G Y H U J K O L P ; ' · Z and X change octave · hold Space for sustain.</p>

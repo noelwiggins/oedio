@@ -454,6 +454,7 @@ PROC_PAGES["algohead"] = dict(
 
 PROC_PAGES["mixstroll"] = dict(
     title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse"], labs=["mix"], mix=True,
+    recorder=dict(modes=[("plain", "Plain"), ("gravel", "Gravel"), ("bullet", "Bullet mic"), ("shellac", "78 rpm"), ("radio", "AM radio"), ("fuzz", "Fuzz mic"), ("double", "Whisper double"), ("slowed", "Slowed tape")], grit="light|heavy|wrecked"),
     eyebrow="MixStroll · every algo engine in one performance",
     lede="Run up to four of the algo engines at once, locked to one clock, and mash them up: Kraftwerk's machines under "
          "Miles Davis's trumpet, the Grateful Dead jamming over Terry Riley's In C, Coltrane blowing over Steve Reich's "

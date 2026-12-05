@@ -1149,3 +1149,13 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
   3rd/6th > 5th > 4th > octave with Voice 1's concurrent pitch), 3up/3down/6down/5up/8down (diatonic copies of Voice 1). Undo restores Voice 2.
   Per-voice Pitch select uses PSOLA at a fixed ratio (timing unchanged).
 - AlgoKraft recorder limit 8 → 24 s. Test: work/harmtest.js <base> [page] (fake mic = work/wr/sung.wav, a melody stitched from VocalSet alto samples).
+
+## Clone, per-voice Stop, keyboard looper, MixStroll parity (2026-12-04)
+- voice-studio.js: voice() returns one handle per voice ({i,nodes}); stopTrack(i) (Stop buttons per voice; "Stop all"); Clone → double(): Voice 1
+  re-read through a ~21 ms delay drifting (0.43 Hz ±1.6 ms, 1.7 Hz ±0.7 ms, random walk ±3 ms), one-pole darkening, ±1 dB breathing; panned opposite; Undo.
+- keys.js: sound(n, m, vel, t, quiet) builds any voice at time t (keys and loop share it); kill(v, fast, at) releases at a time.
+  LP (OedioKeys.loop): layers of {n, m, vel, off, dur, added}; Loop record / Overdub / Play loop / Undo layer / Clear; length 1–8 bars; quantize 1/8 or
+  1/16 beat; with a piece playing it waits for the first scheduled timeline step whose bar position (view.beatInBar ?? view.beat) is 0 and takes the bar
+  length from the last two downbeats (engines with no bar info: next step + settings tempo); free (AlgoGlass, or nothing playing): Tempo field + click.
+- MixStroll: view gains meter/beatInBar/beat (sixteenth clock, 16 per bar), cfg.onStep → VoiceStudio; page.recorder with all eight treatments;
+  keys.js scale() reads view.harmony. Test: work/looptest.js <base> [pages].

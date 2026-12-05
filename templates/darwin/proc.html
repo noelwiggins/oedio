@@ -164,6 +164,8 @@
       <b class="wr-name">Voice {{ v }}</b>
       <button class="btn" id="wr-rec{{ v }}">Record</button>
       <button class="btn tonal" id="wr-solo{{ v }}">Play</button>
+      <button class="btn tonal" id="wr-stop{{ v }}">Stop</button>{% if v == 2 %}
+      <button class="btn tonal" id="wr-clone">Clone</button>{% endif %}
       <button class="btn tonal" id="wr-clear{{ v }}">Clear</button>
       <label>Pitch <select id="wr-shift{{ v }}" class="pr-sel">{% for t in range(-12, 13) %}<option value="{{ t }}"{% if t == 0 %} selected{% endif %}>{{ '+' if t > 0 }}{{ t }}</option>{% endfor %}</select></label>
       <label>Level <input type="range" id="wr-lvl{{ v }}" min="0" max="1.5" step="0.01" value="0.9"></label>
@@ -174,7 +176,7 @@
   {% endfor %}
   <div class="ag-row">
     <button class="btn" id="wr-play">Play both</button>
-    <button class="btn tonal" id="wr-stop">Stop</button>
+    <button class="btn tonal" id="wr-stop">Stop all</button>
     <button class="btn tonal" id="wr-save">Download</button>
     <label><input type="checkbox" id="wr-monitor" checked> Hear Voice 1 while recording Voice 2</label>
   </div>

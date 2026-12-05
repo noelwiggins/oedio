@@ -73,6 +73,7 @@
         const now = kit.ctx.currentTime; let v = null; for (let i = tl.length - 1; i >= 0; i--) if (tl[i].t <= now) { v = tl[i].view; break; }
         v = v || tl[0].view; if (!v) return null;
         if (v.keyPc !== undefined) return { root: v.keyPc, steps: v.minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], name: NAMES[v.keyPc] + (v.minor ? ' minor' : ' major') };
+        if (v.harmony && v.harmony.scale) return { root: v.harmony.root, steps: v.harmony.scale, name: 'over ' + (v.harmony.name || NAMES[v.harmony.root]) };
         if (v.beatsL && v.idx !== undefined && v.beatsL[v.idx] && v.beatsL[v.idx].scale) { const c = v.beatsL[v.idx]; return { root: c.root, steps: c.scale, name: 'over ' + (c.sym || NAMES[c.root]) }; }
         const S = P.score && P.score.st; if (S && S.key !== undefined) return { root: S.key % 12, steps: S.piece === 'tee' ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11], name: NAMES[S.key % 12] };
         return null;
@@ -131,23 +132,26 @@
   function instNow() { return st.choice === 'lead' ? (st.ad.lead() || st.ad.list()[0].id) : st.choice; }
 
   // ── one note ──
-  function noteOn(m0, id, vel) {
-    if (!st.ad) return; const A = st.ad.ctx(); if (A.state === 'suspended') A.resume();
-    if (st.held.has(id)) noteOff(id);
-    const n = instNow(), info = st.ad.list().find(x => x.id === n) || { drum: false, range: [0, 127] }, C = ctl();
-    let m = m0 + 12 * st.oct + st.trans; if (!info.drum) m = snap(m);
-    const now = A.currentTime + 0.004, t = st.beat ? Math.max(now, st.ad.beat(now)) : now;
-    light(m0, true);
-    if (n === 'mine') return startMine(m, vel, t, id, m0);
-    if (!st.ad.ready(n)) { status(`Loading the ${info.label ? info.label.toLowerCase() : n}…`); setTimeout(() => status(''), 2500); st.held.set(id, { m0, dead: true }); return; }
-    const sp = st.ad.spec(n, vel);
-    if (sp.oneshot) { st.ad.oneshot(n, m, vel, t); st.ad.log(n, m, t, 0.3, vel); st.held.set(id, { m0, dead: true }); return; }
-    if (sp.synth) {
-      const h = st.ad.synth(n, m, vel, t, C.vol(st.ad.dest(n))); if (!h) return;
-      for (const o of h.oscs || []) if (o.detune) { C.bend.connect(o.detune); C.depth.connect(o.detune); }
-      return keep(id, { m0, m, n, t, vel, synth: h, extra: [] });
+  // sound note m of instrument n at time t; returns its voice ({ dead } for a one-shot, or one that can't sound yet)
+  function sound(n, m, vel, t, quiet) {
+    const A = st.ad.ctx(), C = ctl(), info = st.ad.list().find(x => x.id === n) || { label: n };
+    if (n === 'mine') {
+      const buf = (window.VoiceStudio && VoiceStudio.state.buf) || (window.KraftStudio && KraftStudio.state.buf) || (window.GlassPlayer && GlassPlayer.audio && GlassPlayer.audio.voice && GlassPlayer.audio.voice.buffer);
+      if (!buf) { if (!quiet) status('Record your voice first (in the voice recorder), then play it from the keys.'); return { dead: true }; }
+      const src = A.createBufferSource(), g = A.createGain(), out = A.createGain(); src.buffer = buf; src.playbackRate.value = Math.pow(2, (m - 60) / 12);
+      C.bend.connect(src.detune); C.depth.connect(src.detune);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9 * (0.4 + 0.6 * vel), t + 0.01); src.connect(g); g.connect(out); out.connect(C.vol(st.ad.mine())); src.start(t);
+      const v = { m, n, t, vel, src, g, out, rel: 0.06, extra: [] }; src.onended = () => drop(v); return v;
     }
-    if (!sp.set || !sp.set.length) return;
+    if (!st.ad.ready(n)) { if (!quiet) { status(`Loading the ${info.label ? info.label.toLowerCase() : n}…`); setTimeout(() => status(''), 2500); } return { dead: true }; }
+    const sp = st.ad.spec(n, vel);
+    if (sp.oneshot) { st.ad.oneshot(n, m, vel, t); st.ad.log(n, m, t, 0.3, vel); return { dead: true }; }
+    if (sp.synth) {
+      const h = st.ad.synth(n, m, vel, t, C.vol(st.ad.dest(n))); if (!h) return { dead: true };
+      for (const o of h.oscs || []) if (o.detune) { C.bend.connect(o.detune); C.depth.connect(o.detune); }
+      return { m, n, t, vel, synth: h, extra: [] };
+    }
+    if (!sp.set || !sp.set.length) return { dead: true };
     const e = nearest(sp.set, m), src = A.createBufferSource(), lp = A.createBiquadFilter(), g = A.createGain(), out = A.createGain(), extra = [];
     src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (m - e.m) / 12);
     C.bend.connect(src.detune); C.depth.connect(src.detune);
@@ -158,32 +162,34 @@
     if (sp.drive) { const pre = A.createGain(), sh = A.createWaveShaper(); pre.gain.value = sp.drive; sh.curve = st.ad.tanh(); src.connect(pre); pre.connect(sh); head = sh; lp.frequency.value = 3400; extra.push(pre, sh); }
     head.connect(lp); lp.connect(g); g.connect(out); out.connect(C.vol(st.ad.dest(n)));
     src.start(t); if (!src.loop) src.stop(t + e.buf.duration / src.playbackRate.value + 0.05);
-    src.onended = () => drop(v);
-    const v = { m0, m, n, t, vel, src, g, lp, out, rel: sp.rel, extra };
-    keep(id, v);
+    const v = { m, n, t, vel, src, g, lp, out, rel: sp.rel, extra }; src.onended = () => drop(v);
+    return v;
   }
-  function startMine(m, vel, t, id, m0) {
-    const buf = (window.VoiceStudio && VoiceStudio.state.buf) || (window.KraftStudio && KraftStudio.state.buf) || (window.GlassPlayer && GlassPlayer.audio && GlassPlayer.audio.voice && GlassPlayer.audio.voice.buffer);
-    if (!buf) { status('Record your voice first (in the voice recorder), then play it from the keys.'); st.held.set(id, { m0, dead: true }); return; }
-    const A = st.ad.ctx(), C = ctl(), src = A.createBufferSource(), g = A.createGain(), out = A.createGain(); src.buffer = buf; src.playbackRate.value = Math.pow(2, (m - 60) / 12);
-    C.bend.connect(src.detune); C.depth.connect(src.detune);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.9 * (0.4 + 0.6 * vel), t + 0.01); src.connect(g); g.connect(out); out.connect(C.vol(st.ad.mine())); src.start(t);
-    const v = { m0, m, n: 'mine', t, vel, src, g, out, rel: 0.06, extra: [] }; src.onended = () => drop(v); keep(id, v);
+  function noteOn(m0, id, vel) {
+    if (!st.ad) return; const A = st.ad.ctx(); if (A.state === 'suspended') A.resume();
+    if (st.held.has(id)) noteOff(id);
+    const n = instNow(), info = st.ad.list().find(x => x.id === n) || { drum: false, range: [0, 127] };
+    let m = m0 + 12 * st.oct + st.trans; if (!info.drum && n !== 'mine') m = snap(m);
+    const now = A.currentTime + 0.004, t = st.beat ? Math.max(now, st.ad.beat(now)) : now;
+    light(m0, true);
+    const v = sound(n, m, vel, t); v.m0 = m0;
+    if (v.dead) st.held.set(id, v); else keep(id, v);
+    LP.capture(id, n, m, vel, t);
   }
   function keep(id, v) {
     st.held.set(id, v); st.voices.push(v);
     while (st.voices.length > 32) { const o = st.voices.shift(); kill(o, 0.03); }
   }
   function noteOff(id) {
-    const v = st.held.get(id); if (!v) return; st.held.delete(id); light(v.m0, false);
+    const v = st.held.get(id); if (!v) return; st.held.delete(id); light(v.m0, false); LP.release(id);
     if (v.dead) return;
     if (st.sus || st.susHeld) { v.sustained = true; return; }
     kill(v);
   }
-  function kill(v, fast) {
-    if (v.gone) return; v.gone = true; const A = st.ctx, now = Math.max(A.currentTime, v.t + 0.02);
+  function kill(v, fast, at) {
+    if (v.gone || v.dead) return; v.gone = true; const A = st.ctx, now = Math.max(at || A.currentTime, v.t + 0.02);
     st.ad.log(v.n, v.m, v.t, Math.max(0.05, now - v.t), v.vel);
-    if (v.synth) { setTimeout(() => st.ad.release(v.synth), Math.max(0, (now - A.currentTime) * 1000)); return; }
+    if (v.synth) { setTimeout(() => st.ad.release(v.synth), Math.max(0, (now - A.currentTime) * 1000 - 10)); return; }
     const r = fast || v.rel; v.g.gain.cancelScheduledValues(now); v.g.gain.setValueAtTime(v.g.gain.value, now); v.g.gain.setTargetAtTime(0, now, r);
     try { v.src.stop(now + r * 7 + 0.05); } catch (e) {}
   }
@@ -192,6 +198,100 @@
     if (on) return; if (st.sus || st.susHeld) return;
     for (const v of [...st.voices]) if (v.sustained && ![...st.held.values()].includes(v)) kill(v);
   }
+
+
+  // ── the loop recorder: record what you play into a loop of 1–8 bars, then overdub more layers over it, each on any
+  //    instrument. With a piece playing, the loop starts on its next bar and keeps its tempo; on its own it runs at the
+  //    Tempo field's speed with a click. Quantize pulls the notes onto the beat's eighths or sixteenths. ──
+  const LP = (() => {
+    const L = { layers: [], cur: null, rec: false, playing: false, start: 0, dur: 0, beat: 0.6, bars: 2, meter: 4, quant: 0, click: true, sched: 0, timer: null, open: new Map(), voices: [] };
+    const bibOf = v => !v ? undefined : v.beatInBar !== undefined ? v.beatInBar : (Number.isInteger(v.beat) && v.beat < 16 ? v.beat : undefined);
+    function grid() {                                   // { beat, meter, next(now) }: the piece's bar grid when one is playing, else the Tempo field
+      const P = window.ProcPlayer;
+      if (P && P.playing && P.timeline && P.timeline.length) {
+        const tl = P.timeline, down = [];
+        for (let i = tl.length - 1; i >= 0 && down.length < 3; i--) { const bib = bibOf(tl[i].view); if (bib === 0 && (!down.length || down[down.length - 1].t - tl[i].t > 0.2)) down.push({ t: tl[i].t, meter: (tl[i].view && tl[i].view.meter) || 4 }); }
+        if (down.length >= 2) { const bar = down[0].t - down[1].t, meter = down[0].meter; return { beat: bar / meter, meter, next: now => { let t = down[0].t; while (t < now) t += bar; return t; } }; }
+        const s = P.settings(), bpm = s.tempo || s.bpm || 100, beat = 60 / bpm;
+        return { beat, meter: 4, next: now => st.ad.beat(now) };
+      }
+      const bpm = Math.max(40, Math.min(220, +$('kb-lp-bpm').value || 100)), beat = 60 / bpm;
+      return { beat, meter: 4, next: now => now + 0.12 };
+    }
+    function begin() {
+      const A = st.ad.ctx(), now = A.currentTime, G = grid(); L.beat = G.beat; L.meter = G.meter; L.dur = L.bars * L.meter * L.beat;
+      L.free = !(window.ProcPlayer && ProcPlayer.playing); L.playing = true;
+      // with a piece that marks its bars, wait for its next downbeat to be scheduled and start exactly on it
+      L.pending = !L.free && ProcPlayer.timeline.some(e => bibOf(e.view) === 0); L.armT = now + 0.03;
+      if (!L.pending) { L.start = G.next(now + 0.03); L.sched = L.start; }
+      clearInterval(L.timer); L.timer = setInterval(tick, 40); ui();
+    }
+    function cycleOf(t) { return Math.floor((t - L.start) / L.dur); }
+    function capture(id, n, m, vel, t) {
+      if (!L.rec || !L.playing || L.pending) return;
+      let off = ((t - L.start) % L.dur + L.dur) % L.dur;
+      if (L.quant) { const q = L.beat / L.quant; off = Math.round(off / q) * q % L.dur; }
+      const note = { n, m, vel, off, dur: 0.3, added: cycleOf(t + 0.001), t0: t }; L.cur.notes.push(note); L.open.set(id, note); draw();
+    }
+    function release(id) { const nt = L.open.get(id); if (!nt) return; L.open.delete(id); nt.dur = Math.max(0.06, Math.min(L.dur * 0.98, st.ctx.currentTime - nt.t0)); }
+    function tick() {
+      if (!L.playing) return; const A = st.ad.ctx(); ctl(); const until = A.currentTime + 0.3;
+      if (L.pending) { const e = ProcPlayer.timeline.find(e => e.t >= L.armT && bibOf(e.view) === 0); if (!e) { draw(); return; } L.start = L.sched = e.t; L.pending = false; }
+      while (L.sched < until) {
+        const c = cycleOf(L.sched + 1e-6), c0 = L.start + c * L.dur, end = Math.min(until, c0 + L.dur);
+        for (const ly of [...L.layers, ...(L.cur ? [L.cur] : [])]) for (const nt of ly.notes) {
+          if (ly.mute || c <= nt.added) continue;
+          const t = c0 + nt.off; if (t < L.sched - 1e-6 || t >= end) continue;
+          const v = sound(nt.n, nt.m, nt.vel, Math.max(t, A.currentTime + 0.005), true); if (v.dead) continue;
+          L.voices.push(v); kill(v, null, t + nt.dur);
+          L.voices = L.voices.filter(x => !x.gone || x.t > A.currentTime - 8);
+        }
+        if (L.click && L.free) for (let k = 0; k < L.bars * L.meter; k++) { const t = c0 + k * L.beat; if (t >= L.sched - 1e-6 && t < end) tickSound(t, k % L.meter === 0); }
+        L.sched = end;
+      }
+      draw();
+    }
+    function tickSound(t, strong) {                    // the click: a short burst of filtered noise, the downbeat brighter
+      const A = st.ctx, n = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), b = A.createBuffer(1, Math.floor(A.sampleRate * 0.03), A.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (A.sampleRate * 0.004));
+      n.buffer = b; f.type = 'bandpass'; f.frequency.value = strong ? 3200 : 2000; f.Q.value = 3; g.gain.value = strong ? 0.5 : 0.3;
+      n.connect(f); f.connect(g); g.connect(A.destination); n.start(t); n.onended = () => { n.disconnect(); f.disconnect(); g.disconnect(); };
+    }
+    function rec() {
+      if (!st.ad) return;
+      if (L.rec) { L.rec = false; if (L.cur && L.cur.notes.length) L.layers.push(L.cur); L.cur = null; L.open.clear(); ui(); return; }
+      if (!L.playing) begin();
+      L.cur = { notes: [], inst: instNow() }; L.rec = true; ui();
+    }
+    function play() { if (L.playing) stop(); else if (L.layers.length || L.cur) begin(); else status('Nothing in the loop yet: press Loop record and play.'); }
+    function stop() { L.playing = false; if (L.rec) rec(); clearInterval(L.timer); L.voices.forEach(v => kill(v, 0.03)); L.voices = []; ui(); draw(); }
+    function undo() { if (L.rec && L.cur && L.cur.notes.length) { L.cur.notes = []; } else L.layers.pop(); ui(); draw(); }
+    function clear() { stop(); L.layers = []; L.cur = null; ui(); draw(); }
+    function ui() {
+      const r = $('kb-lp-rec'), p = $('kb-lp-play'); r.classList.toggle('on', L.rec); r.textContent = L.rec ? (L.layers.length ? 'Stop overdub' : 'Stop recording') : (L.layers.length ? 'Overdub' : 'Loop record');
+      p.textContent = L.playing ? 'Stop loop' : 'Play loop'; p.classList.toggle('on', L.playing);
+      $('kb-lp-undo').disabled = !L.layers.length && !(L.cur && L.cur.notes.length); $('kb-lp-bars').disabled = L.layers.length > 0 || L.playing;
+      const n = L.layers.reduce((a, l) => a + l.notes.length, 0) + (L.cur ? L.cur.notes.length : 0);
+      $('kb-lp-info').textContent = L.playing ? `${L.bars} bar${L.bars > 1 ? 's' : ''} · ${Math.round(60 / L.beat)} BPM${L.free ? '' : ' (the piece\'s)'} · ${L.layers.length} layer${L.layers.length === 1 ? '' : 's'} · ${n} notes${L.rec ? ' · recording' : ''}` : n ? `${L.layers.length} layer${L.layers.length === 1 ? '' : 's'}, ${n} notes (stopped)` : '';
+    }
+    function draw() {
+      const c = $('kb-lp-canvas'); if (!c) return; const r = c.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      if (c.width !== Math.round(r.width * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+      const g = c.getContext('2d'), W = c.width, H = c.height; g.clearRect(0, 0, W, H);
+      const steps = L.bars * L.meter; g.fillStyle = 'rgba(127,127,127,.18)'; for (let k = 0; k <= steps; k++) g.fillRect(k / steps * W, 0, k % L.meter ? 1 : 2, H);
+      const all = [...L.layers.map((l, i) => [l, i]), ...(L.cur ? [[L.cur, L.layers.length]] : [])], cols = ['#2e8b6e', '#e8a23a', '#7fb7d9', '#c8b6ff', '#e06f6f', '#9bd17e'];
+      for (const [ly, i] of all) { g.fillStyle = cols[i % cols.length]; for (const nt of ly.notes) { const x = nt.off / (L.dur || 1) * W, w = Math.max(2, nt.dur / (L.dur || 1) * W), y = H - 4 - ((nt.m % 36) / 36) * (H - 8); g.fillRect(x, y - 2, w, 4); } }
+      if (L.playing && !L.pending && st.ctx) { const ph = ((st.ctx.currentTime - L.start) % L.dur + L.dur) % L.dur / L.dur; if (st.ctx.currentTime >= L.start) { g.fillStyle = L.rec ? '#e06f6f' : '#fff'; g.fillRect(ph * W, 0, 2, H); } }
+    }
+    function wire() {
+      $('kb-lp-rec').onclick = rec; $('kb-lp-play').onclick = play; $('kb-lp-undo').onclick = undo; $('kb-lp-clear').onclick = clear;
+      $('kb-lp-bars').onchange = e => { L.bars = +e.target.value; draw(); };
+      $('kb-lp-q').onchange = e => { L.quant = +e.target.value; };
+      $('kb-lp-click').onchange = e => { L.click = e.target.checked; };
+      ui(); draw();
+    }
+    return { capture, release, wire, state: L, rec, play, stop, clear, undo };
+  })();
 
   // ── the keys ──
   function light(m, on) { const k = document.querySelector(`#kb-keys [data-m="${m}"]`); if (k) k.classList.toggle('down', on); }
@@ -317,6 +417,7 @@
       $('kb-inkey').onchange = e => { st.inkey = e.target.checked; }; $('kb-beat').onchange = e => { st.beat = e.target.checked; };
       if (!window.ProcPlayer) { $('kb-inkey-lab').hidden = true; $('kb-beat-lab').hidden = true; }
       $('kb-midi').onclick = midi;
+      LP.wire();
       setInterval(() => { if (st.choice === 'lead') { const before = st.inst; instText(); if (before && before !== st.inst) autoOct(); } shade(); }, 1000);
       if (window.OedioExplain) window.OedioExplain.addAll({
         '#kb-dial': ['Instrument', 'Turn the dial (drag, scroll, tap or the arrow keys) to choose what the keys play. The first click is the lead: whichever instrument is carrying the melody right now, following the lead dial. Then every instrument of this tab, and last your own voice if you have recorded it.'],
@@ -328,10 +429,15 @@
         '#kb-oct-lab': ['Octave and transpose', 'Moves the keys down or up by octaves (also Z and X), or by semitones with Transpose. Choosing an instrument moves the keys to its range.'],
         '#kb-inkey-lab': ['In key', 'A note outside the piece\'s scale (shaded on the keys) moves to the nearest note that is in it, so you can\'t play a wrong note.'],
         '#kb-beat-lab': ['On the beat', 'Each note waits for the next beat of the piece before it sounds, so it lands in time.'],
+        '#kb-lp-rec': ['Loop record', 'Records what you play into a loop and plays it back round and round. Press once to start (with a piece playing, on its next bar), play, press again to stop recording: the loop keeps playing. Press again to overdub another layer on top, on any instrument (turn the dial between layers): bass, then chords, then a melody. Notes you play during recording are heard from the next time round.'],
+        '#kb-lp-play': ['Play loop', 'Starts or stops the loop (the layers are kept until Clear).'],
+        '#kb-lp-undo': ['Undo layer', 'Removes the last layer recorded (or the notes of the layer being recorded).'],
+        '#kb-lp-bars': ['Loop length', 'How many bars the loop lasts: 1, 2, 4 or 8. Set it before the first layer. With a piece playing, a bar is the piece\'s bar, at its tempo; on its own the loop runs at the Tempo field\'s speed, with a click on every beat.'],
+        '#kb-lp-q': ['Quantize', 'Moves each recorded note to the nearest eighth or sixteenth of a beat, so the loop is tight even if your timing wasn\'t.'],
         '#kb-midi': ['MIDI', 'Play from a MIDI keyboard plugged into this computer (Chrome, Edge or Opera): notes with their velocity, the sustain pedal, the pitch and mod wheels and the volume slider.'],
       });
     };
     start();
   });
-  window.OedioKeys = { state: st, noteOn, noteOff, instNow };
+  window.OedioKeys = { state: st, noteOn, noteOff, instNow, loop: LP };
 })();

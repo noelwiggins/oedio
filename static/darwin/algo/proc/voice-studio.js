@@ -140,16 +140,18 @@
     const g = A.createGain(), pan = A.createStereoPanner(); g.gain.value = T.level; pan.pan.value = T.pan; g.connect(pan); pan.connect(dest); nodes.push(g, pan);
     return chain(A, T.buf, g, st.mode, st.grit, t, nodes);
   }
-  function voice(kit, t, which) {
-    const A = kit.ctx, nodes = [], dest = mineBus(kit); let end = t;
-    for (const i of which === undefined ? [0, 1] : [which]) end = Math.max(end, playTrack(A, dest, i, t, nodes));
-    if (!nodes.length) return;
-    const h = { nodes, end }; st.active.push(h);
-    nodes.forEach(n => { if (n instanceof AudioBufferSourceNode && !n.loop) try { n.stop(end); } catch (e) {} });
-    h.timer = setTimeout(() => release(h), (end - A.currentTime + 1) * 1000);
-    return h;
+  function voice(kit, t, which) {                         // one handle per voice, so each can be stopped on its own
+    const A = kit.ctx, dest = mineBus(kit), hs = [];
+    for (const i of which === undefined ? [0, 1] : [which]) {
+      if (!st.tr[i].buf) continue;
+      const nodes = [], end = playTrack(A, dest, i, t, nodes), h = { i, nodes, end };
+      nodes.forEach(n => { if (n instanceof AudioBufferSourceNode && !n.loop) try { n.stop(end); } catch (e) {} });
+      h.timer = setTimeout(() => release(h), (end - A.currentTime + 1) * 1000); st.active.push(h); hs.push(h);
+    }
+    return hs.length ? { nodes: [], hs } : null;
   }
-  function release(h) { clearTimeout(h.timer); h.nodes.forEach(n => { try { if (n.stop) n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} }); st.active = st.active.filter(x => x !== h); }
+  function release(h) { if (h.hs) { h.hs.forEach(release); return; } clearTimeout(h.timer); h.nodes.forEach(n => { try { if (n.stop) n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} }); st.active = st.active.filter(x => x !== h); }
+  function stopTrack(i) { st.active.filter(h => h.i === i).forEach(release); if (i === 0 && st.monitor) { release(st.monitor); st.monitor = null; } }
   function stopAll() { [...st.active].forEach(release); if (st.monitor) { release(st.monitor); st.monitor = null; } }
   // both takes with the treatment printed in, rendered offline (for the download, and for tests)
   async function render(mode, grit) {
@@ -259,6 +261,26 @@
   function shifted(A, raw, semis) {                       // a whole take moved by a fixed interval, same length
     if (!semis) return raw;
     const P = pitchTrack(raw); return psola(raw, P.f0, new Float32Array(P.f0.length).fill(Math.pow(2, semis / 12)), A);
+  }
+  // a double: Voice 1 sung "again" the way a second take differs: a little late (about 20 ms), the lag drifting slowly
+  // (which bends the pitch by a few cents and back), the level breathing by a decibel, a shade darker
+  function double(A, b) {
+    const x = b.getChannelData(0), sr = b.sampleRate, n = x.length, out = A.createBuffer(1, n, sr), y = out.getChannelData(0);
+    const p1 = Math.random() * 6.28, p2 = Math.random() * 6.28; let walk = 0, lp = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr; if ((i & 255) === 0) walk = Math.max(-0.003, Math.min(0.003, walk + (Math.random() - 0.5) * 0.0004));
+      const d = (0.021 + 0.0016 * Math.sin(6.283 * 0.43 * t + p1) + 0.0007 * Math.sin(6.283 * 1.7 * t + p2) + walk) * sr, j = i - d, j0 = Math.floor(j), f = j - j0;
+      const v = j0 >= 0 && j0 + 1 < n ? x[j0] * (1 - f) + x[j0 + 1] * f : 0;
+      lp += (v - lp) * 0.55; y[i] = lp * (1 + 0.11 * Math.sin(6.283 * 0.21 * t + p2));
+    }
+    return out;
+  }
+  function clone() {
+    const [T1, T2] = st.tr; if (!T1.raw) { status('Record Voice 1 first, then Clone makes Voice 2 its double.'); return; }
+    T2.undo = { raw: T2.raw, buf: T2.buf, shift: T2.shift }; const A = P().ensureKit().ctx;
+    T2.raw = double(A, T1.raw); T2.shift = T1.shift; $('wr-shift2').value = T2.shift; T2.buf = shifted(A, T2.raw, T2.shift);
+    T2.pan = -T1.pan || 0.35; T1.pan = T1.pan || -0.35; $('wr-pan1').value = T1.pan; $('wr-pan2').value = T2.pan;
+    $('wr-undo').disabled = false; drawWave(1); status('Voice 2 is now a double of Voice 1: a second take, a hair late and never quite the same, panned opposite. Undo puts the old Voice 2 back.');
   }
   // line two takes up: the lag of Voice 2 against Voice 1 that best matches their loudness over time (±1.5 s)
   function align(a, b) {
@@ -371,6 +393,7 @@
     for (const i of [0, 1]) {
       const v = i + 1, T = st.tr[i]; T.pan = +$('wr-pan' + v).value;
       $('wr-rec' + v).addEventListener('click', () => record(i));
+      $('wr-stop' + v).addEventListener('click', () => { stopTrack(i); status(`Voice ${v} stopped.`); });
       $('wr-solo' + v).addEventListener('click', () => { if (!T.buf) { status(`Voice ${v} is empty.`); return; } playNow(i); });
       $('wr-clear' + v).addEventListener('click', () => { T.raw = T.buf = null; T.undo = null; if (i === 1) $('wr-undo').disabled = true; drawWave(0); drawWave(1); status(`Voice ${v} cleared.`); });
       $('wr-shift' + v).addEventListener('change', e => { T.shift = +e.target.value; if (T.raw) { status(`Moving Voice ${v} ${T.shift > 0 ? 'up' : 'down'} ${Math.abs(T.shift)} semitones…`); setTimeout(() => { T.buf = shifted(P().ensureKit().ctx, T.raw, T.shift); drawWave(i); status(`Voice ${v} is ${T.shift ? (T.shift > 0 ? '+' : '') + T.shift + ' semitones' : 'at its own pitch'}, same timing.`); }, 20); } });
@@ -382,6 +405,7 @@
     $('wr-save').addEventListener('click', download);
     $('wr-harm').addEventListener('click', () => harmonize().catch(e => status('Harmonize failed: ' + e.message)));
     $('wr-undo').addEventListener('click', undo);
+    $('wr-clone').addEventListener('click', clone);
     document.querySelectorAll('input[name=wr-mode]').forEach(i => i.addEventListener('change', () => { if (i.checked) st.mode = i.value; }));
     const gr = $('wr-grit'), gro = $('wr-grit-out'), fmt = v => glab[v < 0.34 ? 0 : v < 0.67 ? 1 : 2];
     gr.addEventListener('input', () => { st.grit = +gr.value; gro.textContent = fmt(st.grit); }); gro.textContent = fmt(st.grit);
@@ -394,12 +418,14 @@
       '#wr-shift1': ['Pitch', 'Moves a whole voice up or down by semitones without changing its speed (the voice is re-pitched period by period). +3 or +4 is a third above, −5 a fourth below, +7 a fifth, ±12 an octave.'],
       '#wr-stop': ['Stop', 'Silences every voice that is playing, including any brought back by "In the song".'],
       '#wr-harm': ['Harmonize', 'Fit Voice 2 to Voice 1: lines Voice 2 up in time with Voice 1, then moves each of its sung notes to the nearest note in the piece\'s key that makes a third, sixth, fifth or octave with what Voice 1 is singing at that moment (thirds and sixths preferred). The other choices make Voice 2 from Voice 1: the same melody a third above, a third below, a sixth below, a fifth above or an octave below, each note moved within the key, so the harmony follows the scale the way a singer would. The key is the piece\'s; with no piece playing it is guessed from your singing. Works on sung notes; speech and whispers have no steady pitch to follow.'],
-      '#wr-undo': ['Undo', 'Puts Voice 2 back as it was before the last Harmonize.'],
+      '#wr-undo': ['Undo', 'Puts Voice 2 back as it was before the last Harmonize or Clone.'],
+      '#wr-clone': ['Clone', 'Double-tracking: makes Voice 2 a copy of Voice 1 sung "again": about 20 milliseconds late, the delay drifting slowly so the pitch wavers by a few cents, the level breathing, a shade darker, and panned opposite. Played together the two sound like one singer recorded twice, the thick, shimmering vocal of so many records.'],
+      '#wr-stop1': ['Stop', 'Stops this voice only.'],
       '#wr-modes': ['Treatment', modes.map(m => INFO[m]).join('\n\n')],
       '#wr-grit-lab': ['Grit', `How hard the treatment is driven: from ${glab[0]} to ${glab[2]}.`],
       '#wr-every': ['In the song', 'Brings both voices back by themselves on the first beat of every 4th or 8th bar, so they become part of the song.'],
       '#wr-vol-lab': ['Voice level', 'How loud both voices are, against the band. Each voice also has its own level and pan.'],
     });
   });
-  window.VoiceStudio = { onStep, state: st, voice, render, chain, harmonize, pitchTrack, notesOf, psola, stopAll };
+  window.VoiceStudio = { onStep, state: st, voice, render, chain, harmonize, pitchTrack, notesOf, psola, stopAll, stopTrack, clone };
 })();

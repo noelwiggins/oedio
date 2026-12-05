@@ -109,7 +109,7 @@
         }
       }
       this.step++;
-      return { step: this.step - 1, notes, view: { layers: views, harmony: H ? { name: H.name, root: H.root, tones: H.tones, scale: H.scale, from: lead } : null, fit: this.fit.slice(), count: this.count.slice() } };
+      return { step: this.step - 1, notes, view: { meter: 4, beatInBar: (this.step - 1) % 16 === 0 ? 0 : (this.step - 1) % 4 === 0 ? ((this.step - 1) % 16) / 4 : -1, beat: (this.step - 1) % 16 === 0 ? 0 : -1, layers: views, harmony: H ? { name: H.name, root: H.root, tones: H.tones, scale: H.scale, from: lead } : null, fit: this.fit.slice(), count: this.count.slice() } };
     }
   }
 
@@ -213,6 +213,7 @@
             const need = C.instruments.filter(n => settings.ens.includes(n) && !kit.asked.has(n)); if (need.length) { kit.loading.want.push(...need); kit.load(need); } }
         } finally { this._busy = false; }
       },
+      onStep: (r, t, d, kit) => { if (window.VoiceStudio) window.VoiceStudio.onStep(r, t, d, kit); },
       describe: s => { const act = []; for (let k = 1; k <= NL; k++) if (s['L' + k] && s['L' + k] !== 'none') act.push(`${ENG[s['L' + k]].label} (${ROLES.filter(r => s[`L${k}.r.${r}`]).map(r => ROLE_LABEL[r].toLowerCase()).join(', ') || 'silent'})`); return act.join(' + ') + (s.harmony === 'free' ? ', each in its own key.' : `, in the harmony of layer ${s.harmony.slice(1)}.`); },
       draw,
     });
