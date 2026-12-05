@@ -20,6 +20,7 @@
     fela: { cls: 'FelaScore', name: 'algofela', label: 'AlgoFela', artist: 'Fela Kuti', spb: 1 },
     kingsunny: { cls: 'KingSunnyScore', name: 'algokingsunny', label: 'AlgoKingSunny', artist: 'King Sunny Adé', spb: 1 },
     beefheart: { cls: 'BeefheartScore', name: 'algobeefheart', label: 'AlgoBeefheart', artist: 'Captain Beefheart', spb: 4 },
+    velvet: { cls: 'VelvetScore', name: 'algovelvet', label: 'AlgoVelvet', artist: 'The Velvet Underground', spb: 2 },
   };
   const KEYS = Object.keys(ENG), NL = 4, ROLES = ['drums', 'bass', 'harmony', 'lead'];
   const ROLE_LABEL = { drums: 'Drums', bass: 'Bass', harmony: 'Harmony', lead: 'Lead' };
@@ -206,6 +207,9 @@
     knotPhase: { label: 'Knots over phases: Beefheart meets Reich', s: { tempo: 120, harmony: 'L2', L1: 'reich', L2: 'beefheart', L3: 'none', L4: 'none', 'L2.beefheart.era': 'trout', 'L2.beefheart.knots': 85, 'L1.r.drums': false, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': true, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
     junkMagic: { label: 'Junkyard blues: Waits and the Magic Band', s: { tempo: 116, harmony: 'L2', L1: 'waits', L2: 'beefheart', L3: 'none', L4: 'none', 'L1.waits.period': 'late', 'L1.waits.late': 'junkyard', 'L2.beefheart.era': 'safe', 'L1.r.drums': true, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
     radarAutobahn: { label: 'Radar Station on the Autobahn', s: { tempo: 124, harmony: 'L2', L1: 'kraft', L2: 'beefheart', L3: 'none', L4: 'none', 'L2.beefheart.era': 'radar', 'L1.r.drums': true, 'L1.r.bass': false, 'L1.r.harmony': false, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
+    velvetDrone: { label: 'Eternal music: the Velvets\' drone under Riley', s: { tempo: 120, harmony: 'L2', L1: 'riley', L2: 'velvet', L3: 'none', L4: 'none', 'L1.riley.piece': 'inc', 'L2.velvet.era': 'banana', 'L2.velvet.piece': 'drone', 'L1.r.drums': false, 'L1.r.bass': false, 'L1.r.harmony': true, 'L1.r.lead': false, 'L2.r.drums': true, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
+    whiteHeatKraft: { label: 'White heat on the Autobahn', s: { tempo: 138, harmony: 'L2', L1: 'kraft', L2: 'velvet', L3: 'none', L4: 'none', 'L2.velvet.era': 'heat', 'L2.velvet.piece': 'jam', 'L1.r.drums': true, 'L1.r.bass': false, 'L1.r.harmony': false, 'L1.r.lead': false, 'L2.r.drums': false, 'L2.r.bass': true, 'L2.r.harmony': true, 'L2.r.lead': true } },
+    velvetHorse: { label: 'Pale toys: the Velvets\' ballads with Sparklehorse', s: { tempo: 76, harmony: 'L1', L1: 'velvet', L2: 'horse', L3: 'none', L4: 'none', 'L1.velvet.era': 'third', 'L1.velvet.piece': 'ballad', 'L2.horse.play': 'lullaby', 'L1.r.drums': true, 'L1.r.bass': true, 'L1.r.harmony': true, 'L1.r.lead': true, 'L2.r.drums': false, 'L2.r.bass': false, 'L2.r.harmony': true, 'L2.r.lead': false } },
   };
   window.MixStroll = { ENG, RECIPES, ROLES, harmonyOf, roleOf, layerSettings, MixScore };
 

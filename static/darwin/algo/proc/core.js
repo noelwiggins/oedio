@@ -21,7 +21,7 @@
     vibes:    { label: 'Vibraphone', type: 'mallet', set: m => m.proc.vibes, range: [53, 89], pan: 0.3, send: 0.36, ring: 3.2 },
     glock:    { label: 'Glockenspiel', type: 'mallet', set: m => m.proc.glock, range: [79, 108], pan: -0.35, send: 0.34, ring: 2.2 },
     claps:    { label: 'Claps', type: 'clap', set: m => m.proc.claps, range: [0, 127], pan: 0, send: 0.25 },
-    organ:    { label: 'Organ', type: 'held', set: m => ({ p: m.ens.ren8, f: m.ens.renfull }), range: [36, 84], pan: -0.1, send: 0.35, gain: 0.32 },
+    organ:    { label: 'Organ', type: 'held', set: m => ({ p: m.ens.ren8, f: m.ens.renfull }), range: [36, 84], pan: -0.1, send: 0.35, gain: 0.32, drive: 2 },
     pipe:     { label: 'Pipe organ', type: 'held', set: m => ({ p: m.organ }), range: [24, 96], pan: 0, send: 0.4, gain: 0.4 },
     saxello:  { label: 'Soprano sax', type: 'held', set: m => ({ p: m.ens.saxello }), range: [56, 87], pan: 0.2, send: 0.38, gain: 0.4 },
     tenorsax: { label: 'Tenor sax', type: 'held', set: m => m.proc.tenorsax, range: [44, 76], pan: -0.25, send: 0.36, gain: 0.42 },
@@ -85,6 +85,10 @@
     // AlgoBeefheart: a blues harp (Hohner Special 20 in C), soft and normal layers and a vibrato layer for long notes;
     // bent notes use the glide shape ('gl-1', 'gl+2')
     harp:     { label: 'Harmonica', type: 'held', set: m => ({ p: m.beef.harp.p, f: m.beef.harp.f }), vib: m => ({ p: m.beef.harp.v }), range: [60, 96], pan: 0.18, send: 0.3, gain: 0.55, gm: 22, air: true },
+    // AlgoVelvet: a viola (VSCO 2 CE viola section, sustained, soft and loud layers) that can be driven through an amp, as
+    // John Cale played his with guitar strings and a pickup; a tambourine (hits, shakes, rolls)
+    viola:    { label: 'Viola', type: 'held', set: m => m.velvet.viola, range: [48, 88], pan: -0.2, send: 0.32, gain: 0.5, gm: 41, drive: 2.4 },
+    tamb:     { label: 'Tambourine', type: 'kit', drum: true, set: m => m.velvet.tamb, range: [0, 127], pan: 0.3, send: 0.25, gain: 0.5 },
     gong:     { label: 'Tam-tam', type: 'kit', drum: true, set: m => ({ 52: m.drums.gong, 57: m.drums.swell }), range: [0, 127], pan: -0.2, send: 0.5, gain: 0.5 },
   };
 
@@ -297,7 +301,8 @@
         } else { g.gain.setValueAtTime(amp, t); g.gain.setTargetAtTime(0, t + hold, 0.06); stop = t + Math.min(len, hold + 0.5); }
         if (I.drive && this.driveOn && this.driveOn[inst]) {
           const sh = A.createWaveShaper(); sh.curve = this._drv || (this._drv = this.tanhCurve(3.2)); sh.oversample = '2x';
-          const pre = A.createGain(); pre.gain.value = I.drive; src.connect(pre); pre.connect(sh); sh.connect(lp); nodes.push(sh, pre);
+          const pre = A.createGain(); pre.gain.value = I.drive; src.connect(pre); pre.connect(sh); nodes.push(sh, pre);
+          const trim = this.driveTrim && this.driveTrim[inst]; if (trim) { const post = A.createGain(); post.gain.value = trim; sh.connect(post); post.connect(lp); nodes.push(post); } else sh.connect(lp);
           lp.frequency.value = 3400; src._driven = true;
         }
       } else if (I.type === 'mallet') {
@@ -311,6 +316,12 @@
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.015); g.gain.setValueAtTime(amp, t + L); g.gain.setTargetAtTime(0, t + L, 0.09);
         if (shape === 'swell') swell(g, amp, t, L);
         stop = t + L + 0.7;
+      }
+      if (I.type !== 'pluck' && I.drive && this.driveOn && this.driveOn[inst]) {   // a bowed or blown note through an amp (AlgoVelvet's viola)
+        const sh = A.createWaveShaper(); sh.curve = this._drv || (this._drv = this.tanhCurve(3.2)); sh.oversample = '2x';
+        const pre = A.createGain(), post = A.createGain(); pre.gain.value = I.drive; post.gain.value = (this.driveTrim && this.driveTrim[inst]) || 0.15;
+        src.connect(pre); pre.connect(sh); sh.connect(post); post.connect(lp); nodes.push(sh, pre, post);
+        lp.frequency.value = 4200; src._driven = true;
       }
       if (!src._driven) src.connect(lp);
       if (I.air && dur < 0.3) lp.frequency.value = Math.min(lp.frequency.value, 3800 + 6000 * vel);   // short notes are tongued, not blared

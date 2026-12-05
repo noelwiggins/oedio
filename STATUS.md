@@ -1199,3 +1199,18 @@ light mode, iPhone 13 emulation). Not testable here: a physical iPhone's silent 
 - MixStroll: ENG beefheart; recipes knotPhase (Reich), junkMagic (Waits), radarAutobahn (Kraftwerk). Recorder modes gravel/bullet/shellac/slowed/plain.
 - Verified locally: headless (beefscore.js: 4 eras, ranges, determinism), labshot (all panels, MusicXML), busrms balance, kbtest, looptest (bar-synced),
   modetest, mixscore (all recipes bad 0), mixrec.js in the browser, beefreplay.js (398/398 exact).
+
+## AlgoVelvet (2026-12-04)
+- velvet.js (VelvetScore, step = eighth, spb 2 in MixStroll; view.unit 2): eras banana (& Nico 1967), heat (White Light/White Heat), third (1969, quiet:
+  velocities ×0.75, no viola drive), loaded (1970, rock drummer). Song kinds: drone (viola root+5th held 2 bars, ostrich guitar = one pitch in 3 octaves,
+  rave-up ×1.25), pound (hammered piano cluster every eighth, chugging guitar/bass, creeping speed-up), ballad (3/4, arpeggios, bells/viola/guitar sings,
+  viola countermelody), jam (I–♭VII–IV for 16-bar rave sections, intensity ramp: noise guitar bends/clusters, organ, viola screams, accelerating), rock
+  (backbeat ×0.72 velocity, sus4 chug). Moe Tucker drums = kick + floor tom every beat, no cymbals. Sung line played by lgtr/viola/glock ('melody').
+  Controls: era, piece, tempo, noise (driveOn viola/organ/lgtr/rgtr), drone. Draw: silver-foil wall + light-show pools per part + strobe.
+- core: 'viola' (VSCO 2 CE viola section susvib, soft/loud, held, drive 2.4) and 'tamb' (VSCO tambourine kit 53/54/58/69) via work/tools/prepvelvet.py →
+  samples/velvet (manifest key 'velvet'); organ got drive: 2. Drive now works on held instruments (post gain kit.driveTrim[inst] || 0.15), and pluck drive
+  takes an optional kit.driveTrim[inst] post gain (only AlgoVelvet sets it).
+- Labs (lab-velvet.js): Drone (drone vs chord: in/colour/rub), Three chords, Speed-up, The beat (Moe vs backbeat grid).
+- MixStroll: ENG velvet; recipes velvetDrone (Riley), whiteHeatKraft (Kraftwerk), velvetHorse (Sparklehorse). Recorder: plain/double/fuzz/slowed/chorus.
+- Verified locally: velscore.js (4 eras × 5 kinds, ranges, determinism), labshot, busrms balance, kbtest, looptest, modetest, mixscore (20 recipes bad 0),
+  velreplay.js (317/317).

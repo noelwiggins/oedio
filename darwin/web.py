@@ -453,7 +453,7 @@ PROC_PAGES["algohead"] = dict(
 
 
 PROC_PAGES["mixstroll"] = dict(
-    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny", "beefheart"], labs=["mix"], mix=True,
+    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny", "beefheart", "velvet"], labs=["mix"], mix=True,
     recorder=dict(modes=[("plain", "Plain"), ("gravel", "Gravel"), ("bullet", "Bullet mic"), ("shellac", "78 rpm"), ("radio", "AM radio"), ("fuzz", "Fuzz mic"), ("double", "Whisper double"), ("slowed", "Slowed tape"), ("chorus", "Chorus double"), ("dub", "Dub echo")], grit="light|heavy|wrecked"),
     eyebrow="MixStroll · every algo engine in one performance",
     lede="Run up to four of the algo engines at once, locked to one clock, and mash them up: Kraftwerk's machines under "
@@ -577,7 +577,31 @@ PROC_PAGES["algobeefheart"] = dict(
             "records are not sampled or quoted.")
 
 
-@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, mixstroll):name>")
+PROC_PAGES["algovelvet"] = dict(
+    title="AlgoVelvet", script="velvet", pre=["jazz"], labs=["jazz", "velvet"],
+    recorder=dict(modes=[("plain", "Plain"), ("double", "Whisper double"), ("fuzz", "Fuzz mic"), ("slowed", "Slowed tape"), ("chorus", "Chorus double")], grit="light|loud|white heat"),
+    eyebrow="AlgoVelvet · drones, pounders, noise and quiet, after the Velvet Underground",
+    lede="Make songs the way the Velvet Underground did, from the banana album to Loaded. John Cale's viola, strung like a "
+         "guitar and played through an amp, saws a drone of root and fifth under the song, as he had in La Monte Young's "
+         "Theatre of Eternal Music; Lou Reed's \"ostrich\" guitar has every string tuned to one note. Two or three chords "
+         "are hammered on every eighth by piano, guitar and bass, and the songs speed up as they go. Maureen Tucker plays "
+         "standing, with mallets on the floor tom and bass drum and almost no cymbals. On White Light/White Heat everything "
+         "goes through the fuzz and a jam rides three chords until it falls apart; the third album turns quiet and close; "
+         "Loaded is rock and roll with a backbeat. Every line is written by rule from the seed and the titles are made up; "
+         "nothing is taken from their records.",
+    canvas="A wall of crinkled silver foil with a light show thrown on it: each part a pool of coloured light that swells as it plays, the drone a band of light that never goes out, a white strobe on the drums when the noise is up",
+    about="Recorded instruments only: a viola (a recorded viola section, played as one droning instrument and driven through "
+          "an amp model), two electric guitars, electric bass, drums played with the toms and bass drum, tambourine, piano, "
+          "a chamber organ through the fuzz (standing in for Cale's Vox Continental) and glockenspiel (for the celesta). "
+          "No synthetic voices: the sung line is played on guitar, viola or bells; the voice recorder is for your own "
+          "voice, talk-sung or doubled.",
+    credits="Recordings: VSCO 2 CE viola section and tambourine (Sam Gossner, Versilian Studios, CC0); Karoryfer Black And "
+            "Green Guitars (CC0); FreePats bass (CC0); Virtuosity Drums (CC0); Salamander Grand Piano (Alexander Holm, CC BY "
+            "3.0); Versilian Studios VCSL chamber organ and glockenspiel (CC0). The Velvet Underground's records are not "
+            "sampled or quoted.")
+
+
+@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, algovelvet, mixstroll):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])
