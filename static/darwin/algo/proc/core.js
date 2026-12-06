@@ -33,10 +33,11 @@
     // AlgoKraft's voices: the recorded choir, filtered
     // like the tape loops of a Mellotron or the optical discs of a Vako Orchestron
     // electronic instruments, all recordings of the hardware (samples/analog, see tools/prepanalog.py): analog synthesizers
-    // (Moog Sub 37, Korg Monologue, Arturia MicroBrute, Make Noise 0-Coast), a 1983 Unitra transistor organ, a Roland TR-808
+    // (Moog Sub 37, Korg Monologue, Arturia MicroBrute, Make Noise 0-Coast), a 1976 Solina String Ensemble (MFbay, public
+    // domain), a 1970s Italian string machine (Anode Labs' Mecate, CC BY 4.0), a 1983 Unitra transistor organ, a Roland TR-808
     moog:     { label: 'Bass synth', type: 'held', set: m => m.analog.bass, range: [24, 60], pan: 0, send: 0.08, gain: 0.36, attack: 0.006, release: 0.07, gm: 38 },
     lead:     { label: 'Lead synth', type: 'held', set: m => m.analog.lead, range: [55, 96], pan: 0.12, send: 0.3, gain: 0.48, attack: 0.012, release: 0.16, gm: 81 },
-    strings:  { label: 'String machine', type: 'held', set: m => m.analog.strings, range: [43, 89], pan: -0.1, send: 0.42, gain: 0.55, attack: 0.3, release: 0.55, gm: 50 },
+    strings:  { label: 'String machine (Solina)', type: 'held', set: m => m.analog.solina, loopWide: true, range: [43, 89], pan: -0.1, send: 0.42, gain: 0.34, attack: 0.3, release: 0.55, gm: 50 },
     seq:      { label: 'Sequencer', type: 'mallet', set: m => m.analog.seq, range: [43, 91], pan: -0.25, send: 0.22, ring: 0.35, level: 0.45, gm: 87 },
     vox:      { label: 'Vox machine', type: 'choir', machine: true, set: m => m.choir, range: [45, 79], pan: 0.18, send: 0.5, gm: 54 },
     edrums:   { label: 'Drum machine (TR-808)', type: 'kit', drum: true, nearest: true, set: m => m.analog['808'], range: [0, 127], pan: 0, send: 0.12, gain: 0.4 },
@@ -53,10 +54,10 @@
     ebass:    { label: 'Electric bass', type: 'pluck', set: m => ({ p: m.ens.ebass }), range: [26, 55], pan: 0, send: 0.08, gain: 0.7, gm: 33, ring: 0.6 },
     kit:      { label: 'Drums', type: 'kit', drum: true, set: m => m.jazz.kit, range: [0, 127], pan: 0, send: 0.18, gain: 0.45 },
     perc:     { label: 'Percussion', type: 'kit', drum: true, set: m => m.jazz.perc, range: [0, 127], pan: 0.3, send: 0.3, gain: 0.45 },
-    // AlgoEno: a soft analog synth voice (the Synthi lines of Discreet Music), the organ's tremolo register as the pad, an
+    // AlgoEno: a soft analog synth voice (the Synthi lines of Discreet Music), a string machine as the pad, an
     // organ drone, landscapes recorded in national parks, and the tam-tam
     soft:     { label: 'Synthi', type: 'held', set: m => m.analog.soft, range: [43, 91], pan: 0.1, send: 0.45, gain: 0.26, attack: 0.3, release: 0.9, gm: 88 },
-    pad:      { label: 'Pad (organ tremolo)', type: 'held', set: m => m.analog.pad, range: [36, 88], pan: -0.1, send: 0.55, gain: 0.85, attack: 1.6, release: 2.5, gm: 89 },
+    pad:      { label: 'Pad (string machine)', type: 'held', set: m => m.analog.mecate, range: [36, 88], pan: -0.1, send: 0.55, gain: 1.4, attack: 1.6, release: 2.5, gm: 89 },
     drone:    { label: 'Drone', type: 'held', set: m => m.analog.drone, range: [24, 60], pan: 0, send: 0.4, gain: 0.54, attack: 3, release: 4, gm: 95 },
     land:     { label: 'Landscape', type: 'env', set: m => m.analog.land, range: [0, 127], pan: 0, send: 0.5, gain: 0.36, nomidi: true },
     // AlgoHead: a rock band of the late 1960s and 1970s (the guitars share the electric guitar's recordings; the organ is a

@@ -61,10 +61,10 @@
   const VOICES = {
     moog: { name: 'Moog Sub 37 and Korg Monologue', osc: [], filt: 'recorded bass notes from two analog monosynths (a quiet and a loud take), looped while a note is held; the note is pitched from the nearest recorded C', env: [0.006, 0, 1, 0.07] },
     lead: { name: 'Moog Sub 37 and Korg Monologue', osc: [], filt: 'recorded lead notes, one soft and one bright take per octave; loudness opens a low-pass as on the original', env: [0.012, 0, 1, 0.16] },
-    strings: { name: 'Unitra B-11 transistor organ, violin register', osc: [], filt: 'a string machine is an organ divider with a string filter: this is the organ\'s violin stop, recorded note by note', env: [0.3, 0, 1, 0.55] },
+    strings: { name: 'Solina String Ensemble, 1976', osc: [], filt: 'viola and violin registers with the ensemble chorus on, recorded from a real Solina (MFbay, public domain); a few long held notes, each the root for the keys around it', env: [0.3, 0, 1, 0.55] },
     seq: { name: 'Arturia MicroBrute and Make Noise 0-Coast', osc: [], filt: 'short plucked notes recorded from the synthesizers, left to decay', env: [0.003, 0.12, 0.35, 0.05] },
     soft: { name: 'Korg Monologue, soft patches', osc: [], filt: 'a near-sine bass and a soft mid voice, recorded', env: [0.3, 0, 1, 0.9] },
-    pad: { name: 'Unitra B-11 transistor organ, tremolo register', osc: [], filt: 'the organ\'s tremolo stop with a slow fade-in', env: [1.6, 0, 1, 2.5] },
+    pad: { name: 'a 1970s Italian string machine', osc: [], filt: 'cello and violin stops recorded note by note with the filters open (Anode Labs, Mecate, CC BY 4.0), faded in slowly', env: [1.6, 0, 1, 2.5] },
     drone: { name: 'Unitra B-11 transistor organ, bass and flutes', osc: [], filt: 'the organ\'s bass and flute stops, faded in and held', env: [3, 0, 1, 4] },
   };
   function wave(cx, type, x, y, w, h) {
@@ -74,7 +74,7 @@
   }
   Lab.add({
     id: 'synths', label: 'Synths',
-    about: 'The electronic instruments in the piece and what each one is: every one is a recording of the hardware (analog synthesizers, a transistor organ), with its loudness envelope (attack, decay, sustain, release) drawn as a curve. A light shows when the voice is sounding. Right: the sound of the whole band now, split into sixteen bands from low to high, like the filter bank of the vocoder Kraftwerk used for their robot voices; the vox machine\'s own bands are shown when it sings.',
+    about: 'The electronic instruments in the piece and what each one is: every one is a recording of the hardware (analog synthesizers, string machines, a transistor organ), with its loudness envelope (attack, decay, sustain, release) drawn as a curve. A light shows when the voice is sounding. Right: the sound of the whole band now, split into sixteen bands from low to high, like the filter bank of the vocoder Kraftwerk used for their robot voices; the vox machine\'s own bands are shown when it sings.',
     draw(cx, W, H, S) {
       const sc = W / 1000, ens = S.settings.ens || [], list = ens.filter(n => VOICES[n]);
       const now = Lab.frozen ?? S.now, sounding = new Set(S.notesIn(now - 0.02, now).filter(f => f.t <= now && f.t + f.dur >= now).map(f => f.inst));
