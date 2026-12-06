@@ -108,6 +108,14 @@
     cb:       { label: 'Double bass (bowed)', type: 'held', set: m => m.classic.cb, range: [28, 60], pan: 0.38, send: 0.38, gain: 0.55, gm: 44 },
     vpizz:    { label: 'Violins pizzicato', type: 'mallet', set: m => m.classic.vpizz, range: [55, 88], pan: -0.3, send: 0.36, ring: 0.9, gm: 46, level: 2.4 },
     cpizz:    { label: 'Cellos pizzicato', type: 'mallet', set: m => m.classic.cpizz, range: [36, 79], pan: 0.3, send: 0.34, ring: 1.0, gm: 46, level: 2.4 },
+    // VCSL (CC0) and FreePats (CC0) recordings for the global innovators' tabs; stand-ins are named on each page
+    dantranh: { label: 'Dan tranh (zither)', type: 'pluck', set: m => m.world.dantranh, range: [38, 90], pan: -0.12, send: 0.3, gain: 0.5, gm: 107, ring: 3 },
+    accordion: { label: 'Accordion', type: 'held', set: m => m.world.accordion, range: [41, 86], pan: 0.1, send: 0.26, gain: 0.32, gm: 21 },
+    glass:    { label: 'Wine glasses', type: 'held', set: m => m.world.glass, range: [62, 92], pan: 0.2, send: 0.5, gain: 0.5, gm: 92 },
+    balafon:  { label: 'Balafon', type: 'mallet', set: m => m.world.balafon, range: [55, 96], pan: 0.18, send: 0.24, gain: 0.5, gm: 13, level: 1, ring: 0.9 },
+    mbira:    { label: 'Mbira', type: 'mallet', set: m => m.world.mbira, range: [44, 84], pan: -0.16, send: 0.3, gain: 0.5, gm: 108, level: 1, ring: 1.6 },
+    hand:     { label: 'Darbuka, frame drum, bells', type: 'kit', drum: true, set: m => m.world.hand, range: [0, 127], pan: 0.14, send: 0.3, gain: 0.55 },
+    objects:  { label: 'Found objects', type: 'kit', drum: true, set: m => m.world.objects, range: [0, 127], pan: -0.1, send: 0.42, gain: 0.5 },
     gong:     { label: 'Tam-tam', type: 'kit', drum: true, set: m => ({ 52: m.drums.gong, 57: m.drums.swell }), range: [0, 127], pan: -0.2, send: 0.5, gain: 0.5 },
   };
 
@@ -894,6 +902,7 @@
 
   // each tab's engine registers its configuration; a page plays it, unless the page is MixStroll, which combines them
   const engines = {};
-  function engine(cfg) { engines[cfg.name] = cfg; if (!window.PROC_MIX) window.addEventListener('DOMContentLoaded', () => start(cfg)); }
+  // a page plays its own engine; a file that holds several (a family of artists) is told which by window.PROC_ONLY
+  function engine(cfg) { engines[cfg.name] = cfg; if (!window.PROC_MIX && (!window.PROC_ONLY || window.PROC_ONLY === cfg.name)) window.addEventListener('DOMContentLoaded', () => start(cfg)); }
   window.Proc = { rng, Kit, INSTRUMENTS, midiFile, start, engine, engines };
 })();

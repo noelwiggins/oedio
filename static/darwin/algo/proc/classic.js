@@ -140,7 +140,7 @@
           tempoNow: Math.round(this.tempo()), perf: this.perf + 1, stop: !!sec.stop, extra: sec.view ? sec.view(t) : null };
         P.t++; if (P.t >= sec.len) { P.si++; P.t = 0; }
         this.step++;
-        return { step: this.step - 1, notes, view };
+        return { step: this.step - 1, notes, view, tuning: P.tuning ?? null };   // just intonation for the pieces that ask (La Monte Young)
       }
     }
     return Score;

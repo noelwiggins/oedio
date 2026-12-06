@@ -1,6 +1,7 @@
 <script src="{{ asset('darwin/algo/ios-audio.js') }}"></script>
 <script src="{{ asset('darwin/algo/explain.js') }}"></script>
 <script src="{{ asset('darwin/algo/keys.js') }}"></script>
+{% if page.only %}<script>window.PROC_ONLY = {{ page.only | tojson }};</script>{% endif %}
 {% if page.mix %}<script>window.PROC_MIX = true;</script>{% endif %}
 <script src="{{ asset('darwin/algo/proc/core.js') }}"></script>
 {% for js in page.pre or [] %}<script src="{{ asset('darwin/algo/proc/' ~ js ~ '.js') }}"></script>

@@ -499,7 +499,7 @@ PROC_PAGES["algohead"] = dict(
 
 
 PROC_PAGES["mixstroll"] = dict(
-    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny", "beefheart", "velvet", "classic", "vivaldi", "bach", "mozart", "beethoven", "chopin", "debussy", "satie", "bartok", "stravinsky", "part", "rock", "mingus", "penderecki", "neilyoung", "can", "television", "talkingheads", "rem", "smiths", "radiohead", "pixies", "autechre", "aphex"], labs=["mix"], mix=True,
+    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny", "beefheart", "velvet", "classic", "vivaldi", "bach", "mozart", "beethoven", "chopin", "debussy", "satie", "bartok", "stravinsky", "part", "rock", "mingus", "penderecki", "neilyoung", "can", "television", "talkingheads", "rem", "smiths", "radiohead", "pixies", "autechre", "aphex", "world", "raga", "avant", "early", "jazz2", "groove", "beats", "globe"], labs=["mix"], mix=True,
     recorder=dict(modes=[("plain", "Plain"), ("gravel", "Gravel"), ("bullet", "Bullet mic"), ("shellac", "78 rpm"), ("radio", "AM radio"), ("fuzz", "Fuzz mic"), ("double", "Whisper double"), ("slowed", "Slowed tape"), ("chorus", "Chorus double"), ("dub", "Dub echo")], grit="light|heavy|wrecked"),
     eyebrow="MixStroll · every algo engine in one performance",
     lede="Run up to four of the algo engines at once, locked to one clock, and mash them up: Kraftwerk's machines under "
@@ -867,7 +867,777 @@ PROC_PAGES["algoaphex"] = dict(
     credits="Salamander Grand Piano (CC BY 3.0); synths and drums synthesised in the browser. Aphex Twin's recordings are not quoted.",
 )
 
-@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, algovelvet, algobach, algobartok, algobeethoven, algochopin, algodebussy, algomozart, algopart, algosatie, algostravinsky, algovivaldi, algomingus, algopenderecki, algoneilyoung, algocan, algotelevision, algotalkingheads, algorem, algosmiths, algoradiohead, algopixies, algoautechre, algoaphex, mixstroll):name>")
+PROC_PAGES["algotyagaraja"] = dict(
+    title="AlgoTyagaraja", script="raga", only="algotyagaraja", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoTyagaraja · Carnatic kritis, after Tyagaraja",
+    lede="Make music the way Tyagaraja made it. A kriti: a pallavi, its sangatis (each repeat more ornamented), anupallavi and charanam, then improvised swaras that land back on the pallavi. Choose kriti in Kalyani, kriti in Shankarabharanam, kriti in Kharaharapriya or kriti in Todi. The sangatis control: how many variations each line gets, and how ornamented (gamaka) they grow. The lead is the sung line (a violin, as in Carnatic accompaniment, stands in for the voice).",
+    canvas="Each part drawn as it sounds, in Tyagaraja's colours",
+    about="Recorded instruments: violin, dan tranh (zither), darbuka, frame drum, bells and viola.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Tyagaraja's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algodikshitar"] = dict(
+    title="AlgoDikshitar", script="raga", only="algodikshitar", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoDikshitar · Slow, stately kritis with heavy gamaka that trace the whole shape of a raga, after Muthuswami Dikshitar",
+    lede="Make music the way Muthuswami Dikshitar made it. Slow, weighty kritis (chowka kala) on the veena with deep gamakas on nearly every note, closing each section with a madhyama kala passage at double speed. Choose mayamalavagowla, rupaka tala, kalyani, adi tala or shanmukhapriya, adi tala. The gamaka control: how deeply the notes are shaken and slid into (on the veena, here a dan tranh). The lead is the veena (a dan tranh stands in) and the sung line (violin).",
+    canvas="Each part drawn as it sounds, in Muthuswami Dikshitar's colours",
+    about="Recorded instruments: dan tranh (zither), violin and darbuka, frame drum, bells.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Muthuswami Dikshitar's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algoshankar"] = dict(
+    title="AlgoShankar", script="raga", only="algoshankar", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoShankar · Alap, jor and jhala on sitar with tabla, and East-meets-West dialogues, after Ravi Shankar",
+    lede="Make music the way Ravi Shankar made it. The full raga performance (alap, jor, jhala, a gat in teental with tabla, tans, tihais) and its meeting with Western ensembles. Choose raga Yaman, alap to gat, raga Kafi, alap to gat, raga Jog, gat or east meets West (with flute and strings). The laya control: how fast the performance climbs: longer alap and slower gat, or a quicker rise into jhala and fast tans. The lead is the sitar (a dan tranh stands in).",
+    canvas="Each part drawn as it sounds, in Ravi Shankar's colours",
+    about="Recorded instruments: dan tranh (zither), darbuka, frame drum, bells, flute, violins, cellos and violin.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Ravi Shankar's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algoallauddin"] = dict(
+    title="AlgoAllauddin", script="raga", only="algoallauddin", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoAllauddin · The sarod and his Maihar band, after Allauddin Khan",
+    lede="Make music the way Allauddin Khan made it. The sarod in jhaptal with sawal-jawab (the sarod asks, the tabla answers) and fierce jhala; and the Maihar band, his orchestra of Indian and Western instruments playing a raga in unison and canon. Choose sarod in jhaptal or the Maihar band. The sawal-jawab control: how much of the gat becomes question and answer between the sarod and the drums. The lead is the sarod (a dan tranh stands in) and the band's tune.",
+    canvas="Each part drawn as it sounds, in Allauddin Khan's colours",
+    about="Recorded instruments: dan tranh (zither), darbuka, frame drum, bells, violins, cellos, accordion, wine glasses, flute and piano.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh, darbuka, frame drum, slit drum, finger cymbals, hand bells, gong and wine glasses; FreePats accordion (CC0); other instruments as on the other algo tabs. Allauddin Khan's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algovilayat"] = dict(
+    title="AlgoVilayat", script="raga", only="algovilayat", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoVilayat · The singing sitar, after Vilayat Khan",
+    lede="Make music the way Vilayat Khan made it. Gayaki ang: the sitar phrased like a khayal singer, with long glides pulled across several notes on one fret, breath-like pauses, a slow vilambit gat and fast taans. Choose darbari Kanada, yaman or bhairavi. The gayaki control: how far each glide is pulled (how many notes in one stroke) and how long the vocal phrases breathe. The lead is the sitar (a dan tranh stands in).",
+    canvas="Each part drawn as it sounds, in Vilayat Khan's colours",
+    about="Recorded instruments: dan tranh (zither), darbuka, frame drum, bells and accordion.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; FreePats accordion (CC0); other instruments as on the other algo tabs. Vilayat Khan's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algotansen"] = dict(
+    title="AlgoTansen", script="raga", only="algotansen", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoTansen · Dhrupad in the Mughal court, after Tansen",
+    lede="Make music the way Tansen made it. Dhrupad: a long, grave alap on syllables (nom-tom) that slowly finds a pulse, then a composition in chautal (12 beats) with the barrel drum, sung in rhythmic layers (layakari). Choose darbari Kanada, miyan ki Todi or malkauns. The layakari control: how many times the composition is doubled and tripled in speed against the steady tala. The lead is the singer (a cello stands in) and the rudra veena (dan tranh).",
+    canvas="Each part drawn as it sounds, in Tansen's colours",
+    about="Recorded instruments: cello, dan tranh (zither) and darbuka, frame drum, bells.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Tansen's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algobalamurali"] = dict(
+    title="AlgoBalamurali", script="raga", only="algobalamurali", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoBalamurali · New ragas with only three or four notes, and new talas, after M. Balamuralikrishna",
+    lede="Make music the way M. Balamuralikrishna made it. Compositions in the ragas he invented with only three or four notes (Lavangi, Mahati, Sarvashri, Ganapati), in talas of five and seven, on viola (an instrument he played) with mridangam. Choose lavangi (four notes), mahati (four notes), sarvashri (three notes) or ganapati (three notes). The odd tala control: how much of the piece is in khanda chapu (5) and misra chapu (7) rather than adi (8). The lead is the viola.",
+    canvas="Each part drawn as it sounds, in M. Balamuralikrishna's colours",
+    about="Recorded instruments: viola, violin, dan tranh (zither) and darbuka, frame drum, bells.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. M. Balamuralikrishna's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algozakir"] = dict(
+    title="AlgoZakir", script="raga", only="algozakir", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoZakir · Tabla solos of theka, kaida and tihai, and tabla in an ensemble, after Zakir Hussain",
+    lede="Make music the way Zakir Hussain made it. A tabla solo over a repeating melody (lehra): peshkar, a kayda theme and its permutations, a fast rela, and a chakradar tihai that lands on sam; or a world percussion ensemble. Choose tabla solo in teental or percussion ensemble. The laya control: how fast the solo climbs, and how dense the relas get. The lead is the drums.",
+    canvas="Each part drawn as it sounds, in Zakir Hussain's colours",
+    about="Recorded instruments: darbuka, frame drum, bells, accordion, dan tranh (zither) and found objects.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo, dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; FreePats accordion (CC0); other instruments as on the other algo tabs. Zakir Hussain's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algoshakti"] = dict(
+    title="AlgoShakti", script="raga", only="algoshakti", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoShakti · Indo-jazz fusion, after Shakti (John McLaughlin)",
+    lede="Make music the way Shakti (John McLaughlin) made it. Acoustic guitar and violin racing through long unison lines in odd meters (7, 9, 11) over tabla and ghatam, trading solos, then a konnakol-like rhythmic climax. Choose fast, in seven, faster, in eleven or a slow raga ballad. The unison control: how much of the piece the guitar and violin play together, note for note, rather than trading. The lead is the guitar and violin.",
+    canvas="Each part drawn as it sounds, in Shakti (John McLaughlin)'s colours",
+    about="Recorded instruments: acoustic guitar, violin, darbuka, frame drum, bells and dan tranh (zither).",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Shakti (John McLaughlin)'s recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algocharanjit"] = dict(
+    title="AlgoCharanjit", script="raga", only="algocharanjit", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoCharanjit · Ten Ragas to a Disco Beat, after Charanjit Singh",
+    lede="Make music the way Charanjit Singh made it. Ragas played on a synthesizer over a drum machine's four-on-the-floor and a squelching, sliding acid bassline sequenced in the raga's notes, years before acid house. Choose raga Bhairavi, raga Kalyan, raga Todi or raga Malkauns. The acid control: how many of the bassline's steps slide and accent (the 303's squelch). The lead is the synthesizer.",
+    canvas="Each part drawn as it sounds, in Charanjit Singh's colours",
+    about="Modelled in the browser: bass synth, electronic drums, lead synth and pad synth.",
+    credits="other instruments as on the other algo tabs. Charanjit Singh's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algoilaiyaraaja"] = dict(
+    title="AlgoIlaiyaraaja", script="raga", only="algoilaiyaraaja", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoIlaiyaraaja · Film songs fusing Carnatic melody, Western counterpoint and folk rhythm, after Ilaiyaraaja",
+    lede="Make music the way Ilaiyaraaja made it. Film songs where a Carnatic raga melody meets Western counterpoint: string fugues and Bach-like bass lines in the interludes, flute and veena answering, mridangam and bass guitar underneath. Choose film song or symphonic (strings in counterpoint). The counterpoint control: how many independent lines the strings add under the raga melody in the interludes. The lead is the sung melody (violin).",
+    canvas="Each part drawn as it sounds, in Ilaiyaraaja's colours",
+    about="Recorded instruments: violin, violins, cellos, flute, dan tranh (zither), darbuka, frame drum, bells, electric bass and acoustic guitar.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Ilaiyaraaja's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algordburman"] = dict(
+    title="AlgoRDBurman", script="raga", only="algordburman", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoRDBurman · Bollywood psych and cabaret, after R. D. Burman",
+    lede="Make music the way R. D. Burman made it. Film songs as psychedelic pop: fuzz guitar riffs, wah, a sitar line, Latin percussion and congas, brass stabs, and odd sounds (a comb, bottles, a whistle) used as instruments. Choose psychedelic (fuzz and sitar) or cabaret (brass and Latin percussion). The psychedelia control: how much fuzz, wah and found-sound play goes into the arrangement. The lead is the sung melody (a muted trumpet stands in).",
+    canvas="Each part drawn as it sounds, in R. D. Burman's colours",
+    about="Recorded instruments: distorted guitar, dan tranh (zither), electric bass, drums, hand percussion, trumpet, trombone, tenor sax, found objects, organ and harmon trumpet.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and dan tranh; other instruments as on the other algo tabs. R. D. Burman's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algorahman"] = dict(
+    title="AlgoRahman", script="raga", only="algorahman", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoRahman · Layered film anthems, after A. R. Rahman",
+    lede="Make music the way A. R. Rahman made it. Film music built in layers: synth pads and sequenced beats under Carnatic melody, strings and choir, hand drums and bass, each section adding a layer until it lifts. Choose anthem (builds to a choir) or dream song (pads and flute). The layers control: how many layers are stacked by the last chorus: pads, beat, strings, choir, hand drums. The lead is the sung melody (violin).",
+    canvas="Each part drawn as it sounds, in A. R. Rahman's colours",
+    about="Recorded instruments: violins, cellos, choir, darbuka, frame drum, bells, electric bass, flute and violin. Modelled in the browser: pad synth, electronic drums and sequencer.",
+    credits="Versilian Community Sample Library (VCSL, CC0): darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. A. R. Rahman's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algonusrat"] = dict(
+    title="AlgoNusrat", script="raga", only="algonusrat", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
+    eyebrow="AlgoNusrat · Qawwali, after Nusrat Fateh Ali Khan",
+    lede="Make music the way Nusrat Fateh Ali Khan made it. Qawwali: harmonium and tabla, the party's handclaps, the lead singer's improvised sargam flights answered by the chorus, the tempo rising and rising toward ecstasy. Choose in Bhairavi, in Kafi or in Darbari. The ecstasy control: how far the tempo climbs from the first verse to the end, and how wild the sargam flights get. The lead is the lead singer (a violin stands in).",
+    canvas="Each part drawn as it sounds, in Nusrat Fateh Ali Khan's colours",
+    about="Recorded instruments: violin, choir, accordion, darbuka, frame drum, bells, claps and cello.",
+    credits="Versilian Community Sample Library (VCSL, CC0): darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; FreePats accordion (CC0); other instruments as on the other algo tabs. Nusrat Fateh Ali Khan's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algostockhausen"] = dict(
+    title="AlgoStockhausen", script="avant", only="algostockhausen", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoStockhausen · Electronic music in space, piano pieces in moments, overtone singing, after Karlheinz Stockhausen",
+    lede="Make music the way Karlheinz Stockhausen made it. Moment form, electronic impulses that become pitches and rhythms, sounds rotating in space, pointillist piano, and overtone singing on one chord. Choose contacts (electronics, piano, percussion), piano piece or tuning (overtone chord). The space control: how fast and how wide the sounds rotate around you, left to right. The lead is the electronics and the piano.",
+    canvas="Each part drawn as it sounds, in Karlheinz Stockhausen's colours",
+    about="Recorded instruments: piano, orchestral percussion, tam-tam, found objects and choir. Modelled in the browser: sequencer, lead synth, bass synth and pad synth.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo; other instruments as on the other algo tabs. Karlheinz Stockhausen's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algocage"] = dict(
+    title="AlgoCage", script="avant", only="algocage", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoCage · The prepared piano, music made by chance operations, and silence, after John Cage",
+    lede="Make music the way John Cage made it. The prepared piano (bolts, screws and rubber between the strings), pieces whose every note is chosen by chance operations, and silence as part of the music. Choose sonata for prepared piano, music of Changes (chance) or in a Landscape. The silence control: how much of the time is left empty: the sounds of the room are the music too. The lead is the piano.",
+    canvas="Each part drawn as it sounds, in John Cage's colours",
+    about="Recorded instruments: piano, found objects, darbuka, frame drum, bells and harp.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. John Cage's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algovarese"] = dict(
+    title="AlgoVarese", script="avant", only="algovarese", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoVarese · Organized sound, after Edgard Varèse",
+    lede="Make music the way Edgard Varèse made it. Organized sound: sound masses that collide like geological layers, sirens sliding through pitch, an orchestra of percussion alone, dissonant brass crystals that hold and explode. Choose ionisation (percussion only) or sound masses (brass, strings, sirens). The sirens control: how often the sirens rise and fall through the texture. The lead is the brass and sirens.",
+    canvas="Each part drawn as it sounds, in Edgard Varèse's colours",
+    about="Recorded instruments: found objects, orchestral percussion, tam-tam, darbuka, frame drum, bells, drums, trumpet, trombone, tuba, french horn, violins, cellos, double bass (bowed), piano and chimes.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Edgard Varèse's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algoschaeffer"] = dict(
+    title="AlgoSchaeffer", script="avant", only="algoschaeffer", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoSchaeffer · Musique concrète, after Pierre Schaeffer",
+    lede="Make music the way Pierre Schaeffer made it. Musique concrète: music made from recorded sounds (trains, saucepans, a piano heard without its attack), cut into fragments, looped in locked grooves, slowed and layered. Choose railway study, saucepan study or piano study (attacks removed). The locked grooves control: how much of each study is a fragment repeated (a record's locked groove) rather than a single sound. The lead is the fragments.",
+    canvas="Each part drawn as it sounds, in Pierre Schaeffer's colours",
+    about="Recorded instruments: road and rail, found objects, darbuka, frame drum, bells, piano and tam-tam.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Pierre Schaeffer's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algoschoenberg"] = dict(
+    title="AlgoSchoenberg", script="avant", only="algoschoenberg", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoSchoenberg · Twelve-tone rows, Pierrot-style chamber music, and a chord of colours, after Arnold Schoenberg",
+    lede="Make music the way Arnold Schoenberg made it. Atonality and the twelve-tone method: every melody and chord drawn from one row of all twelve notes, in its four forms (prime, inversion, retrograde, retrograde inversion), and tone colour as melody. Choose piano suite (twelve-tone), moonstruck (chamber ensemble, speech-song) or colours (a chord changing instruments). The density control: how many row notes sound at once: a single line, or the row folded into chords. The lead is the row's lines and the speech-song (a viola, gliding between pitches, stands in for the voice).",
+    canvas="Each part drawn as it sounds, in Arnold Schoenberg's colours",
+    about="Recorded instruments: piano, flute, clarinet, violin, cello, viola, oboe, bassoon, french horn, violins and cellos.",
+    credits="other instruments as on the other algo tabs. Arnold Schoenberg's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algoxenakis"] = dict(
+    title="AlgoXenakis", script="avant", only="algoxenakis", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoXenakis · Stochastic music, after Iannis Xenakis",
+    lede="Make music the way Iannis Xenakis made it. Music from mathematics: masses of string glissandi drawn as straight lines between pitches (ruled surfaces), clouds of plucked notes placed by probability (stochastic music), percussion by sieves. Choose glissando masses, stochastic clouds (pizzicato, col legno) or percussion by sieves. The density control: how many events per second (the cloud's density, set by its probability law). The lead is the strings.",
+    canvas="Each part drawn as it sounds, in Iannis Xenakis's colours",
+    about="Recorded instruments: violins, cellos, double bass (bowed), violins pizzicato, cellos pizzicato, darbuka, frame drum, bells, found objects, orchestral percussion and trombone.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Iannis Xenakis's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algoligeti"] = dict(
+    title="AlgoLigeti", script="avant", only="algoligeti", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoLigeti · Micropolyphony clouds, a hundred metronomes, and piano etudes, after György Ligeti",
+    lede="Make music the way György Ligeti made it. Micropolyphony: dozens of lines in canon, each a slightly different speed, packed so close in pitch that they fuse into a shimmering cloud; and machines (metronomes) running down at their own tempos. Choose clouds (micropolyphony), symphonic poem for metronomes or piano étude (disorder). The voices control: how many lines move inside the cloud, or how many metronomes are set going. The lead is the cloud.",
+    canvas="Each part drawn as it sounds, in György Ligeti's colours",
+    about="Recorded instruments: violins, cellos, double bass (bowed), flute, clarinet, french horn, found objects, darbuka, frame drum, bells and piano.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. György Ligeti's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algomessiaen"] = dict(
+    title="AlgoMessiaen", script="avant", only="algomessiaen", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoMessiaen · Birdsong, the modes of limited transposition, and Turangalîla colour, after Olivier Messiaen",
+    lede="Make music the way Olivier Messiaen made it. Modes of limited transposition (scales that repeat within the octave), rhythms with added values and palindromes (non-retrogradable rhythms), and birdsong transcribed for instruments. Choose birdsong (catalogue of birds), modal chorale (organ) or love song (piano, ondes, gamelan). The birds control: how many birds sing at once over the chords. The lead is the birds and the ondes Martenot (a gliding synth).",
+    canvas="Each part drawn as it sounds, in Olivier Messiaen's colours",
+    about="Recorded instruments: flute, clarinet, piano, glockenspiel, marimba, pipe organ, violins, cellos, vibraphone, chimes and tam-tam. Modelled in the browser: lead synth.",
+    credits="other instruments as on the other algo tabs. Olivier Messiaen's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algoives"] = dict(
+    title="AlgoIves", script="avant", only="algoives", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoIves · Colliding marching bands, hymns and an unanswered question, after Charles Ives",
+    lede="Make music the way Charles Ives made it. Several musics at once in different keys and tempos: two marching bands colliding, a hymn under dissonant layers, strings holding a quiet chord while a trumpet asks the same question over and over. Choose the question (strings, trumpet, flutes), two bands meet or a hymn through the fog. The collision control: how far apart the simultaneous layers are, in key and in tempo. The lead is the trumpet and the bands' tunes.",
+    canvas="Each part drawn as it sounds, in Charles Ives's colours",
+    about="Recorded instruments: violins, cellos, trumpet, flute, clarinet, trombone, tuba, drums, orchestral percussion, piano and pipe organ.",
+    credits="other instruments as on the other algo tabs. Charles Ives's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algoeldabh"] = dict(
+    title="AlgoElDabh", script="avant", only="algoeldabh", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoElDabh · Early tape music from a zaar ceremony, and electronic sound, after Halim El-Dabh",
+    lede="Make music the way Halim El-Dabh made it. Some of the earliest tape music (Cairo, 1944): a zaar ceremony recorded on a wire recorder and transformed (echoes, reverberation, slowed voices) into something new; later, electronic tones with Egyptian melody. Choose the expression of zaar or leiyla and the poet. The processing control: how much of the ceremony is echoed, stretched and transformed rather than heard plainly. The lead is the chant and melody.",
+    canvas="Each part drawn as it sounds, in Halim El-Dabh's colours",
+    about="Recorded instruments: darbuka, frame drum, bells, found objects, dan tranh (zither), accordion and flute. Modelled in the browser: sequencer, lead synth and drone.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo, dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; FreePats accordion (CC0); other instruments as on the other algo tabs. Halim El-Dabh's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algocarlos"] = dict(
+    title="AlgoCarlos", script="avant", only="algocarlos", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoCarlos · Bach switched on, after Wendy Carlos",
+    lede="Make music the way Wendy Carlos made it. The synthesizer as an expressive instrument: Bach-style counterpoint (an invention, a fugue) played voice by voice on the Moog, each line its own patch, phrased and articulated by hand. Choose two-part invention, three-voice fugue or concerto movement (fast, ritornello). The timbre control: how bright and buzzy the patches are, and how much the lines glide (portamento). The lead is the upper voice.",
+    canvas="Each part drawn as it sounds, in Wendy Carlos's colours",
+    about="Modelled in the browser: lead synth, bass synth, sequencer, synthi and electronic drums.",
+    credits="other instruments as on the other algo tabs. Wendy Carlos's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algoderbyshire"] = dict(
+    title="AlgoDerbyshire", script="avant", only="algoderbyshire", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoDerbyshire · The BBC Radiophonic Workshop, after Delia Derbyshire",
+    lede="Make music the way Delia Derbyshire made it. Electronic sound built by hand from oscillators and tape: a galloping bassline spliced note by note, swooping sine-wave melodies, loops of a single struck object pitched into a scale. Choose galloping theme, tape loops (a struck lampshade, pitched) or electronic voices (Inventions for radio). The loops control: how many tape loops run at once, each a different length. The lead is the melody.",
+    canvas="Each part drawn as it sounds, in Delia Derbyshire's colours",
+    about="Recorded instruments: mbira and found objects. Modelled in the browser: bass synth, lead synth, sequencer, synthi, drone and electronic drums.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and mbira; other instruments as on the other algo tabs. Delia Derbyshire's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algooliveros"] = dict(
+    title="AlgoOliveros", script="avant", only="algooliveros", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoOliveros · Deep listening, after Pauline Oliveros",
+    lede="Make music the way Pauline Oliveros made it. Deep listening: long tones played into a huge reverberant space (a 2-million-gallon cistern), each player entering only after listening to what the room gives back; accordion, trombone, voices and glass. Choose in the cistern (accordion, trombone, voice) or sonic meditation (tones join and leave). The stillness control: how long each tone is held and how long the silences between entries are. The lead is the long tones.",
+    canvas="Each part drawn as it sounds, in Pauline Oliveros's colours",
+    about="Recorded instruments: accordion, trombone, cello, wine glasses, found objects and darbuka, frame drum, bells.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo, darbuka, frame drum, slit drum, finger cymbals, hand bells, gong and wine glasses; FreePats accordion (CC0); other instruments as on the other algo tabs. Pauline Oliveros's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algolamonte"] = dict(
+    title="AlgoLaMonte", script="avant", only="algolamonte", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoLaMonte · Just-intonation drones held for a very long time, after La Monte Young",
+    lede="Make music the way La Monte Young made it. Sustained tones in just intonation, held for so long that you hear inside them: the beating and combination tones of pure intervals; and the piano retuned to whole-number ratios, played in clouds. Choose dream house (drones in just intonation) or the well-tuned piano (clouds). The sustain control: how long the tones are held before a new one is added or taken away (long: hours in his own performances; minutes here). The lead is the drones.",
+    canvas="Each part drawn as it sounds, in La Monte Young's colours",
+    about="Recorded instruments: organ, cellos, double bass (bowed), accordion, piano and tenor sax. Modelled in the browser: drone.",
+    credits="FreePats accordion (CC0); other instruments as on the other algo tabs. La Monte Young's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algosubotnick"] = dict(
+    title="AlgoSubotnick", script="avant", only="algosubotnick", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoSubotnick · Buchla sequencer music, after Morton Subotnick",
+    lede="Make music the way Morton Subotnick made it. Music composed directly on a modular synthesizer (the Buchla): sequencer patterns that bounce and mutate, gated bursts, sweeping filters, rhythms no player would choose. Choose silver apples (sequencer dance) or the wild bull (dark, slow). The sequencer control: how often the sequencer's steps are rewired: pitches swapped, lengths changed, a stage skipped. The lead is the sequencer.",
+    canvas="Each part drawn as it sounds, in Morton Subotnick's colours",
+    about="Modelled in the browser: sequencer, bass synth, lead synth, synthi, electronic drums and drone.",
+    credits="other instruments as on the other algo tabs. Morton Subotnick's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algotakemitsu"] = dict(
+    title="AlgoTakemitsu", script="avant", only="algotakemitsu", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoTakemitsu · Ma, after Toru Takemitsu",
+    lede="Make music the way Toru Takemitsu made it. Japanese and Western sound together: ma (the charged silence between sounds), a plucked biwa and a breathy shakuhachi against an orchestra of soft, sensuous chords, pentatonic lines and impressionist colour. Choose november steps (biwa, shakuhachi, orchestra) or a garden (orchestra, harp, celesta). The ma control: how long the silences between sounds are allowed to ring. The lead is the shakuhachi (a flute, breathy and bending, stands in) and the biwa (dan tranh).",
+    canvas="Each part drawn as it sounds, in Toru Takemitsu's colours",
+    about="Recorded instruments: dan tranh (zither), flute, violins, cellos, harp, glockenspiel, french horn, clarinet, tam-tam and darbuka, frame drum, bells.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Toru Takemitsu's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algoisangyun"] = dict(
+    title="AlgoIsangYun", script="avant", only="algoisangyun", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['slowed', 'Slowed tape'], ['plain', 'Plain'], ['radio', 'Radio']], grit="a whisper|a cry|a breath"),
+    eyebrow="AlgoIsangYun · Korean court music in a Western orchestra, after Isang Yun",
+    lede="Make music the way Isang Yun made it. The Hauptton (main tone): every note a living thing, approached with grace notes, swelled, bent with vibrato and glissando, and ended with a flourish, as in Korean court music; the orchestra built from such tones. Choose réak (orchestra, court music), glissées (solo cello) or garak (flute and piano). The ornament control: how much each main tone is decorated: grace notes before it, bends during it, a flourish after. The lead is the main tones.",
+    canvas="Each part drawn as it sounds, in Isang Yun's colours",
+    about="Recorded instruments: cello, flute, oboe, clarinet, french horn, violins, cellos, piano, darbuka, frame drum, bells and tam-tam.",
+    credits="Versilian Community Sample Library (VCSL, CC0): darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Isang Yun's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="the avant-garde",
+)
+
+PROC_PAGES["algoperotin"] = dict(
+    title="AlgoPerotin", script="early", only="algoperotin", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['plain', 'Plain'], ['chorus', 'Chorus double'], ['dub', 'Hall echo'], ['radio', 'Radio']], grit="a chant|a lament|an aria"),
+    eyebrow="AlgoPerotin · Notre-Dame organum, after Pérotin",
+    lede="Make music the way Pérotin made it. Organum for four voices (Notre-Dame, around 1200): the chant stretched out under the voices into notes many bars long, while three voices above dance in the rhythmic modes (long-short), swapping figures and hocketing. Choose organum quadruplum or conductus (all voices together). The hocket control: how often the upper voices break a line between them, one note each, like hiccups (hoquetus). The lead is the upper voices.",
+    canvas="Each part drawn as it sounds, in Pérotin's colours",
+    about="Recorded instruments: choir, pipe organ, cellos, viola, cello and chimes.",
+    credits="other instruments as on the other algo tabs. Pérotin's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="early and Romantic",
+)
+
+PROC_PAGES["algomonteverdi"] = dict(
+    title="AlgoMonteverdi", script="early", only="algomonteverdi", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['plain', 'Plain'], ['chorus', 'Chorus double'], ['dub', 'Hall echo'], ['radio', 'Radio']], grit="a chant|a lament|an aria"),
+    eyebrow="AlgoMonteverdi · Madrigals with daring dissonance, the first opera, the agitated style, after Claudio Monteverdi",
+    lede="Make music the way Claudio Monteverdi made it. The seconda pratica: dissonance used for the words' sake (unprepared, struck on the beat, resolved late), over a basso continuo; the opera's brass toccata and ritornellos; the agitated style (stile concitato), rapid repeated notes for anger and battle. Choose madrigal (five voices, expressive dissonance), opera: toccata, recitative, ritornello or the agitated style (a battle). The dissonance control: how often a voice strikes a dissonance against the bass, unprepared, before resolving. The lead is the top voice.",
+    canvas="Each part drawn as it sounds, in Claudio Monteverdi's colours",
+    about="Recorded instruments: choir, violin, viola, cello, harpsichord, acoustic guitar, double bass (bowed), trumpet, trombone, violins, cellos and pipe organ.",
+    credits="other instruments as on the other algo tabs. Claudio Monteverdi's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="early and Romantic",
+)
+
+PROC_PAGES["algogesualdo"] = dict(
+    title="AlgoGesualdo", script="early", only="algogesualdo", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['plain', 'Plain'], ['chorus', 'Chorus double'], ['dub', 'Hall echo'], ['radio', 'Radio']], grit="a chant|a lament|an aria"),
+    eyebrow="AlgoGesualdo · Madrigals of shocking chromatic chords, after Carlo Gesualdo",
+    lede="Make music the way Carlo Gesualdo made it. Radical chromaticism around 1600: chords that slide by semitones and leap to distant chords a third away, every voice bending chromatically on words of pain, cut against sudden quick diatonic passages. Choose madrigal (chromatic and diatonic in turns) or tenebrae responsory (slow, dark). The chromaticism control: how far each chord slides away (by semitone or to a chord a third away) instead of moving within the key. The lead is the top voice.",
+    canvas="Each part drawn as it sounds, in Carlo Gesualdo's colours",
+    about="Recorded instruments: choir, violin, viola, cello, cellos and pipe organ.",
+    credits="other instruments as on the other algo tabs. Carlo Gesualdo's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="early and Romantic",
+)
+
+PROC_PAGES["algohaydn"] = dict(
+    title="AlgoHaydn", script="early", only="algohaydn", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['plain', 'Plain'], ['chorus', 'Chorus double'], ['dub', 'Hall echo'], ['radio', 'Radio']], grit="a chant|a lament|an aria"),
+    eyebrow="AlgoHaydn · The string quartet and symphony, after Joseph Haydn",
+    lede="Make music the way Joseph Haydn made it. The architecture of the symphony and string quartet: sonata form (a theme, a second theme in a new key, development, return), every idea grown from a small motif, and wit: a sudden loud chord in a quiet movement, false endings. Choose string quartet (sonata form), symphony andante (with the surprise) or minuet and trio. The wit control: how many surprises: sudden loud chords, silences, false endings. The lead is the theme.",
+    canvas="Each part drawn as it sounds, in Joseph Haydn's colours",
+    about="Recorded instruments: violin, viola, cello, violins, cellos, double bass (bowed), flute, oboe, bassoon, french horn, trumpet and timpani.",
+    credits="other instruments as on the other algo tabs. Joseph Haydn's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="early and Romantic",
+)
+
+PROC_PAGES["algoberlioz"] = dict(
+    title="AlgoBerlioz", script="early", only="algoberlioz", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['plain', 'Plain'], ['chorus', 'Chorus double'], ['dub', 'Hall echo'], ['radio', 'Radio']], grit="a chant|a lament|an aria"),
+    eyebrow="AlgoBerlioz · The huge Romantic orchestra, after Hector Berlioz",
+    lede="Make music the way Hector Berlioz made it. The orchestra as a palette nobody had used: an idée fixe (one theme for the beloved) transformed in every movement, harps, bells, an offstage oboe, col legno strings, brass and timpani for the march to the scaffold, and the Dies irae chant parodied. Choose reveries (the idée fixe appears), march to the scaffold or witches' sabbath (bells, Dies irae). The orchestra control: how big the orchestra gets: strings alone, or with harps, brass, bells and percussion. The lead is the idée fixe.",
+    canvas="Each part drawn as it sounds, in Hector Berlioz's colours",
+    about="Recorded instruments: violin, violins, cellos, double bass (bowed), flute, oboe, clarinet, bassoon, french horn, trumpet, trombone, tuba, timpani, orchestral percussion, chimes, harp and violins pizzicato.",
+    credits="other instruments as on the other algo tabs. Hector Berlioz's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="early and Romantic",
+)
+
+PROC_PAGES["algowagner"] = dict(
+    title="AlgoWagner", script="early", only="algowagner", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['plain', 'Plain'], ['chorus', 'Chorus double'], ['dub', 'Hall echo'], ['radio', 'Radio']], grit="a chant|a lament|an aria"),
+    eyebrow="AlgoWagner · Unresolved chromatic longing, leitmotifs and the Ring orchestra, after Richard Wagner",
+    lede="Make music the way Richard Wagner made it. Chromatic harmony that never comes to rest (the yearning half-diminished chord, resolutions dodged into new keys), leitmotifs (short themes that stand for characters) woven through an endless orchestral melody, and an immense orchestral sound. Choose prelude of yearning (unresolved), prelude from the depths (one chord, rising) or ride (brass leitmotif over string figures). The chromatic control: how often a resolution is dodged: the expected chord replaced by a new tension a semitone away. The lead is the leitmotifs.",
+    canvas="Each part drawn as it sounds, in Richard Wagner's colours",
+    about="Recorded instruments: violins, cellos, double bass (bowed), violin, cello, oboe, clarinet, bassoon, french horn, trumpet, trombone, tuba, harp and timpani.",
+    credits="other instruments as on the other algo tabs. Richard Wagner's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="early and Romantic",
+)
+
+PROC_PAGES["algoravel"] = dict(
+    title="AlgoRavel", script="early", only="algoravel", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['plain', 'Plain'], ['chorus', 'Chorus double'], ['dub', 'Hall echo'], ['radio', 'Radio']], grit="a chant|a lament|an aria"),
+    eyebrow="AlgoRavel · Orchestration, after Maurice Ravel",
+    lede="Make music the way Maurice Ravel made it. Orchestral colour and texture as the subject: one melody repeated over a snare-drum ostinato, each time in a new instrumental colour, in one long crescendo; and dawn painted by murmuring flutes and harps under a rising string melody. Choose one melody, ever-changing colour (crescendo) or daybreak (murmuring flutes and harps). The crescendo control: how far the orchestra grows from the first statement to the last. The lead is the melody.",
+    canvas="Each part drawn as it sounds, in Maurice Ravel's colours",
+    about="Recorded instruments: flute, clarinet, bassoon, oboe, soprano sax, tenor sax, trumpet, french horn, trombone, violins, cellos, double bass (bowed), violins pizzicato, harp, glockenspiel, orchestral percussion and tam-tam.",
+    credits="other instruments as on the other algo tabs. Maurice Ravel's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="early and Romantic",
+)
+
+PROC_PAGES["algoellington"] = dict(
+    title="AlgoEllington", script="jazz2", only="algoellington", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
+    eyebrow="AlgoEllington · Jungle style, after Duke Ellington",
+    lede="Make music the way Duke Ellington made it. The big band orchestrated as a palette of individual voices: growling plunger-muted brass over tom-toms (the jungle style), unusual voicings that put the clarinet low and the trombone high, saxophone soli and shout choruses in call and response. Choose jungle style (growl brass, tom-toms), mood (an unusual voicing) or swing (sax soli, shout chorus). The growl control: how much the plunger-muted trumpet and trombone growl and bend. The lead is the growling trumpet and the leads.",
+    canvas="Each part drawn as it sounds, in Duke Ellington's colours",
+    about="Recorded instruments: harmon trumpet, trumpet, trombone, clarinet, tenor sax, soprano sax, bass clarinet, piano, double bass, drums and electric guitar.",
+    credits="other instruments as on the other algo tabs. Duke Ellington's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="jazz and the Americas",
+)
+
+PROC_PAGES["algoparker"] = dict(
+    title="AlgoParker", script="jazz2", only="algoparker", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
+    eyebrow="AlgoParker · Bebop, after Charlie Parker",
+    lede="Make music the way Charlie Parker made it. Bebop: very fast tempos, long eighth-note lines that hit the chord tones on the beat and slide into them chromatically, extended and substituted chords (a tritone away), the head played in unison with the trumpet. Choose blues (twelve bars, fast), rhythm changes (AABA) or ballad with double-time runs. The chromatic control: how many passing and approach notes from outside the chord the solos use, and how often a chord is replaced by the one a tritone away. The lead is the alto line (a soprano saxophone stands in).",
+    canvas="Each part drawn as it sounds, in Charlie Parker's colours",
+    about="Recorded instruments: soprano sax, trumpet, piano, double bass and drums.",
+    credits="other instruments as on the other algo tabs. Charlie Parker's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="jazz and the Americas",
+)
+
+PROC_PAGES["algoarmstrong"] = dict(
+    title="AlgoArmstrong", script="jazz2", only="algoarmstrong", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
+    eyebrow="AlgoArmstrong · The jazz soloist, after Louis Armstrong",
+    lede="Make music the way Louis Armstrong made it. The improvising soloist: a trumpet that swings (lays the notes behind and across the beat), opens with a bravura cadenza, solos over stop-time breaks, and leads New Orleans polyphony with clarinet weaving above and trombone sliding below. Choose hot Five stomp (polyphony, stop-time), opening cadenza and blues or ballad (behind the beat). The swing control: how far the trumpet lays its notes behind and across the beat. The lead is the trumpet.",
+    canvas="Each part drawn as it sounds, in Louis Armstrong's colours",
+    about="Recorded instruments: trumpet, clarinet, trombone, piano, acoustic guitar, tuba, drums and harmon trumpet.",
+    credits="other instruments as on the other algo tabs. Louis Armstrong's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="jazz and the Americas",
+)
+
+PROC_PAGES["algosunra"] = dict(
+    title="AlgoSunRa", script="jazz2", only="algosunra", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
+    eyebrow="AlgoSunRa · Arkestra space music, after Sun Ra",
+    lede="Make music the way Sun Ra made it. Afrofuturism: the Arkestra between swing and outer space: cluster chords on organ and synthesizer, a big percussion choir, modal vamps and chants, swing charts that dissolve into free collective sound. Choose space chant (vamp, percussion choir), swing chart into the cosmos or cosmic (synthesizer and percussion). The outer space control: how far the music leaves the vamp: clusters, synthesizer sweeps, free blowing. The lead is the horns and the synthesizer.",
+    canvas="Each part drawn as it sounds, in Sun Ra's colours",
+    about="Recorded instruments: organ, piano, tenor sax, trumpet, trombone, bass clarinet, flute, hand percussion, darbuka, frame drum, bells, drums, tam-tam, choir and double bass. Modelled in the browser: lead synth and bass synth.",
+    credits="Versilian Community Sample Library (VCSL, CC0): darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Sun Ra's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="jazz and the Americas",
+)
+
+PROC_PAGES["algoornette"] = dict(
+    title="AlgoOrnette", script="jazz2", only="algoornette", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
+    eyebrow="AlgoOrnette · Free jazz, after Ornette Coleman",
+    lede="Make music the way Ornette Coleman made it. Free jazz without a piano: a bluesy, angular head in unison, then solos that follow the melody's own logic instead of chord changes (harmolodics), bass and drums keeping time but free of a form; and a double quartet improvising at once, one in each ear. Choose quartet (head, free solos), a slow cry over fast drums or double quartet (left and right). The freedom control: how far the solos leave the key of the head, and how loose the bass and drums get. The lead is the alto (a soprano saxophone stands in).",
+    canvas="Each part drawn as it sounds, in Ornette Coleman's colours",
+    about="Recorded instruments: soprano sax, trumpet, double bass, drums, bass clarinet, harmon trumpet and drums 2.",
+    credits="other instruments as on the other algo tabs. Ornette Coleman's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="jazz and the Americas",
+)
+
+PROC_PAGES["algomonk"] = dict(
+    title="AlgoMonk", script="jazz2", only="algomonk", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
+    eyebrow="AlgoMonk · Angular riffs, crushed notes, odd silences and stride piano, after Thelonious Monk",
+    lede="Make music the way Thelonious Monk made it. Angular, surprising melody and harmony: minor-second clusters, whole-tone runs, a phrase repeated but each time moved to a different beat (rhythmic displacement), silences in odd places, and a stride left hand from Harlem. Choose riff blues (a phrase displaced), dark ballad or stride solo piano. The angularity control: how many minor-second clusters, whole-tone runs and unexpected silences. The lead is the piano.",
+    canvas="Each part drawn as it sounds, in Thelonious Monk's colours",
+    about="Recorded instruments: piano, tenor sax, double bass and drums.",
+    credits="other instruments as on the other algo tabs. Thelonious Monk's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="jazz and the Americas",
+)
+
+PROC_PAGES["algogillespie"] = dict(
+    title="AlgoGillespie", script="jazz2", only="algogillespie", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
+    eyebrow="AlgoGillespie · Afro-Cuban jazz, after Dizzy Gillespie & Chano Pozo",
+    lede="Make music the way Dizzy Gillespie & Chano Pozo made it. Afro-Cuban jazz: the clave and the conga's tumbao under a big band, a bass ostinato that locks with the drums, then a bebop bridge that swings, and a trumpet soaring to the top of its range. Choose riff and clave (fast) or slow and mysterious (minor). The clave control: how much of the percussion locks to the clave (rather than playing freely around it). The lead is the trumpet.",
+    canvas="Each part drawn as it sounds, in Dizzy Gillespie & Chano Pozo's colours",
+    about="Recorded instruments: trumpet, trombone, tenor sax, soprano sax, piano, double bass, hand percussion, drums and harmon trumpet.",
+    credits="other instruments as on the other algo tabs. Dizzy Gillespie & Chano Pozo's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="jazz and the Americas",
+)
+
+PROC_PAGES["algomulatu"] = dict(
+    title="AlgoMulatu", script="jazz2", only="algomulatu", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
+    eyebrow="AlgoMulatu · Ethio-jazz, after Mulatu Astatke",
+    lede="Make music the way Mulatu Astatke made it. Ethio-jazz: the Ethiopian modes (tizita, bati, ambassel, anchihoye) as the melody's scale, played by vibraphone, organ and horns over a heavy, rolling groove in six with congas and a deep bass. Choose in tizita (minor), in ambassel or in anchihoye. The groove control: how heavy and busy the rhythm section is. The lead is the vibraphone and horns.",
+    canvas="Each part drawn as it sounds, in Mulatu Astatke's colours",
+    about="Recorded instruments: vibraphone, organ, trumpet, tenor sax, electric bass, drums, hand percussion, piano and electric guitar.",
+    credits="other instruments as on the other algo tabs. Mulatu Astatke's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="jazz and the Americas",
+)
+
+PROC_PAGES["algojobim"] = dict(
+    title="AlgoJobim", script="jazz2", only="algojobim", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
+    eyebrow="AlgoJobim · Bossa nova, after Antônio Carlos Jobim",
+    lede="Make music the way Antônio Carlos Jobim made it. Bossa nova: rich, extended chords (ninths, elevenths, thirteenths) with inner voices sliding by step, the guitar's syncopated batida against a bass on one and three, and a soft, long-lined melody that often rests on one note while the harmony moves under it. Choose bossa nova or samba-canção (slow). The harmony control: how rich the chords are: added sixths and ninths, or elevenths, thirteenths and altered notes. The lead is the melody (flute, or a muted trumpet for the voice).",
+    canvas="Each part drawn as it sounds, in Antônio Carlos Jobim's colours",
+    about="Recorded instruments: acoustic guitar, flute, piano, double bass, drums, harmon trumpet and violins.",
+    credits="other instruments as on the other algo tabs. Antônio Carlos Jobim's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="jazz and the Americas",
+)
+
+PROC_PAGES["algopiazzolla"] = dict(
+    title="AlgoPiazzolla", script="jazz2", only="algopiazzolla", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
+    eyebrow="AlgoPiazzolla · Nuevo tango, after Astor Piazzolla",
+    lede="Make music the way Astor Piazzolla made it. Nuevo tango: the tango's 3-3-2 accents driven hard, a bandoneon's melody over a pounding ostinato, a fugue in the middle, the violin's scratchy chicharra and percussive effects, then a slow, lyrical milonga. Choose driving tango (3-3-2), tango fugue or milonga (slow, lyrical). The drive control: how hard the 3-3-2 accents hit and how many percussive effects (chicharra, slaps, glissandi). The lead is the bandoneon (an accordion stands in).",
+    canvas="Each part drawn as it sounds, in Astor Piazzolla's colours",
+    about="Recorded instruments: accordion, violin, piano, acoustic guitar, double bass, cello and darbuka, frame drum, bells.",
+    credits="Versilian Community Sample Library (VCSL, CC0): darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; FreePats accordion (CC0); other instruments as on the other algo tabs. Astor Piazzolla's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="jazz and the Americas",
+)
+
+PROC_PAGES["algolespaul"] = dict(
+    title="AlgoLesPaul", script="jazz2", only="algolespaul", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
+    eyebrow="AlgoLesPaul · Multitrack overdubs, after Les Paul",
+    lede="Make music the way Les Paul made it. Multitrack recording: one guitarist overdubbed again and again into a guitar orchestra in close harmony, licks recorded at half speed and played back twice as fast (an octave up, impossibly quick), and tape echo on everything. Choose sped-up (fast licks, echo), a guitar orchestra (many overdubs) or with a vocal line. The overdubs control: how many guitar parts are stacked, and how much tape echo repeats each note. The lead is the guitars.",
+    canvas="Each part drawn as it sounds, in Les Paul's colours",
+    about="Recorded instruments: electric guitar, double bass, drums, harmon trumpet and piano.",
+    credits="other instruments as on the other algo tabs. Les Paul's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="jazz and the Americas",
+)
+
+PROC_PAGES["algojamesbrown"] = dict(
+    title="AlgoJamesBrown", script="groove", only="algojamesbrown", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['fuzz', 'Fuzz mic'], ['radio', 'Radio'], ['double', 'Whisper double'], ['plain', 'Plain']], grit="a shout|a scream|a grunt"),
+    eyebrow="AlgoJamesBrown · Funk, after James Brown",
+    lede="Make music the way James Brown made it. Funk built on the One: every part (drums, bass, two guitars, horns) a short interlocking pattern that leans on the first beat of the bar; one chord for minutes, a break to the bridge on cue, horn stabs as punctuation. Choose one-chord groove, groove, then take it to the bridge or slow soul (twelve-eight). The ghost notes control: how many soft ghost notes the drummer and the scratch guitar fill in between the accents. The lead is the horns and the shouts (a muted trumpet; the voice is left out).",
+    canvas="Each part drawn as it sounds, in James Brown's colours",
+    about="Recorded instruments: drums, electric bass, rhythm guitar, electric guitar, trumpet, tenor sax, trombone, organ and harmon trumpet.",
+    credits="other instruments as on the other algo tabs. James Brown's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="funk, rock and metal",
+)
+
+PROC_PAGES["algopfunk"] = dict(
+    title="AlgoPFunk", script="groove", only="algopfunk", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['fuzz', 'Fuzz mic'], ['radio', 'Radio'], ['double', 'Whisper double'], ['plain', 'Plain']], grit="a shout|a scream|a grunt"),
+    eyebrow="AlgoPFunk · P-Funk, after Parliament-Funkadelic",
+    lede="Make music the way Parliament-Funkadelic made it. Psychedelic electronic funk: a Minimoog bass that slides and wobbles below everything, a slow, heavy one-chord groove, clavinet and horns, a crowd chanting, and a guitar that solos for minutes through a wah pedal. Choose synth-bass groove and chant, guitar flight (slow, minor) or dance-floor funk. The psychedelia control: how far the synth bass slides and the guitar wanders. The lead is the guitar and synth leads.",
+    canvas="Each part drawn as it sounds, in Parliament-Funkadelic's colours",
+    about="Recorded instruments: drums, electric piano, rhythm guitar, lead guitar, choir, trumpet, tenor sax, trombone and organ. Modelled in the browser: bass synth and lead synth.",
+    credits="other instruments as on the other algo tabs. Parliament-Funkadelic's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="funk, rock and metal",
+)
+
+PROC_PAGES["algohendrix"] = dict(
+    title="AlgoHendrix", script="groove", only="algohendrix", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['fuzz', 'Fuzz mic'], ['radio', 'Radio'], ['double', 'Whisper double'], ['plain', 'Plain']], grit="a shout|a scream|a grunt"),
+    eyebrow="AlgoHendrix · The electric guitar as sound, after Jimi Hendrix",
+    lede="Make music the way Jimi Hendrix made it. The electric guitar as a new instrument: the sharp-ninth chord, a wah-pedal riff, blues pentatonic lines bent and doubled in octaves, a ballad's chords decorated with hammer-ons, and feedback and the whammy bar shaped into music. Choose wah riff and sharp-ninth chord, ballad with chord embellishments or feedback and the whammy bar. The feedback control: how often notes are held into feedback and bent with the bar. The lead is the guitar.",
+    canvas="Each part drawn as it sounds, in Jimi Hendrix's colours",
+    about="Recorded instruments: lead guitar, distorted guitar, electric guitar, electric bass and drums.",
+    credits="other instruments as on the other algo tabs. Jimi Hendrix's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="funk, rock and metal",
+)
+
+PROC_PAGES["algobeatles"] = dict(
+    title="AlgoBeatles", script="groove", only="algobeatles", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['fuzz', 'Fuzz mic'], ['radio', 'Radio'], ['double', 'Whisper double'], ['plain', 'Plain']], grit="a shout|a scream|a grunt"),
+    eyebrow="AlgoBeatles · The studio as an instrument, after The Beatles",
+    lede="Make music the way The Beatles made it. The recording studio as an instrument: a pop song scored for a string octet, tape loops and a backwards guitar over a one-chord drone, a sitar line, and an orchestra told to rise from its lowest note to its highest over 24 bars, ending on a piano chord left to ring. Choose song with string octet, tape loops over a drone or song and orchestral rise. The studio control: how much tape work there is: backwards sounds, loops, sped-up and slowed parts. The lead is the sung melody (a muted trumpet stands in).",
+    canvas="Each part drawn as it sounds, in The Beatles's colours",
+    about="Recorded instruments: violins, cellos, violin, cello, viola, acoustic guitar, electric guitar, electric bass, drums, piano, dan tranh (zither), flute, trumpet, found objects, french horn, harmon trumpet and organ.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and dan tranh; other instruments as on the other algo tabs. The Beatles's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="funk, rock and metal",
+)
+
+PROC_PAGES["algozappa"] = dict(
+    title="AlgoZappa", script="groove", only="algozappa", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['fuzz', 'Fuzz mic'], ['radio', 'Radio'], ['double', 'Whisper double'], ['plain', 'Plain']], grit="a shout|a scream|a grunt"),
+    eyebrow="AlgoZappa · Complex rock, after Frank Zappa",
+    lede="Make music the way Frank Zappa made it. Rhythmic complexity and genre collision: melodies in tuplets (5, 7, 11 over the beat) played in unison by marimba, saxophone and guitar; odd meters; a doo-wop or march cut off by noise; a guitar solo laid over a rhythm section in another tempo (xenochrony). Choose the black page (tuplets, drums and marimba), odd-meter big band or collisions and xenochrony. The complexity control: how many tuplets and meter changes, and how abruptly the styles cut. The lead is the unison line and the guitar.",
+    canvas="Each part drawn as it sounds, in Frank Zappa's colours",
+    about="Recorded instruments: marimba, vibraphone, tenor sax, soprano sax, trombone, trumpet, lead guitar, electric guitar, electric bass, drums, piano, found objects, harmon trumpet and organ.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo; other instruments as on the other algo tabs. Frank Zappa's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="funk, rock and metal",
+)
+
+PROC_PAGES["algosabbath"] = dict(
+    title="AlgoSabbath", script="groove", only="algosabbath", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['fuzz', 'Fuzz mic'], ['radio', 'Radio'], ['double', 'Whisper double'], ['plain', 'Plain']], grit="a shout|a scream|a grunt"),
+    eyebrow="AlgoSabbath · Heavy metal, after Black Sabbath",
+    lede="Make music the way Black Sabbath made it. The foundations of heavy metal: slow riffs built on the tritone (the devil's interval), guitars and bass in heavy unison, rain and a tolling bell, and a doom tempo that suddenly breaks into a fast shuffle and back. Choose doom (bell, rain, the tritone), heavy plod (chromatic riff) or fast shuffle middle. The weight control: how slow and heavy: the tempo drops and the riffs are doubled an octave lower. The lead is the riff and the solo.",
+    canvas="Each part drawn as it sounds, in Black Sabbath's colours",
+    about="Recorded instruments: distorted guitar, lead guitar, electric bass, drums, darbuka, frame drum, bells, found objects and harmon trumpet.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Black Sabbath's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="funk, rock and metal",
+)
+
+PROC_PAGES["algombv"] = dict(
+    title="AlgoMBV", script="groove", only="algombv", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['fuzz', 'Fuzz mic'], ['radio', 'Radio'], ['double', 'Whisper double'], ['plain', 'Plain']], grit="a shout|a scream|a grunt"),
+    eyebrow="AlgoMBV · Shoegaze, after My Bloody Valentine",
+    lede="Make music the way My Bloody Valentine made it. Guitar-based sonic abstraction: chords strummed while the tremolo arm is held and rocked, so the whole wall of sound bends in and out of tune (glide guitar), drenched in reverb, with soft buried voices and a loop of drums; and a long wall of pure noise. Choose glide guitar (dance beat), slow and dreamy or the holocaust (a wall of noise). The glide control: how far and how often the tremolo arm bends the strummed chords. The lead is the buried voice (a soft synth stands in).",
+    canvas="Each part drawn as it sounds, in My Bloody Valentine's colours",
+    about="Recorded instruments: distorted guitar, rhythm guitar, electric guitar, electric bass, drums and cello. Modelled in the browser: synthi and pad synth.",
+    credits="other instruments as on the other algo tabs. My Bloody Valentine's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="funk, rock and metal",
+)
+
+PROC_PAGES["algomeshuggah"] = dict(
+    title="AlgoMeshuggah", script="groove", only="algomeshuggah", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['fuzz', 'Fuzz mic'], ['radio', 'Radio'], ['double', 'Whisper double'], ['plain', 'Plain']], grit="a shout|a scream|a grunt"),
+    eyebrow="AlgoMeshuggah · Djent, after Meshuggah",
+    lede="Make music the way Meshuggah made it. Extreme polymeter: the hi-hat and snare keep a plain 4/4 while the kick drum and the low guitars play one long riff cycle of an odd length (13, 21, 23 sixteenths) that rolls across the bar lines until it lines up again, many bars later. Choose fast (kick patterns in triplets), slow grind or two cycles against each other. The polymeter control: how long and odd the riff cycle is against the steady 4/4. The lead is the atonal lead.",
+    canvas="Each part drawn as it sounds, in Meshuggah's colours",
+    about="Recorded instruments: distorted guitar, lead guitar, electric bass and drums. Modelled in the browser: pad synth.",
+    credits="other instruments as on the other algo tabs. Meshuggah's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="funk, rock and metal",
+)
+
+PROC_PAGES["algotubby"] = dict(
+    title="AlgoTubby", script="beats", only="algotubby", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Dub echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="a toast|a rhyme|a chant"),
+    eyebrow="AlgoTubby · Dub, after King Tubby",
+    lede="Make music the way King Tubby made it. Dub: a reggae rhythm track remixed live at the mixing desk as an instrument: instruments dropped out and thrown back in, a single snare hit sent into an echo that repeats and fades, the spring reverb shaken, the bass left alone. Choose dub version (rhythm remixed) or melodica version. The echo control: how often the engineer throws a hit into the echo, and how long it repeats. The lead is the melodica (an accordion, also a free-reed instrument, stands in) and horns.",
+    canvas="Each part drawn as it sounds, in King Tubby's colours",
+    about="Recorded instruments: drums, electric bass, rhythm guitar, organ, accordion, trumpet, trombone, found objects and piano.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo; FreePats accordion (CC0); other instruments as on the other algo tabs. King Tubby's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="dub, hip-hop and electronic",
+)
+
+PROC_PAGES["algoperry"] = dict(
+    title="AlgoPerry", script="beats", only="algoperry", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Dub echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="a toast|a rhyme|a chant"),
+    eyebrow="AlgoPerry · Black Ark psychedelic dub, after Lee “Scratch” Perry",
+    lede="Make music the way Lee “Scratch” Perry made it. Psychedelic dub from the Black Ark: a slow, hazy rhythm thickened with layers of odd percussion and found sounds, everything swimming in echo and phasing, sounds that seem to come from another room. Choose black Ark haze or upsetter instrumental (organ lead). The haze control: how many odd percussion layers and how much echo smear. The lead is the organ lead.",
+    canvas="Each part drawn as it sounds, in Lee “Scratch” Perry's colours",
+    about="Recorded instruments: drums, electric bass, rhythm guitar, organ, darbuka, frame drum, bells, found objects, hand percussion, piano, flute and harmon trumpet.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Lee “Scratch” Perry's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="dub, hip-hop and electronic",
+)
+
+PROC_PAGES["algobombsquad"] = dict(
+    title="AlgoBombSquad", script="beats", only="algobombsquad", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Dub echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="a toast|a rhyme|a chant"),
+    eyebrow="AlgoBombSquad · Walls of samples, after Public Enemy & the Bomb Squad",
+    lede="Make music the way Public Enemy & the Bomb Squad made it. Dense sample-based composition: dozens of fragments stacked at once (sirens, horn stabs, guitar squeals, a funk break, a scratched noise, bass), each looping at its own length, so the track is a storm that never quite repeats. Choose siren and break or horn stabs and noise. The density control: how many layers are stacked at once. The lead is the stabs.",
+    canvas="Each part drawn as it sounds, in Public Enemy & the Bomb Squad's colours",
+    about="Recorded instruments: drums, found objects, trumpet, trombone, tenor sax, distorted guitar, piano and darbuka, frame drum, bells. Modelled in the browser: electronic drums, lead synth and bass synth.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Public Enemy & the Bomb Squad's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="dub, hip-hop and electronic",
+)
+
+PROC_PAGES["algodilla"] = dict(
+    title="AlgoDilla", script="beats", only="algodilla", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Dub echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="a toast|a rhyme|a chant"),
+    eyebrow="AlgoDilla · Unquantized drunk drums under chopped electric piano, after J Dilla",
+    lede="Make music the way J Dilla made it. Microtiming: the drums played by hand on a drum machine without quantizing, so the kick lands a little early, the snare drags late and the hats lean, a \"drunk\" feel; under a soul phrase chopped and re-sequenced on an electric piano. Choose laid-back loop or a run of short beats (each a different chop). The drunk control: how far the drums lean off the grid (early kicks, late snares, wandering hats). The lead is the chopped phrase.",
+    canvas="Each part drawn as it sounds, in J Dilla's colours",
+    about="Recorded instruments: drums, electric piano, violins, piano, vibraphone and harmon trumpet. Modelled in the browser: electronic drums and bass synth.",
+    credits="other instruments as on the other algo tabs. J Dilla's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="dub, hip-hop and electronic",
+)
+
+PROC_PAGES["algoflylo"] = dict(
+    title="AlgoFlyLo", script="beats", only="algoflylo", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Dub echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="a toast|a rhyme|a chant"),
+    eyebrow="AlgoFlyLo · Electronic jazz, after Flying Lotus",
+    lede="Make music the way Flying Lotus made it. Electronic jazz: jazz harmony (extended chords on electric piano, harp runs, upright bass) cut into fragmented, glitching hip-hop beats that stutter, half-time and dissolve into cosmic washes. Choose harp and strings over glitching beats or live jazz drums and electric piano. The glitch control: how much the beat stutters, skips and repeats slices of itself. The lead is the electric piano and harp.",
+    canvas="Each part drawn as it sounds, in Flying Lotus's colours",
+    about="Recorded instruments: drums, electric piano, harp, double bass and violins. Modelled in the browser: electronic drums, bass synth, pad synth and synthi.",
+    credits="other instruments as on the other algo tabs. Flying Lotus's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="dub, hip-hop and electronic",
+)
+
+PROC_PAGES["algomadvillain"] = dict(
+    title="AlgoMadvillain", script="beats", only="algomadvillain", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Dub echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="a toast|a rhyme|a chant"),
+    eyebrow="AlgoMadvillain · Short strange loops under dusty boom-bap, no choruses, after Madvillain",
+    lede="Make music the way Madvillain made it. Surreal collage: short, dusty loops from odd places (lounge organ, vibraphone, a string section, a horn) under loose boom-bap drums, each track a minute or two long, switching abruptly to the next strange loop with no chorus at all. Choose a string of short loops. The switches control: how short each loop is before it cuts to the next one. The lead is the loops.",
+    canvas="Each part drawn as it sounds, in Madvillain's colours",
+    about="Recorded instruments: drums, organ, vibraphone, violins, harmon trumpet, piano, double bass, flute, toy piano and found objects.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo; other instruments as on the other algo tabs. Madvillain's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="dub, hip-hop and electronic",
+)
+
+PROC_PAGES["algoshabazz"] = dict(
+    title="AlgoShabazz", script="beats", only="algoshabazz", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Dub echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="a toast|a rhyme|a chant"),
+    eyebrow="AlgoShabazz · Afrofuturist hip-hop, after Shabazz Palaces",
+    lede="Make music the way Shabazz Palaces made it. Afrofuturist hip-hop: sparse, off-kilter drums with hand percussion, a mbira or kalimba figure, a sub-bass that drops out and returns, voices pitched and smeared into instruments, and a lot of space. Choose mbira and sub-bass or hazy and slow. The space control: how much is left out: rests, drop-outs, single sounds hanging. The lead is the mbira and the pitched voice (a muted trumpet stands in).",
+    canvas="Each part drawn as it sounds, in Shabazz Palaces's colours",
+    about="Recorded instruments: darbuka, frame drum, bells, mbira, balafon, harmon trumpet and found objects. Modelled in the browser: electronic drums, bass synth and pad synth.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo, balafon, darbuka, frame drum, slit drum, finger cymbals, hand bells, gong and mbira; other instruments as on the other algo tabs. Shabazz Palaces's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="dub, hip-hop and electronic",
+)
+
+PROC_PAGES["algosophie"] = dict(
+    title="AlgoSophie", script="beats", only="algosophie", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Dub echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="a toast|a rhyme|a chant"),
+    eyebrow="AlgoSophie · Hyper-real synthesis, after SOPHIE",
+    lede="Make music the way SOPHIE made it. Radical synthetic sound design: sounds that feel like latex, metal, bubbles and plastic, built from synthesis, hitting hard and dry, pitch-bending wildly; long silences, then huge bright chords that drop. Choose bouncy (latex and metal) or silence and a huge drop. The hyper control: how far the sounds bend and how hard the drops hit. The lead is the bending lead.",
+    canvas="Each part drawn as it sounds, in SOPHIE's colours",
+    about="Recorded instruments: found objects. Modelled in the browser: electronic drums, lead synth, bass synth, sequencer, synthi, pad synth and string machine.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo; other instruments as on the other algo tabs. SOPHIE's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="dub, hip-hop and electronic",
+)
+
+PROC_PAGES["algomoroder"] = dict(
+    title="AlgoMoroder", script="beats", only="algomoroder", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Dub echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="a toast|a rhyme|a chant"),
+    eyebrow="AlgoMoroder · Sequenced disco, after Giorgio Moroder",
+    lede="Make music the way Giorgio Moroder made it. Sequenced electronic dance music: a synthesizer bassline pulsing in sixteenths (an octave and a fifth), locked to a drum machine's four-on-the-floor, chords and a melody floating above, the sequence running unchanged for minutes while things are added around it. Choose sequenced pulse and a floating melody or the chase (faster, longer). The sequence control: how many notes the sequenced bass pattern cycles through. The lead is the floating melody (a soft synth; the voice is left out).",
+    canvas="Each part drawn as it sounds, in Giorgio Moroder's colours",
+    about="Modelled in the browser: bass synth, electronic drums, string machine, lead synth, synthi, pad synth and sequencer.",
+    credits="other instruments as on the other algo tabs. Giorgio Moroder's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="dub, hip-hop and electronic",
+)
+
+PROC_PAGES["algoatkins"] = dict(
+    title="AlgoAtkins", script="beats", only="algoatkins", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Dub echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="a toast|a rhyme|a chant"),
+    eyebrow="AlgoAtkins · Detroit electro and techno, after Juan Atkins",
+    lede="Make music the way Juan Atkins made it. The foundations of techno in Detroit: drum machines (an 808, a 909) as the band, syncopated robotic electro rhythms, futuristic synth stabs and string pads, a machine soul imagining the city of the future. Choose techno (909, stabs, strings) or electro (808, syncopated, robotic). The futurism control: how many synth layers and sequences pile up over the drums. The lead is the synth lead.",
+    canvas="Each part drawn as it sounds, in Juan Atkins's colours",
+    about="Modelled in the browser: electronic drums, bass synth, sequencer, string machine, lead synth, synthi and pad synth.",
+    credits="other instruments as on the other algo tabs. Juan Atkins's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="dub, hip-hop and electronic",
+)
+
+PROC_PAGES["algoantipop"] = dict(
+    title="AlgoAntipop", script="beats", only="algoantipop", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Dub echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="a toast|a rhyme|a chant"),
+    eyebrow="AlgoAntipop · Abstract hip-hop, after Antipop Consortium",
+    lede="Make music the way Antipop Consortium made it. Abstract hip-hop: beats assembled from clicks, glitches and odd synth blips placed off the expected grid, angular basslines, fragments of piano and noise, the groove implied rather than stated. Choose clicks and blips or ping-pong (piano fragments). The abstraction control: how far the hits wander from the grid and how fragmented the parts are. The lead is the blips and fragments.",
+    canvas="Each part drawn as it sounds, in Antipop Consortium's colours",
+    about="Recorded instruments: found objects, piano and darbuka, frame drum, bells. Modelled in the browser: electronic drums, sequencer, synthi, bass synth and lead synth.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Antipop Consortium's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
+    family="dub, hip-hop and electronic",
+)
+
+PROC_PAGES["algosupanggah"] = dict(
+    title="AlgoSupanggah", script="globe", only="algosupanggah", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['radio', 'Radio'], ['double', 'Whisper double']], grit="a call|a mawwal|a chant"),
+    eyebrow="AlgoSupanggah · Gamelan made new, after Rahayu Supanggah",
+    lede="Make music the way Rahayu Supanggah made it. Gamelan made new: the cyclic structure (a skeletal melody punctuated by gongs at the end of each cycle, bonang and saron interlocking two parts into one) opened up with sudden silences, layers in conflicting speeds, single instruments isolated, and the tempo stretched (irama) so the elaboration doubles. Choose gendhing (cycle, irama change) or new piece (layers, silences). The irama control: how far the cycle slows down, with the elaborating instruments playing twice and four times as many notes. The lead is the skeletal melody (balafon and vibraphone stand in for the saron and demung).",
+    canvas="Each part drawn as it sounds, in Rahayu Supanggah's colours",
+    about="Recorded instruments: balafon, vibraphone, glockenspiel, darbuka, frame drum, bells, tam-tam, dan tranh (zither), flute, violin, chimes and marimba.",
+    credits="Versilian Community Sample Library (VCSL, CC0): balafon, dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Rahayu Supanggah's recordings and scores are not quoted.",
+    family="gamelan and the Arabic orchestra",
+)
+
+PROC_PAGES["algoabdelwahab"] = dict(
+    title="AlgoAbdelWahab", script="globe", only="algoabdelwahab", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['radio', 'Radio'], ['double', 'Whisper double']], grit="a call|a mawwal|a chant"),
+    eyebrow="AlgoAbdelWahab · The Arabic orchestra, after Mohammed Abdel Wahab",
+    lede="Make music the way Mohammed Abdel Wahab made it. Modern Arabic orchestration: the maqam (with its quarter tones) played by a takht (oud, qanun, ney, riq) and a large string orchestra in heterophony (one melody, each player decorating it), long orchestral introductions, a solo improvisation (taqsim), and Western colours (accordion, castanets, a tango or rumba rhythm) folded in. Choose orchestral introduction and song, taqsim (oud improvisation) and dulab or arabic tango (accordion, castanets). The western control: how much of the Western orchestra and harmony is folded in (string chords, accordion, Latin rhythms). The lead is the sung melody (violin) and the oud's taqsim (dan tranh).",
+    canvas="Each part drawn as it sounds, in Mohammed Abdel Wahab's colours",
+    about="Recorded instruments: dan tranh (zither), violin, violins, cellos, double bass (bowed), flute, darbuka, frame drum, bells, accordion, hand percussion, piano and harp.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; FreePats accordion (CC0); other instruments as on the other algo tabs. Mohammed Abdel Wahab's recordings and scores are not quoted.",
+    family="gamelan and the Arabic orchestra",
+)
+
+@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, algovelvet, algobach, algobartok, algobeethoven, algochopin, algodebussy, algomozart, algopart, algosatie, algostravinsky, algovivaldi, algomingus, algopenderecki, algoneilyoung, algocan, algotelevision, algotalkingheads, algorem, algosmiths, algoradiohead, algopixies, algoautechre, algoaphex, algotyagaraja, algodikshitar, algoshankar, algoallauddin, algovilayat, algotansen, algobalamurali, algozakir, algoshakti, algocharanjit, algoilaiyaraaja, algordburman, algorahman, algonusrat, algostockhausen, algocage, algovarese, algoschaeffer, algoschoenberg, algoxenakis, algoligeti, algomessiaen, algoives, algoeldabh, algocarlos, algoderbyshire, algooliveros, algolamonte, algosubotnick, algotakemitsu, algoisangyun, algoperotin, algomonteverdi, algogesualdo, algohaydn, algoberlioz, algowagner, algoravel, algoellington, algoparker, algoarmstrong, algosunra, algoornette, algomonk, algogillespie, algomulatu, algojobim, algopiazzolla, algolespaul, algojamesbrown, algopfunk, algohendrix, algobeatles, algozappa, algosabbath, algombv, algomeshuggah, algotubby, algoperry, algobombsquad, algodilla, algoflylo, algomadvillain, algoshabazz, algosophie, algomoroder, algoatkins, algoantipop, algosupanggah, algoabdelwahab, mixstroll):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])
