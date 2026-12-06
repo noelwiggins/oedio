@@ -59,7 +59,7 @@
   // ── Synths: the signal chains, and the bands of what sounds ──
   // the electronic instruments are recordings of the hardware (samples/analog): what each one is, and its envelope
   const VOICES = {
-    moog: { name: 'Moog Sub 37 and Korg Monologue', osc: [], filt: 'recorded bass notes from two analog monosynths (a quiet and a loud take), looped while a note is held; the note is pitched from the nearest recorded C', env: [0.006, 0, 1, 0.07] },
+    moog: { name: 'Moog Minitaur and Korg Mono-Poly', osc: [], filt: 'recorded bass notes from two analog monosynths (the Minitaur every five semitones, the Mono-Poly every three), looped while a note is held; each note is pitched from the nearest recording', env: [0.006, 0, 1, 0.07] },
     lead: { name: 'Moog Sub 37 and Korg Monologue', osc: [], filt: 'recorded lead notes, one soft and one bright take per octave; loudness opens a low-pass as on the original', env: [0.012, 0, 1, 0.16] },
     strings: { name: 'Solina String Ensemble, 1976', osc: [], filt: 'viola and violin registers with the ensemble chorus on, recorded from a real Solina (MFbay, public domain); a few long held notes, each the root for the keys around it', env: [0.3, 0, 1, 0.55] },
     seq: { name: 'Arturia MicroBrute and Make Noise 0-Coast', osc: [], filt: 'short plucked notes recorded from the synthesizers, left to decay', env: [0.003, 0.12, 0.35, 0.05] },
