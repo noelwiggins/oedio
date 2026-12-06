@@ -1,5 +1,5 @@
 /* The jazz family: eleven innovators from New Orleans to bossa nova and nuevo tango, each written by rule from their
-   ideas. Stand-ins are named on the pages: the soprano saxophone plays Charlie Parker's and Ornette Coleman's alto lines,
+   ideas. The alto saxophone is a recording (Karoryfer Weresax, CC0). Stand-ins are named on the pages:
    the accordion plays Piazzolla's bandoneon, a muted trumpet sings for voices. No tune or recording of theirs is used. */
 (function () {
   'use strict';
@@ -34,8 +34,8 @@
   W.def({ after: true, cls: 'EllingtonScore', name: 'algoellington', salt: 0xe111, seed: 1940, idea: 'the big band orchestrated as a palette of individual voices: growling plunger-muted brass over tom-toms (the jungle style), unusual voicings that put the clarinet low and the trombone high, saxophone soli and shout choruses in call and response.',
     describeAll: 'Jungle, mood and swing pieces', pieces: { jungle: 'Jungle style (growl brass, tom-toms)', mood: 'Mood (an unusual voicing)', swing: 'Swing (sax soli, shout chorus)' },
     knob: { key: 'growl', label: 'Growl', info: 'How much the plunger-muted trumpet and trombone growl and bend.', def: 60 },
-    instruments: ['harmon', 'trumpet', 'trombone', 'clarinet', 'tenor', 'saxello', 'bassclar', 'piano', 'upright', 'kit', 'guitar'], cast: { growl: ['harmon'], tpt: ['trumpet'], tbn: ['trombone'], cl: ['clarinet'], ten: ['tenor'], alto: ['saxello'], bari: ['bassclar'], piano: ['piano'], bass: ['upright'], drums: ['kit'], gtr: ['guitar'] },
-    vol: { harmon: 1.2, trumpet: 0.9, trombone: 0.9, clarinet: 0.9, tenor: 1, saxello: 0.9, bassclar: 0.8, piano: 0.8, upright: 0.9, kit: 1.2, guitar: 0.4 }, lead: { parts: ['growl', 'lead'], inst: 'harmon', note: 'the growling trumpet and the leads' },
+    instruments: ['harmon', 'trumpet', 'trombone', 'clarinet', 'tenor', 'alto', 'bassclar', 'piano', 'upright', 'kit', 'guitar'], cast: { growl: ['harmon'], tpt: ['trumpet'], tbn: ['trombone'], cl: ['clarinet'], ten: ['tenor'], alto: ['alto'], bari: ['bassclar'], piano: ['piano'], bass: ['upright'], drums: ['kit'], gtr: ['guitar'] },
+    vol: { harmon: 1.2, trumpet: 0.9, trombone: 0.9, clarinet: 0.9, tenor: 1, alto: 0.9, bassclar: 0.8, piano: 0.8, upright: 0.9, kit: 1.2, guitar: 0.4 }, lead: { parts: ['growl', 'lead'], inst: 'harmon', note: 'the growling trumpet and the leads' },
     roles: [[['growl', 'lead'], 'Lead and growl'], [['saxes'], 'Saxophones'], [['brass'], 'Brass'], [['comping', 'bass'], 'Piano and bass'], [['drums'], 'Drums']], ranges: [[55, 90], [43, 84], [40, 84], [28, 74], [35, 54]], look: Object.assign({}, NIGHT, { accent: '#e9c46a' }),
     build(R, piece, k) {
       const key = r(R, [3, 10, 5, 0]);
@@ -69,8 +69,8 @@
   W.def({ after: true, cls: 'ParkerScore', name: 'algoparker', salt: 0xb1bd, seed: 1945, idea: 'bebop: very fast tempos, long eighth-note lines that hit the chord tones on the beat and slide into them chromatically, extended and substituted chords (a tritone away), the head played in unison with the trumpet.',
     describeAll: 'Blues, rhythm changes and ballads', pieces: { blues: 'Blues (twelve bars, fast)', rhythm: 'Rhythm changes (AABA)', ballad: 'Ballad with double-time runs' },
     knob: { key: 'chrom', label: 'Chromatic', info: 'How many passing and approach notes from outside the chord the solos use, and how often a chord is replaced by the one a tritone away.', def: 60 },
-    instruments: ['saxello', 'trumpet', 'piano', 'upright', 'kit'], cast: { alto: ['saxello'], tpt: ['trumpet'], piano: ['piano'], bass: ['upright'], drums: ['kit'] }, vol: { saxello: 1.2, trumpet: 0.9, piano: 0.8, upright: 1, kit: 1.2 },
-    lead: { parts: ['head', 'solo'], inst: 'saxello', note: 'the alto line (a soprano saxophone stands in)' }, roles: [[['head', 'solo'], 'Alto (soprano sax)'], [['trumpet'], 'Trumpet'], [['comping'], 'Piano'], [['bass'], 'Bass'], [['drums'], 'Drums']], ranges: [[55, 92], [55, 86], [48, 80], [28, 52], [35, 54]], look: NIGHT,
+    instruments: ['alto', 'trumpet', 'piano', 'upright', 'kit'], cast: { alto: ['alto'], tpt: ['trumpet'], piano: ['piano'], bass: ['upright'], drums: ['kit'] }, vol: { alto: 1.2, trumpet: 0.9, piano: 0.8, upright: 1, kit: 1.2 },
+    lead: { parts: ['head', 'solo'], inst: 'alto', note: 'the alto line' }, roles: [[['head', 'solo'], 'Alto sax'], [['trumpet'], 'Trumpet'], [['comping'], 'Piano'], [['bass'], 'Bass'], [['drums'], 'Drums']], ranges: [[55, 92], [55, 86], [48, 80], [28, 52], [35, 54]], look: NIGHT,
     build(R, piece, k) {
       const key = r(R, [5, 10, 3]), sub = c => (R() < k * 0.4 && c.sym && /7$/.test(c.sym) && !/m7|maj7/.test(c.sym) ? dom(c.root + 6) : c);
       const form = piece === 'blues' ? blues(key) : piece === 'rhythm' ? rhythm(key).flat() : [maj7(key), dom(key + 9), min7(key + 2), dom(key + 7), min7(key + 4), dom(key + 9), min7(key + 2), dom(key + 7)];
@@ -143,9 +143,9 @@
   W.def({ after: true, cls: 'OrnetteScore', name: 'algoornette', salt: 0x0c01, seed: 1959, idea: 'free jazz without a piano: a bluesy, angular head in unison, then solos that follow the melody\'s own logic instead of chord changes (harmolodics), bass and drums keeping time but free of a form; and a double quartet improvising at once, one in each ear.',
     describeAll: 'Free jazz pieces', pieces: { quartet: 'Quartet (head, free solos)', dirge: 'A slow cry over fast drums', double: 'Double quartet (left and right)' },
     knob: { key: 'free', label: 'Freedom', info: 'How far the solos leave the key of the head, and how loose the bass and drums get.', def: 60 },
-    instruments: ['saxello', 'trumpet', 'upright', 'kit', 'bassclar', 'harmon', 'kit2'], cast: { alto: ['saxello'], tpt: ['trumpet'], bass: ['upright'], drums: ['kit'], alto2: ['bassclar'], tpt2: ['harmon'], drums2: ['kit2', 'kit'] },
-    vol: { saxello: 1.2, trumpet: 1, upright: 1, kit: 1.2, bassclar: 0.9, harmon: 1, kit2: 1 }, lead: { parts: ['head', 'alto'], inst: 'saxello', note: 'the alto (a soprano saxophone stands in)' },
-    roles: [[['head', 'alto'], 'Alto (soprano sax)'], [['trumpet'], 'Pocket trumpet'], [['second quartet'], 'Second quartet'], [['bass'], 'Bass'], [['drums'], 'Drums']], ranges: [[55, 92], [52, 86], [40, 86], [28, 56], [35, 54]], look: NIGHT,
+    instruments: ['alto', 'trumpet', 'upright', 'kit', 'bassclar', 'harmon', 'kit2'], cast: { alto: ['alto'], tpt: ['trumpet'], bass: ['upright'], drums: ['kit'], alto2: ['bassclar'], tpt2: ['harmon'], drums2: ['kit2', 'kit'] },
+    vol: { alto: 1.2, trumpet: 1, upright: 1, kit: 1.2, bassclar: 0.9, harmon: 1, kit2: 1 }, lead: { parts: ['head', 'alto'], inst: 'alto', note: 'the alto' },
+    roles: [[['head', 'alto'], 'Alto sax'], [['trumpet'], 'Pocket trumpet'], [['second quartet'], 'Second quartet'], [['bass'], 'Bass'], [['drums'], 'Drums']], ranges: [[55, 92], [52, 86], [40, 86], [28, 56], [35, 54]], look: NIGHT,
     build(R, piece, k) {
       const key = r(R, [0, 5, 7]), sc = [0, 2, 3, 4, 7, 9, 10], f = W.field(key, sc, [0, 4, 7, 10]), lad = W.ladder(key, sc, 60, 84);
       const hd = W.walk(R, lad, 24, { steps: [1, -1, 2, -3, 4, -2, 1, 3] }), hdur = W.cells(R, 96, [2, 2, 4, 1, 1, 6, 3, 1]);
@@ -190,8 +190,8 @@
   W.def({ after: true, cls: 'GillespiePozoScore', name: 'algogillespie', salt: 0xd1d1, seed: 1947, idea: 'Afro-Cuban jazz: the clave and the conga\'s tumbao under a big band, a bass ostinato that locks with the drums, then a bebop bridge that swings, and a trumpet soaring to the top of its range.',
     describeAll: 'Afro-Cuban big band pieces', pieces: { manteca: 'Riff and clave (fast)', deo: 'Slow and mysterious (minor)' },
     knob: { key: 'clave', label: 'Clave', info: 'How much of the percussion locks to the clave (rather than playing freely around it).', def: 70 },
-    instruments: ['trumpet', 'trombone', 'tenor', 'saxello', 'piano', 'upright', 'afro', 'kit', 'harmon'], cast: { tpt: ['trumpet'], tbn: ['trombone'], ten: ['tenor'], alto: ['saxello'], piano: ['piano'], bass: ['upright'], perc: ['afro'], drums: ['kit'], chant: ['harmon'] },
-    vol: { trumpet: 1.1, trombone: 0.9, tenor: 1, saxello: 0.9, piano: 0.8, upright: 1, afro: 1.4, kit: 1, harmon: 0.9 }, lead: { parts: ['trumpet'], inst: 'trumpet', note: 'the trumpet' },
+    instruments: ['trumpet', 'trombone', 'tenor', 'alto', 'piano', 'upright', 'afro', 'kit', 'harmon'], cast: { tpt: ['trumpet'], tbn: ['trombone'], ten: ['tenor'], alto: ['alto'], piano: ['piano'], bass: ['upright'], perc: ['afro'], drums: ['kit'], chant: ['harmon'] },
+    vol: { trumpet: 1.1, trombone: 0.9, tenor: 1, alto: 0.9, piano: 0.8, upright: 1, afro: 1.4, kit: 1, harmon: 0.9 }, lead: { parts: ['trumpet'], inst: 'trumpet', note: 'the trumpet' },
     roles: [[['trumpet'], 'Trumpet'], [['riff', 'saxes'], 'Riffs and saxes'], [['montuno'], 'Piano'], [['bass'], 'Bass'], [['congas', 'drums'], 'Congas and drums']], ranges: [[55, 96], [40, 84], [48, 80], [28, 52], [35, 77]], look: { paper: '#1b0f0a', line: 'rgba(255,200,150,.12)', ink: '#ffeedd', ink2: 'rgba(255,238,221,.55)', accent: '#ff4d00', inks: ['#ff4d00', '#ffd23f', '#3bceac', '#ee4266', '#f2e8cf'] },
     build(R, piece, k) {
       const key = r(R, [10, 3, 5]), minor = piece === 'deo', i = minor ? min7(key) : dom(key), iv = minor ? min7(key + 5) : dom(key + 5);

@@ -20,3 +20,11 @@ Expansion (xp/, tools/prepx.py), December 2026, from Noel's three packs; every n
        Five-string electric bass "darkblack" (CC0). Distorted electric guitars, two CC0 sets. Wine glasses by spectral9 (Freesound, CC0).
        Mbira (low B), VCSL, CC0. Balafon by Hugo Kant (hugokant.com/samples/balafon), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/);
        one velocity layer, trimmed, faded, levelled and re-encoded as MP3.
+Second expansion (xp2/, tools/prepx2.py), December 2026:
+       Sitar: Dr. Narayan Bhagawan Raikar, CC0 (26 plucked notes, SFZ keys fine-tuned by measurement).
+       Alto saxophone: Karoryfer Weresax, CC0 (forte, every other semitone C#3-G#5).
+       Saron demung, barung and peking (pelog and slendro): Casa da Musica Javanese Gamelan Sample Library, Digitopia
+       (recordings Pedro Augusto & Rui Penha; edition Pedro Augusto), CC BY 3.0, https://freesound.org/people/Digitopia_CdM/packs/16058/ ;
+       each blade at its measured pitch; trimmed, faded and re-encoded as MP3.
+       French horn (D4-C5) and tenor trombone (G4-C5): University of Iowa Electronic Music Studios, Musical Instrument Samples,
+       "may be downloaded and used for any projects, without restrictions"; cut from the chromatic runs, pitches measured.

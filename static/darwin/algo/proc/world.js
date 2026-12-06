@@ -23,6 +23,8 @@
   };
   const MAQAM = { rast: [0, 2, 3.5, 5, 7, 9, 10.5], bayati: [0, 1.5, 3, 5, 7, 8, 10], hijaz: [0, 1, 4, 5, 7, 8, 10], saba: [0, 1.5, 3, 4, 7, 8, 10], nahawand: [0, 2, 3, 5, 7, 8, 11], sikah: [0, 1.5, 3.5, 5.5, 7, 8.5, 10.5], kurd: [0, 1, 3, 5, 7, 8, 10] };
   const GAMELAN = { slendro: [0, 2.4, 4.8, 7.2, 9.6], pelog: [0, 1.2, 2.7, 5.4, 6.8, 7.9, 10.4] };
+  // a real gamelan's tuning: the saron barung of Casa da Musica's Javanese gamelan, each blade's measured pitch (MIDI)
+  const GAMELAN_CDM = { pelog: [73.52, 74.95, 76.47, 79.19, 80.29, 81.49, 82.98], slendro: [71.97, 74.47, 76.7, 79.27, 81.49] };
   const MESSIAEN = { m2: [0, 1, 3, 4, 6, 7, 9, 10], m3: [0, 2, 3, 4, 6, 7, 8, 10, 11], m4: [0, 1, 2, 5, 6, 7, 8, 11], m6: [0, 2, 4, 5, 6, 8, 10, 11], m7: [0, 1, 2, 3, 5, 6, 7, 8, 9, 11] };
   // a chord-object that carries only a scale (for engines without functional harmony)
   const field = (key, scale, tones) => mk(((key % 12) + 12) % 12, tones || [0, 7], ((key % 12) + 12) % 12, 'scale', scale.map(x => x), ((key % 12) + 12) % 12);
@@ -113,5 +115,5 @@
       look,
     });
   }
-  window.World = { RAGA, MAQAM, GAMELAN, MESSIAEN, field, ladder, walk, cells, phrase, meend, BOL, TALA, tala, tihai, tanpura, row, forms, secs, def, r };
+  window.World = { RAGA, MAQAM, GAMELAN, GAMELAN_CDM, MESSIAEN, field, ladder, walk, cells, phrase, meend, BOL, TALA, tala, tihai, tanpura, row, forms, secs, def, r };
 })();

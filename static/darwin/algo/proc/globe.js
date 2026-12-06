@@ -1,8 +1,8 @@
 /* Two innovators from outside the Western and Indian traditions: Rahayu Supanggah (experimental Javanese gamelan) and
-   Mohammed Abdel Wahab (modern Arabic orchestration). Tunings are approximated in fractions of a semitone (pelog and
-   slendro; quarter-tone maqamat). The library has no gamelan or oud, so named stand-ins play them: balafon, vibraphone
-   and glockenspiel for the metallophones, Nepalese bells and the tam-tam for gongs, the dan tranh (a zither, like the
-   celempung) and the frame drum for the kendang; the dan tranh also plays the oud and qanun. */
+   Mohammed Abdel Wahab (modern Arabic orchestration). The sarons are recordings of a Javanese gamelan (Casa da Musica,
+   CC BY 3.0) played in that gamelan's own measured pelog and slendro; maqamat are approximated in quarter tones. The
+   library has no oud or Javanese gongs, so named stand-ins play them: Nepalese bells and the tam-tam for gongs, the dan
+   tranh (a zither, like the celempung) and the frame drum for the kendang; the dan tranh also plays the oud and qanun. */
 (function () {
   'use strict';
   const W = window.World, C = window.Classic, K = window.Rock, { fold, near } = C, r = W.r;
@@ -11,12 +11,13 @@
   W.def({ cls: 'SupanggahScore', name: 'algosupanggah', salt: 0x5a9a, seed: 1990, idea: 'gamelan made new: the cyclic structure (a skeletal melody punctuated by gongs at the end of each cycle, bonang and saron interlocking two parts into one) opened up with sudden silences, layers in conflicting speeds, single instruments isolated, and the tempo stretched (irama) so the elaboration doubles.',
     describeAll: 'Gendhing and new pieces', pieces: { gendhing: 'Gendhing (cycle, irama change)', experimental: 'New piece (layers, silences)' },
     knob: { key: 'irama', label: 'Irama', info: 'How far the cycle slows down, with the elaborating instruments playing twice and four times as many notes.', def: 60 },
-    instruments: ['balafon', 'vibes', 'glock', 'hand', 'gong', 'dantranh', 'flute', 'violin', 'chimes', 'marimba'], cast: { saron: ['vibes'], demung: ['balafon'], peking: ['glock'], bonang: ['chimes', 'marimba'], gong: ['gong'], kenong: ['hand'], kendang: ['hand'], celempung: ['dantranh'], suling: ['flute'], rebab: ['violin'] },
-    vol: { balafon: 1.1, vibes: 0.9, glock: 0.6, hand: 1.1, gong: 0.9, dantranh: 0.9, flute: 0.9, violin: 1, chimes: 0.6, marimba: 0.8 }, lead: { parts: ['balungan', 'rebab'], inst: 'balafon', note: 'the skeletal melody (balafon and vibraphone stand in for the saron and demung)' },
+    instruments: ['saron', 'hand', 'gong', 'dantranh', 'flute', 'violin', 'chimes', 'marimba'], cast: { saron: ['saron'], demung: ['saron'], peking: ['saron'], bonang: ['chimes', 'marimba'], gong: ['gong'], kenong: ['hand'], kendang: ['hand'], celempung: ['dantranh'], suling: ['flute'], rebab: ['violin'] },
+    vol: { saron: 1, hand: 1.1, gong: 0.9, dantranh: 0.9, flute: 0.9, violin: 1, chimes: 0.6, marimba: 0.8 }, lead: { parts: ['balungan', 'rebab'], inst: 'saron', note: 'the skeletal melody on the sarons (demung, barung and peking, recorded from a Javanese gamelan)' },
     roles: [[['balungan'], 'Balungan (skeletal melody)'], [['elaboration', 'rebab', 'suling'], 'Elaboration, rebab, suling'], [['gongs'], 'Gongs and kenong'], [['kendang'], 'Kendang (frame drum)']], ranges: [[48, 96], [48, 100], [35, 80], [55, 72]],
     look: { paper: '#1a0f05', line: 'rgba(255,200,120,.12)', ink: '#ffe8c2', ink2: 'rgba(255,232,194,.55)', accent: '#d4a017', inks: ['#d4a017', '#b5651d', '#7ec8a0', '#e9d8a6', '#ae2012'] },
     build(R, piece, k) {
-      const key = 61, sc = R() < 0.5 ? W.GAMELAN.pelog.filter((_, i) => [0, 1, 2, 4, 5].includes(i)) : W.GAMELAN.slendro, lad = W.ladder(key, sc, 56, 80);
+      // the scale is the recorded gamelan's own (pelog bem 1 2 3 5 6, or slendro), so every blade sounds at its recorded pitch
+      const T = W.GAMELAN_CDM, pel = R() < 0.5, deg = pel ? [0, 1, 2, 4, 5].map(i => T.pelog[i]) : T.slendro, key = deg[0] - 12, sc = deg.map(x => x - deg[0]), lad = W.ladder(key, sc, 67, 84);
       const bal = W.walk(R, lad, 16, { steps: [1, -1, 2, -2, 1, -1] });           // the balungan: one gatra = 4 beats; 16 beats = one gongan
       const colotomic = (ev, t0, beats, unit) => { for (let b = 0; b < beats; b++) { const t = t0 + b * unit; if ((b + 1) % 16 === 0) ev.push([t, 'gong', 52, unit * 4, 0.8, 'gongs']); if ((b + 1) % 4 === 0) ev.push([t, 'kenong', 74, unit * 2, 0.5, 'gongs']); if (b % 4 === 1) ev.push([t, 'kenong', 73, unit, 0.35, 'gongs']); } };
       const balungan = (ev, t0, unit, n) => { for (let b = 0; b < n; b++) { ev.push([t0 + b * unit, 'saron', bal[b % 16], unit * 0.9, 0.6, 'balungan']); ev.push([t0 + b * unit, 'demung', bal[b % 16] - 12, unit * 0.9, 0.55, 'balungan']); } };

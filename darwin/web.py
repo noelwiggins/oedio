@@ -884,7 +884,7 @@ PROC_PAGES["algodikshitar"] = dict(
     title="AlgoDikshitar", script="raga", only="algodikshitar", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
     recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
     eyebrow="AlgoDikshitar · Slow, stately kritis with heavy gamaka that trace the whole shape of a raga, after Muthuswami Dikshitar",
-    lede="Make music the way Muthuswami Dikshitar made it. Slow, weighty kritis (chowka kala) on the veena with deep gamakas on nearly every note, closing each section with a madhyama kala passage at double speed. Choose mayamalavagowla, rupaka tala, kalyani, adi tala or shanmukhapriya, adi tala. The gamaka control: how deeply the notes are shaken and slid into (on the veena, here a dan tranh). The lead is the veena (a dan tranh stands in) and the sung line (violin).",
+    lede="Make music the way Muthuswami Dikshitar made it. Slow, weighty kritis (chowka kala) on the veena with deep gamakas on nearly every note, closing each section with a madhyama kala passage at double speed. Choose mayamalavagowla, rupaka tala, kalyani, adi tala or shanmukhapriya, adi tala. The gamaka control: how deeply the notes are shaken and slid into (on the veena, here a sitar). The lead is the veena (a sitar stands in) and the sung line (violin).",
     canvas="Each part drawn as it sounds, in Muthuswami Dikshitar's colours",
     about="Every sound is a recording: dan tranh (zither), violin and tabla.",
     credits="Versilian Community Sample Library (VCSL, CC0): dan tranh; tabla strokes from the Sonic Pi sample set (CC0); other instruments as on the other algo tabs. Muthuswami Dikshitar's recordings and scores are not quoted.",
@@ -895,7 +895,7 @@ PROC_PAGES["algoshankar"] = dict(
     title="AlgoShankar", script="raga", only="algoshankar", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
     recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
     eyebrow="AlgoShankar · Alap, jor and jhala on sitar with tabla, and East-meets-West dialogues, after Ravi Shankar",
-    lede="Make music the way Ravi Shankar made it. The full raga performance (alap, jor, jhala, a gat in teental with tabla, tans, tihais) and its meeting with Western ensembles. Choose raga Yaman, alap to gat, raga Kafi, alap to gat, raga Jog, gat or east meets West (with flute and strings). The laya control: how fast the performance climbs: longer alap and slower gat, or a quicker rise into jhala and fast tans. The lead is the sitar (a dan tranh stands in).",
+    lede="Make music the way Ravi Shankar made it. The full raga performance (alap, jor, jhala, a gat in teental with tabla, tans, tihais) and its meeting with Western ensembles. Choose raga Yaman, alap to gat, raga Kafi, alap to gat, raga Jog, gat or east meets West (with flute and strings). The laya control: how fast the performance climbs: longer alap and slower gat, or a quicker rise into jhala and fast tans. The lead is the sitar.",
     canvas="Each part drawn as it sounds, in Ravi Shankar's colours",
     about="Every sound is a recording: dan tranh (zither), tabla, flute, violins, cellos and violin.",
     credits="Versilian Community Sample Library (VCSL, CC0): dan tranh; tabla strokes from the Sonic Pi sample set (CC0); other instruments as on the other algo tabs. Ravi Shankar's recordings and scores are not quoted.",
@@ -906,7 +906,7 @@ PROC_PAGES["algoallauddin"] = dict(
     title="AlgoAllauddin", script="raga", only="algoallauddin", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
     recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
     eyebrow="AlgoAllauddin · The sarod and his Maihar band, after Allauddin Khan",
-    lede="Make music the way Allauddin Khan made it. The sarod in jhaptal with sawal-jawab (the sarod asks, the tabla answers) and fierce jhala; and the Maihar band, his orchestra of Indian and Western instruments playing a raga in unison and canon. Choose sarod in jhaptal or the Maihar band. The sawal-jawab control: how much of the gat becomes question and answer between the sarod and the drums. The lead is the sarod (a dan tranh stands in) and the band's tune.",
+    lede="Make music the way Allauddin Khan made it. The sarod in jhaptal with sawal-jawab (the sarod asks, the tabla answers) and fierce jhala; and the Maihar band, his orchestra of Indian and Western instruments playing a raga in unison and canon. Choose sarod in jhaptal or the Maihar band. The sawal-jawab control: how much of the gat becomes question and answer between the sarod and the drums. The lead is the sarod (a sitar stands in) and the band's tune.",
     canvas="Each part drawn as it sounds, in Allauddin Khan's colours",
     about="Every sound is a recording: dan tranh (zither), tabla, violins, cellos, accordion, wine glasses, flute and piano.",
     credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and wine glasses; tabla strokes from the Sonic Pi sample set (CC0); FreePats accordion (CC0); other instruments as on the other algo tabs. Allauddin Khan's recordings and scores are not quoted.",
@@ -917,7 +917,7 @@ PROC_PAGES["algovilayat"] = dict(
     title="AlgoVilayat", script="raga", only="algovilayat", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
     recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
     eyebrow="AlgoVilayat · The singing sitar, after Vilayat Khan",
-    lede="Make music the way Vilayat Khan made it. Gayaki ang: the sitar phrased like a khayal singer, with long glides pulled across several notes on one fret, breath-like pauses, a slow vilambit gat and fast taans. Choose darbari Kanada, yaman or bhairavi. The gayaki control: how far each glide is pulled (how many notes in one stroke) and how long the vocal phrases breathe. The lead is the sitar (a dan tranh stands in).",
+    lede="Make music the way Vilayat Khan made it. Gayaki ang: the sitar phrased like a khayal singer, with long glides pulled across several notes on one fret, breath-like pauses, a slow vilambit gat and fast taans. Choose darbari Kanada, yaman or bhairavi. The gayaki control: how far each glide is pulled (how many notes in one stroke) and how long the vocal phrases breathe. The lead is the sitar.",
     canvas="Each part drawn as it sounds, in Vilayat Khan's colours",
     about="Every sound is a recording: dan tranh (zither), tabla and accordion.",
     credits="Versilian Community Sample Library (VCSL, CC0): dan tranh; tabla strokes from the Sonic Pi sample set (CC0); FreePats accordion (CC0); other instruments as on the other algo tabs. Vilayat Khan's recordings and scores are not quoted.",
@@ -928,7 +928,7 @@ PROC_PAGES["algotansen"] = dict(
     title="AlgoTansen", script="raga", only="algotansen", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
     recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a sargam|a call"),
     eyebrow="AlgoTansen · Dhrupad in the Mughal court, after Tansen",
-    lede="Make music the way Tansen made it. Dhrupad: a long, grave alap on syllables (nom-tom) that slowly finds a pulse, then a composition in chautal (12 beats) with the barrel drum, sung in rhythmic layers (layakari). Choose darbari Kanada, miyan ki Todi or malkauns. The layakari control: how many times the composition is doubled and tripled in speed against the steady tala. The lead is the singer (a cello stands in) and the rudra veena (dan tranh).",
+    lede="Make music the way Tansen made it. Dhrupad: a long, grave alap on syllables (nom-tom) that slowly finds a pulse, then a composition in chautal (12 beats) with the barrel drum, sung in rhythmic layers (layakari). Choose darbari Kanada, miyan ki Todi or malkauns. The layakari control: how many times the composition is doubled and tripled in speed against the steady tala. The lead is the singer (a cello stands in) and the rudra veena (a sitar stands in).",
     canvas="Each part drawn as it sounds, in Tansen's colours",
     about="Every sound is a recording: cello, dan tranh (zither) and darbuka, frame drum, bells.",
     credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Tansen's recordings and scores are not quoted.",
@@ -1302,7 +1302,7 @@ PROC_PAGES["algoparker"] = dict(
     title="AlgoParker", script="jazz2", only="algoparker", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
     recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
     eyebrow="AlgoParker · Bebop, after Charlie Parker",
-    lede="Make music the way Charlie Parker made it. Bebop: very fast tempos, long eighth-note lines that hit the chord tones on the beat and slide into them chromatically, extended and substituted chords (a tritone away), the head played in unison with the trumpet. Choose blues (twelve bars, fast), rhythm changes (AABA) or ballad with double-time runs. The chromatic control: how many passing and approach notes from outside the chord the solos use, and how often a chord is replaced by the one a tritone away. The lead is the alto line (a soprano saxophone stands in).",
+    lede="Make music the way Charlie Parker made it. Bebop: very fast tempos, long eighth-note lines that hit the chord tones on the beat and slide into them chromatically, extended and substituted chords (a tritone away), the head played in unison with the trumpet. Choose blues (twelve bars, fast), rhythm changes (AABA) or ballad with double-time runs. The chromatic control: how many passing and approach notes from outside the chord the solos use, and how often a chord is replaced by the one a tritone away. The lead is the alto line.",
     canvas="Each part drawn as it sounds, in Charlie Parker's colours",
     about="Every sound is a recording: soprano sax, trumpet, piano, double bass and drums.",
     credits="Other instruments as on the other algo tabs. Charlie Parker's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
@@ -1335,7 +1335,7 @@ PROC_PAGES["algoornette"] = dict(
     title="AlgoOrnette", script="jazz2", only="algoornette", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
     recorder=dict(modes=[['shellac', '78 rpm'], ['bullet', 'Bullet mic'], ['radio', 'Radio'], ['plain', 'Plain']], grit="a scat|a holler|a croon"),
     eyebrow="AlgoOrnette · Free jazz, after Ornette Coleman",
-    lede="Make music the way Ornette Coleman made it. Free jazz without a piano: a bluesy, angular head in unison, then solos that follow the melody's own logic instead of chord changes (harmolodics), bass and drums keeping time but free of a form; and a double quartet improvising at once, one in each ear. Choose quartet (head, free solos), a slow cry over fast drums or double quartet (left and right). The freedom control: how far the solos leave the key of the head, and how loose the bass and drums get. The lead is the alto (a soprano saxophone stands in).",
+    lede="Make music the way Ornette Coleman made it. Free jazz without a piano: a bluesy, angular head in unison, then solos that follow the melody's own logic instead of chord changes (harmolodics), bass and drums keeping time but free of a form; and a double quartet improvising at once, one in each ear. Choose quartet (head, free solos), a slow cry over fast drums or double quartet (left and right). The freedom control: how far the solos leave the key of the head, and how loose the bass and drums get. The lead is the alto.",
     canvas="Each part drawn as it sounds, in Ornette Coleman's colours",
     about="Every sound is a recording: soprano sax, trumpet, double bass, drums, bass clarinet, harmon trumpet and drums 2.",
     credits="Other instruments as on the other algo tabs. Ornette Coleman's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
@@ -1621,7 +1621,7 @@ PROC_PAGES["algosupanggah"] = dict(
     title="AlgoSupanggah", script="globe", only="algosupanggah", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
     recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['radio', 'Radio'], ['double', 'Whisper double']], grit="a call|a mawwal|a chant"),
     eyebrow="AlgoSupanggah · Gamelan made new, after Rahayu Supanggah",
-    lede="Make music the way Rahayu Supanggah made it. Gamelan made new: the cyclic structure (a skeletal melody punctuated by gongs at the end of each cycle, bonang and saron interlocking two parts into one) opened up with sudden silences, layers in conflicting speeds, single instruments isolated, and the tempo stretched (irama) so the elaboration doubles. Choose gendhing (cycle, irama change) or new piece (layers, silences). The irama control: how far the cycle slows down, with the elaborating instruments playing twice and four times as many notes. The lead is the skeletal melody (balafon and vibraphone stand in for the saron and demung).",
+    lede="Make music the way Rahayu Supanggah made it. Gamelan made new: the cyclic structure (a skeletal melody punctuated by gongs at the end of each cycle, bonang and saron interlocking two parts into one) opened up with sudden silences, layers in conflicting speeds, single instruments isolated, and the tempo stretched (irama) so the elaboration doubles. Choose gendhing (cycle, irama change) or new piece (layers, silences). The irama control: how far the cycle slows down, with the elaborating instruments playing twice and four times as many notes. The lead is the skeletal melody on the sarons (demung, barung and peking) of a Javanese gamelan, in that gamelan's own tuning.",
     canvas="Each part drawn as it sounds, in Rahayu Supanggah's colours",
     about="Every sound is a recording: balafon, vibraphone, glockenspiel, darbuka, frame drum, bells, tam-tam, dan tranh (zither), flute, violin, chimes and marimba.",
     credits="Versilian Community Sample Library (VCSL, CC0): balafon, dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Rahayu Supanggah's recordings and scores are not quoted.",
@@ -1657,7 +1657,18 @@ def _credit_update(c):
 
 for _pg in PROC_PAGES.values():
     if _pg.get("credits"):
-        if _pg.get("script") in ("globe", "beats") and "balafon" not in _pg["credits"]: _pg["credits"] = _pg["credits"].rstrip() + " Balafon: Hugo Kant (hugokant.com/samples/balafon, CC BY 3.0), one velocity layer, trimmed and re-encoded."
+        if _pg.get("script") == "beats" and "balafon" not in _pg["credits"]: _pg["credits"] = _pg["credits"].rstrip() + " Balafon: Hugo Kant (hugokant.com/samples/balafon, CC BY 3.0), one velocity layer, trimmed and re-encoded."
+        if _pg.get("script") == "raga":
+            _pg["about"] = _pg.get("about", "").replace("dan tranh (zither)", "sitar")
+            c = _pg["credits"].replace("Versilian Community Sample Library (VCSL, CC0): dan tranh and ", "Versilian Community Sample Library (VCSL, CC0): ").replace("didgeridoo and dan tranh", "and didgeridoo").replace("siren, and didgeridoo", "siren and didgeridoo")
+            import re as _re
+            c = _re.sub(r"Versilian Community Sample Library \(VCSL, CC0\): dan tranh[;.]\s*", "", c)
+            _pg["credits"] = c.rstrip() + " Sitar: Dr. Narayan Bhagawan Raikar (CC0)."
+        if _pg.get("script") == "jazz2" and "soprano sax" in _pg.get("about", ""):
+            _pg["about"] = _pg["about"].replace("soprano sax", "alto sax"); _pg["credits"] = _pg["credits"].rstrip() + " Alto saxophone: Karoryfer Weresax (CC0)."
+        if _pg.get("only") == "algosupanggah":
+            _pg["about"] = _pg.get("about", "").replace("balafon, vibraphone, glockenspiel", "sarons (demung, barung and peking) from a Javanese gamelan")
+            _pg["credits"] = _pg["credits"].replace("(VCSL, CC0): balafon, dan tranh", "(VCSL, CC0): dan tranh").rstrip() + " Gamelan: Casa da M\u00fasica Javanese Gamelan Sample Library (Digit\u00f3pia; recordings Pedro Augusto and Rui Penha), CC BY 3.0, https://freesound.org/people/Digitopia_CdM/packs/16058/; trimmed and re-encoded."
         _pg["credits"] = _credit_update(_pg["credits"])
 
 @bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, algovelvet, algobach, algobartok, algobeethoven, algochopin, algodebussy, algomozart, algopart, algosatie, algostravinsky, algovivaldi, algomingus, algopenderecki, algoneilyoung, algocan, algotelevision, algotalkingheads, algorem, algosmiths, algoradiohead, algopixies, algoautechre, algoaphex, algotyagaraja, algodikshitar, algoshankar, algoallauddin, algovilayat, algotansen, algobalamurali, algozakir, algoshakti, algocharanjit, algoilaiyaraaja, algordburman, algorahman, algonusrat, algostockhausen, algocage, algovarese, algoschaeffer, algoschoenberg, algoxenakis, algoligeti, algomessiaen, algoives, algoeldabh, algocarlos, algoderbyshire, algooliveros, algolamonte, algosubotnick, algotakemitsu, algoisangyun, algoperotin, algomonteverdi, algogesualdo, algohaydn, algoberlioz, algowagner, algoravel, algoellington, algoparker, algoarmstrong, algosunra, algoornette, algomonk, algogillespie, algomulatu, algojobim, algopiazzolla, algolespaul, algojamesbrown, algopfunk, algohendrix, algobeatles, algozappa, algosabbath, algombv, algomeshuggah, algotubby, algoperry, algobombsquad, algodilla, algoflylo, algomadvillain, algoshabazz, algosophie, algomoroder, algoatkins, algoantipop, algosupanggah, algoabdelwahab, mixstroll):name>")
