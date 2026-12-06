@@ -493,11 +493,11 @@ PROC_PAGES["algohead"] = dict(
          "guitar in high inversions, the bass playing counter-melodies. Every song, melody and solo is written by rule from "
          "the seed, and the titles are made up; nothing is taken from their records.",
     canvas="An oil-and-water light show, one pool of colour for each instrument swelling with what it plays; the set list with its segues",
-    about="Recorded guitars, bass, piano, drums, percussion, timpani and tam-tam; the organ is a recorded 1983 Unitra transistor "
-          "organ (no open recording of a Hammond was found) and the drone its bass register. Two drum kits, left and right. Choosing 1968–70 brings in the organ in place of the piano.",
+    about="Recorded guitars, bass, piano, drums, percussion, timpani and tam-tam; the organ is a real Hammond B3 through a "
+          "Leslie speaker, recorded note by note, and the drone a transistor organ's bass register. Two drum kits, left and right. Choosing 1968–70 brings in the organ in place of the piano.",
     credits="Recordings: Karoryfer Black And Green Guitars (CC0); FreePats Finger Bass YR (CC0); Salamander Grand Piano (Alexander "
             "Holm, CC BY 3.0); Virtuosity Drums (CC0); Versilian Studios VCSL hand percussion (CC0); "
-            "VSCO 2 CE timpani and tam-tam (CC0); Unitra B-11 transistor organ (Karoryfer Samples, CC0). The Grateful Dead's records are not sampled or quoted.")
+            "VSCO 2 CE timpani and tam-tam (CC0); Hammond B3 notes by hammondman (Freesound, CC0); Unitra B-11 transistor organ (Karoryfer Samples, CC0). The Grateful Dead's records are not sampled or quoted.")
 
 
 PROC_PAGES["mixstroll"] = dict(
@@ -875,8 +875,8 @@ PROC_PAGES["algotyagaraja"] = dict(
     eyebrow="AlgoTyagaraja · Carnatic kritis, after Tyagaraja",
     lede="Make music the way Tyagaraja made it. A kriti: a pallavi, its sangatis (each repeat more ornamented), anupallavi and charanam, then improvised swaras that land back on the pallavi. Choose kriti in Kalyani, kriti in Shankarabharanam, kriti in Kharaharapriya or kriti in Todi. The sangatis control: how many variations each line gets, and how ornamented (gamaka) they grow. The lead is the sung line (a violin, as in Carnatic accompaniment, stands in for the voice).",
     canvas="Each part drawn as it sounds, in Tyagaraja's colours",
-    about="Every sound is a recording: violin, dan tranh (zither), darbuka, frame drum, bells and viola.",
-    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Tyagaraja's recordings and scores are not quoted.",
+    about="Every sound is a recording: violin, dan tranh (zither), tabla and viola.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh; tabla strokes from the Sonic Pi sample set (CC0); other instruments as on the other algo tabs. Tyagaraja's recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
 
@@ -886,8 +886,8 @@ PROC_PAGES["algodikshitar"] = dict(
     eyebrow="AlgoDikshitar · Slow, stately kritis with heavy gamaka that trace the whole shape of a raga, after Muthuswami Dikshitar",
     lede="Make music the way Muthuswami Dikshitar made it. Slow, weighty kritis (chowka kala) on the veena with deep gamakas on nearly every note, closing each section with a madhyama kala passage at double speed. Choose mayamalavagowla, rupaka tala, kalyani, adi tala or shanmukhapriya, adi tala. The gamaka control: how deeply the notes are shaken and slid into (on the veena, here a dan tranh). The lead is the veena (a dan tranh stands in) and the sung line (violin).",
     canvas="Each part drawn as it sounds, in Muthuswami Dikshitar's colours",
-    about="Every sound is a recording: dan tranh (zither), violin and darbuka, frame drum, bells.",
-    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Muthuswami Dikshitar's recordings and scores are not quoted.",
+    about="Every sound is a recording: dan tranh (zither), violin and tabla.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh; tabla strokes from the Sonic Pi sample set (CC0); other instruments as on the other algo tabs. Muthuswami Dikshitar's recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
 
@@ -897,8 +897,8 @@ PROC_PAGES["algoshankar"] = dict(
     eyebrow="AlgoShankar · Alap, jor and jhala on sitar with tabla, and East-meets-West dialogues, after Ravi Shankar",
     lede="Make music the way Ravi Shankar made it. The full raga performance (alap, jor, jhala, a gat in teental with tabla, tans, tihais) and its meeting with Western ensembles. Choose raga Yaman, alap to gat, raga Kafi, alap to gat, raga Jog, gat or east meets West (with flute and strings). The laya control: how fast the performance climbs: longer alap and slower gat, or a quicker rise into jhala and fast tans. The lead is the sitar (a dan tranh stands in).",
     canvas="Each part drawn as it sounds, in Ravi Shankar's colours",
-    about="Every sound is a recording: dan tranh (zither), darbuka, frame drum, bells, flute, violins, cellos and violin.",
-    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Ravi Shankar's recordings and scores are not quoted.",
+    about="Every sound is a recording: dan tranh (zither), tabla, flute, violins, cellos and violin.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh; tabla strokes from the Sonic Pi sample set (CC0); other instruments as on the other algo tabs. Ravi Shankar's recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
 
@@ -908,8 +908,8 @@ PROC_PAGES["algoallauddin"] = dict(
     eyebrow="AlgoAllauddin · The sarod and his Maihar band, after Allauddin Khan",
     lede="Make music the way Allauddin Khan made it. The sarod in jhaptal with sawal-jawab (the sarod asks, the tabla answers) and fierce jhala; and the Maihar band, his orchestra of Indian and Western instruments playing a raga in unison and canon. Choose sarod in jhaptal or the Maihar band. The sawal-jawab control: how much of the gat becomes question and answer between the sarod and the drums. The lead is the sarod (a dan tranh stands in) and the band's tune.",
     canvas="Each part drawn as it sounds, in Allauddin Khan's colours",
-    about="Every sound is a recording: dan tranh (zither), darbuka, frame drum, bells, violins, cellos, accordion, wine glasses, flute and piano.",
-    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh, darbuka, frame drum, slit drum, finger cymbals, hand bells, gong and wine glasses; FreePats accordion (CC0); other instruments as on the other algo tabs. Allauddin Khan's recordings and scores are not quoted.",
+    about="Every sound is a recording: dan tranh (zither), tabla, violins, cellos, accordion, wine glasses, flute and piano.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and wine glasses; tabla strokes from the Sonic Pi sample set (CC0); FreePats accordion (CC0); other instruments as on the other algo tabs. Allauddin Khan's recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
 
@@ -919,8 +919,8 @@ PROC_PAGES["algovilayat"] = dict(
     eyebrow="AlgoVilayat · The singing sitar, after Vilayat Khan",
     lede="Make music the way Vilayat Khan made it. Gayaki ang: the sitar phrased like a khayal singer, with long glides pulled across several notes on one fret, breath-like pauses, a slow vilambit gat and fast taans. Choose darbari Kanada, yaman or bhairavi. The gayaki control: how far each glide is pulled (how many notes in one stroke) and how long the vocal phrases breathe. The lead is the sitar (a dan tranh stands in).",
     canvas="Each part drawn as it sounds, in Vilayat Khan's colours",
-    about="Every sound is a recording: dan tranh (zither), darbuka, frame drum, bells and accordion.",
-    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; FreePats accordion (CC0); other instruments as on the other algo tabs. Vilayat Khan's recordings and scores are not quoted.",
+    about="Every sound is a recording: dan tranh (zither), tabla and accordion.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh; tabla strokes from the Sonic Pi sample set (CC0); FreePats accordion (CC0); other instruments as on the other algo tabs. Vilayat Khan's recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
 
@@ -941,8 +941,8 @@ PROC_PAGES["algobalamurali"] = dict(
     eyebrow="AlgoBalamurali · New ragas with only three or four notes, and new talas, after M. Balamuralikrishna",
     lede="Make music the way M. Balamuralikrishna made it. Compositions in the ragas he invented with only three or four notes (Lavangi, Mahati, Sarvashri, Ganapati), in talas of five and seven, on viola (an instrument he played) with mridangam. Choose lavangi (four notes), mahati (four notes), sarvashri (three notes) or ganapati (three notes). The odd tala control: how much of the piece is in khanda chapu (5) and misra chapu (7) rather than adi (8). The lead is the viola.",
     canvas="Each part drawn as it sounds, in M. Balamuralikrishna's colours",
-    about="Every sound is a recording: viola, violin, dan tranh (zither) and darbuka, frame drum, bells.",
-    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. M. Balamuralikrishna's recordings and scores are not quoted.",
+    about="Every sound is a recording: viola, violin, dan tranh (zither) and tabla.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh; tabla strokes from the Sonic Pi sample set (CC0); other instruments as on the other algo tabs. M. Balamuralikrishna's recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
 
@@ -952,8 +952,8 @@ PROC_PAGES["algozakir"] = dict(
     eyebrow="AlgoZakir · Tabla solos of theka, kaida and tihai, and tabla in an ensemble, after Zakir Hussain",
     lede="Make music the way Zakir Hussain made it. A tabla solo over a repeating melody (lehra): peshkar, a kayda theme and its permutations, a fast rela, and a chakradar tihai that lands on sam; or a world percussion ensemble. Choose tabla solo in teental or percussion ensemble. The laya control: how fast the solo climbs, and how dense the relas get. The lead is the drums.",
     canvas="Each part drawn as it sounds, in Zakir Hussain's colours",
-    about="Every sound is a recording: darbuka, frame drum, bells, accordion, dan tranh (zither) and found objects.",
-    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo, dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; FreePats accordion (CC0); other instruments as on the other algo tabs. Zakir Hussain's recordings and scores are not quoted.",
+    about="Every sound is a recording: tabla, accordion, dan tranh (zither) and found objects.",
+    credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and dan tranh; tabla strokes from the Sonic Pi sample set (CC0); FreePats accordion (CC0); other instruments as on the other algo tabs. Zakir Hussain's recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
 
@@ -963,8 +963,8 @@ PROC_PAGES["algoshakti"] = dict(
     eyebrow="AlgoShakti · Indo-jazz fusion, after Shakti (John McLaughlin)",
     lede="Make music the way Shakti (John McLaughlin) made it. Acoustic guitar and violin racing through long unison lines in odd meters (7, 9, 11) over tabla and ghatam, trading solos, then a konnakol-like rhythmic climax. Choose fast, in seven, faster, in eleven or a slow raga ballad. The unison control: how much of the piece the guitar and violin play together, note for note, rather than trading. The lead is the guitar and violin.",
     canvas="Each part drawn as it sounds, in Shakti (John McLaughlin)'s colours",
-    about="Every sound is a recording: acoustic guitar, violin, darbuka, frame drum, bells and dan tranh (zither).",
-    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Shakti (John McLaughlin)'s recordings and scores are not quoted.",
+    about="Every sound is a recording: acoustic guitar, violin, tabla and dan tranh (zither).",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh; tabla strokes from the Sonic Pi sample set (CC0); other instruments as on the other algo tabs. Shakti (John McLaughlin)'s recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
 
@@ -985,8 +985,8 @@ PROC_PAGES["algoilaiyaraaja"] = dict(
     eyebrow="AlgoIlaiyaraaja · Film songs fusing Carnatic melody, Western counterpoint and folk rhythm, after Ilaiyaraaja",
     lede="Make music the way Ilaiyaraaja made it. Film songs where a Carnatic raga melody meets Western counterpoint: string fugues and Bach-like bass lines in the interludes, flute and veena answering, mridangam and bass guitar underneath. Choose film song or symphonic (strings in counterpoint). The counterpoint control: how many independent lines the strings add under the raga melody in the interludes. The lead is the sung melody (violin).",
     canvas="Each part drawn as it sounds, in Ilaiyaraaja's colours",
-    about="Every sound is a recording: violin, violins, cellos, flute, dan tranh (zither), darbuka, frame drum, bells, electric bass and acoustic guitar.",
-    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; other instruments as on the other algo tabs. Ilaiyaraaja's recordings and scores are not quoted.",
+    about="Every sound is a recording: violin, violins, cellos, flute, dan tranh (zither), tabla, electric bass and acoustic guitar.",
+    credits="Versilian Community Sample Library (VCSL, CC0): dan tranh; tabla strokes from the Sonic Pi sample set (CC0); other instruments as on the other algo tabs. Ilaiyaraaja's recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
 
@@ -1007,8 +1007,8 @@ PROC_PAGES["algorahman"] = dict(
     eyebrow="AlgoRahman · Layered film anthems, after A. R. Rahman",
     lede="Make music the way A. R. Rahman made it. Film music built in layers: synth pads and sequenced beats under Carnatic melody, strings and choir, hand drums and bass, each section adding a layer until it lifts. Choose anthem (builds to a choir) or dream song (pads and flute). The layers control: how many layers are stacked by the last chorus: pads, beat, strings, choir, hand drums. The lead is the sung melody (violin).",
     canvas="Each part drawn as it sounds, in A. R. Rahman's colours",
-    about="Every sound is a recording: pad (a transistor organ's tremolo register), Roland TR-808, violins, cellos, choir, darbuka, frame drum, bells, electric bass, flute, violin and sequencer (Arturia MicroBrute, Make Noise 0-Coast). The electronic instruments are recorded from the hardware.",
-    credits="Versilian Community Sample Library (VCSL, CC0): darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware); other instruments as on the other algo tabs. A. R. Rahman's recordings and scores are not quoted.",
+    about="Every sound is a recording: pad (a transistor organ's tremolo register), Roland TR-808, violins, cellos, choir, tabla, electric bass, flute, violin and sequencer (Arturia MicroBrute, Make Noise 0-Coast). The electronic instruments are recorded from the hardware.",
+    credits="Tabla strokes from the Sonic Pi sample set (CC0); analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware); other instruments as on the other algo tabs. A. R. Rahman's recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
 
@@ -1018,8 +1018,8 @@ PROC_PAGES["algonusrat"] = dict(
     eyebrow="AlgoNusrat · Qawwali, after Nusrat Fateh Ali Khan",
     lede="Make music the way Nusrat Fateh Ali Khan made it. Qawwali: harmonium and tabla, the party's handclaps, the lead singer's improvised sargam flights answered by the chorus, the tempo rising and rising toward ecstasy. Choose in Bhairavi, in Kafi or in Darbari. The ecstasy control: how far the tempo climbs from the first verse to the end, and how wild the sargam flights get. The lead is the lead singer (a violin stands in).",
     canvas="Each part drawn as it sounds, in Nusrat Fateh Ali Khan's colours",
-    about="Every sound is a recording: violin, choir, accordion, darbuka, frame drum, bells, claps and cello.",
-    credits="Versilian Community Sample Library (VCSL, CC0): darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; FreePats accordion (CC0); other instruments as on the other algo tabs. Nusrat Fateh Ali Khan's recordings and scores are not quoted.",
+    about="Every sound is a recording: violin, choir, accordion, tabla, claps and cello.",
+    credits="Tabla strokes from the Sonic Pi sample set (CC0); FreePats accordion (CC0); other instruments as on the other algo tabs. Nusrat Fateh Ali Khan's recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
 

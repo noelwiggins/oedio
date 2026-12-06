@@ -59,14 +59,14 @@
     pad:      { label: 'Pad (organ tremolo)', type: 'held', set: m => m.analog.pad, range: [36, 88], pan: -0.1, send: 0.55, gain: 0.85, attack: 1.6, release: 2.5, gm: 89 },
     drone:    { label: 'Drone', type: 'held', set: m => m.analog.drone, range: [24, 60], pan: 0, send: 0.4, gain: 0.54, attack: 3, release: 4, gm: 95 },
     land:     { label: 'Landscape', type: 'env', set: m => m.analog.land, range: [0, 127], pan: 0, send: 0.5, gain: 0.36, nomidi: true },
-    // AlgoHead: a rock band of the late 1960s and 1970s (the guitars share the electric guitar's recordings; the organ is
-    // the recorded transistor organ, full registration: no open recording of a tonewheel organ was found)
+    // AlgoHead: a rock band of the late 1960s and 1970s (the guitars share the electric guitar's recordings; the organ is a
+    // real Hammond B3 through a Leslie on slow, recorded note by note: hammondman's samples on Freesound, CC0)
     // the lead guitar is a recorded Fender through a real amp (FreePats FSBS, CC0): the old one, a clean archtop pushed through a
     // waveshaper, sounded thin and synthetic (Noel, 2026-12-06). No added drive: the recording is already overdriven.
     lgtr:     { label: 'Lead guitar', type: 'pluck', set: m => m.rock.dgtr, range: [40, 88], pan: 0.28, send: 0.3, gain: 0.085, gm: 29, ring: 2.2, cap: 6500 },
     rgtr:     { label: 'Rhythm guitar', type: 'pluck', set: m => m.jazz.guitar, short: m => m.jazz.guitarstac, range: [40, 80], pan: -0.38, send: 0.22, gain: 0.7, gm: 27, drive: 1.3 },
     steel:    { label: 'Pedal steel', type: 'pluck', set: m => m.jazz.guitar, range: [52, 88], pan: 0.45, send: 0.42, gain: 1.0, gm: 25, ring: 1.6 },
-    hammond:  { label: 'Electric organ', type: 'held', set: m => m.analog.organ, range: [36, 91], pan: -0.2, send: 0.25, gain: 0.55, attack: 0.006, release: 0.06, gm: 16 },
+    hammond:  { label: 'Hammond organ', type: 'held', set: m => m.analog.b3, loopWide: true, range: [36, 91], pan: -0.2, send: 0.25, gain: 0.3, attack: 0.006, release: 0.06, gm: 16 },
     kit2:     { label: 'Drums 2', type: 'kit', drum: true, set: m => m.jazz.kit, range: [0, 127], pan: 0.3, send: 0.2, gain: 0.42 },
     timp:     { label: 'Timpani', type: 'kit', drum: true, set: m => ({ 41: m.drums.timp, 43: m.drums.troll }), range: [0, 127], pan: 0.2, send: 0.4, gain: 0.5 },
     // AlgoWaits: brass of a street band, a tired upright piano, and a junkyard of struck metal and wood
@@ -117,6 +117,8 @@
     balafon:  { label: 'Balafon', type: 'mallet', set: m => m.world.balafon, range: [55, 96], pan: 0.18, send: 0.24, gain: 0.5, gm: 13, level: 1, ring: 0.9 },
     mbira:    { label: 'Mbira', type: 'mallet', set: m => m.world.mbira, range: [44, 84], pan: -0.16, send: 0.3, gain: 0.5, gm: 108, level: 1, ring: 1.6 },
     hand:     { label: 'Darbuka, frame drum, bells', type: 'kit', drum: true, set: m => m.world.hand, range: [0, 127], pan: 0.14, send: 0.3, gain: 0.55 },
+    // tabla (Sonic Pi's recorded strokes, CC0) on the bol keys 60-65; the other keys are the hand-percussion kit's
+    tabla:    { label: 'Tabla', type: 'kit', drum: true, set: m => Object.assign({}, m.world.hand, m.analog.tabla), range: [0, 127], pan: 0.1, send: 0.22, gain: 0.55 },
     objects:  { label: 'Found objects', type: 'kit', drum: true, set: m => m.world.objects, range: [0, 127], pan: -0.1, send: 0.42, gain: 0.5 },
     gong:     { label: 'Tam-tam', type: 'kit', drum: true, set: m => ({ 52: m.drums.gong, 57: m.drums.swell }), range: [0, 127], pan: -0.2, send: 0.5, gain: 0.5 },
   };
@@ -338,7 +340,7 @@
         stop = t + Math.min(len, hold + I.ring);
       } else {                                              // held: organ, saxes, clarinet, flute
         const L = Math.max(0.1, dur);
-        if (L + Math.max(0.4, (I.release || 0) * 4) > len - 0.4) { const [a, b] = this.loopOf(e, 1.0, Math.min(4.2, e.buf.duration - 0.5)); src.loop = true; src.loopStart = a; src.loopEnd = b; }
+        if (L + Math.max(0.4, (I.release || 0) * 4) > len - 0.4) { const [a, b] = I.loopWide ? this.loopOf(e, 0.15, e.buf.duration - 0.1) : this.loopOf(e, 1.0, Math.min(4.2, e.buf.duration - 0.5)); src.loop = true; src.loopStart = a; src.loopEnd = b; }
         const amp = (I.gain || 0.4) * (0.35 + 0.65 * vel);
         const att = I.attack ? Math.min(I.attack, L * 0.45) : 0.015, rel = I.release || 0.09;
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + att); g.gain.setValueAtTime(amp, t + L); g.gain.setTargetAtTime(0, t + L, rel);
@@ -416,7 +418,7 @@
       const set = I.type === 'mallet' ? S.p : this.layer(S, vel); if (!set || !set.length) return null;
       const A = this.ctx, e = this.nearest(set, m), src = A.createBufferSource(), g = A.createGain();
       src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (m - e.m) / 12); src.detune.value = this.detune(m);
-      if (I.type !== 'mallet') { const [a, b] = this.loopOf(e, 1.0, Math.min(4.2, e.buf.duration - 0.5)); src.loop = true; src.loopStart = a; src.loopEnd = b; }
+      if (I.type !== 'mallet') { const [a, b] = I.loopWide ? this.loopOf(e, 0.15, e.buf.duration - 0.1) : this.loopOf(e, 1.0, Math.min(4.2, e.buf.duration - 0.5)); src.loop = true; src.loopStart = a; src.loopEnd = b; }
       const amp = (I.gain || 0.4) * (0.35 + 0.65 * vel), att = Math.min(I.attack || 0.015, 0.4), rel = I.release || 0.1;
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + att);
       if (I.type === 'mallet') g.gain.setTargetAtTime(0, t + 0.05, (I.ring || 0.4) * 0.4);

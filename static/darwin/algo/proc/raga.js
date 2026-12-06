@@ -57,9 +57,9 @@
     describeAll: 'Kritis in different ragas', pieces: { kalyani: 'Kriti in Kalyani', shankarabharanam: 'Kriti in Shankarabharanam', kharaharapriya: 'Kriti in Kharaharapriya', hanumatodi: 'Kriti in Todi' },
     pieceInfo: 'The raga of the kriti. Each kriti: pallavi with sangatis (variations that grow more ornamented), anupallavi (higher), charanam, then kalpana swaras (fast improvised solfa) returning to the pallavi.',
     knob: { key: 'sangati', label: 'Sangatis', info: 'How many variations each line gets, and how ornamented (gamaka) they grow.', def: 60, sig: true },
-    instruments: ['violin', 'dantranh', 'hand', 'viola'], cast: { lead: ['violin'], vina: ['dantranh'], tanp: ['dantranh'], drums: ['hand'] },
-    vol: { violin: 1.3, dantranh: 0.9, hand: 1.4, viola: 1 }, lead: { parts: ['kriti'], inst: 'violin', note: 'the sung line (a violin, as in Carnatic accompaniment, stands in for the voice)' },
-    roles: [[['kriti', 'swaras'], 'Voice (violin)'], [['tanpura'], 'Tanpura (dan tranh)'], [['tabla'], 'Mridangam (darbuka, frame drum)']], ranges: [[52, 90], [36, 72], [55, 72]], look: LOOK,
+    instruments: ['violin', 'dantranh', 'tabla', 'viola'], cast: { lead: ['violin'], vina: ['dantranh'], tanp: ['dantranh'], drums: ['tabla'] },
+    vol: { violin: 1.3, dantranh: 0.9, tabla: 1.4, viola: 1 }, lead: { parts: ['kriti'], inst: 'violin', note: 'the sung line (a violin, as in Carnatic accompaniment, stands in for the voice)' },
+    roles: [[['kriti', 'swaras'], 'Voice (violin)'], [['tanpura'], 'Tanpura (dan tranh)'], [['tabla'], 'Mridangam (tabla stands in)']], ranges: [[52, 90], [36, 72], [55, 72]], look: LOOK,
     build(R, piece, k) {
       const sa = r(R, [60, 62, 61]), sc = W.RAGA[piece], cyc = 8 * 4, lad = W.ladder(sa, sc, sa - 5, sa + 17);
       const line = (lo, n) => { const durs = W.cells(R, cyc * 2, [4, 4, 2, 2, 8, 6, 2]); const notes = W.walk(R, lad.filter(x => x >= lo), durs.length, { home: [sa, sa + 7] }); notes[notes.length - 1] = sa + (lo > sa ? 12 : 0); return [notes, durs]; };
@@ -76,9 +76,9 @@
   W.def({ cls: 'DikshitarScore', name: 'algodikshitar', salt: 0xd15c, seed: 1775, idea: 'slow, weighty kritis (chowka kala) on the veena with deep gamakas on nearly every note, closing each section with a madhyama kala passage at double speed.',
     describeAll: 'Slow kritis in several ragas', pieces: { mayamalavagowla: 'Mayamalavagowla, rupaka tala', kalyani: 'Kalyani, adi tala', shanmukhapriya: 'Shanmukhapriya, adi tala' },
     knob: { key: 'gamaka', label: 'Gamaka', info: 'How deeply the notes are shaken and slid into (on the veena, here a dan tranh).', def: 70 },
-    instruments: ['dantranh', 'violin', 'hand'], cast: { lead: ['dantranh'], voice: ['violin'], tanp: ['dantranh'], drums: ['hand'] }, vol: { dantranh: 1.1, violin: 1.1, hand: 1.2 },
+    instruments: ['dantranh', 'violin', 'tabla'], cast: { lead: ['dantranh'], voice: ['violin'], tanp: ['dantranh'], drums: ['tabla'] }, vol: { dantranh: 1.1, violin: 1.1, tabla: 1.2 },
     lead: { parts: ['veena', 'sahitya'], inst: 'dantranh', note: 'the veena (a dan tranh stands in) and the sung line (violin)' },
-    roles: [[['veena'], 'Veena (dan tranh)'], [['sahitya'], 'Voice (violin)'], [['tanpura'], 'Tanpura'], [['tabla'], 'Mridangam (darbuka)']], ranges: [[48, 86], [55, 86], [36, 70], [55, 72]], look: Object.assign({}, LOOK, { paper: '#20140a' }),
+    roles: [[['veena'], 'Veena (dan tranh)'], [['sahitya'], 'Voice (violin)'], [['tanpura'], 'Tanpura'], [['tabla'], 'Mridangam (tabla stands in)']], ranges: [[48, 86], [55, 86], [36, 70], [55, 72]], look: Object.assign({}, LOOK, { paper: '#20140a' }),
     build(R, piece, k) {
       const sa = r(R, [57, 59, 60]), sc = W.RAGA[piece], tl = piece === 'mayamalavagowla' ? 'rupak' : 'adi', T = W.TALA[tl], cyc = T.beats * 4, lad = W.ladder(sa, sc, sa - 7, sa + 17);
       const gam = (i, m, d) => d >= 4 && R() < 0.3 + 0.6 * k ? r(R, ['gl+1:-1', 'gl+2:-2', 'gl-1:+1', 'gl+1']) : undefined;
@@ -93,9 +93,9 @@
   W.def({ cls: 'ShankarScore', name: 'algoshankar', salt: 0x5a17, seed: 1920, idea: 'the full raga performance (alap, jor, jhala, a gat in teental with tabla, tans, tihais) and its meeting with Western ensembles.',
     describeAll: 'Raga performances and East–West pieces', pieces: { yaman: 'Raga Yaman, alap to gat', kafi: 'Raga Kafi, alap to gat', jog: 'Raga Jog, gat', eastwest: 'East meets West (with flute and strings)' },
     knob: { key: 'laya', label: 'Laya', info: 'How fast the performance climbs: longer alap and slower gat, or a quicker rise into jhala and fast tans.', def: 50, sig: true },
-    instruments: ['dantranh', 'hand', 'flute', 'vlns', 'vcs', 'violin'], cast: { lead: ['dantranh'], chik: ['dantranh'], tanp: ['dantranh'], drums: ['hand'], flute: ['flute'], str: ['vlns'], low: ['vcs'] },
-    vol: { dantranh: 1.1, hand: 1.4, flute: 1, vlns: 0.5, vcs: 0.6, violin: 1 }, lead: { parts: ['sitar'], inst: 'dantranh', note: 'the sitar (a dan tranh stands in)' },
-    roles: [[['sitar'], 'Sitar (dan tranh)'], [['chikari', 'tanpura'], 'Chikari and tanpura'], [['flute', 'strings'], 'Flute and strings'], [['tabla'], 'Tabla (darbuka, frame drum)']], ranges: STD_RANGES.concat([[55, 72]]), look: LOOK,
+    instruments: ['dantranh', 'tabla', 'flute', 'vlns', 'vcs', 'violin'], cast: { lead: ['dantranh'], chik: ['dantranh'], tanp: ['dantranh'], drums: ['tabla'], flute: ['flute'], str: ['vlns'], low: ['vcs'] },
+    vol: { dantranh: 1.1, tabla: 1.4, flute: 1, vlns: 0.5, vcs: 0.6, violin: 1 }, lead: { parts: ['sitar'], inst: 'dantranh', note: 'the sitar (a dan tranh stands in)' },
+    roles: [[['sitar'], 'Sitar (dan tranh)'], [['chikari', 'tanpura'], 'Chikari and tanpura'], [['flute', 'strings'], 'Flute and strings'], [['tabla'], 'Tabla']], ranges: STD_RANGES.concat([[55, 72]]), look: LOOK,
     build(R, piece, k) {
       const ew = piece === 'eastwest', raga = ew ? r(R, ['yaman', 'kirwani', 'jog']) : piece, sc = W.RAGA[raga], sa = r(R, [61, 62, 60]), cyc = 64;
       const tab = (ev, cycles, d) => W.tala(ev, 0, 'teental', cycles, 4, { R, density: d });
@@ -111,8 +111,8 @@
   W.def({ cls: 'AllauddinScore', name: 'algoallauddin', salt: 0xa11a, seed: 1862, idea: 'the sarod in jhaptal with sawal-jawab (the sarod asks, the tabla answers) and fierce jhala; and the Maihar band, his orchestra of Indian and Western instruments playing a raga in unison and canon.',
     describeAll: 'Sarod recitals and the Maihar band', pieces: { sarod: 'Sarod in jhaptal', band: 'The Maihar band' },
     knob: { key: 'jawab', label: 'Sawal-jawab', info: 'How much of the gat becomes question and answer between the sarod and the drums.', def: 60 },
-    instruments: ['dantranh', 'hand', 'vlns', 'vcs', 'accordion', 'glass', 'flute', 'piano'], cast: { lead: ['dantranh'], chik: ['dantranh'], tanp: ['dantranh'], drums: ['hand'], str: ['vlns'], low: ['vcs'], harm: ['accordion'], jal: ['glass'], flute: ['flute'] },
-    vol: { dantranh: 1.1, hand: 1.4, vlns: 0.55, vcs: 0.6, accordion: 0.7, glass: 0.8, flute: 1, piano: 0.8 }, lead: { parts: ['sarod', 'band'], inst: 'dantranh', note: 'the sarod (a dan tranh stands in) and the band\'s tune' },
+    instruments: ['dantranh', 'tabla', 'vlns', 'vcs', 'accordion', 'glass', 'flute', 'piano'], cast: { lead: ['dantranh'], chik: ['dantranh'], tanp: ['dantranh'], drums: ['tabla'], str: ['vlns'], low: ['vcs'], harm: ['accordion'], jal: ['glass'], flute: ['flute'] },
+    vol: { dantranh: 1.1, tabla: 1.4, vlns: 0.55, vcs: 0.6, accordion: 0.7, glass: 0.8, flute: 1, piano: 0.8 }, lead: { parts: ['sarod', 'band'], inst: 'dantranh', note: 'the sarod (a dan tranh stands in) and the band\'s tune' },
     roles: [[['sarod', 'band'], 'Sarod and band tune'], [['chikari', 'tanpura'], 'Chikari and tanpura'], [['strings', 'harmonium', 'jaltarang'], 'Maihar band'], [['tabla', 'answer'], 'Tabla (darbuka)']], ranges: STD_RANGES.concat([[55, 72]]), look: LOOK,
     build(R, piece, k) {
       const sa = r(R, [59, 60, 62]), raga = r(R, ['malkauns', 'bhupali', 'yaman', 'desh']), sc = W.RAGA[raga], cyc = 40;
@@ -135,7 +135,7 @@
   W.def({ cls: 'VilayatScore', name: 'algovilayat', salt: 0x5117, seed: 1928, idea: 'gayaki ang: the sitar phrased like a khayal singer, with long glides pulled across several notes on one fret, breath-like pauses, a slow vilambit gat and fast taans.',
     describeAll: 'Khayal-style sitar in several ragas', pieces: { darbari: 'Darbari Kanada', yaman: 'Yaman', bhairavi: 'Bhairavi' },
     knob: { key: 'gayaki', label: 'Gayaki', info: 'How far each glide is pulled (how many notes in one stroke) and how long the vocal phrases breathe.', def: 70 },
-    instruments: ['dantranh', 'hand', 'accordion'], cast: { lead: ['dantranh'], chik: ['dantranh'], tanp: ['dantranh'], drums: ['hand'], harm: ['accordion'] }, vol: { dantranh: 1.15, hand: 1.3, accordion: 0.5 },
+    instruments: ['dantranh', 'tabla', 'accordion'], cast: { lead: ['dantranh'], chik: ['dantranh'], tanp: ['dantranh'], drums: ['tabla'], harm: ['accordion'] }, vol: { dantranh: 1.15, tabla: 1.3, accordion: 0.5 },
     lead: { parts: ['sitar'], inst: 'dantranh', note: 'the sitar (a dan tranh stands in)' }, roles: [[['sitar'], 'Sitar (dan tranh)'], [['chikari', 'tanpura'], 'Chikari and tanpura'], [['tabla'], 'Tabla (darbuka)']], ranges: [[48, 90], [36, 76], [55, 72]], look: LOOK,
     build(R, piece, k) {
       const sa = r(R, [60, 61, 62]), sc = W.RAGA[piece], lad = W.ladder(sa, sc, sa - 7, sa + 17), cyc = 64;
@@ -171,8 +171,8 @@
   W.def({ cls: 'BalamuraliScore', name: 'algobalamurali', salt: 0xba1a, seed: 1930, idea: 'compositions in the ragas he invented with only three or four notes (Lavangi, Mahati, Sarvashri, Ganapati), in talas of five and seven, on viola (an instrument he played) with mridangam.',
     describeAll: 'His few-note ragas', pieces: { lavangi: 'Lavangi (four notes)', mahati: 'Mahati (four notes)', sarvashri: 'Sarvashri (three notes)', ganapati: 'Ganapati (three notes)' },
     knob: { key: 'tala', label: 'Odd tala', info: 'How much of the piece is in khanda chapu (5) and misra chapu (7) rather than adi (8).', def: 60, sig: true },
-    instruments: ['viola', 'violin', 'dantranh', 'hand'], cast: { lead: ['viola'], echo: ['violin'], tanp: ['dantranh'], drums: ['hand'] }, vol: { viola: 1.3, violin: 0.9, dantranh: 0.9, hand: 1.3 },
-    lead: { parts: ['viola'], inst: 'viola', note: 'the viola' }, roles: [[['viola'], 'Viola'], [['echo'], 'Violin'], [['tanpura'], 'Tanpura'], [['tabla'], 'Mridangam (darbuka)']], ranges: [[48, 84], [55, 90], [36, 72], [55, 72]], look: LOOK,
+    instruments: ['viola', 'violin', 'dantranh', 'tabla'], cast: { lead: ['viola'], echo: ['violin'], tanp: ['dantranh'], drums: ['tabla'] }, vol: { viola: 1.3, violin: 0.9, dantranh: 0.9, tabla: 1.3 },
+    lead: { parts: ['viola'], inst: 'viola', note: 'the viola' }, roles: [[['viola'], 'Viola'], [['echo'], 'Violin'], [['tanpura'], 'Tanpura'], [['tabla'], 'Mridangam (tabla stands in)']], ranges: [[48, 84], [55, 90], [36, 72], [55, 72]], look: LOOK,
     build(R, piece, k) {
       const sa = r(R, [55, 57, 58]), sc = W.RAGA[piece], talas = k > 0.6 ? ['khandachapu', 'misrachapu'] : k > 0.25 ? ['khandachapu', 'adi'] : ['adi'], tl = r(R, talas), T = W.TALA[tl], cyc = T.beats * 4, lad = W.ladder(sa, sc, sa - 5, sa + 19);
       const theme = W.cells(R, cyc * 2, [2, 2, 4, 1, 1, 2]), notes = W.walk(R, lad, theme.length, { home: [sa], steps: [-1, 1, 2, -2, 1, -1, 0] });
@@ -186,8 +186,8 @@
   W.def({ cls: 'ZakirScore', name: 'algozakir', salt: 0x2a41, seed: 1951, idea: 'a tabla solo over a repeating melody (lehra): peshkar, a kayda theme and its permutations, a fast rela, and a chakradar tihai that lands on sam; or a world percussion ensemble.',
     describeAll: 'Tabla solos and percussion ensembles', pieces: { solo: 'Tabla solo in teental', ensemble: 'Percussion ensemble' },
     knob: { key: 'laya', label: 'Laya', info: 'How fast the solo climbs, and how dense the relas get.', def: 60 },
-    instruments: ['hand', 'accordion', 'dantranh', 'objects'], cast: { drums: ['hand'], lehra: ['accordion'], tanp: ['dantranh'], obj: ['objects'] }, vol: { hand: 1.6, accordion: 0.45, dantranh: 0.7, objects: 0.6 },
-    lead: { parts: ['tabla'], inst: 'hand', note: 'the drums' }, roles: [[['tabla', 'kayda'], 'Tabla (darbuka, frame drum)'], [['lehra'], 'Lehra (accordion for harmonium)'], [['bells'], 'Bells']], ranges: [[55, 77], [48, 80], [36, 60]], look: Object.assign({}, LOOK, { paper: '#161008' }),
+    instruments: ['tabla', 'accordion', 'dantranh', 'objects'], cast: { drums: ['tabla'], lehra: ['accordion'], tanp: ['dantranh'], obj: ['objects'] }, vol: { tabla: 1.6, accordion: 0.45, dantranh: 0.7, objects: 0.6 },
+    lead: { parts: ['tabla'], inst: 'tabla', note: 'the drums' }, roles: [[['tabla', 'kayda'], 'Tabla'], [['lehra'], 'Lehra (accordion for harmonium)'], [['bells'], 'Bells']], ranges: [[55, 77], [48, 80], [36, 60]], look: Object.assign({}, LOOK, { paper: '#161008' }),
     build(R, piece, k) {
       const sa = r(R, [60, 62]), sc = W.RAGA.kafi, cyc = 64, lad = W.ladder(sa, sc, sa - 5, sa + 12);
       const lehra = (ev, cycles) => { const durs = W.cells(R, cyc, [4, 4, 8, 4]), n = W.walk(R, lad, durs.length, { home: [sa] }); for (let c = 0; c < cycles; c++) W.phrase(ev, c * cyc, n, durs, 'lehra', 'lehra', { vel: 0.4 }); };
@@ -209,8 +209,8 @@
   W.def({ cls: 'ShaktiScore', name: 'algoshakti', salt: 0x5a47, seed: 1975, idea: 'acoustic guitar and violin racing through long unison lines in odd meters (7, 9, 11) over tabla and ghatam, trading solos, then a konnakol-like rhythmic climax.',
     describeAll: 'Unison flights and ballads', pieces: { joy: 'Fast, in seven', mind: 'Faster, in eleven', lotus: 'A slow raga ballad' },
     knob: { key: 'unison', label: 'Unison', info: 'How much of the piece the guitar and violin play together, note for note, rather than trading.', def: 60 },
-    instruments: ['acgtr', 'violin', 'hand', 'dantranh'], cast: { gtr: ['acgtr'], vln: ['violin'], drums: ['hand'], tanp: ['dantranh'] }, vol: { acgtr: 0.9, violin: 1.3, hand: 1.4, dantranh: 0.8 },
-    lead: { parts: ['guitar', 'violin'], inst: 'violin', note: 'the guitar and violin' }, roles: [[['guitar'], 'Acoustic guitar'], [['violin'], 'Violin'], [['tanpura'], 'Drone'], [['tabla'], 'Tabla and ghatam (darbuka, slit drum)']], ranges: [[45, 88], [55, 96], [36, 72], [55, 72]],
+    instruments: ['acgtr', 'violin', 'tabla', 'dantranh'], cast: { gtr: ['acgtr'], vln: ['violin'], drums: ['tabla'], tanp: ['dantranh'] }, vol: { acgtr: 0.9, violin: 1.3, tabla: 1.4, dantranh: 0.8 },
+    lead: { parts: ['guitar', 'violin'], inst: 'violin', note: 'the guitar and violin' }, roles: [[['guitar'], 'Acoustic guitar'], [['violin'], 'Violin'], [['tanpura'], 'Drone'], [['tabla'], 'Tabla and ghatam (slit drum)']], ranges: [[45, 88], [55, 96], [36, 72], [55, 72]],
     look: { paper: '#0e1a1a', line: 'rgba(160,240,230,.12)', ink: '#e6fbf8', ink2: 'rgba(230,251,248,.55)', accent: '#ffb347', inks: ['#ffb347', '#6fe3d4', '#e0e0e0', '#ff6f61'] },
     build(R, piece, k) {
       const sa = r(R, [57, 62, 64]), sc = W.RAGA[r(R, ['kirwani', 'charukesi', 'hamsadhwani', 'jog'])], meter = piece === 'mind' ? 11 : piece === 'joy' ? 7 : 8, cyc = meter * 4, lad = W.ladder(sa, sc, sa - 7, sa + 19);
@@ -248,9 +248,9 @@
   W.def({ cls: 'IlaiyaraajaScore', name: 'algoilaiyaraaja', salt: 0x11a1, seed: 1976, idea: 'film songs where a Carnatic raga melody meets Western counterpoint: string fugues and Bach-like bass lines in the interludes, flute and veena answering, mridangam and bass guitar underneath.',
     describeAll: 'Songs and symphonic pieces', pieces: { song: 'Film song', symphonic: 'Symphonic (strings in counterpoint)' },
     knob: { key: 'counter', label: 'Counterpoint', info: 'How many independent lines the strings add under the raga melody in the interludes.', def: 60 },
-    instruments: ['violin', 'vlns', 'vcs', 'flute', 'dantranh', 'hand', 'ebass', 'acgtr'], cast: { lead: ['violin'], str: ['vlns'], low: ['vcs'], flute: ['flute'], vina: ['dantranh'], drums: ['hand'], bass: ['ebass'], gtr: ['acgtr'] },
-    vol: { violin: 1.3, vlns: 0.55, vcs: 0.6, flute: 1.1, dantranh: 0.9, hand: 1.3, ebass: 0.2, acgtr: 0.4 }, lead: { parts: ['melody'], inst: 'violin', note: 'the sung melody (violin)' },
-    roles: [[['melody'], 'Melody (violin)'], [['counterpoint', 'flute'], 'Strings and flute'], [['veena', 'guitar'], 'Veena and guitar'], [['bass'], 'Bass'], [['tabla'], 'Mridangam (darbuka)']], ranges: [[55, 92], [43, 90], [45, 86], [28, 52], [55, 72]], look: LOOK,
+    instruments: ['violin', 'vlns', 'vcs', 'flute', 'dantranh', 'tabla', 'ebass', 'acgtr'], cast: { lead: ['violin'], str: ['vlns'], low: ['vcs'], flute: ['flute'], vina: ['dantranh'], drums: ['tabla'], bass: ['ebass'], gtr: ['acgtr'] },
+    vol: { violin: 1.3, vlns: 0.55, vcs: 0.6, flute: 1.1, dantranh: 0.9, tabla: 1.3, ebass: 0.2, acgtr: 0.4 }, lead: { parts: ['melody'], inst: 'violin', note: 'the sung melody (violin)' },
+    roles: [[['melody'], 'Melody (violin)'], [['counterpoint', 'flute'], 'Strings and flute'], [['veena', 'guitar'], 'Veena and guitar'], [['bass'], 'Bass'], [['tabla'], 'Mridangam (tabla stands in)']], ranges: [[55, 92], [43, 90], [45, 86], [28, 52], [55, 72]], look: LOOK,
     build(R, piece, k) {
       const sa = r(R, [62, 60, 64]), raga = r(R, ['kalyani', 'kharaharapriya', 'mohanam', 'charukesi']), sc = W.RAGA[raga], f = W.field(sa, sc, [0, 4, 7]), lad = W.ladder(sa, sc, sa - 5, sa + 17);
       const durs = W.cells(R, 64, [4, 2, 2, 4, 8, 6, 2]), mel = W.walk(R, lad, durs.length, { home: [sa, sa + 7] });
@@ -293,8 +293,8 @@
   W.def({ cls: 'RahmanScore', name: 'algorahman', salt: 0xa2a2, seed: 1992, idea: 'film music built in layers: synth pads and sequenced beats under Carnatic melody, strings and choir, hand drums and bass, each section adding a layer until it lifts.',
     describeAll: 'Anthems and dream songs', pieces: { anthem: 'Anthem (builds to a choir)', dream: 'Dream song (pads and flute)' },
     knob: { key: 'layers', label: 'Layers', info: 'How many layers are stacked by the last chorus: pads, beat, strings, choir, hand drums.', def: 70 },
-    instruments: ['pad', 'edrums', 'vlns', 'vcs', 'choir', 'hand', 'ebass', 'flute', 'violin', 'seq'], cast: { pad: ['pad'], beat: ['edrums'], str: ['vlns'], low: ['vcs'], choir: ['choir'], drums: ['hand'], bass: ['ebass'], flute: ['flute'], lead: ['violin'], seq: ['seq'] },
-    vol: { pad: 0.6, edrums: 0.6, vlns: 0.5, vcs: 0.6, choir: 0.6, hand: 1.2, ebass: 0.2, flute: 1, violin: 1.3, seq: 0.5 }, lead: { parts: ['melody'], inst: 'violin', note: 'the sung melody (violin)' },
+    instruments: ['pad', 'edrums', 'vlns', 'vcs', 'choir', 'tabla', 'ebass', 'flute', 'violin', 'seq'], cast: { pad: ['pad'], beat: ['edrums'], str: ['vlns'], low: ['vcs'], choir: ['choir'], drums: ['tabla'], bass: ['ebass'], flute: ['flute'], lead: ['violin'], seq: ['seq'] },
+    vol: { pad: 0.6, edrums: 0.6, vlns: 0.5, vcs: 0.6, choir: 0.6, tabla: 1.2, ebass: 0.2, flute: 1, violin: 1.3, seq: 0.5 }, lead: { parts: ['melody'], inst: 'violin', note: 'the sung melody (violin)' },
     roles: [[['melody', 'flute'], 'Melody'], [['choir'], 'Choir'], [['strings', 'pad', 'sequence'], 'Strings, pads, sequence'], [['bass'], 'Bass'], [['beat', 'tabla'], 'Beat and hand drums']], ranges: [[55, 92], [48, 80], [36, 92], [28, 52], [35, 72]],
     look: { paper: '#0b1220', line: 'rgba(150,200,255,.12)', ink: '#eaf2ff', ink2: 'rgba(234,242,255,.55)', accent: '#ffb000', inks: ['#ffb000', '#59c3ff', '#d36bff', '#9cff8a', '#ff7272'] },
     build(R, piece, k) {
@@ -315,8 +315,8 @@
   W.def({ cls: 'NusratScore', name: 'algonusrat', salt: 0x9a11, seed: 1971, idea: 'qawwali: harmonium and tabla, the party\'s handclaps, the lead singer\'s improvised sargam flights answered by the chorus, the tempo rising and rising toward ecstasy.',
     describeAll: 'Qawwalis in several ragas', pieces: { bhairavi: 'In Bhairavi', kafi: 'In Kafi', darbari: 'In Darbari' },
     knob: { key: 'ecstasy', label: 'Ecstasy', info: 'How far the tempo climbs from the first verse to the end, and how wild the sargam flights get.', def: 70 },
-    instruments: ['violin', 'choir', 'accordion', 'hand', 'claps', 'cello'], cast: { lead: ['violin'], chorus: ['choir'], harm: ['accordion'], drums: ['hand'], claps: ['claps'], low: ['cello'] },
-    vol: { violin: 1.4, choir: 0.7, accordion: 0.6, hand: 1.4, claps: 0.6, cello: 0.8 }, lead: { parts: ['lead voice', 'sargam'], inst: 'violin', note: 'the lead singer (a violin stands in)' },
+    instruments: ['violin', 'choir', 'accordion', 'tabla', 'claps', 'cello'], cast: { lead: ['violin'], chorus: ['choir'], harm: ['accordion'], drums: ['tabla'], claps: ['claps'], low: ['cello'] },
+    vol: { violin: 1.4, choir: 0.7, accordion: 0.6, tabla: 1.4, claps: 0.6, cello: 0.8 }, lead: { parts: ['lead voice', 'sargam'], inst: 'violin', note: 'the lead singer (a violin stands in)' },
     roles: [[['lead voice', 'sargam'], 'Lead voice (violin)'], [['chorus'], 'Chorus'], [['harmonium'], 'Harmonium (accordion)'], [['tabla', 'claps'], 'Tabla and claps']], ranges: [[55, 92], [48, 76], [48, 80], [35, 72]],
     look: { paper: '#130f0a', line: 'rgba(255,230,180,.12)', ink: '#fff4de', ink2: 'rgba(255,244,222,.55)', accent: '#ffcc33', inks: ['#ffcc33', '#ff7f50', '#9ad1b4', '#e0d0b0'] },
     build(R, piece, k) {

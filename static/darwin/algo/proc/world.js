@@ -4,7 +4,8 @@
      transposition, tone rows.
    · Melodic walkers that move by scale degree (so quarter tones and gamelan steps work), with ornaments: meend (glide),
      gamaka (oscillation), andolan (slow sway).
-   · Talas: cycles of bols for hand drums (a darbuka and a frame drum stand in for tabla and mridangam; their pages say so),
+   · Talas: cycles of bols for the drums (recorded tabla strokes, Sonic Pi CC0, on keys 60-65; the tabla also stands in for the
+     mridangam, and a frame drum for the pakhawaj; their pages say so),
      the tihai (a phrase played three times to land on sam, the first beat), the tanpura's pattern.
    · def(): an artist as data: pieces, one signature control, instruments, cast, look; build() writes the piece. */
 (function () {
