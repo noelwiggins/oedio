@@ -65,7 +65,7 @@
     seq: { name: 'Arturia MicroBrute and Make Noise 0-Coast', osc: [], filt: 'short plucked notes recorded from the synthesizers, left to decay', env: [0.003, 0.12, 0.35, 0.05] },
     soft: { name: 'Korg Monologue, soft patches', osc: [], filt: 'a near-sine bass and a soft mid voice, recorded', env: [0.3, 0, 1, 0.9] },
     pad: { name: 'a 1970s Italian string machine', osc: [], filt: 'cello and violin stops recorded note by note with the filters open (Anode Labs, Mecate, CC BY 4.0), faded in slowly', env: [1.6, 0, 1, 2.5] },
-    drone: { name: 'Unitra B-11 transistor organ, bass and flutes', osc: [], filt: 'the organ\'s bass and flute stops, faded in and held', env: [3, 0, 1, 4] },
+    drone: { name: 'a harmonium (and a transistor organ\'s bass below F2)', osc: [], filt: 'a real harmonium\'s held C3 (Donya Quick, Yale, CC0), faded in and held', env: [3, 0, 1, 4] },
   };
   function wave(cx, type, x, y, w, h) {
     cx.beginPath();
