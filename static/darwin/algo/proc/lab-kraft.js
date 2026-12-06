@@ -60,12 +60,12 @@
   // the electronic instruments are recordings of the hardware (samples/analog): what each one is, and its envelope
   const VOICES = {
     moog: { name: 'Moog Minitaur and Korg Mono-Poly', osc: [], filt: 'recorded bass notes from two analog monosynths (the Minitaur every five semitones, the Mono-Poly every three), looped while a note is held; each note is pitched from the nearest recording', env: [0.006, 0, 1, 0.07] },
-    lead: { name: 'Moog Sub 37 and Korg Monologue', osc: [], filt: 'recorded lead notes, one soft and one bright take per octave; loudness opens a low-pass as on the original', env: [0.012, 0, 1, 0.16] },
-    strings: { name: 'Solina String Ensemble, 1976', osc: [], filt: 'viola and violin registers with the ensemble chorus on, recorded from a real Solina (MFbay, public domain); a few long held notes, each the root for the keys around it', env: [0.3, 0, 1, 0.55] },
-    seq: { name: 'Arturia MicroBrute and Make Noise 0-Coast', osc: [], filt: 'short plucked notes recorded from the synthesizers, left to decay', env: [0.003, 0.12, 0.35, 0.05] },
-    soft: { name: 'Korg Monologue, soft patches', osc: [], filt: 'a near-sine bass and a soft mid voice, recorded', env: [0.3, 0, 1, 0.9] },
+    lead: { name: 'Jen SX-2000 and Arturia MicroBrute', osc: [], filt: 'recorded lead notes every three semitones: the soft take a Jen SX-2000 (to C5, then the MicroBrute), the bright take the MicroBrute throughout; loudness opens a low-pass as on the original', env: [0.012, 0, 1, 0.16] },
+    strings: { name: 'Elektronika EM-25 string machine', osc: [], filt: 'the 8-foot strings stop recorded every three semitones (Modular Samples, public domain), the 4-foot stop for the top two notes; long held notes, each held by looping its own recording', env: [0.3, 0, 1, 0.55] },
+    seq: { name: 'Arturia MicroBrute', osc: [], filt: 'short notes cut from a recorded MicroBrute patch every three semitones, left to decay', env: [0.003, 0.12, 0.35, 0.05] },
+    soft: { name: 'Korg Minilogue, soft chorus patch', osc: [], filt: 'a soft chorused voice recorded every three semitones (Modular Samples, public domain)', env: [0.3, 0, 1, 0.9] },
     pad: { name: 'a 1970s Italian string machine', osc: [], filt: 'cello and violin stops recorded note by note with the filters open (Anode Labs, Mecate, CC BY 4.0), faded in slowly', env: [1.6, 0, 1, 2.5] },
-    drone: { name: 'a harmonium (and a transistor organ\'s bass below F2)', osc: [], filt: 'a real harmonium\'s held C3 (Donya Quick, Yale, CC0), faded in and held', env: [3, 0, 1, 4] },
+    drone: { name: 'a harmonium (and a transistor organ\'s 16-foot bass below C2)', osc: [], filt: 'a real harmonium recorded key by key, C2 to C4 (Donya Quick, Yale, CC0), faded in and held', env: [3, 0, 1, 4] },
   };
   function wave(cx, type, x, y, w, h) {
     cx.beginPath();

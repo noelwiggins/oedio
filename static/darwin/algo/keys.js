@@ -93,7 +93,7 @@
     const INST = [['piano', 'Piano', [21, 108]], ['organ', 'Organ', [36, 91]], ['violin', 'Violin', [55, 100]], ['cello', 'Cello', [36, 76]], ['bass', 'Double bass', [28, 60]],
       ['saxello', 'Saxello', [56, 87]], ['flute', 'Flute', [60, 96]], ['renfull', 'Renaissance organ', [36, 84]], ['ebass', 'Electric bass', [28, 55]]];
     const SRC = { piano: a => a.samples.piano, organ: a => a.samples.organ, violin: a => a.samples.violin2, cello: a => a.samples.cello, bass: a => a.samples.bass,
-      saxello: a => a.samples.ens && a.samples.ens.saxello, flute: a => a.samples.ens && a.samples.ens.flute, renfull: a => a.samples.ens && a.samples.ens.renfull, ebass: a => a.samples.ens && a.samples.ens.ebass };
+      saxello: a => a.samples.ens && a.samples.ens.saxello, flute: a => a.samples.ens && a.samples.ens.flute, renfull: a => a.samples.ens && a.samples.ens.renfull, ebass: a => a.samples.xp && a.samples.xp.ebass };
     const BUS = { saxello: 'violin', flute: 'violin', renfull: 'organ', ebass: 'bass' };
     return {
       ctx: () => { G.ensureAudio(); return A().ctx; },

@@ -14,3 +14,9 @@ Violin and cello (violin2/, cello2/): University of Iowa Electronic Music Studio
        per whole tone, root pitches measured (autocorrelation) and stored in manifest.json so playback is tuned exactly.
 Glass Ensemble (ens/): Renaissance organ (Full and 8') and Saxello, VCSL by Versilian Studios, CC0; Flute sustain vibrato,
        VSCO 2 CE, CC0; Finger Bass YR (Yamaha RBX) by Andrea Biasior via FreePats, CC0.
+Expansion (xp/, tools/prepx.py), December 2026, from Noel's three packs; every note's pitch measured (YIN) and labelled by its sounding pitch:
+       Korg Minilogue "Free Chorus" (Synthi), Jen SX-2000 "Trumpet" and Arturia MicroBrute "Hare Metal" (lead, sequencer),
+       Elektronika EM-25 8' and 4' strings (string machine): Richard Taylor / Modular Samples, public domain dedication.
+       Five-string electric bass "darkblack" (CC0). Distorted electric guitars, two CC0 sets. Wine glasses by spectral9 (Freesound, CC0).
+       Mbira (low B), VCSL, CC0. Balafon by Hugo Kant (hugokant.com/samples/balafon), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/);
+       one velocity layer, trimmed, faded, levelled and re-encoded as MP3.

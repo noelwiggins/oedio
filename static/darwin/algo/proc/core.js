@@ -33,12 +33,12 @@
     // AlgoKraft's voices: the recorded choir, filtered
     // like the tape loops of a Mellotron or the optical discs of a Vako Orchestron
     // electronic instruments, all recordings of the hardware (samples/analog, see tools/prepanalog.py): analog synthesizers
-    // (Moog Sub 37, Korg Monologue, Arturia MicroBrute, Make Noise 0-Coast), a 1976 Solina String Ensemble (MFbay, public
-    // domain), a 1970s Italian string machine (Anode Labs' Mecate, CC BY 4.0), a 1983 Unitra transistor organ, a Roland TR-808
+    // (Korg Minilogue, Jen SX-2000, Arturia MicroBrute, Moog Minitaur, Korg Mono-Poly; Modular Samples, public domain/CC0),
+    // an Elektronika EM-25 string machine (samples/xp, see tools/prepx.py), a 1970s Italian string machine (Anode Labs' Mecate, CC BY 4.0), a 1983 Unitra transistor organ, a Roland TR-808
     moog:     { label: 'Bass synth', type: 'held', set: m => m.analog.bass, range: [24, 60], pan: 0, send: 0.08, gain: 0.36, attack: 0.006, release: 0.07, gm: 38 },
-    lead:     { label: 'Lead synth', type: 'held', set: m => m.analog.lead, range: [55, 96], pan: 0.12, send: 0.3, gain: 0.48, attack: 0.012, release: 0.16, gm: 81 },
-    strings:  { label: 'String machine (Solina)', type: 'held', set: m => m.analog.solina, loopWide: true, range: [43, 89], pan: -0.1, send: 0.42, gain: 0.34, attack: 0.3, release: 0.55, gm: 50 },
-    seq:      { label: 'Sequencer', type: 'mallet', set: m => m.analog.seq, range: [43, 91], pan: -0.25, send: 0.22, ring: 0.35, level: 0.45, gm: 87 },
+    lead:     { label: 'Lead synth', type: 'held', set: m => m.xp.lead, range: [55, 96], pan: 0.12, send: 0.3, gain: 0.59, attack: 0.012, release: 0.16, gm: 81 },
+    strings:  { label: 'String machine (EM-25)', type: 'held', set: m => m.xp.strings, loopWide: true, range: [43, 89], pan: -0.1, send: 0.42, gain: 0.34, attack: 0.3, release: 0.55, gm: 50 },
+    seq:      { label: 'Sequencer', type: 'mallet', set: m => m.xp.seq, range: [43, 91], pan: -0.25, send: 0.22, ring: 0.35, level: 0.23, gm: 87 },
     vox:      { label: 'Vox machine', type: 'choir', machine: true, set: m => m.choir, range: [45, 79], pan: 0.18, send: 0.5, gm: 54 },
     edrums:   { label: 'Drum machine (TR-808)', type: 'kit', drum: true, nearest: true, set: m => m.analog['808'], range: [0, 127], pan: 0, send: 0.12, gain: 0.4 },
     road:     { label: 'Road and rail', type: 'fx', set: m => m.analog.road, range: [0, 127], pan: 0, send: 0.3, gain: 0.85, nomidi: true },
@@ -51,12 +51,12 @@
     rhodes:   { label: 'Electric piano', type: 'keys', set: m => m.jazz.rhodes, range: [29, 96], pan: -0.2, send: 0.25, gain: 0.5, gm: 4 },
     guitar:   { label: 'Electric guitar', type: 'pluck', set: m => m.jazz.guitar, short: m => m.jazz.guitarstac, range: [40, 86], pan: 0.35, send: 0.25, gain: 0.42, gm: 27, drive: 1.8 },
     upright:  { label: 'Double bass', type: 'pluck', set: m => m.jazz.upright, range: [28, 60], pan: -0.05, send: 0.12, gain: 0.85, gm: 32, ring: 0.9 },
-    ebass:    { label: 'Electric bass', type: 'pluck', set: m => ({ p: m.ens.ebass }), range: [26, 55], pan: 0, send: 0.08, gain: 0.7, gm: 33, ring: 0.6 },
+    ebass:    { label: 'Electric bass', type: 'pluck', set: m => ({ p: m.xp.ebass }), range: [26, 55], pan: 0, send: 0.08, gain: 0.7, gm: 33, ring: 0.6 },
     kit:      { label: 'Drums', type: 'kit', drum: true, set: m => m.jazz.kit, range: [0, 127], pan: 0, send: 0.18, gain: 0.45 },
     perc:     { label: 'Percussion', type: 'kit', drum: true, set: m => m.jazz.perc, range: [0, 127], pan: 0.3, send: 0.3, gain: 0.45 },
     // AlgoEno: a soft analog synth voice (the Synthi lines of Discreet Music), a string machine as the pad, an
     // organ drone, landscapes recorded in national parks, and the tam-tam
-    soft:     { label: 'Synthi', type: 'held', set: m => m.analog.soft, range: [43, 91], pan: 0.1, send: 0.45, gain: 0.26, attack: 0.3, release: 0.9, gm: 88 },
+    soft:     { label: 'Synthi', type: 'held', set: m => m.xp.soft, range: [43, 91], pan: 0.1, send: 0.45, gain: 0.26, attack: 0.3, release: 0.9, gm: 88 },
     pad:      { label: 'Pad (string machine)', type: 'held', set: m => m.analog.mecate, range: [36, 88], pan: -0.1, send: 0.55, gain: 1.4, attack: 1.6, release: 2.5, gm: 89 },
     drone:    { label: 'Drone', type: 'held', set: m => m.analog.drone, range: [24, 60], pan: 0, send: 0.4, gain: 0.54, attack: 3, release: 4, gm: 95 },
     land:     { label: 'Landscape', type: 'env', set: m => m.analog.land, range: [0, 127], pan: 0, send: 0.5, gain: 0.36, nomidi: true },
@@ -64,7 +64,7 @@
     // real Hammond B3 through a Leslie on slow, recorded note by note: hammondman's samples on Freesound, CC0)
     // the lead guitar is a recorded Fender through a real amp (FreePats FSBS, CC0): the old one, a clean archtop pushed through a
     // waveshaper, sounded thin and synthetic (Noel, 2026-12-06). No added drive: the recording is already overdriven.
-    lgtr:     { label: 'Lead guitar', type: 'pluck', set: m => m.rock.dgtr, range: [40, 88], pan: 0.28, send: 0.3, gain: 0.085, gm: 29, ring: 2.2, cap: 6500 },
+    lgtr:     { label: 'Lead guitar', type: 'pluck', set: m => m.xp.dgtr, range: [40, 88], pan: 0.28, send: 0.3, gain: 0.076, gm: 29, ring: 2.2, cap: 6500 },
     rgtr:     { label: 'Rhythm guitar', type: 'pluck', set: m => m.jazz.guitar, short: m => m.jazz.guitarstac, range: [40, 80], pan: -0.38, send: 0.22, gain: 0.7, gm: 27, drive: 1.3 },
     steel:    { label: 'Pedal steel', type: 'pluck', set: m => m.jazz.guitar, range: [52, 88], pan: 0.45, send: 0.42, gain: 1.0, gm: 25, ring: 1.6 },
     hammond:  { label: 'Hammond organ', type: 'held', set: m => m.analog.b3, loopWide: true, range: [36, 91], pan: -0.2, send: 0.25, gain: 0.3, attack: 0.006, release: 0.06, gm: 16 },
@@ -98,7 +98,7 @@
     // harpsichord, concert harp and hand chimes
     // the rock and experimental tabs: FreePats steel-string acoustic (Seagull) and distorted electric (Fender through an amp)
     acgtr:    { label: 'Acoustic guitar', type: 'pluck', set: m => ({ p: m.rock.acgtr.f, f: m.rock.acgtr.f }), range: [40, 88], pan: -0.22, send: 0.22, gain: 0.1, gm: 25, ring: 2.4 },
-    dgtr:     { label: 'Distorted guitar', type: 'pluck', set: m => m.rock.dgtr, range: [36, 88], pan: 0.3, send: 0.18, gain: 0.09, gm: 30, ring: 3 },
+    dgtr:     { label: 'Distorted guitar', type: 'pluck', set: m => m.xp.dgtr, range: [36, 88], pan: 0.3, send: 0.18, gain: 0.09, gm: 30, ring: 3 },
     orch:     { label: 'Orchestral percussion', type: 'kit', drum: true, set: m => ({ 36: m.drums.kick, 38: m.drums.snare, 39: m.drums.roll, 49: m.drums.crash }), range: [0, 127], pan: 0.12, send: 0.4, gain: 0.5 },
     hpsi:     { label: 'Harpsichord', type: 'mallet', set: m => m.classic.hpsi, range: [30, 89], pan: -0.1, send: 0.24, ring: 2.6, gm: 7, level: 1.4 },
     charp:    { label: 'Harp', type: 'mallet', set: m => m.classic.harp, range: [28, 100], pan: 0.25, send: 0.42, ring: 3.6, gm: 47, level: 2.4 },
@@ -114,9 +114,9 @@
     // VCSL (CC0) and FreePats (CC0) recordings for the global innovators' tabs; stand-ins are named on each page
     dantranh: { label: 'Dan tranh (zither)', type: 'pluck', set: m => m.world.dantranh, range: [38, 90], pan: -0.12, send: 0.3, gain: 0.5, gm: 107, ring: 3 },
     accordion: { label: 'Accordion', type: 'held', set: m => m.world.accordion, range: [41, 86], pan: 0.1, send: 0.26, gain: 0.32, gm: 21 },
-    glass:    { label: 'Wine glasses', type: 'held', set: m => m.world.glass, range: [62, 92], pan: 0.2, send: 0.5, gain: 0.5, gm: 92 },
-    balafon:  { label: 'Balafon', type: 'mallet', set: m => m.world.balafon, range: [55, 96], pan: 0.18, send: 0.24, gain: 0.5, gm: 13, level: 1, ring: 0.9 },
-    mbira:    { label: 'Mbira', type: 'mallet', set: m => m.world.mbira, range: [44, 84], pan: -0.16, send: 0.3, gain: 0.5, gm: 108, level: 1, ring: 1.6 },
+    glass:    { label: 'Wine glasses', type: 'held', set: m => m.xp.glass, range: [62, 92], pan: 0.2, send: 0.5, gain: 0.5, gm: 92 },
+    balafon:  { label: 'Balafon', type: 'mallet', set: m => m.xp.balafon, range: [55, 96], pan: 0.18, send: 0.24, gain: 0.5, gm: 13, level: 2.3, ring: 0.9 },
+    mbira:    { label: 'Mbira', type: 'mallet', set: m => m.xp.mbira, range: [44, 84], pan: -0.16, send: 0.3, gain: 0.55, gm: 108, level: 1, ring: 1.6 },
     hand:     { label: 'Darbuka, frame drum, bells', type: 'kit', drum: true, set: m => m.world.hand, range: [0, 127], pan: 0.14, send: 0.3, gain: 0.55 },
     // tabla (Sonic Pi's recorded strokes, CC0) on the bol keys 60-65; the other keys are the hand-percussion kit's
     tabla:    { label: 'Tabla', type: 'kit', drum: true, set: m => Object.assign({}, m.world.hand, m.analog.tabla), range: [0, 127], pan: 0.1, send: 0.22, gain: 0.55 },

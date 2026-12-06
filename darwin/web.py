@@ -434,7 +434,7 @@ PROC_PAGES = {
              "riff, chord sequence and melody here is written by rule from the seed.",
         canvas="The track drawn as it plays: the motorway at dusk with passing cars, the train's lit windows and its stations, a ring of neon tubes",
         about="Every sound is a recording. The electronic instruments are recorded from the hardware: analog synthesizers for "
-              "the bass, lead and sequencer, a 1976 Solina String Ensemble for the string machine, a Roland "
+              "the bass, lead and sequencer, an Elektronika EM-25 for the string machine, a Roland "
               "TR-808 for the rhythm unit; the cars, horns and whistles are field recordings; the flute, glockenspiel, "
               "vibraphone and piano are recordings too. Switch an instrument off and its part passes to the next in line.",
         credits="Recordings: Analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack: Moog Sub 37, Korg Monologue, Arturia MicroBrute, Make Noise 0-Coast; free for any use); Solina String Ensemble recorded by MFbay (Wikimedia Commons, public domain); Mecate string machine samples by Anode Labs (CC BY 4.0, trimmed and re-encoded); harmonium recorded by Donya Quick at Yale, cut key by key by cabled_mess (Freesound, CC0); Moog Minitaur and Korg Mono-Poly basses recorded by Modular Samples (Freesound, CC0); Unitra B-11 transistor organ (Karoryfer Samples, Caveman Cosmonaut, CC0); Roland TR-808 recorded from the machine (Michael Fischer, 1994, freeware); cars, a car horn, a train horn and a steam whistle from radio aporee ::: maps (public domain); "
@@ -805,7 +805,7 @@ PROC_PAGES["algotalkingheads"] = dict(
     eyebrow="AlgoTalkingHeads · remain in light, after Talking Heads",
     lede="Make music the way Talking Heads made it, above all on Remain in Light, where they learned from Fela Kuti's Afrobeat: one chord for the whole song, and the band as a machine of small parts. Each guitar takes a few cells of a sixteenth-note grid, so the parts interlock; congas fill the gaps; the bass locks to the kick; the song changes by parts entering and leaving, with chants, call-and-response and horns. Or an early nervous song on a clipped bass riff, or synth-funk with a bright hook over a disco beat. A muted trumpet stands in for the voice.",
     canvas="Bold primary colours on white: voices, guitars and horns, congas, bass, drums",
-    about="Recorded instruments: electric guitars, bass, drums, congas and hand percussion, muted trumpet, trumpet, choir; a recorded analog synthesizer (Moog Sub 37, Korg Monologue) for the synth-funk hook.",
+    about="Recorded instruments: electric guitars, bass, drums, congas and hand percussion, muted trumpet, trumpet, choir; a recorded analog synthesizer (Jen SX-2000, Arturia MicroBrute) for the synth-funk hook.",
     credits="Guitars, bass, drums, electric piano and organ as on the other algo tabs; congas and hand percussion as on AlgoFela; analog synthesizers from the Infinite State sample pack (Kenneth Reitz). Talking Heads' songs are not quoted.",
 )
 
@@ -974,7 +974,7 @@ PROC_PAGES["algocharanjit"] = dict(
     eyebrow="AlgoCharanjit · Ten Ragas to a Disco Beat, after Charanjit Singh",
     lede="Make music the way Charanjit Singh made it. Ragas played on a synthesizer over a drum machine's four-on-the-floor and a squelching, sliding acid bassline sequenced in the raga's notes, years before acid house. Choose raga Bhairavi, raga Kalyan, raga Todi or raga Malkauns. The acid control: how many of the bassline's steps slide and accent (the 303's squelch). The lead is the synthesizer.",
     canvas="Each part drawn as it sounds, in Charanjit Singh's colours",
-    about="Every sound is a recording: bass synth (Moog Minitaur, Korg Mono-Poly), Roland TR-808, lead synth (Moog Sub 37, Korg Monologue) and pad (a 1970s Italian string machine). The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: bass synth (Moog Minitaur, Korg Mono-Poly), Roland TR-808, lead synth (Jen SX-2000, Arturia MicroBrute) and pad (a 1970s Italian string machine). The electronic instruments are recorded from the hardware.",
     credits="Analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware), Mecate string machine samples by Anode Labs (CC BY 4.0, trimmed and re-encoded); other instruments as on the other algo tabs. Charanjit Singh's recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
@@ -1007,7 +1007,7 @@ PROC_PAGES["algorahman"] = dict(
     eyebrow="AlgoRahman · Layered film anthems, after A. R. Rahman",
     lede="Make music the way A. R. Rahman made it. Film music built in layers: synth pads and sequenced beats under Carnatic melody, strings and choir, hand drums and bass, each section adding a layer until it lifts. Choose anthem (builds to a choir) or dream song (pads and flute). The layers control: how many layers are stacked by the last chorus: pads, beat, strings, choir, hand drums. The lead is the sung melody (violin).",
     canvas="Each part drawn as it sounds, in A. R. Rahman's colours",
-    about="Every sound is a recording: pad (a 1970s Italian string machine), Roland TR-808, violins, cellos, choir, tabla, electric bass, flute, violin and sequencer (Arturia MicroBrute, Make Noise 0-Coast). The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: pad (a 1970s Italian string machine), Roland TR-808, violins, cellos, choir, tabla, electric bass, flute, violin and sequencer (Arturia MicroBrute). The electronic instruments are recorded from the hardware.",
     credits="Tabla strokes from the Sonic Pi sample set (CC0); analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware), Mecate string machine samples by Anode Labs (CC BY 4.0, trimmed and re-encoded); other instruments as on the other algo tabs. A. R. Rahman's recordings and scores are not quoted.",
     family="Indian classical and South Asian",
 )
@@ -1029,7 +1029,7 @@ PROC_PAGES["algostockhausen"] = dict(
     eyebrow="AlgoStockhausen · Electronic music in space, piano pieces in moments, overtone singing, after Karlheinz Stockhausen",
     lede="Make music the way Karlheinz Stockhausen made it. Moment form, electronic impulses that become pitches and rhythms, sounds rotating in space, pointillist piano, and overtone singing on one chord. Choose contacts (electronics, piano, percussion), piano piece or tuning (overtone chord). The space control: how fast and how wide the sounds rotate around you, left to right. The lead is the electronics and the piano.",
     canvas="Each part drawn as it sounds, in Karlheinz Stockhausen's colours",
-    about="Every sound is a recording: sequencer (Arturia MicroBrute, Make Noise 0-Coast), lead synth (Moog Sub 37, Korg Monologue), bass synth (Moog Minitaur, Korg Mono-Poly), piano, orchestral percussion, tam-tam, found objects, choir and pad (a 1970s Italian string machine). The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: sequencer (Arturia MicroBrute), lead synth (Jen SX-2000, Arturia MicroBrute), bass synth (Moog Minitaur, Korg Mono-Poly), piano, orchestral percussion, tam-tam, found objects, choir and pad (a 1970s Italian string machine). The electronic instruments are recorded from the hardware.",
     credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo; analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware), Mecate string machine samples by Anode Labs (CC BY 4.0, trimmed and re-encoded); other instruments as on the other algo tabs. Karlheinz Stockhausen's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="the avant-garde",
 )
@@ -1106,7 +1106,7 @@ PROC_PAGES["algomessiaen"] = dict(
     eyebrow="AlgoMessiaen · Birdsong, the modes of limited transposition, and Turangalîla colour, after Olivier Messiaen",
     lede="Make music the way Olivier Messiaen made it. Modes of limited transposition (scales that repeat within the octave), rhythms with added values and palindromes (non-retrogradable rhythms), and birdsong transcribed for instruments. Choose birdsong (catalogue of birds), modal chorale (organ) or love song (piano, ondes, gamelan). The birds control: how many birds sing at once over the chords. The lead is the birds and the ondes Martenot (a gliding synth).",
     canvas="Each part drawn as it sounds, in Olivier Messiaen's colours",
-    about="Every sound is a recording: flute, clarinet, piano, glockenspiel, marimba, pipe organ, violins, cellos, lead synth (Moog Sub 37, Korg Monologue), vibraphone, chimes and tam-tam. The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: flute, clarinet, piano, glockenspiel, marimba, pipe organ, violins, cellos, lead synth (Jen SX-2000, Arturia MicroBrute), vibraphone, chimes and tam-tam. The electronic instruments are recorded from the hardware.",
     credits="Analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware); other instruments as on the other algo tabs. Olivier Messiaen's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="the avant-garde",
 )
@@ -1128,7 +1128,7 @@ PROC_PAGES["algoeldabh"] = dict(
     eyebrow="AlgoElDabh · Early tape music from a zaar ceremony, and electronic sound, after Halim El-Dabh",
     lede="Make music the way Halim El-Dabh made it. Some of the earliest tape music (Cairo, 1944): a zaar ceremony recorded on a wire recorder and transformed (echoes, reverberation, slowed voices) into something new; later, electronic tones with Egyptian melody. Choose the expression of zaar or leiyla and the poet. The processing control: how much of the ceremony is echoed, stretched and transformed rather than heard plainly. The lead is the chant and melody.",
     canvas="Each part drawn as it sounds, in Halim El-Dabh's colours",
-    about="Every sound is a recording: darbuka, frame drum, bells, found objects, dan tranh (zither), accordion, sequencer (Arturia MicroBrute, Make Noise 0-Coast), lead synth (Moog Sub 37, Korg Monologue), harmonium drone and flute. The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: darbuka, frame drum, bells, found objects, dan tranh (zither), accordion, sequencer (Arturia MicroBrute), lead synth (Jen SX-2000, Arturia MicroBrute), harmonium drone and flute. The electronic instruments are recorded from the hardware.",
     credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo, dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; FreePats accordion (CC0); analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware), harmonium by Donya Quick, Moog Minitaur and Korg Mono-Poly basses by Modular Samples (Freesound, CC0); other instruments as on the other algo tabs. Halim El-Dabh's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="the avant-garde",
 )
@@ -1139,7 +1139,7 @@ PROC_PAGES["algocarlos"] = dict(
     eyebrow="AlgoCarlos · Bach switched on, after Wendy Carlos",
     lede="Make music the way Wendy Carlos made it. The synthesizer as an expressive instrument: Bach-style counterpoint (an invention, a fugue) played voice by voice on the Moog, each line its own patch, phrased and articulated by hand. Choose two-part invention, three-voice fugue or concerto movement (fast, ritornello). The timbre control: how bright and buzzy the patches are, and how much the lines glide (portamento). The lead is the upper voice.",
     canvas="Each part drawn as it sounds, in Wendy Carlos's colours",
-    about="Every sound is a recording: lead synth (Moog Sub 37, Korg Monologue), bass synth (Moog Minitaur, Korg Mono-Poly), sequencer (Arturia MicroBrute, Make Noise 0-Coast), soft synth (Korg Monologue) and Roland TR-808. The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: lead synth (Jen SX-2000, Arturia MicroBrute), bass synth (Moog Minitaur, Korg Mono-Poly), sequencer (Arturia MicroBrute), soft synth (Korg Minilogue) and Roland TR-808. The electronic instruments are recorded from the hardware.",
     credits="Analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware); other instruments as on the other algo tabs. Wendy Carlos's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="the avant-garde",
 )
@@ -1150,7 +1150,7 @@ PROC_PAGES["algoderbyshire"] = dict(
     eyebrow="AlgoDerbyshire · The BBC Radiophonic Workshop, after Delia Derbyshire",
     lede="Make music the way Delia Derbyshire made it. Electronic sound built by hand from oscillators and tape: a galloping bassline spliced note by note, swooping sine-wave melodies, loops of a single struck object pitched into a scale. Choose galloping theme, tape loops (a struck lampshade, pitched) or electronic voices (Inventions for radio). The loops control: how many tape loops run at once, each a different length. The lead is the melody.",
     canvas="Each part drawn as it sounds, in Delia Derbyshire's colours",
-    about="Every sound is a recording: bass synth (Moog Minitaur, Korg Mono-Poly), lead synth (Moog Sub 37, Korg Monologue), sequencer (Arturia MicroBrute, Make Noise 0-Coast), soft synth (Korg Monologue), harmonium drone, mbira, found objects and Roland TR-808. The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: bass synth (Moog Minitaur, Korg Mono-Poly), lead synth (Jen SX-2000, Arturia MicroBrute), sequencer (Arturia MicroBrute), soft synth (Korg Minilogue), harmonium drone, mbira, found objects and Roland TR-808. The electronic instruments are recorded from the hardware.",
     credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and mbira; analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware), harmonium by Donya Quick, Moog Minitaur and Korg Mono-Poly basses by Modular Samples (Freesound, CC0); other instruments as on the other algo tabs. Delia Derbyshire's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="the avant-garde",
 )
@@ -1183,7 +1183,7 @@ PROC_PAGES["algosubotnick"] = dict(
     eyebrow="AlgoSubotnick · Buchla sequencer music, after Morton Subotnick",
     lede="Make music the way Morton Subotnick made it. Music composed directly on a modular synthesizer (the Buchla): sequencer patterns that bounce and mutate, gated bursts, sweeping filters, rhythms no player would choose. Choose silver apples (sequencer dance) or the wild bull (dark, slow). The sequencer control: how often the sequencer's steps are rewired: pitches swapped, lengths changed, a stage skipped. The lead is the sequencer.",
     canvas="Each part drawn as it sounds, in Morton Subotnick's colours",
-    about="Every sound is a recording: sequencer (Arturia MicroBrute, Make Noise 0-Coast), bass synth (Moog Minitaur, Korg Mono-Poly), lead synth (Moog Sub 37, Korg Monologue), soft synth (Korg Monologue), Roland TR-808 and harmonium drone. The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: sequencer (Arturia MicroBrute), bass synth (Moog Minitaur, Korg Mono-Poly), lead synth (Jen SX-2000, Arturia MicroBrute), soft synth (Korg Minilogue), Roland TR-808 and harmonium drone. The electronic instruments are recorded from the hardware.",
     credits="Analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware), harmonium by Donya Quick, Moog Minitaur and Korg Mono-Poly basses by Modular Samples (Freesound, CC0); other instruments as on the other algo tabs. Morton Subotnick's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="the avant-garde",
 )
@@ -1326,7 +1326,7 @@ PROC_PAGES["algosunra"] = dict(
     eyebrow="AlgoSunRa · Arkestra space music, after Sun Ra",
     lede="Make music the way Sun Ra made it. Afrofuturism: the Arkestra between swing and outer space: cluster chords on organ and synthesizer, a big percussion choir, modal vamps and chants, swing charts that dissolve into free collective sound. Choose space chant (vamp, percussion choir), swing chart into the cosmos or cosmic (synthesizer and percussion). The outer space control: how far the music leaves the vamp: clusters, synthesizer sweeps, free blowing. The lead is the horns and the synthesizer.",
     canvas="Each part drawn as it sounds, in Sun Ra's colours",
-    about="Every sound is a recording: organ, lead synth (Moog Sub 37, Korg Monologue), bass synth (Moog Minitaur, Korg Mono-Poly), piano, tenor sax, trumpet, trombone, bass clarinet, flute, hand percussion, darbuka, frame drum, bells, drums, tam-tam, choir and double bass. The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: organ, lead synth (Jen SX-2000, Arturia MicroBrute), bass synth (Moog Minitaur, Korg Mono-Poly), piano, tenor sax, trumpet, trombone, bass clarinet, flute, hand percussion, darbuka, frame drum, bells, drums, tam-tam, choir and double bass. The electronic instruments are recorded from the hardware.",
     credits="Versilian Community Sample Library (VCSL, CC0): darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware); other instruments as on the other algo tabs. Sun Ra's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="jazz and the Americas",
 )
@@ -1425,7 +1425,7 @@ PROC_PAGES["algopfunk"] = dict(
     eyebrow="AlgoPFunk · P-Funk, after Parliament-Funkadelic",
     lede="Make music the way Parliament-Funkadelic made it. Psychedelic electronic funk: a Minimoog bass that slides and wobbles below everything, a slow, heavy one-chord groove, clavinet and horns, a crowd chanting, and a guitar that solos for minutes through a wah pedal. Choose synth-bass groove and chant, guitar flight (slow, minor) or dance-floor funk. The psychedelia control: how far the synth bass slides and the guitar wanders. The lead is the guitar and synth leads.",
     canvas="Each part drawn as it sounds, in Parliament-Funkadelic's colours",
-    about="Every sound is a recording: bass synth (Moog Minitaur, Korg Mono-Poly), drums, electric piano, rhythm guitar, lead guitar, choir, trumpet, tenor sax, trombone, lead synth (Moog Sub 37, Korg Monologue) and organ. The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: bass synth (Moog Minitaur, Korg Mono-Poly), drums, electric piano, rhythm guitar, lead guitar, choir, trumpet, tenor sax, trombone, lead synth (Jen SX-2000, Arturia MicroBrute) and organ. The electronic instruments are recorded from the hardware.",
     credits="Analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware); other instruments as on the other algo tabs. Parliament-Funkadelic's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="funk, rock and metal",
 )
@@ -1480,7 +1480,7 @@ PROC_PAGES["algombv"] = dict(
     eyebrow="AlgoMBV · Shoegaze, after My Bloody Valentine",
     lede="Make music the way My Bloody Valentine made it. Guitar-based sonic abstraction: chords strummed while the tremolo arm is held and rocked, so the whole wall of sound bends in and out of tune (glide guitar), drenched in reverb, with soft buried voices and a loop of drums; and a long wall of pure noise. Choose glide guitar (dance beat), slow and dreamy or the holocaust (a wall of noise). The glide control: how far and how often the tremolo arm bends the strummed chords. The lead is the buried voice (a soft synth stands in).",
     canvas="Each part drawn as it sounds, in My Bloody Valentine's colours",
-    about="Every sound is a recording: distorted guitar, rhythm guitar, electric guitar, electric bass, drums, soft synth (Korg Monologue), pad (a 1970s Italian string machine) and cello. The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: distorted guitar, rhythm guitar, electric guitar, electric bass, drums, soft synth (Korg Minilogue), pad (a 1970s Italian string machine) and cello. The electronic instruments are recorded from the hardware.",
     credits="Analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware), Mecate string machine samples by Anode Labs (CC BY 4.0, trimmed and re-encoded); other instruments as on the other algo tabs. My Bloody Valentine's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="funk, rock and metal",
 )
@@ -1524,7 +1524,7 @@ PROC_PAGES["algobombsquad"] = dict(
     eyebrow="AlgoBombSquad · Walls of samples, after Public Enemy & the Bomb Squad",
     lede="Make music the way Public Enemy & the Bomb Squad made it. Dense sample-based composition: dozens of fragments stacked at once (sirens, horn stabs, guitar squeals, a funk break, a scratched noise, bass), each looping at its own length, so the track is a storm that never quite repeats. Choose siren and break or horn stabs and noise. The density control: how many layers are stacked at once. The lead is the stabs.",
     canvas="Each part drawn as it sounds, in Public Enemy & the Bomb Squad's colours",
-    about="Every sound is a recording: drums, Roland TR-808, found objects, trumpet, trombone, tenor sax, distorted guitar, lead synth (Moog Sub 37, Korg Monologue), bass synth (Moog Minitaur, Korg Mono-Poly), piano and darbuka, frame drum, bells. The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: drums, Roland TR-808, found objects, trumpet, trombone, tenor sax, distorted guitar, lead synth (Jen SX-2000, Arturia MicroBrute), bass synth (Moog Minitaur, Korg Mono-Poly), piano and darbuka, frame drum, bells. The electronic instruments are recorded from the hardware.",
     credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware); other instruments as on the other algo tabs. Public Enemy & the Bomb Squad's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="dub, hip-hop and electronic",
 )
@@ -1546,7 +1546,7 @@ PROC_PAGES["algoflylo"] = dict(
     eyebrow="AlgoFlyLo · Electronic jazz, after Flying Lotus",
     lede="Make music the way Flying Lotus made it. Electronic jazz: jazz harmony (extended chords on electric piano, harp runs, upright bass) cut into fragmented, glitching hip-hop beats that stutter, half-time and dissolve into cosmic washes. Choose harp and strings over glitching beats or live jazz drums and electric piano. The glitch control: how much the beat stutters, skips and repeats slices of itself. The lead is the electric piano and harp.",
     canvas="Each part drawn as it sounds, in Flying Lotus's colours",
-    about="Every sound is a recording: Roland TR-808, drums, electric piano, harp, double bass, bass synth (Moog Minitaur, Korg Mono-Poly), violins, pad (a 1970s Italian string machine) and soft synth (Korg Monologue). The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: Roland TR-808, drums, electric piano, harp, double bass, bass synth (Moog Minitaur, Korg Mono-Poly), violins, pad (a 1970s Italian string machine) and soft synth (Korg Minilogue). The electronic instruments are recorded from the hardware.",
     credits="Analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware), Mecate string machine samples by Anode Labs (CC BY 4.0, trimmed and re-encoded); other instruments as on the other algo tabs. Flying Lotus's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="dub, hip-hop and electronic",
 )
@@ -1579,7 +1579,7 @@ PROC_PAGES["algosophie"] = dict(
     eyebrow="AlgoSophie · Hyper-real synthesis, after SOPHIE",
     lede="Make music the way SOPHIE made it. Radical synthetic sound design: sounds that feel like latex, metal, bubbles and plastic, built from synthesis, hitting hard and dry, pitch-bending wildly; long silences, then huge bright chords that drop. Choose bouncy (latex and metal) or silence and a huge drop. The hyper control: how far the sounds bend and how hard the drops hit. The lead is the bending lead.",
     canvas="Each part drawn as it sounds, in SOPHIE's colours",
-    about="Every sound is a recording: Roland TR-808, lead synth (Moog Sub 37, Korg Monologue), bass synth (Moog Minitaur, Korg Mono-Poly), sequencer (Arturia MicroBrute, Make Noise 0-Coast), soft synth (Korg Monologue), pad (a 1970s Italian string machine), string machine (a 1976 Solina String Ensemble) and found objects. The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: Roland TR-808, lead synth (Jen SX-2000, Arturia MicroBrute), bass synth (Moog Minitaur, Korg Mono-Poly), sequencer (Arturia MicroBrute), soft synth (Korg Minilogue), pad (a 1970s Italian string machine), string machine (an Elektronika EM-25) and found objects. The electronic instruments are recorded from the hardware.",
     credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo; analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware), Solina String Ensemble recorded by MFbay (Wikimedia Commons, public domain), Mecate string machine samples by Anode Labs (CC BY 4.0, trimmed and re-encoded); other instruments as on the other algo tabs. SOPHIE's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="dub, hip-hop and electronic",
 )
@@ -1590,7 +1590,7 @@ PROC_PAGES["algomoroder"] = dict(
     eyebrow="AlgoMoroder · Sequenced disco, after Giorgio Moroder",
     lede="Make music the way Giorgio Moroder made it. Sequenced electronic dance music: a synthesizer bassline pulsing in sixteenths (an octave and a fifth), locked to a drum machine's four-on-the-floor, chords and a melody floating above, the sequence running unchanged for minutes while things are added around it. Choose sequenced pulse and a floating melody or the chase (faster, longer). The sequence control: how many notes the sequenced bass pattern cycles through. The lead is the floating melody (a soft synth; the voice is left out).",
     canvas="Each part drawn as it sounds, in Giorgio Moroder's colours",
-    about="Every sound is a recording: bass synth (Moog Minitaur, Korg Mono-Poly), Roland TR-808, string machine (a 1976 Solina String Ensemble), lead synth (Moog Sub 37, Korg Monologue), soft synth (Korg Monologue), pad (a 1970s Italian string machine) and sequencer (Arturia MicroBrute, Make Noise 0-Coast). The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: bass synth (Moog Minitaur, Korg Mono-Poly), Roland TR-808, string machine (an Elektronika EM-25), lead synth (Jen SX-2000, Arturia MicroBrute), soft synth (Korg Minilogue), pad (a 1970s Italian string machine) and sequencer (Arturia MicroBrute). The electronic instruments are recorded from the hardware.",
     credits="Analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware), Solina String Ensemble recorded by MFbay (Wikimedia Commons, public domain), Mecate string machine samples by Anode Labs (CC BY 4.0, trimmed and re-encoded); other instruments as on the other algo tabs. Giorgio Moroder's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="dub, hip-hop and electronic",
 )
@@ -1601,7 +1601,7 @@ PROC_PAGES["algoatkins"] = dict(
     eyebrow="AlgoAtkins · Detroit electro and techno, after Juan Atkins",
     lede="Make music the way Juan Atkins made it. The foundations of techno in Detroit: drum machines (an 808, a 909) as the band, syncopated robotic electro rhythms, futuristic synth stabs and string pads, a machine soul imagining the city of the future. Choose techno (909, stabs, strings) or electro (808, syncopated, robotic). The futurism control: how many synth layers and sequences pile up over the drums. The lead is the synth lead.",
     canvas="Each part drawn as it sounds, in Juan Atkins's colours",
-    about="Every sound is a recording: Roland TR-808, bass synth (Moog Minitaur, Korg Mono-Poly), sequencer (Arturia MicroBrute, Make Noise 0-Coast), string machine (a 1976 Solina String Ensemble), lead synth (Moog Sub 37, Korg Monologue), soft synth (Korg Monologue) and pad (a 1970s Italian string machine). The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: Roland TR-808, bass synth (Moog Minitaur, Korg Mono-Poly), sequencer (Arturia MicroBrute), string machine (an Elektronika EM-25), lead synth (Jen SX-2000, Arturia MicroBrute), soft synth (Korg Minilogue) and pad (a 1970s Italian string machine). The electronic instruments are recorded from the hardware.",
     credits="Analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware), Solina String Ensemble recorded by MFbay (Wikimedia Commons, public domain), Mecate string machine samples by Anode Labs (CC BY 4.0, trimmed and re-encoded); other instruments as on the other algo tabs. Juan Atkins's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="dub, hip-hop and electronic",
 )
@@ -1612,7 +1612,7 @@ PROC_PAGES["algoantipop"] = dict(
     eyebrow="AlgoAntipop · Abstract hip-hop, after Antipop Consortium",
     lede="Make music the way Antipop Consortium made it. Abstract hip-hop: beats assembled from clicks, glitches and odd synth blips placed off the expected grid, angular basslines, fragments of piano and noise, the groove implied rather than stated. Choose clicks and blips or ping-pong (piano fragments). The abstraction control: how far the hits wander from the grid and how fragmented the parts are. The lead is the blips and fragments.",
     canvas="Each part drawn as it sounds, in Antipop Consortium's colours",
-    about="Every sound is a recording: Roland TR-808, found objects, sequencer (Arturia MicroBrute, Make Noise 0-Coast), soft synth (Korg Monologue), bass synth (Moog Minitaur, Korg Mono-Poly), piano, darbuka, frame drum, bells and lead synth (Moog Sub 37, Korg Monologue). The electronic instruments are recorded from the hardware.",
+    about="Every sound is a recording: Roland TR-808, found objects, sequencer (Arturia MicroBrute), soft synth (Korg Minilogue), bass synth (Moog Minitaur, Korg Mono-Poly), piano, darbuka, frame drum, bells and lead synth (Jen SX-2000, Arturia MicroBrute). The electronic instruments are recorded from the hardware.",
     credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack), Unitra B-11 transistor organ (Karoryfer Samples, CC0), Roland TR-808 (Michael Fischer, freeware); other instruments as on the other algo tabs. Antipop Consortium's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
     family="dub, hip-hop and electronic",
 )
@@ -1638,6 +1638,27 @@ PROC_PAGES["algoabdelwahab"] = dict(
     credits="Versilian Community Sample Library (VCSL, CC0): dan tranh and darbuka, frame drum, slit drum, finger cymbals, hand bells, gong; FreePats accordion (CC0); other instruments as on the other algo tabs. Mohammed Abdel Wahab's recordings and scores are not quoted.",
     family="gamelan and the Arabic orchestra",
 )
+
+def _credit_update(c):
+    """recordings swapped in after the credits were written (Noel's three CC0/public-domain packs, December 2026)"""
+    for a, b in (("Analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack: Moog Sub 37, Korg Monologue, Arturia MicroBrute, Make Noise 0-Coast; free for any use)",
+                  "Analog synthesizers recorded from the hardware by Modular Samples (Korg Minilogue, Jen SX-2000, Arturia MicroBrute, Elektronika EM-25 string machine; public domain) and Kenneth Reitz (Infinite State sample pack, Moog Sub 37; free for any use)"),
+                 ("analog synthesizers recorded from the hardware (Kenneth Reitz, Infinite State sample pack)",
+                  "analog synthesizers recorded from the hardware (Modular Samples, public domain; Kenneth Reitz, Infinite State sample pack)"),
+                 ("Solina String Ensemble recorded by MFbay (Wikimedia Commons, public domain); ", ""),
+                 (", Solina String Ensemble recorded by MFbay (Wikimedia Commons, public domain)", ""),
+                 ("FreePats Finger Bass YR (CC0)", "five-string electric bass \u201cdarkblack\u201d (CC0)"),
+                 ("FreePats bass (CC0)", "five-string electric bass \u201cdarkblack\u201d (CC0)")):
+        c = c.replace(a, b)
+    if "balafon" in c and "Hugo Kant" not in c: c = c.rstrip() + " Balafon: Hugo Kant (hugokant.com/samples/balafon, CC BY 3.0), one velocity layer, trimmed and re-encoded."
+    if "wine glasses" in c and "spectral9" not in c: c = c.rstrip() + " Wine glasses: spectral9 (Freesound, CC0)."
+    return c
+
+
+for _pg in PROC_PAGES.values():
+    if _pg.get("credits"):
+        if _pg.get("script") in ("globe", "beats") and "balafon" not in _pg["credits"]: _pg["credits"] = _pg["credits"].rstrip() + " Balafon: Hugo Kant (hugokant.com/samples/balafon, CC BY 3.0), one velocity layer, trimmed and re-encoded."
+        _pg["credits"] = _credit_update(_pg["credits"])
 
 @bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, algovelvet, algobach, algobartok, algobeethoven, algochopin, algodebussy, algomozart, algopart, algosatie, algostravinsky, algovivaldi, algomingus, algopenderecki, algoneilyoung, algocan, algotelevision, algotalkingheads, algorem, algosmiths, algoradiohead, algopixies, algoautechre, algoaphex, algotyagaraja, algodikshitar, algoshankar, algoallauddin, algovilayat, algotansen, algobalamurali, algozakir, algoshakti, algocharanjit, algoilaiyaraaja, algordburman, algorahman, algonusrat, algostockhausen, algocage, algovarese, algoschaeffer, algoschoenberg, algoxenakis, algoligeti, algomessiaen, algoives, algoeldabh, algocarlos, algoderbyshire, algooliveros, algolamonte, algosubotnick, algotakemitsu, algoisangyun, algoperotin, algomonteverdi, algogesualdo, algohaydn, algoberlioz, algowagner, algoravel, algoellington, algoparker, algoarmstrong, algosunra, algoornette, algomonk, algogillespie, algomulatu, algojobim, algopiazzolla, algolespaul, algojamesbrown, algopfunk, algohendrix, algobeatles, algozappa, algosabbath, algombv, algomeshuggah, algotubby, algoperry, algobombsquad, algodilla, algoflylo, algomadvillain, algoshabazz, algosophie, algomoroder, algoatkins, algoantipop, algosupanggah, algoabdelwahab, mixstroll):name>")
 def proc_music(name):
