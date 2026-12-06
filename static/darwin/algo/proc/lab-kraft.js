@@ -33,7 +33,7 @@
       const i1 = S.entryAt(Lab.frozen ?? S.now), cur = {}, prev = {}, rows = [];
       const add = (map, key, pos, f) => { (map[key] = map[key] || {})[pos] = (map[key][pos] || []).concat(f); };
       for (let i = Math.max(0, i1 - 40); i <= i1; i++) { const E = S.tl[i]; if (!E || !E.view) continue; const bar = E.view.bar, pos = E.view.pos, tgt = bar === v.bar ? cur : bar === v.bar - 1 ? prev : null; if (!tgt) continue;
-        for (const n of E.notes) { const I = S.I[n[0]] || {}; const key = I.type === 'edrum' ? 'd' + n[1] : n[0]; add(tgt, key, pos, { m: n[1], vel: n[3], inst: n[0], len: n[2] }); if (!rows.includes(key)) rows.push(key); } }
+        for (const n of E.notes) { const I = S.I[n[0]] || {}; const key = n[0] === 'edrums' ? 'd' + n[1] : n[0]; add(tgt, key, pos, { m: n[1], vel: n[3], inst: n[0], len: n[2] }); if (!rows.includes(key)) rows.push(key); } }
       for (const k of Object.keys(prev)) if (!rows.includes(k)) rows.push(k);
       rows.sort((a, b) => (a[0] === 'd') - (b[0] === 'd') || a.localeCompare(b));
       const x0 = 140 * sc, w = W - 20 * sc - x0, cw = w / 16, rh = Math.min(44 * sc, (H - 50 * sc) / Math.max(1, rows.length));
@@ -57,14 +57,15 @@
   });
 
   // ── Synths: the signal chains, and the bands of what sounds ──
+  // the electronic instruments are recordings of the hardware (samples/analog): what each one is, and its envelope
   const VOICES = {
-    bass: { name: 'Minimoog-style bass', osc: [['saw', 0], ['saw', 7], ['square', -1200]], filt: 'ladder low-pass, 24 dB/oct, resonance 3.2; envelope opens it on each note and closes in about 0.1 s', env: [0.004, 0.12, 0.72, 0.07] },
-    lead: { name: 'ARP Odyssey-style lead', osc: [['saw', 0], ['square', -5]], filt: 'ladder low-pass, resonance 4.5; opens over 30 ms then settles; 70 ms glide between close notes; vibrato 5.6 Hz on long notes', env: [0.012, 0, 1, 0.16] },
-    strings: { name: 'string machine', osc: [['saw', -11], ['saw', -2], ['saw', 9]], filt: 'three saws each wobbled by a slow LFO (the ensemble effect), high-pass 220 Hz, gentle low-pass', env: [0.32, 0, 1, 0.55] },
-    seq: { name: 'sequencer voice', osc: [['square', 0], ['saw', 4]], filt: 'ladder low-pass, resonance 6, snapping shut in about 60 ms: the plucked sequencer sound', env: [0.003, 0.12, 0.35, 0.05] },
-    soft: { name: 'EMS Synthi-style soft voice', osc: [['sine', 0], ['triangle', 5], ['sine', 1200]], filt: 'gentle low-pass that opens with loudness', env: [0.35, 1.2, 0.7, 0.9] },
-    pad: { name: 'pad', osc: [['saw', -8], ['saw', 0], ['saw', 7]], filt: 'low-pass breathing on a very slow LFO', env: [3, 0, 1, 2.5] },
-    drone: { name: 'drone', osc: [['triangle', -3], ['triangle', 3], ['sine', -1200], ['sine', 702]], filt: 'dark low-pass on a very slow LFO', env: [5, 0, 1, 4] },
+    moog: { name: 'Moog Sub 37 and Korg Monologue', osc: [], filt: 'recorded bass notes from two analog monosynths (a quiet and a loud take), looped while a note is held; the note is pitched from the nearest recorded C', env: [0.006, 0, 1, 0.07] },
+    lead: { name: 'Moog Sub 37 and Korg Monologue', osc: [], filt: 'recorded lead notes, one soft and one bright take per octave; loudness opens a low-pass as on the original', env: [0.012, 0, 1, 0.16] },
+    strings: { name: 'Unitra B-11 transistor organ, violin register', osc: [], filt: 'a string machine is an organ divider with a string filter: this is the organ\'s violin stop, recorded note by note', env: [0.3, 0, 1, 0.55] },
+    seq: { name: 'Arturia MicroBrute and Make Noise 0-Coast', osc: [], filt: 'short plucked notes recorded from the synthesizers, left to decay', env: [0.003, 0.12, 0.35, 0.05] },
+    soft: { name: 'Korg Monologue, soft patches', osc: [], filt: 'a near-sine bass and a soft mid voice, recorded', env: [0.3, 0, 1, 0.9] },
+    pad: { name: 'Unitra B-11 transistor organ, tremolo register', osc: [], filt: 'the organ\'s tremolo stop with a slow fade-in', env: [1.6, 0, 1, 2.5] },
+    drone: { name: 'Unitra B-11 transistor organ, bass and flutes', osc: [], filt: 'the organ\'s bass and flute stops, faded in and held', env: [3, 0, 1, 4] },
   };
   function wave(cx, type, x, y, w, h) {
     cx.beginPath();
@@ -73,14 +74,14 @@
   }
   Lab.add({
     id: 'synths', label: 'Synths',
-    about: 'The synthesizers in the piece and how each is built, as on the instruments of the time: oscillators (their waveforms, and how far each is detuned, in cents), the filter and its envelope, and the loudness envelope (attack, decay, sustain, release) drawn as a curve. A light shows when the voice is sounding. Right: the sound of the whole band now, split into sixteen bands from low to high, like the filter bank of the vocoder Kraftwerk used for their robot voices; the vox machine\'s own bands are shown when it sings.',
+    about: 'The electronic instruments in the piece and what each one is: every one is a recording of the hardware (analog synthesizers, a transistor organ), with its loudness envelope (attack, decay, sustain, release) drawn as a curve. A light shows when the voice is sounding. Right: the sound of the whole band now, split into sixteen bands from low to high, like the filter bank of the vocoder Kraftwerk used for their robot voices; the vox machine\'s own bands are shown when it sings.',
     draw(cx, W, H, S) {
-      const sc = W / 1000, ens = S.settings.ens || [], list = ens.filter(n => S.I[n] && S.I[n].type === 'synth');
+      const sc = W / 1000, ens = S.settings.ens || [], list = ens.filter(n => VOICES[n]);
       const now = Lab.frozen ?? S.now, sounding = new Set(S.notesIn(now - 0.02, now).filter(f => f.t <= now && f.t + f.dur >= now).map(f => f.inst));
       const x0 = 20 * sc, wL = W * 0.62, rh = Math.min(84 * sc, (H - 20 * sc) / Math.max(1, list.length));
       cx.textBaseline = 'middle';
       list.forEach((n, r) => {
-        const V = VOICES[S.I[n].voice] || VOICES.seq, y = 10 * sc + r * rh, on = sounding.has(n);
+        const V = VOICES[n], y = 10 * sc + r * rh, on = sounding.has(n);
         cx.fillStyle = on ? '#8fd16f' : 'rgba(255,255,255,.15)'; cx.beginPath(); cx.arc(x0 + 6 * sc, y + 14 * sc, 5 * sc, 0, Math.PI * 2); cx.fill();
         cx.fillStyle = INK; cx.textAlign = 'left'; cx.font = `600 ${Math.round(12.5 * sc)}px "IBM Plex Sans", sans-serif`; cx.fillText(`${S.I[n].label}: ${V.name}`, x0 + 18 * sc, y + 14 * sc);
         // oscillators
@@ -94,7 +95,7 @@
         cx.fillStyle = DIM; const fx = ex + ew + 14 * sc, words = V.filt.split(' '); let line = '', ly = y + 32 * sc;
         for (const wd of words) { if (cx.measureText(line + wd).width > wL - fx) { cx.fillText(line, fx, ly); line = ''; ly += 12 * sc; } line += wd + ' '; } cx.fillText(line, fx, ly);
       });
-      if (!list.length) { cx.fillStyle = DIM; cx.textAlign = 'left'; cx.fillText('No synthesizers switched on.', x0, 30 * sc); }
+      if (!list.length) { cx.fillStyle = DIM; cx.textAlign = 'left'; cx.fillText('No electronic instruments switched on.', x0, 30 * sc); }
       // the band display
       const kit = S.P.kit, bx = W * 0.66, bw = W - 20 * sc - bx, by = 30 * sc, bh = H - 80 * sc;
       cx.fillStyle = INK; cx.textAlign = 'left'; cx.font = `600 ${Math.round(12 * sc)}px "IBM Plex Sans", sans-serif`;

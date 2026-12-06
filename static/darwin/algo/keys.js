@@ -63,7 +63,7 @@
         if (t === 'keys') return { set, amp: (D.gain || 0.5) * (0.15 + 0.85 * Math.pow(vel, 1.3)), rel: 0.15, bright: true };
         if (t === 'pluck') return { set, amp: (D.gain || 0.5) * (0.3 + 0.7 * vel), rel: 0.09, drive: D.drive && k.driveOn && k.driveOn[n] ? D.drive : 0 };
         if (t === 'mallet') return { set, amp: 0.55 * (D.level || 1) * (0.25 + 0.75 * vel), rel: Math.max(0.3, (D.ring || 1) * 0.35) };
-        return { set, amp: (D.gain || 0.4) * (0.35 + 0.65 * vel), loop: true, rel: 0.1, attack: 0.015 };
+        return { set, amp: (D.gain || 0.4) * (0.35 + 0.65 * vel), loop: true, rel: D.release || 0.1, attack: Math.min(0.4, D.attack || 0.015) };
       },
       synth: (n, m, vel, t, dest) => { const k = P.kit; return k.synth(I()[n], n, m, 30, vel, t, dest, []); },
       release: (h) => P.kit.release(h),

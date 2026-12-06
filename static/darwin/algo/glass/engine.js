@@ -621,6 +621,7 @@
         }),
         (async () => { this.samples.bass = { p: await load(man.bass.p), f: await load(man.bass.f) }; for (const b of this.body.bass) if (b.type === 'peaking') b.gain.value = 0; done('bass'); })(),
         (async () => { const D = {}; for (const [k, list] of Object.entries(man.drums)) D[k] = await load(list); this.samples.drums = D; done('drums'); })(),
+        (async () => { if (man.analog) this.samples.carrier = await load(man.analog.carrier); })(),   // the vocoder's carrier: a recorded analog synth
       ]);
       if (this.preset === 'ensemble') this.loadEnsemble();
     }
@@ -1040,7 +1041,8 @@
       }
     }
     // the voice with nothing recorded: three singers on an 'ah' that drifts toward 'oh', breath in the sound
-    vowel(m, dur, vel, t, dest) {
+    vowel(m, dur, vel, t, dest) { return this.choirLine(m, dur, vel, t, null); }   // recordings only: the choir sings it
+    vowelSynth(m, dur, vel, t, dest) {
       const A = this.ctx, f = mtof(m), nodes = [], L = Math.max(0.35, dur), amp = vel * 0.05;
       const g = A.createGain();
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.16); g.gain.setValueAtTime(amp, t + L * 0.85); g.gain.setTargetAtTime(0, t + L * 0.85, 0.15);
@@ -1197,8 +1199,10 @@
       const A = this.ctx, V = this.voice; if (!V.bands) this.analyse();
       const [off, len] = this.trimmed(), f0 = Math.floor(off * V.frames), f1 = Math.floor((off + len) * V.frames);
       const play = Math.max(0.15, len / V.speed), nodes = [];
-      const carrier = A.createOscillator(); carrier.type = 'sawtooth'; carrier.frequency.value = mtof(m);
-      const c2 = A.createOscillator(); c2.type = 'sawtooth'; c2.frequency.value = mtof(m) * 1.004;
+      const CR = this.samples.carrier && this.samples.carrier[0]; if (!CR) return this.harmonize(m, dur, vel, t, dest);
+      const note = det => { const o = A.createBufferSource(); o.buffer = CR.buf; o.playbackRate.value = Math.pow(2, (m - CR.m) / 12); o.detune.value = det;
+        o.loop = true; o.loopStart = 0.6; o.loopEnd = Math.max(0.9, CR.buf.duration - 0.4); return o; };   // a Moog Sub 37 note, looped
+      const carrier = note(0), c2 = note(7);
       const sum = A.createGain(); sum.gain.value = 0.5; carrier.connect(sum); c2.connect(sum); nodes.push(sum);
       const out = A.createGain(); out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(vel * 0.6, t + 0.01);
       out.gain.setValueAtTime(vel * 0.6, t + play - 0.04); out.gain.linearRampToValueAtTime(0, t + play); out.connect(dest); nodes.push(out);
@@ -1210,7 +1214,7 @@
         g.gain.setValueCurveAtTime(curve, t, play);
         sum.connect(bp); bp.connect(g); g.connect(out); nodes.push(bp, g);
       }
-      carrier.start(t); c2.start(t); carrier.stop(t + play + 0.02); c2.stop(t + play + 0.02); nodes.unshift(carrier, c2);
+      carrier.start(t, 0.6); c2.start(t, 0.9); carrier.stop(t + play + 0.02); c2.stop(t + play + 0.02); nodes.unshift(carrier, c2);
       this._done(nodes, carrier);
     }
     // estimate the recording's pitch (autocorrelation over its loudest half-second), so the harmonizer tunes it to the chord

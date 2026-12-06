@@ -1,10 +1,10 @@
 /* Process music core: the shared engine under AlgoRiley and AlgoReich.
    A score (deterministic, seeded, stepped) says what each player does; this file plays it on recorded instruments, draws it,
    takes the listener's controls at step boundaries (so a saved session replays exactly), and exports audio, MIDI and the
-   session. Recordings come from the same library as AlgoGlass (samples/manifest.json). The acoustic instruments are only
-   ever recordings. The one exception is AlgoKraft's electronic instruments, whose originals were themselves circuits
-   (Minimoog, ARP Odyssey, string machine, rhythm unit): those are modelled the way the circuits work (detuned
-   oscillators that drift, a four-pole resonant low-pass with its own envelope, a little drive), not imitated. */
+   session. Recordings come from the same library as AlgoGlass (samples/manifest.json). Every sound is a recording: since
+   2026-12-06 the electronic instruments too (analog synthesizers, a transistor organ and a TR-808 recorded from the
+   hardware; field recordings for the road and the landscapes; tools/prepanalog.py). Nothing is synthesized in the
+   browser; filters, envelopes and modulation only shape the recordings. */
 (function () {
   'use strict';
   const BASE = '/static/darwin/algo/glass/samples/';
@@ -30,15 +30,17 @@
     violin:   { label: 'Violin', type: 'bowed', set: m => m.violin2, range: [55, 96], pan: 0.3, send: 0.4, gain: 0.42 },
     cello:    { label: 'Cello', type: 'bowed', set: m => m.cello, range: [36, 72], pan: -0.15, send: 0.36, gain: 0.5 },
     choir:    { label: 'Choir', type: 'choir', set: m => m.choir, range: [45, 79], pan: 0.05, send: 0.45 },
-    // AlgoKraft: electronic instruments of the 1970s, modelled as circuits; the voices are the recorded choir, filtered
+    // AlgoKraft's voices: the recorded choir, filtered
     // like the tape loops of a Mellotron or the optical discs of a Vako Orchestron
-    moog:     { label: 'Bass synth', type: 'synth', voice: 'bass', range: [24, 60], pan: 0, send: 0.08, gain: 0.26, gm: 38 },
-    lead:     { label: 'Lead synth', type: 'synth', voice: 'lead', range: [55, 96], pan: 0.12, send: 0.3, gain: 0.2, gm: 81 },
-    strings:  { label: 'String machine', type: 'synth', voice: 'strings', range: [43, 89], pan: -0.1, send: 0.42, gain: 0.11, gm: 50 },
-    seq:      { label: 'Sequencer', type: 'synth', voice: 'seq', range: [43, 91], pan: -0.25, send: 0.22, gain: 0.14, gm: 87 },
+    // electronic instruments, all recordings of the hardware (samples/analog, see tools/prepanalog.py): analog synthesizers
+    // (Moog Sub 37, Korg Monologue, Arturia MicroBrute, Make Noise 0-Coast), a 1983 Unitra transistor organ, a Roland TR-808
+    moog:     { label: 'Bass synth', type: 'held', set: m => m.analog.bass, range: [24, 60], pan: 0, send: 0.08, gain: 0.36, attack: 0.006, release: 0.07, gm: 38 },
+    lead:     { label: 'Lead synth', type: 'held', set: m => m.analog.lead, range: [55, 96], pan: 0.12, send: 0.3, gain: 0.48, attack: 0.012, release: 0.16, gm: 81 },
+    strings:  { label: 'String machine', type: 'held', set: m => m.analog.strings, range: [43, 89], pan: -0.1, send: 0.42, gain: 0.55, attack: 0.3, release: 0.55, gm: 50 },
+    seq:      { label: 'Sequencer', type: 'mallet', set: m => m.analog.seq, range: [43, 91], pan: -0.25, send: 0.22, ring: 0.35, level: 0.45, gm: 87 },
     vox:      { label: 'Vox machine', type: 'choir', machine: true, set: m => m.choir, range: [45, 79], pan: 0.18, send: 0.5, gm: 54 },
-    edrums:   { label: 'Electronic drums', type: 'edrum', drum: true, range: [0, 127], pan: 0, send: 0.12, gain: 0.38 },
-    road:     { label: 'Road and rail', type: 'fx', range: [0, 127], pan: 0, send: 0.3, gain: 0.35, nomidi: true },
+    edrums:   { label: 'Drum machine (TR-808)', type: 'kit', drum: true, nearest: true, set: m => m.analog['808'], range: [0, 127], pan: 0, send: 0.12, gain: 0.4 },
+    road:     { label: 'Road and rail', type: 'fx', set: m => m.analog.road, range: [0, 127], pan: 0, send: 0.3, gain: 0.85, nomidi: true },
     // AlgoMiles and AlgoColtrane: jazz instruments, all recordings (samples/jazz, see tools/prepjazz.py)
     trumpet:  { label: 'Trumpet', type: 'held', set: m => m.jazz.trumpet, short: m => m.jazz.trumpetstac, vib: m => m.jazz.trumpetvib, range: [52, 84], pan: 0.12, send: 0.32, gain: 0.42, gm: 56, air: true },
     harmon:   { label: 'Harmon trumpet', type: 'held', set: m => m.jazz.harmon, range: [55, 82], pan: 0.1, send: 0.38, gain: 0.5, gm: 59, air: true },
@@ -51,20 +53,20 @@
     ebass:    { label: 'Electric bass', type: 'pluck', set: m => ({ p: m.ens.ebass }), range: [26, 55], pan: 0, send: 0.08, gain: 0.7, gm: 33, ring: 0.6 },
     kit:      { label: 'Drums', type: 'kit', drum: true, set: m => m.jazz.kit, range: [0, 127], pan: 0, send: 0.18, gain: 0.45 },
     perc:     { label: 'Percussion', type: 'kit', drum: true, set: m => m.jazz.perc, range: [0, 127], pan: 0.3, send: 0.3, gain: 0.45 },
-    // AlgoEno: his synthesizers as circuits (a soft sine-and-triangle voice like the EMS Synthi lines of Discreet Music,
-    // slow pads, low drones), landscape textures made from filtered noise, and the tam-tam
-    soft:     { label: 'Synthi', type: 'synth', voice: 'soft', range: [43, 91], pan: 0.1, send: 0.45, gain: 0.15, gm: 88 },
-    pad:      { label: 'Pad synth', type: 'synth', voice: 'pad', range: [36, 88], pan: -0.1, send: 0.55, gain: 0.09, gm: 89 },
-    drone:    { label: 'Drone', type: 'synth', voice: 'drone', range: [24, 60], pan: 0, send: 0.4, gain: 0.14, gm: 95 },
-    land:     { label: 'Landscape', type: 'env', range: [0, 127], pan: 0, send: 0.5, gain: 0.2, nomidi: true },
-    // AlgoHead: a rock band of the late 1960s and 1970s (the guitars share the electric guitar's recordings; the organ is a
-    // tonewheel organ modelled as a circuit: drawbar sines, a percussion harmonic, key click and the rotating speaker)
+    // AlgoEno: a soft analog synth voice (the Synthi lines of Discreet Music), the organ's tremolo register as the pad, an
+    // organ drone, landscapes recorded in national parks, and the tam-tam
+    soft:     { label: 'Synthi', type: 'held', set: m => m.analog.soft, range: [43, 91], pan: 0.1, send: 0.45, gain: 0.26, attack: 0.3, release: 0.9, gm: 88 },
+    pad:      { label: 'Pad (organ tremolo)', type: 'held', set: m => m.analog.pad, range: [36, 88], pan: -0.1, send: 0.55, gain: 0.85, attack: 1.6, release: 2.5, gm: 89 },
+    drone:    { label: 'Drone', type: 'held', set: m => m.analog.drone, range: [24, 60], pan: 0, send: 0.4, gain: 0.54, attack: 3, release: 4, gm: 95 },
+    land:     { label: 'Landscape', type: 'env', set: m => m.analog.land, range: [0, 127], pan: 0, send: 0.5, gain: 0.36, nomidi: true },
+    // AlgoHead: a rock band of the late 1960s and 1970s (the guitars share the electric guitar's recordings; the organ is
+    // the recorded transistor organ, full registration: no open recording of a tonewheel organ was found)
     // the lead guitar is a recorded Fender through a real amp (FreePats FSBS, CC0): the old one, a clean archtop pushed through a
     // waveshaper, sounded thin and synthetic (Noel, 2026-12-06). No added drive: the recording is already overdriven.
     lgtr:     { label: 'Lead guitar', type: 'pluck', set: m => m.rock.dgtr, range: [40, 88], pan: 0.28, send: 0.3, gain: 0.085, gm: 29, ring: 2.2, cap: 6500 },
     rgtr:     { label: 'Rhythm guitar', type: 'pluck', set: m => m.jazz.guitar, short: m => m.jazz.guitarstac, range: [40, 80], pan: -0.38, send: 0.22, gain: 0.7, gm: 27, drive: 1.3 },
     steel:    { label: 'Pedal steel', type: 'pluck', set: m => m.jazz.guitar, range: [52, 88], pan: 0.45, send: 0.42, gain: 1.0, gm: 25, ring: 1.6 },
-    hammond:  { label: 'Organ (tonewheel)', type: 'synth', voice: 'tonewheel', range: [36, 91], pan: -0.2, send: 0.25, gain: 0.16, gm: 16 },
+    hammond:  { label: 'Electric organ', type: 'held', set: m => m.analog.organ, range: [36, 91], pan: -0.2, send: 0.25, gain: 0.55, attack: 0.006, release: 0.06, gm: 16 },
     kit2:     { label: 'Drums 2', type: 'kit', drum: true, set: m => m.jazz.kit, range: [0, 127], pan: 0.3, send: 0.2, gain: 0.42 },
     timp:     { label: 'Timpani', type: 'kit', drum: true, set: m => ({ 41: m.drums.timp, 43: m.drums.troll }), range: [0, 127], pan: 0.2, send: 0.4, gain: 0.5 },
     // AlgoWaits: brass of a street band, a tired upright piano, and a junkyard of struck metal and wood
@@ -162,11 +164,9 @@
         if (I.type === 'piano') {
           const NOTE = { C: 0, Ds: 3, Fs: 6, A: 9 }, names = ['A0']; for (let o = 1; o <= 7; o++) for (const x of ['C', 'Ds', 'Fs', 'A']) names.push(x + o); names.push('C8');
           this.samples.piano = { p: await list(names.map(x => { const m = x.match(/^([A-G]s?)(\d)/); return { f: `piano/${x}.mp3`, m: 12 * (+m[2] + 1) + NOTE[m[1]] }; })) };
-        } else if (I.type === 'kit') {
+        } else if (I.type === 'kit' || I.type === 'fx' || I.type === 'env') {
           const K = {}; for (const [key, l] of Object.entries(I.set(man))) K[key] = await list(l);
           this.samples[n] = K;
-        } else if (I.type === 'synth' || I.type === 'edrum' || I.type === 'fx' || I.type === 'env') {
-          this.samples[n] = { circuit: true };
         } else if (I.type === 'choir') {
           const C = {}; for (const [sec, vowels] of Object.entries(man.choir)) { C[sec] = {}; for (const vw of (light ? ['ah'] : ['ah', 'oo'])) C[sec][vw] = await list(vowels[vw]); if (!C[sec].oo) C[sec].oo = C[sec].ah; }
           this.samples[n] = C;
@@ -219,7 +219,9 @@
     // a drum kit or hand percussion: pieces by General MIDI key, a layer by velocity, round robin within it; a new
     // hi-hat stroke chokes the ringing one, as the cymbals close
     kitHit(I, S, inst, m, vel, t, out, nodes, shape) {
-      const A = this.ctx, list = S[String(Math.round(m))]; if (!list || !list.length) return;
+      const A = this.ctx; let list = S[String(Math.round(m))];
+      if ((!list || !list.length) && I.nearest) { let b = null; for (const k of Object.keys(S)) if (S[k].length && (b === null || Math.abs(k - m) < Math.abs(b - m))) b = k; list = b !== null && S[b]; }
+      if (!list || !list.length) return;
       let pool = list; if (list[0].v !== undefined) { const target = 0.15 + 0.85 * vel; let best = Infinity; for (const e of list) best = Math.min(best, Math.abs(e.v - target)); pool = list.filter(e => Math.abs(e.v - target) <= best + 0.12); }
       const e = pool[(this.rr++) % pool.length], src = A.createBufferSource(), g = A.createGain();
       src.buffer = e.buf; src.playbackRate.value = 0.985 + 0.03 * ((this.rr * 7919) % 100) / 100;
@@ -270,11 +272,9 @@
       const A = this.ctx, dest = this.bus[inst], nodes = [];
       let out = dest;
       if (pan !== undefined && pan !== null) { const p = A.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(dest); out = p; nodes.push(p); }
-      if (I.type === 'synth') return this.synth(I, inst, m, dur, vel, t, out, nodes, shape);
       if (I.type === 'kit') return this.kitHit(I, S, inst, m, vel, t, out, nodes, shape);
-      if (I.type === 'edrum') return this.edrum(I, m, vel, t, out, nodes);
-      if (I.type === 'fx') return this.fx(I, m, dur, vel, t, out, nodes);
-      if (I.type === 'env') return this.env(I, m, dur, vel, t, out, nodes);
+      if (I.type === 'fx') return this.fx(I, S, m, dur, vel, t, out, nodes);
+      if (I.type === 'env') return this.env(I, S, m, dur, vel, t, out, nodes);
       if (I.type === 'clap') {
         const list = S.p, e = list[this.rr++ % list.length], src = A.createBufferSource(), g = A.createGain();
         src.buffer = e.buf; src.playbackRate.value = 0.97 + 0.06 * ((this.rr * 7919) % 100) / 100; g.gain.value = 0.6 * (0.35 + 0.65 * vel);
@@ -338,11 +338,12 @@
         stop = t + Math.min(len, hold + I.ring);
       } else {                                              // held: organ, saxes, clarinet, flute
         const L = Math.max(0.1, dur);
-        if (L + 0.4 > len - 0.4) { const [a, b] = this.loopOf(e, 1.0, Math.min(4.2, e.buf.duration - 0.5)); src.loop = true; src.loopStart = a; src.loopEnd = b; }
+        if (L + Math.max(0.4, (I.release || 0) * 4) > len - 0.4) { const [a, b] = this.loopOf(e, 1.0, Math.min(4.2, e.buf.duration - 0.5)); src.loop = true; src.loopStart = a; src.loopEnd = b; }
         const amp = (I.gain || 0.4) * (0.35 + 0.65 * vel);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.015); g.gain.setValueAtTime(amp, t + L); g.gain.setTargetAtTime(0, t + L, 0.09);
+        const att = I.attack ? Math.min(I.attack, L * 0.45) : 0.015, rel = I.release || 0.09;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + att); g.gain.setValueAtTime(amp, t + L); g.gain.setTargetAtTime(0, t + L, rel);
         if (shape === 'swell') swell(g, amp, t, L);
-        stop = t + L + 0.7;
+        stop = t + L + Math.max(0.7, rel * 5);
       }
       if (I.type !== 'pluck' && I.drive && this.driveOn && this.driveOn[inst]) {   // a bowed or blown note through an amp (AlgoVelvet's viola)
         const sh = A.createWaveShaper(); sh.curve = this._drv || (this._drv = this.tanhCurve(3.2)); sh.oversample = '2x';
@@ -387,103 +388,40 @@
         const d = A.createDelay(0.1), lp = A.createBiquadFilter(), w = A.createOscillator(), fl = A.createOscillator(), wg = A.createGain(), fg = A.createGain();
         d.delayTime.value = 0.02; lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = 0.5;
         w.frequency.value = 0.6; fl.frequency.value = 7.3; wg.gain.value = 0; fg.gain.value = 0; w.connect(wg); fl.connect(fg); wg.connect(d.delayTime); fg.connect(d.delayTime); w.start(); fl.start();
-        const hiss = A.createBufferSource(), hb = A.createBiquadFilter(), hg = A.createGain(); hiss.buffer = this.noiseBuf(); hiss.loop = true; hb.type = 'bandpass'; hb.frequency.value = 6000; hb.Q.value = 0.5; hg.gain.value = 0;
-        hiss.connect(hb); hb.connect(hg); hg.connect(this._drive); hiss.start();
+        const hiss = A.createBufferSource(), hb = A.createBiquadFilter(), hg = A.createGain(); hiss.loop = true; hb.type = 'highpass'; hb.frequency.value = 2000; hg.gain.value = 0;
+        hiss.connect(hb); hb.connect(hg); hg.connect(this._drive);
+        this.analogBuf('hiss').then(h => { if (h) { hiss.buffer = h.buf; hiss.start(); } });   // recorded surface noise
         this.out.disconnect(this._drive); this.out.connect(d); d.connect(lp); lp.connect(this._drive);
         this._tape = { lp, wg, fg, hg };
       }
       const T = this._tape, k = Math.max(0, Math.min(1, x));
       T.wg.gain.setTargetAtTime(0.0012 * k, now, 0.2); T.fg.gain.setTargetAtTime(0.0001 * k, now, 0.2);
-      T.lp.frequency.setTargetAtTime(20000 - 13500 * Math.pow(k, 0.7), now, 0.2); T.hg.gain.setTargetAtTime(0.02 * k, now, 0.3);
+      T.lp.frequency.setTargetAtTime(20000 - 13500 * Math.pow(k, 0.7), now, 0.2); T.hg.gain.setTargetAtTime(0.25 * k, now, 0.3);
     }
-    // ── circuits (AlgoKraft) ──
-    noiseBuf() {
-      if (this._noise) return this._noise;
-      const A = this.ctx, n = A.sampleRate * 2, b = A.createBuffer(1, n, A.sampleRate), d = b.getChannelData(0);
-      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-      return (this._noise = b);
+    // ── the electronic instruments' recordings outside the score (samples/analog): the cassette's surface noise, the
+    // vocoder's carrier; fetched once, the first time they are asked for ──
+    analogBuf(key) {
+      const cache = this._abuf = this._abuf || {};
+      if (!cache[key]) cache[key] = (async () => {
+        const man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=7', { cache: 'no-cache' }).then(r => r.json())); this.man = man;
+        const e = (man.analog[key] || [])[0]; if (!e) return null;
+        const b = await this.ctx.decodeAudioData(await (await fetch(BASE + e.f)).arrayBuffer());
+        return { buf: b, m: e.m };
+      })().catch(() => { delete cache[key]; return null; });
+      return cache[key];
     }
-    noise(t, dur, nodes) { const A = this.ctx, s = A.createBufferSource(); s.buffer = this.noiseBuf(); s.loop = true; s.start(t, Math.random() * 1.5); s.stop(t + dur); nodes.push(s); return s; }
-    osc(type, f, t, stop, cents, nodes) { const o = this.ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = cents || 0; o.start(t); o.stop(stop); nodes.push(o); return o; }
-    // a four-pole low-pass, as in a Moog ladder: two resonant two-pole stages, the first carrying the resonance
-    ladder(t, cut, q, nodes) {
-      const A = this.ctx, a = A.createBiquadFilter(), b = A.createBiquadFilter(); a.type = b.type = 'lowpass';
-      a.Q.value = q; b.Q.value = 0.5; a.frequency.setValueAtTime(cut, t); b.frequency.setValueAtTime(cut, t); a.connect(b); nodes.push(a, b);
-      return [a, b];
-    }
-    synth(I, inst, m, dur, vel, t, out, nodes, shape) {
-      const A = this.ctx, v = I.voice, f = 440 * Math.pow(2, (m - 69) / 12) * Math.pow(2, this.detune(m) / 1200), L = Math.max(0.04, dur);
-      const drift = () => (Math.random() - 0.5) * 7;                  // analogue oscillators never sit quite in tune
-      const amp = (I.gain || 0.2) * (0.45 + 0.55 * vel), g = A.createGain(); nodes.push(g);
-      const sh = A.createWaveShaper(); sh.curve = this._soft || (this._soft = this.tanhCurve(1.6)); nodes.push(sh);
-      let stop, oscs = [], filt, rel = 0.1;
-      if (v === 'bass') {                                              // Minimoog: two saws and a square an octave down
-        rel = 0.07; stop = t + L + rel * 5;
-        oscs = [this.osc('sawtooth', f, t, stop, drift(), nodes), this.osc('sawtooth', f, t, stop, 7 + drift(), nodes), this.osc('square', f / 2, t, stop, drift(), nodes)];
-        const mix = A.createGain(); mix.gain.value = 0.42; nodes.push(mix); oscs.forEach((o, i) => { if (i === 2) { const h = A.createGain(); h.gain.value = 0.6; o.connect(h); h.connect(mix); nodes.push(h); } else o.connect(mix); });
-        filt = this.ladder(t, f * 2, 3.2, nodes); mix.connect(filt[0]);
-        const peak = Math.min(9000, f * 3 + 2600 * vel * vel), floor = Math.min(4000, f * 1.6 + 180);
-        for (const x of filt) { x.frequency.setValueAtTime(peak, t); x.frequency.setTargetAtTime(floor, t + 0.005, 0.09); }
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.004); g.gain.setTargetAtTime(amp * 0.72, t + 0.01, 0.12);
-        g.gain.setValueAtTime(amp * 0.72, t + L); g.gain.setTargetAtTime(0, t + L, rel);
-      } else if (v === 'lead') {                                       // ARP Odyssey: saw and pulse, glide, late vibrato
-        rel = 0.16; stop = t + L + rel * 5;
-        const prev = this._glide && this._glide[inst], from = prev && t - prev.t < 0.35 && t >= prev.t ? prev.f : f;
-        (this._glide = this._glide || {})[inst] = { f, t: t + L };
-        oscs = [this.osc('sawtooth', from, t, stop, drift(), nodes), this.osc('square', from, t, stop, -5 + drift(), nodes)];
-        for (const o of oscs) o.frequency.exponentialRampToValueAtTime(f, t + (from === f ? 0.001 : 0.07));
-        const mix = A.createGain(); mix.gain.value = 0.5; nodes.push(mix); oscs.forEach(o => o.connect(mix));
-        filt = this.ladder(t, f * 4, 4.5, nodes); mix.connect(filt[0]);
-        const peak = Math.min(12000, f * 6 + 3000 * vel), floor = Math.min(7000, f * 3 + 900);
-        for (const x of filt) { x.frequency.setValueAtTime(floor * 0.8, t); x.frequency.linearRampToValueAtTime(peak, t + 0.03); x.frequency.setTargetAtTime(floor, t + 0.04, 0.25); }
-        if (L > 0.35) { const lfo = this.osc('sine', 5.6, t, stop, 0, nodes), d = A.createGain(); d.gain.setValueAtTime(0, t + 0.3); d.gain.linearRampToValueAtTime(14, t + Math.min(L, 1.2)); lfo.connect(d); nodes.push(d); oscs.forEach(o => d.connect(o.detune)); }
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.012); g.gain.setValueAtTime(amp, t + L); g.gain.setTargetAtTime(0, t + L, rel);
-      } else if (v === 'strings') {                                    // string machine: a bank of saws in a slow ensemble
-        rel = 0.55; stop = t + L + rel * 5;
-        oscs = [-11, -2, 9].map(c => this.osc('sawtooth', f, t, stop, c + drift(), nodes));
-        const mix = A.createGain(); mix.gain.value = 0.36; nodes.push(mix);
-        oscs.forEach((o, i) => { const l = this.osc('sine', 0.6 + i * 0.27 + Math.random() * 0.1, t, stop, 0, nodes), d = A.createGain(); d.gain.value = 9; l.connect(d); d.connect(o.detune); nodes.push(d); o.connect(mix); });
-        const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 220; nodes.push(hp);
-        filt = this.ladder(t, Math.min(6000, 1800 + f * 2), 0.8, nodes); mix.connect(hp); hp.connect(filt[0]);
-        const att = shape === 'swell' ? L * 0.5 : Math.min(0.32, L * 0.5);
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + att); g.gain.setValueAtTime(amp, t + L); g.gain.setTargetAtTime(0, t + L, rel);
-      } else if (v === 'soft') {                                       // a sine and a soft triangle, gently filtered (EMS Synthi)
-        rel = 0.9; stop = t + L + rel * 5;
-        oscs = [this.osc('sine', f, t, stop, drift(), nodes), this.osc('triangle', f, t, stop, 5 + drift(), nodes), this.osc('sine', f * 2, t, stop, drift(), nodes)];
-        const mix = A.createGain(); mix.gain.value = 0.5; nodes.push(mix); oscs.forEach((o, i) => { const h = A.createGain(); h.gain.value = [0.8, 0.45, 0.12][i]; o.connect(h); h.connect(mix); nodes.push(h); });
-        filt = this.ladder(t, Math.min(5000, f * 3 + 800 * vel), 0.6, nodes); mix.connect(filt[0]);
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + Math.min(0.35, L * 0.3)); g.gain.setTargetAtTime(amp * 0.7, t + 0.4, 1.2); g.gain.setValueAtTime(amp * 0.7, t + L); g.gain.setTargetAtTime(0, t + L, rel);
-      } else if (v === 'tonewheel') {                                  // tonewheel organ: drawbar sines, percussion, click, rotating speaker
-        rel = 0.06; stop = t + L + 0.6;
-        const mix = A.createGain(); mix.gain.value = 0.2; nodes.push(mix);
-        const lfo = this.osc('sine', 6.3, t, stop, 0, nodes), dep = A.createGain(); dep.gain.value = 8; lfo.connect(dep); nodes.push(dep);
-        oscs = [[0.5, 0.5], [1, 1], [1.5, 0.6], [2, 0.5], [3, 0.22], [4, 0.28]].map(([h, a]) => { const o = this.osc('sine', f * h, t, stop, drift() * 0.3, nodes), og = A.createGain(); og.gain.value = a; o.connect(og); og.connect(mix); dep.connect(o.detune); nodes.push(og); return o; });
-        const perc = this.osc('sine', f * 3, t, t + 0.8, 0, nodes), pg = A.createGain(); pg.gain.setValueAtTime(0.55 * vel, t); pg.gain.setTargetAtTime(0, t + 0.004, 0.14); perc.connect(pg); pg.connect(mix); nodes.push(pg);
-        const ck = this.noise(t, 0.012, nodes), cg = A.createGain(); cg.gain.setValueAtTime(0.08, t); cg.gain.setTargetAtTime(0, t + 0.001, 0.003); ck.connect(cg); cg.connect(mix); nodes.push(cg);
-        const trem = A.createGain(); trem.gain.value = 0.82; const td = A.createGain(); td.gain.value = 0.16; lfo.connect(td); td.connect(trem.gain); nodes.push(trem, td); mix.connect(trem);
-        filt = this.ladder(t, Math.min(7000, 2600 + f * 4), 0.4, nodes); trem.connect(filt[0]);
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.006); g.gain.setValueAtTime(amp, t + L); g.gain.setTargetAtTime(0, t + L, rel);
-      } else if (v === 'pad' || v === 'drone') {                       // slow pads and drones: detuned saws (pad) or sines (drone), a slowly breathing filter
-        const pad = v === 'pad'; rel = pad ? 2.5 : 4; stop = t + L + rel * 5;
-        oscs = (pad ? [-8, 0, 7] : [-3, 3]).map(c => this.osc(pad ? 'sawtooth' : 'triangle', f, t, stop, c + drift(), nodes));
-        if (!pad) oscs.push(this.osc('sine', f / 2, t, stop, drift(), nodes), this.osc('sine', f * 1.5, t, stop, drift(), nodes));
-        const mix = A.createGain(); mix.gain.value = pad ? 0.34 : 0.4; nodes.push(mix); oscs.forEach(o => o.connect(mix));
-        filt = this.ladder(t, pad ? Math.min(3500, 500 + f * 2) : Math.min(1200, f * 4), pad ? 1.4 : 0.9, nodes); mix.connect(filt[0]);
-        const lfo = this.osc('sine', 0.05 + Math.random() * 0.08, t, stop, 0, nodes), d = A.createGain(); d.gain.value = pad ? 500 : 150; lfo.connect(d); for (const x of filt) d.connect(x.frequency); nodes.push(d);
-        const att = Math.min(pad ? 3 : 5, L * 0.45);
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + att); g.gain.setValueAtTime(amp, t + L); g.gain.setTargetAtTime(0, t + L, rel);
-      } else {                                                         // sequencer: a square and a saw, a snapping filter
-        rel = 0.05; stop = t + Math.min(L, 0.5) + 0.4;
-        oscs = [this.osc('square', f, t, stop, drift(), nodes), this.osc('sawtooth', f, t, stop, 4 + drift(), nodes)];
-        const mix = A.createGain(); mix.gain.value = 0.45; nodes.push(mix); oscs.forEach(o => o.connect(mix));
-        filt = this.ladder(t, 3000, 6, nodes); mix.connect(filt[0]);
-        const peak = Math.min(9000, f * 4 + 4200 * vel), floor = Math.min(3000, f * 1.2 + 200);
-        for (const x of filt) { x.frequency.setValueAtTime(peak, t); x.frequency.setTargetAtTime(floor, t + 0.002, 0.06); }
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + 0.003); g.gain.setTargetAtTime(amp * 0.35, t + 0.005, 0.12); g.gain.setTargetAtTime(0, t + Math.min(L, 0.5), rel);
-      }
-      filt[1].connect(sh); sh.connect(g); g.connect(out);
-      this.done(nodes, oscs[0]);
-      return { g, oscs, rel };
+    // a held note from a keyboard (the synth keys, AlgoKraft's studio): the recording looped until it is let go
+    synth(I, inst, m, dur, vel, t, out, nodes) {
+      const S = this.samples[inst]; if (!S || S.circuit) { if (!this.asked.has(inst)) this.load([inst]); return null; }
+      const set = I.type === 'mallet' ? S.p : this.layer(S, vel); if (!set || !set.length) return null;
+      const A = this.ctx, e = this.nearest(set, m), src = A.createBufferSource(), g = A.createGain();
+      src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (m - e.m) / 12); src.detune.value = this.detune(m);
+      if (I.type !== 'mallet') { const [a, b] = this.loopOf(e, 1.0, Math.min(4.2, e.buf.duration - 0.5)); src.loop = true; src.loopStart = a; src.loopEnd = b; }
+      const amp = (I.gain || 0.4) * (0.35 + 0.65 * vel), att = Math.min(I.attack || 0.015, 0.4), rel = I.release || 0.1;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + att);
+      if (I.type === 'mallet') g.gain.setTargetAtTime(0, t + 0.05, (I.ring || 0.4) * 0.4);
+      src.connect(g); g.connect(out); src.start(t); src.stop(t + Math.min(dur, 30) + rel * 6); nodes.push(src, g); this.done(nodes, src);
+      return { g, oscs: [src], rel };
     }
     // let go of a held note early (the synth keyboard): the envelope's release from wherever it is now
     release(h) {
@@ -493,83 +431,29 @@
       p.setTargetAtTime(0, now, h.rel || 0.1);
       for (const o of h.oscs || []) { try { o.stop(now + (h.rel || 0.1) * 6 + 0.05); } catch (e) {} }
     }
-    // a rhythm unit's voices, as circuits (General MIDI drum keys): 36 kick, 38 snare, 37 metal, 39 clap, 42/46 hat, 45 tom
-    edrum(I, m, vel, t, out, nodes) {
-      const A = this.ctx, amp = (I.gain || 0.5) * (0.4 + 0.6 * vel), g = A.createGain(); g.connect(out); nodes.push(g);
-      let last;
-      if (m === 36) {
-        const o = last = this.osc('sine', 150, t, t + 0.5, 0, nodes); o.frequency.exponentialRampToValueAtTime(46, t + 0.13); o.connect(g);
-        g.gain.setValueAtTime(amp * 1.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
-        const n = this.noise(t, 0.02, nodes), hp = A.createBiquadFilter(), cg = A.createGain(); hp.type = 'highpass'; hp.frequency.value = 2500; cg.gain.setValueAtTime(amp * 0.25, t); cg.gain.exponentialRampToValueAtTime(0.001, t + 0.012); n.connect(hp); hp.connect(cg); cg.connect(out); nodes.push(hp, cg);
-      } else if (m === 38 || m === 39) {
-        const n = last = this.noise(t, 0.4, nodes), bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = m === 39 ? 1150 : 1900; bp.Q.value = m === 39 ? 1.4 : 0.7; n.connect(bp); bp.connect(g); nodes.push(bp);
-        if (m === 38) { const o = this.osc('triangle', 190, t, t + 0.2, 0, nodes), og = A.createGain(); o.frequency.exponentialRampToValueAtTime(150, t + 0.08); og.gain.setValueAtTime(amp * 0.7, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.1); o.connect(og); og.connect(out); nodes.push(og);
-          g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); }
-        else { g.gain.setValueAtTime(0, t); for (let k = 0; k < 3; k++) { g.gain.setValueAtTime(amp, t + k * 0.011); g.gain.exponentialRampToValueAtTime(amp * 0.1, t + k * 0.011 + 0.009); } g.gain.setValueAtTime(amp * 0.6, t + 0.034); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); }
-      } else if (m === 42 || m === 46) {                                // six square oscillators, a metallic cluster
-        const bp = A.createBiquadFilter(), hp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 10000; bp.Q.value = 0.8; hp.type = 'highpass'; hp.frequency.value = 7000; bp.connect(hp); hp.connect(g); nodes.push(bp, hp);
-        const end = t + (m === 46 ? 0.45 : 0.09);
-        for (const fr of [205.3, 304.4, 369.6, 522.7, 540, 800]) { const o = this.osc('square', fr * 1.6, t, end, 0, nodes); o.connect(bp); last = o; }
-        g.gain.setValueAtTime(amp * 0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + (m === 46 ? 0.4 : 0.06));
-      } else if (m === 37) {                                            // metal: a struck rail, two ringing bands
-        const n = last = this.noise(t, 0.25, nodes);
-        for (const [fr, q] of [[2350, 14], [3650, 11], [5400, 9]]) { const bp = A.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fr; bp.Q.value = q; n.connect(bp); bp.connect(g); nodes.push(bp); }
-        const o = this.osc('square', 820, t, t + 0.1, 0, nodes), og = A.createGain(); og.gain.setValueAtTime(amp * 0.12, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.05); o.connect(og); og.connect(out); nodes.push(og);
-        g.gain.setValueAtTime(amp * 2.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-      } else {                                                          // tom: the falling electronic tone
-        const o = last = this.osc('sine', 240, t, t + 0.5, 0, nodes); o.frequency.exponentialRampToValueAtTime(95, t + 0.3); o.connect(g);
-        g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
-      }
-      this.done(nodes, last);
+    // the road and the railway, recorded: 1/2 cars passing over a bridge (panned left→right / right→left), 3 a car horn,
+    // 4 a locomotive's air horn
+    fx(I, S, m, dur, vel, t, out, nodes) {
+      const list = S[m === 2 ? '1' : String(m)]; if (!list || !list.length) return;
+      const A = this.ctx, e = list[(this.rr++) % list.length], L = Math.min(e.buf.duration, Math.max(1, dur) + (m <= 2 ? 0 : 0.5));
+      const amp = (I.gain || 0.35) * (0.4 + 0.6 * vel), src = A.createBufferSource(), g = A.createGain(), p = A.createStereoPanner();
+      src.buffer = e.buf; src.connect(g); g.connect(p); p.connect(out); nodes.push(src, g, p);
+      const fi = m <= 2 ? Math.min(1.5, L * 0.3) : 0.01, fo = Math.min(m <= 2 ? 1.5 : 0.4, L * 0.3);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + fi); g.gain.setValueAtTime(amp, t + L - fo); g.gain.linearRampToValueAtTime(0.0001, t + L);
+      if (m <= 2) { const dir = m === 1 ? 1 : -1; p.pan.setValueAtTime(-0.9 * dir, t); p.pan.linearRampToValueAtTime(0.9 * dir, t + L); } else p.pan.value = m === 3 ? (Math.random() - 0.5) * 1.2 : 0.4;
+      src.start(t); src.stop(t + L + 0.05); this.done(nodes, src);
     }
-    // the road and the railway: 1/2 a car passing left→right / right→left, 3 a horn, 4 a train whistle
-    fx(I, m, dur, vel, t, out, nodes) {
-      const A = this.ctx, amp = (I.gain || 0.35) * (0.4 + 0.6 * vel), L = Math.max(1, dur), g = A.createGain(), p = A.createStereoPanner(); g.connect(p); p.connect(out); nodes.push(g, p);
-      let last;
-      if (m === 1 || m === 2) {                                          // the engine note falls as the car goes by
-        const dir = m === 1 ? 1 : -1, mid = t + L * 0.5, f0 = 70 + Math.random() * 30;
-        const o = last = this.osc('sawtooth', f0 * 1.12, t, t + L + 0.1, 0, nodes); o.frequency.setValueAtTime(f0 * 1.12, t); o.frequency.linearRampToValueAtTime(f0 * 1.08, mid - 0.15); o.frequency.linearRampToValueAtTime(f0 * 0.9, mid + 0.25);
-        const n = this.noise(t, L + 0.1, nodes), lp = A.createBiquadFilter(), ng = A.createGain(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(300, t); lp.frequency.linearRampToValueAtTime(2600, mid); lp.frequency.linearRampToValueAtTime(350, t + L); ng.gain.value = 0.9; nodes.push(lp, ng);
-        const ol = A.createBiquadFilter(); ol.type = 'lowpass'; ol.frequency.value = 900; nodes.push(ol);
-        o.connect(ol); ol.connect(g); n.connect(lp); lp.connect(ng); ng.connect(g);
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(amp, mid); g.gain.exponentialRampToValueAtTime(0.0001, t + L);
-        p.pan.setValueAtTime(-0.95 * dir, t); p.pan.linearRampToValueAtTime(0.95 * dir, t + L);
-      } else if (m === 3) {                                              // two notes a third apart, twice
-        const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.connect(g); nodes.push(lp);
-        for (const fr of [392, 494]) { const o = last = this.osc('square', fr, t, t + 0.75, 0, nodes); o.connect(lp); }
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp * 0.45, t + 0.02); g.gain.setValueAtTime(amp * 0.45, t + 0.22); g.gain.linearRampToValueAtTime(0, t + 0.26);
-        g.gain.setValueAtTime(0, t + 0.36); g.gain.linearRampToValueAtTime(amp * 0.45, t + 0.38); g.gain.setValueAtTime(amp * 0.45, t + 0.66); g.gain.linearRampToValueAtTime(0, t + 0.72);
-        p.pan.value = (Math.random() - 0.5) * 1.2;
-      } else {                                                           // a chord of pipes and steam, sagging at the end
-        const end = t + L + 0.6;
-        for (const fr of [466, 587, 698]) { const o = last = this.osc('sine', fr, t, end, (Math.random() - 0.5) * 8, nodes); o.frequency.setValueAtTime(fr, t + L - 0.2); o.frequency.linearRampToValueAtTime(fr * 0.94, t + L + 0.4); o.connect(g); }
-        const n = this.noise(t, L + 0.6, nodes), bp = A.createBiquadFilter(), ng = A.createGain(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.8; ng.gain.value = 0.25; n.connect(bp); bp.connect(ng); ng.connect(g); nodes.push(bp, ng);
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp * 0.5, t + 0.12); g.gain.setValueAtTime(amp * 0.5, t + L); g.gain.linearRampToValueAtTime(0.0001, t + L + 0.5);
-        p.pan.value = 0.4;
-      }
-      this.done(nodes, last);
-    }
-    // landscapes (On Land): 1 wind, 2 rain, 3 insects, 4 water drops, 5 distant rumble — filtered noise and small sine chirps
-    env(I, m, dur, vel, t, out, nodes) {
-      const A = this.ctx, L = Math.max(0.5, dur), amp = (I.gain || 0.3) * (0.3 + 0.7 * vel), g = A.createGain(), p = A.createStereoPanner(); g.connect(p); p.connect(out); nodes.push(g, p);
-      p.pan.value = (Math.random() - 0.5) * 1.4; let last;
-      if (m === 1 || m === 5) {                                     // wind: band-passed noise whose centre wanders; rumble: low-passed and slow
-        const n = last = this.noise(t, L + 1, nodes), bp = A.createBiquadFilter(); bp.type = m === 1 ? 'bandpass' : 'lowpass'; bp.Q.value = m === 1 ? 1.2 : 0.7; n.connect(bp); bp.connect(g); nodes.push(bp);
-        const f0 = m === 1 ? 300 + Math.random() * 500 : 90; bp.frequency.setValueAtTime(f0, t);
-        for (let k = 1; k <= 4; k++) bp.frequency.linearRampToValueAtTime(f0 * (0.6 + Math.random() * (m === 1 ? 1.6 : 0.8)), t + L * k / 4);
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp * (m === 5 ? 1.6 : 0.6), t + L * 0.4); g.gain.linearRampToValueAtTime(0.0001, t + L + 0.8);
-      } else if (m === 2) {                                         // rain: high noise, a little gusty
-        const n = last = this.noise(t, L + 1, nodes), hp = A.createBiquadFilter(), lp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800; lp.type = 'lowpass'; lp.frequency.value = 7000; n.connect(hp); hp.connect(lp); lp.connect(g); nodes.push(hp, lp);
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp * 0.35, t + 1.5); g.gain.setValueAtTime(amp * 0.35, t + L - 1); g.gain.linearRampToValueAtTime(0.0001, t + L + 0.8);
-      } else if (m === 3) {                                         // insects: a high sine pulsing in short bursts
-        const fr = 3800 + Math.random() * 2200, o = last = this.osc('sine', fr, t, t + L + 0.2, 0, nodes), am = A.createGain(), lfo = this.osc('square', 18 + Math.random() * 14, t, t + L + 0.2, 0, nodes), ld = A.createGain();
-        am.gain.value = 0; ld.gain.value = 0.5; lfo.connect(ld); ld.connect(am.gain); o.connect(am); am.connect(g); nodes.push(am, ld);
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp * 0.07, t + 0.3); g.gain.setValueAtTime(amp * 0.07, t + L - 0.3); g.gain.linearRampToValueAtTime(0.0001, t + L);
-      } else {                                                      // a water drop: a falling sine blip
-        const o = last = this.osc('sine', 900 + Math.random() * 900, t, t + 0.3, 0, nodes); o.frequency.exponentialRampToValueAtTime(380 + Math.random() * 200, t + 0.12); o.connect(g);
-        g.gain.setValueAtTime(amp * 0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-      }
-      this.done(nodes, last);
+    // landscapes (On Land), recorded in national parks: 1 wind, 2 rain, 3 crickets and a grasshopper, 4 a stream, 5 thunder;
+    // each event starts somewhere different in a long take and fades in and out
+    env(I, S, m, dur, vel, t, out, nodes) {
+      const list = S[String(m)]; if (!list || !list.length) return;
+      const A = this.ctx, e = list[(this.rr++) % list.length], len = e.buf.duration, L = Math.max(0.5, dur) + 0.8;
+      const amp = (I.gain || 0.3) * (0.3 + 0.7 * vel), src = A.createBufferSource(), g = A.createGain(), p = A.createStereoPanner();
+      src.buffer = e.buf; p.pan.value = (Math.random() - 0.5) * 1.4;
+      let off = 0; if (L < len - 0.2) off = Math.random() * (len - L); else { src.loop = true; src.loopStart = Math.min(1.6, len * 0.2); src.loopEnd = Math.max(src.loopStart + 0.5, len - 1.6); }
+      const fi = Math.min(L * 0.4, m === 5 ? 0.6 : 2), fo = Math.min(1.5, L * 0.4);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + fi); g.gain.setValueAtTime(amp, t + L - fo); g.gain.linearRampToValueAtTime(0.0001, t + L);
+      src.connect(g); g.connect(p); p.connect(out); src.start(t, off); src.stop(t + L + 0.05); nodes.push(src, g, p); this.done(nodes, src);
     }
     done(nodes, last) { this.live++; last.onended = () => { this.live--; for (const n of nodes) { try { n.disconnect(); } catch (e) {} } }; }
     tanhCurve(k) { const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } return c; }
@@ -661,7 +545,7 @@
     // the instrument panel, as in AlgoGlass: the lead line can go to any chosen instrument, and every instrument can be
     // moved up or down two octaves. Both act on the notes as they are played (folded back into each instrument's real
     // range), so the score is untouched; the changes are logged, so a session still replays exactly.
-    const pitched = n => INSTRUMENTS[n] && !INSTRUMENTS[n].drum && !['env', 'fx', 'edrum', 'kit', 'clap'].includes(INSTRUMENTS[n].type);
+    const pitched = n => INSTRUMENTS[n] && !INSTRUMENTS[n].drum && !['env', 'fx', 'kit', 'clap'].includes(INSTRUMENTS[n].type);
     function arrange(notes) {
       const L = settings.lead, lp = cfg.lead && cfg.lead.parts, useLead = L && L !== 'auto' && lp && settings.ens.includes(L) && pitched(L);
       if (!useLead && !Object.values(settings.oct).some(Boolean)) return notes;

@@ -114,7 +114,7 @@
   // ── voice recorder ──
   function status(t) { $('ks-rec-status').textContent = t; }
   async function record() {
-    const pl = P(), kit = pl.ensureKit(), MIC = window.OedioAudio && OedioAudio.mic;
+    const pl = P(), kit = pl.ensureKit(), MIC = window.OedioAudio && OedioAudio.mic; warm(kit);
     if (st.rec) { st.rec.finish(); return; }
     let R; try { R = await MIC.start(kit.ctx, { echoCancellation: true, noiseSuppression: true }); }
     catch (e) { status('The microphone is not available (' + (e.name || e.message || e) + '): allow it for this site and try again.'); try { MIC.close({ getTracks: () => [] }, kit.ctx); } catch (e2) {} return; }
@@ -150,22 +150,27 @@
     g.fillStyle = getComputedStyle(c).color;
     for (let x = 0; x < W; x++) { let mx = 0; for (let i = x * step; i < (x + 1) * step && i < d.length; i++) mx = Math.max(mx, Math.abs(d[i])); const h = Math.max(1, mx * H * 0.9); g.fillRect(x, (H - h) / 2, 1, h); }
   }
+  function warm(kit) { if (st.warm) return; st.warm = true; kit.analogBuf('carrier').then(c => { st.carrier = c; }); kit.analogBuf('hiss').then(h => { st.hiss = h; }); }
   // the voice, played at time t, through the chosen treatment; pcs: the chord to sing (pitch classes)
   function voice(kit, t, pcs, root) {
     if (!st.buf) return;
     const A = kit.ctx, dest = mineBus(kit), src = A.createBufferSource(), nodes = [src], L = st.buf.duration; src.buffer = st.buf;
     const end = t + L + 0.6, keep = n => (nodes.push(n), n);
+    // the carrier and the modulator are a recorded analog synthesizer (a Moog Sub 37 note, looped), the hiss a recording
+    const C = st.carrier, loopNote = (m) => { const o = keep(A.createBufferSource()); o.buffer = C.buf; o.playbackRate.value = Math.pow(2, (m - C.m) / 12);
+      o.loop = true; o.loopStart = 0.6; o.loopEnd = Math.max(0.9, C.buf.duration - 0.4); o.detune.value = (Math.random() - 0.5) * 8; o.start(t, 0.6); o.stop(end); return o; };
+    if (!C && st.mode !== 'plain') { warm(kit); return; }
     if (st.mode === 'plain') { src.connect(dest); }
     else if (st.mode === 'robot') {                       // ring modulated at a low buzz and narrowed, like a talking toy
-      const ring = keep(A.createGain()); ring.gain.value = 0; const o = keep(A.createOscillator()); o.type = 'square'; o.frequency.value = 55 + 5 * (root % 6);
-      const og = keep(A.createGain()); og.gain.value = 1; o.connect(og); og.connect(ring.gain);
+      const ring = keep(A.createGain()); ring.gain.value = 0; const o = loopNote(33 + (root % 6));
+      const og = keep(A.createGain()); og.gain.value = 1.4; o.connect(og); og.connect(ring.gain);
       const bp = keep(A.createBiquadFilter()); bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 0.7; const mk = keep(A.createGain()); mk.gain.value = 2.3;
-      src.connect(ring); ring.connect(bp); bp.connect(mk); mk.connect(dest); o.start(t); o.stop(end);
+      src.connect(ring); ring.connect(bp); bp.connect(mk); mk.connect(dest);
     } else {                                              // vocoder: sixteen bands; the voice's level in each opens the same band of a synth chord
       const carrier = keep(A.createGain()); carrier.gain.value = 0.32;
       const notes = [36 + root, ...pcs.map(pc => 48 + pc), ...pcs.map(pc => 60 + pc)];
-      for (const m of notes) { const o = keep(A.createOscillator()); o.type = 'sawtooth'; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12); o.detune.value = (Math.random() - 0.5) * 8; o.connect(carrier); o.start(t); o.stop(end); }
-      const hiss = keep(A.createBufferSource()); hiss.buffer = kit.noiseBuf(); hiss.loop = true; const hg = keep(A.createGain()); hg.gain.value = 0.08; hiss.connect(hg); hg.connect(carrier); hiss.start(t); hiss.stop(end);
+      for (const m of notes) loopNote(m).connect(carrier);
+      if (st.hiss) { const hiss = keep(A.createBufferSource()); hiss.buffer = st.hiss.buf; hiss.loop = true; const hg = keep(A.createGain()); hg.gain.value = 0.5; hiss.connect(hg); hg.connect(carrier); hiss.start(t); hiss.stop(end); }
       const rect = new Float32Array(1024); for (let i = 0; i < 1024; i++) rect[i] = Math.abs(i / 511.5 - 1);
       const out = keep(A.createGain()); out.gain.value = 6; out.connect(dest);
       const lo = 140, hi = 7000, N = 16;
