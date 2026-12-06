@@ -55,7 +55,7 @@
   // ── the scheduler: precise audio time, independent of the picture's frame rate ──
   function tick() {
     if (!playing || !audio) return;
-    const A = audio.ctx, ahead = document.hidden ? 1.6 : 0.3;
+    const A = audio.ctx, ahead = window.OedioAudio && OedioAudio.ahead ? OedioAudio.ahead(0.3) : (document.hidden ? 1.6 : 0.3);
     if (settings.duration && A.currentTime - startT > settings.duration * 60) score.finish();
     while (nextT < A.currentTime + ahead) {
       const step = score.step;
@@ -113,11 +113,14 @@
       playing = true;
       if (score.step === 0) { startT = audio.ctx.currentTime + 0.1; nextT = startT; if (!replay) start0 = snapshot(); }
       else nextT = Math.max(nextT, audio.ctx.currentTime + 0.05);
-      timer = setInterval(tick, 25); tick();
+      if (!clk) clk = window.OedioAudio && OedioAudio.ticker ? OedioAudio.ticker(tick, 25) : { start() { clearInterval(timer); timer = setInterval(tick, 25); }, stop() { clearInterval(timer); } };
+      clk.start(); tick();
+      if (window.OedioAudio && OedioAudio.nowPlaying) { OedioAudio.nowPlaying(window.PROC_NOW_PLAYING || { title: document.title.split('·')[0].trim(), artist: 'Soundstroll' }, { play: () => { if (!playing) play(); }, pause: () => { if (playing) pause(); } }); OedioAudio.playbackState('playing'); }
     }
     $('ag-play').textContent = 'Pause'; $('ag-play').classList.add('on');
   }
-  function pause() { playing = false; clearInterval(timer); $('ag-play').textContent = 'Play'; $('ag-play').classList.remove('on'); }
+  let clk = null;
+  function pause() { playing = false; clearInterval(timer); if (clk) clk.stop(); if (window.OedioAudio && OedioAudio.playbackState) OedioAudio.playbackState('paused'); $('ag-play').textContent = 'Play'; $('ag-play').classList.remove('on'); }
   function stop(ended) { pause(); if (ended) $('ag-status').textContent = 'The piece has ended. Restart to hear it again.'; }
   function restart(keepReplay) {
     const was = playing; pause();

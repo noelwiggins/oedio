@@ -25,8 +25,47 @@
     return a;
   }
   const watched = new Set();
+  // ── playing with the screen locked or the page in the background ──
+  // A hidden page's timers are slowed to about once a second (more on a locked phone), so a scheduler on setInterval falls
+  // behind and the music stutters. The schedulers therefore run on a worker's clock, which the browser does not throttle,
+  // and reach further ahead while the page is hidden. Outside iOS the sound also leaves through an <audio> element while
+  // the page is hidden, so the phone treats the page as a music player (it keeps it awake and shows lock-screen controls).
+  const WORKER = 'let t=null;onmessage=e=>{clearInterval(t);t=null;if(e.data>0)t=setInterval(()=>postMessage(0),e.data)}';
+  let workerURL = null, meta = null, handlers = {};
+  function setSession() {
+    const ms = navigator.mediaSession; if (!ms) return;
+    try { if (meta && window.MediaMetadata) ms.metadata = new MediaMetadata(meta); } catch (e) {}
+    for (const act of ['play', 'pause', 'nexttrack', 'previoustrack']) { try { ms.setActionHandler(act, handlers[act] || null); } catch (e) {} }
+  }
   window.OedioAudio = {
     iOS, light,
+    // how far ahead (seconds) to schedule: short while the page is visible (controls answer quickly), long while hidden
+    ahead(visible) { return document.hidden ? 3 : visible; },
+    // a clock for a scheduler: start() / stop(); ticks every ms milliseconds, also in a hidden page
+    ticker(fn, ms) {
+      let w = null, id = null;
+      try { if (!workerURL) workerURL = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })); w = new Worker(workerURL); w.onmessage = () => fn(); } catch (e) { w = null; }
+      return { start() { if (w) w.postMessage(ms); else { clearInterval(id); id = setInterval(fn, ms); } }, stop() { if (w) w.postMessage(0); else { clearInterval(id); id = null; } } };
+    },
+    // the end of the master chain: node → speakers, and (outside iOS) node → an <audio> element that takes over while hidden
+    output(ctx, node) {
+      const live = ctx.createGain(); node.connect(live); live.connect(ctx.destination);
+      if (iOS || !ctx.createMediaStreamDestination || !window.HTMLMediaElement) return live;
+      try {
+        const bg = ctx.createGain(); bg.gain.value = 0; const dest = ctx.createMediaStreamDestination(); node.connect(bg); bg.connect(dest);
+        const el = document.createElement('audio'); el.srcObject = dest.stream; el.setAttribute('playsinline', ''); el.autoplay = false;
+        const start = () => { if (el.paused && ctx.state !== 'closed') el.play().then(setSession).catch(() => {}); };
+        const swap = () => { const t = ctx.currentTime, h = document.hidden; live.gain.setTargetAtTime(h ? 0 : 1, t, 0.06); bg.gain.setTargetAtTime(h ? 1 : 0, t, 0.06); if (h) start(); };
+        document.addEventListener('visibilitychange', swap);
+        ['pointerup', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, start, { passive: true }));
+        start(); swap();
+        this._el = el;
+      } catch (e) {}
+      return live;
+    },
+    // what is playing, for the lock screen and the notification: info {title, artist, album}; on {play, pause, nexttrack, previoustrack}
+    nowPlaying(info, on) { if (info) meta = info; if (on) handlers = Object.assign({}, handlers, on); setSession(); },
+    playbackState(st) { try { if (navigator.mediaSession) navigator.mediaSession.playbackState = st; } catch (e) {} },
     // the options for new AudioContext(...)
     options() { return light ? { latencyHint: 'playback', sampleRate: 32000 } : { latencyHint: 'playback' }; },
     // call inside the tap that starts the sound

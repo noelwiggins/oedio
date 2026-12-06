@@ -59,7 +59,9 @@
     land:     { label: 'Landscape', type: 'env', range: [0, 127], pan: 0, send: 0.5, gain: 0.2, nomidi: true },
     // AlgoHead: a rock band of the late 1960s and 1970s (the guitars share the electric guitar's recordings; the organ is a
     // tonewheel organ modelled as a circuit: drawbar sines, a percussion harmonic, key click and the rotating speaker)
-    lgtr:     { label: 'Lead guitar', type: 'pluck', set: m => m.jazz.guitar, short: m => m.jazz.guitarstac, range: [40, 88], pan: 0.28, send: 0.3, gain: 0.46, gm: 29, drive: 2.2 },
+    // the lead guitar is a recorded Fender through a real amp (FreePats FSBS, CC0): the old one, a clean archtop pushed through a
+    // waveshaper, sounded thin and synthetic (Noel, 2026-12-06). No added drive: the recording is already overdriven.
+    lgtr:     { label: 'Lead guitar', type: 'pluck', set: m => m.rock.dgtr, range: [40, 88], pan: 0.28, send: 0.3, gain: 0.085, gm: 29, ring: 2.2, cap: 6500 },
     rgtr:     { label: 'Rhythm guitar', type: 'pluck', set: m => m.jazz.guitar, short: m => m.jazz.guitarstac, range: [40, 80], pan: -0.38, send: 0.22, gain: 0.7, gm: 27, drive: 1.3 },
     steel:    { label: 'Pedal steel', type: 'pluck', set: m => m.jazz.guitar, range: [52, 88], pan: 0.45, send: 0.42, gain: 1.0, gm: 25, ring: 1.6 },
     hammond:  { label: 'Organ (tonewheel)', type: 'synth', voice: 'tonewheel', range: [36, 91], pan: -0.2, send: 0.25, gain: 0.16, gm: 16 },
@@ -121,7 +123,7 @@
       const air = A.createBiquadFilter(); air.type = 'lowpass'; air.frequency.value = 15000;
       const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 35;
       const comp = A.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 2.5; comp.knee.value = 12; comp.attack.value = 0.015; comp.release.value = 0.3;
-      this._drive = drive; this.out.connect(drive); drive.connect(sat); sat.connect(trim); trim.connect(air); air.connect(hp); hp.connect(comp); comp.connect(A.destination);
+      this._drive = drive; this.out.connect(drive); drive.connect(sat); sat.connect(trim); trim.connect(air); air.connect(hp); hp.connect(comp); if (window.OedioAudio && OedioAudio.output) OedioAudio.output(A, comp); else comp.connect(A.destination);
       this.rec = A.createMediaStreamDestination(); comp.connect(this.rec);
       this.verb = A.createConvolver(); this.verb.buffer = this.impulse(3.2);
       this.verbIn = A.createGain(); this.verbIn.gain.value = 0.35;
@@ -341,6 +343,7 @@
         lp.frequency.value = 4200; src._driven = true;
       }
       if (!src._driven) src.connect(lp);
+      if (I.cap) lp.frequency.value = Math.min(lp.frequency.value, I.cap);      // an amp's speaker: nothing above the cabinet's top
       if (I.air && dur < 0.3) lp.frequency.value = Math.min(lp.frequency.value, 3800 + 6000 * vel);   // short notes are tongued, not blared
       lp.connect(g); g.connect(out); src.start(t); src.stop(stop); nodes.push(src, lp, g);
       this.done(nodes, src);
@@ -628,7 +631,7 @@
     function stepSec() { return score.stepSec(); }
     function tick() {
       if (!kit) return;
-      const ahead = document.hidden ? 1.6 : 0.35;
+      const ahead = window.OedioAudio && OedioAudio.ahead ? OedioAudio.ahead(0.35) : (document.hidden ? 1.6 : 0.35);
       while (nextT < kit.ctx.currentTime + ahead) {
         if (replay && replay.has(score.step)) for (const [k, v] of replay.get(score.step)) apply(k, v);
         else while (pending.length) { const [k, v] = pending.shift(); apply(k, v); }
@@ -720,10 +723,27 @@
     function begin() {
       if (start0 === null) { start0 = kit.ctx.currentTime + 0.1; nextT = start0; snapshot0 = JSON.parse(JSON.stringify(settings)); }
       else nextT = Math.max(nextT, kit.ctx.currentTime + 0.05);
-      playing = true; $('pr-play').textContent = 'Pause'; timer = setInterval(tick, 50); tick();
+      playing = true; $('pr-play').textContent = 'Pause'; clock().start(); tick(); session('playing');
     }
-    function pause() { if (waitTimer) { clearInterval(waitTimer); waitTimer = null; } playing = false; clearInterval(timer); $('pr-play').textContent = 'Play'; }
+    function pause() { if (waitTimer) { clearInterval(waitTimer); waitTimer = null; } playing = false; if (clk) clk.stop(); $('pr-play').textContent = 'Play'; session('paused'); }
+    // the scheduler's clock keeps time in a hidden page (a locked phone); the lock screen gets play and pause
+    let clk = null;
+    const clock = () => clk || (clk = window.OedioAudio && OedioAudio.ticker ? OedioAudio.ticker(tick, 50) : { start() { clearInterval(timer); timer = setInterval(tick, 50); }, stop() { clearInterval(timer); } });
+    function session(st) {
+      const OA = window.OedioAudio; if (!OA || !OA.nowPlaying) return;
+      if (st === 'playing') OA.nowPlaying(window.PROC_NOW_PLAYING || { title: document.title.split('·')[0].trim(), artist: 'Soundstroll' }, { play: () => { if (!playing) play(); }, pause: () => { if (playing) pause(); } });
+      OA.playbackState(st);
+    }
     let snapshot0 = null;
+    // a new performance that carries on from the current one on the same clock (the Soundstroll queue: the next song starts
+    // on the beat after the last one, with no gap and no restart of the audio); patch sets settings first (seed, pieces…)
+    function renew(patch) {
+      for (const [k, v] of Object.entries(patch || {})) settings[k] = clone(v);
+      score = new G(settings.seed); applyCtl(); log = []; pending = []; noteLog.length = 0;
+      if (playing) { start0 = nextT; snapshot0 = JSON.parse(JSON.stringify(settings)); } else start0 = null;
+      if (cfg.onControl && kit) for (const k of Object.keys(cfg.defaults)) cfg.onControl(k, settings[k], kit, settings);
+      syncControls();
+    }
     function restart(keepReplay) {
       const was = playing; pause();
       score = new G(settings.seed); applyCtl();
@@ -869,7 +889,7 @@
       $('pr-replay').hidden = false; $('pr-replay').textContent = `Replaying a session: seed ${settings.seed}, ${s.log.length} control changes`;
       play();
     }
-    window.ProcPlayer = { cfg, get score() { return score; }, get kit() { return kit; }, ensureKit, get timeline() { return timeline; }, get start0() { return start0; }, get playing() { return playing; }, change, play, pause, restart, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS };
+    window.ProcPlayer = { cfg, get score() { return score; }, get kit() { return kit; }, ensureKit, get timeline() { return timeline; }, get start0() { return start0; }, get playing() { return playing; }, get nextT() { return nextT; }, change, play, pause, restart, renew, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS };
   }
 
   // each tab's engine registers its configuration; a page plays it, unless the page is MixStroll, which combines them

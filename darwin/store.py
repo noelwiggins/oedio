@@ -428,6 +428,43 @@ weblab_audits = sa.Table(
     sa.Column("finished_at", T),
 )
 
+# Soundstroll (soundstroll.com) listener feedback: feature ideas, artist requests, sound-quality reports. Soundstroll has
+# no database of its own; its server forwards each entry here.
+ss_feedback = sa.Table(
+    "soundstroll_feedback", md,
+    sa.Column("id", sa.Integer, primary_key=True, autoincrement=True),
+    sa.Column("created", T, nullable=False),
+    sa.Column("kind", T, nullable=False),          # feature | artist | quality | other
+    sa.Column("artist", T),                        # the artist asked for, or the one the quality note is about
+    sa.Column("rating", sa.Integer),               # 1-5, quality reports
+    sa.Column("message", T, nullable=False),
+    sa.Column("email", T),
+    sa.Column("page", T),
+    sa.Column("device", T),
+    sa.Column("client", T),                        # a salted hash of the listener's address, for rate limits only
+    sa.Column("status", T, server_default="new"),
+)
+
+
+def add_feedback(row: dict) -> int:
+    with engine().begin() as c:
+        r = c.execute(ss_feedback.insert().values(created=now(), **row))
+        return int(r.inserted_primary_key[0])
+
+
+def list_feedback(kind: str | None = None, limit: int = 500) -> list:
+    q = sa.select(ss_feedback).order_by(ss_feedback.c.id.desc()).limit(limit)
+    if kind:
+        q = q.where(ss_feedback.c.kind == kind)
+    with engine().connect() as c:
+        return [dict(r._mapping) for r in c.execute(q)]
+
+
+def set_feedback_status(fid: int, status: str) -> None:
+    with engine().begin() as c:
+        c.execute(ss_feedback.update().where(ss_feedback.c.id == fid).values(status=status))
+
+
 APPEND_ONLY = ("darwin_events", "darwin_claim_status", "darwin_memory", "darwin_memory_uses", "darwin_failures",
                "darwin_bench_results", "darwin_memory_status", "darwin_audits", "darwin_proposal_status")
 

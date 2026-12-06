@@ -179,7 +179,7 @@
     name: 'algobeefheart', Score: BeefheartScore, seed: 1969, instruments: INSTS,
     lead: { parts: ['slide', 'harmonica', 'squall'], inst: 'lgtr', note: 'the slide guitar, the harmonica and the horn squalls (no synthetic voices: his voice is left out; record your own below)' },
     defaults: { era: 'trout', tempo: 0, knots: 70, squawk: 50, cut: 60, ens: ['lgtr', 'rgtr', 'ebass', 'kit', 'marimba', 'harp', 'soprano', 'bassclar', 'tenor', 'trumpet', 'trombone'],
-      vol: { lgtr: 1.5, rgtr: 0.6, ebass: 0.2, kit: 1.2, marimba: 1.8, harp: 1.1, soprano: 0.55, tenor: 1.4, bassclar: 0.75, trumpet: 1.3, trombone: 0.8, steel: 0.9, guitar: 0.8, upright: 0.4, vibes: 0.6 } },
+      vol: { lgtr: 1.1, rgtr: 0.6, ebass: 0.2, kit: 1.2, marimba: 1.8, harp: 1.1, soprano: 0.55, tenor: 1.4, bassclar: 0.75, trumpet: 1.3, trombone: 0.8, steel: 0.9, guitar: 0.8, upright: 0.4, vibes: 0.6 } },
     controls: [
       { type: 'seg', key: 'era', label: 'Record', options: [['safe', 'Safe as Milk'], ['trout', 'Trout Mask'], ['clear', 'Clear Spot'], ['radar', 'Radar Station']],
         info: 'Safe as Milk (1967): Delta blues and boogie, slide guitar and harmonica, a steady shuffle. Trout Mask Replica (1969; with Lick My Decals Off, 1970): the knotted style: every part in its own cycle, meters and tempos changing block by block, drums composed like a melody, free sax squalls. Clear Spot (1972; with The Spotlight Kid): tighter and funkier blues, a horn section. Doc at the Radar Station (1980; with Ice Cream for Crow): the knots again, sharper, with marimba lines.' },

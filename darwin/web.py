@@ -271,6 +271,52 @@ def system_page():
                            llm_prices=costs.LLM_PRICES, llm_note=costs.LLM_PRICES_NOTE)
 
 
+# ── Soundstroll feedback (soundstroll.com forwards listeners' notes here; the owner reads them) ──
+SS_KINDS = {"feature": "Feature idea", "artist": "Artist request", "quality": "Sound quality", "other": "Something else"}
+
+
+@bp.route("/api/soundstroll/feedback", methods=["POST"])
+def ss_feedback_in():
+    d = request.get_json(silent=True) or {}
+    if d.get("website"):                                   # the form's hidden field: only robots fill it in
+        return jsonify(ok=True)
+    kind, msg = str(d.get("kind", "")), str(d.get("message", "")).strip()
+    if kind not in SS_KINDS or not (2 <= len(msg) <= 4000):
+        return jsonify(ok=False, error="Choose a kind and write a note (up to 4,000 characters)."), 400
+    client = str(d.get("client", ""))[:64] or requester_id()
+    if not _limit("ssfb:" + client, 8, 3600) or not _limit("ssfb:all", 300, 3600):
+        return jsonify(ok=False, error="Too many notes from here in the last hour. Try again later."), 429
+    rating = d.get("rating")
+    try:
+        rating = int(rating) if rating not in (None, "") else None
+        rating = rating if rating and 1 <= rating <= 5 else None
+    except (TypeError, ValueError):
+        rating = None
+    fid = store.add_feedback(dict(kind=kind, message=msg, artist=(str(d.get("artist") or "").strip()[:160] or None), rating=rating,
+                                  email=(str(d.get("email") or "").strip()[:200] or None), page=str(d.get("page") or "")[:300],
+                                  device=str(d.get("device") or "")[:300], client=client))
+    return jsonify(ok=True, id=fid)
+
+
+@bp.route("/soundstroll/feedback", methods=["GET", "POST"])
+def ss_feedback_list():
+    if not is_owner():
+        return redirect("/darwin/owner")
+    if request.method == "POST":
+        store.set_feedback_status(int(request.form.get("id", 0)), request.form.get("status", "new")[:20])
+        return redirect(request.full_path.rstrip("?"))
+    kind = request.args.get("kind") or None
+    rows = store.list_feedback(kind if kind in SS_KINDS else None)
+    if request.args.get("format") == "csv":
+        import csv, io
+        out = io.StringIO(); w = csv.writer(out)
+        cols = ["id", "created", "kind", "artist", "rating", "message", "email", "page", "device", "status"]
+        w.writerow(cols); [w.writerow([r.get(c) for c in cols]) for r in rows]
+        return Response(out.getvalue(), mimetype="text/csv", headers={"Content-Disposition": "attachment; filename=soundstroll-feedback.csv"})
+    counts = {k: sum(1 for r in store.list_feedback(k, 100000)) for k in SS_KINDS}
+    return render_template("darwin/ss_feedback.html", rows=rows, kinds=SS_KINDS, kind=kind, counts=counts)
+
+
 # ── owner ────────────────────────────────────────────────────────────────
 @bp.route("/owner", methods=["GET", "POST"])
 def owner():

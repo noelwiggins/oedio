@@ -39,7 +39,7 @@
     cast: ens => ({ drums: C.pick(ens, ['kit']), bass: C.pick(ens, ['ebass']), gtr: C.pick(ens, ['guitar', 'rgtr']), lead: C.pick(ens, ['lgtr', 'guitar']), keys: C.pick(ens, ['organ', 'rhodes', 'piano']), perc: C.pick(ens, ['kit']) }),
     drive: (kit, s) => { kit.driveOn = Object.assign(kit.driveOn || {}, { lgtr: s.piece === 'jam' }); kit.driveTrim = Object.assign(kit.driveTrim || {}, { lgtr: 0.35 }); },
     instruments: ['kit', 'ebass', 'guitar', 'lgtr', 'rgtr', 'organ', 'rhodes', 'piano'], ens: ['kit', 'ebass', 'guitar', 'lgtr', 'organ', 'rhodes'],
-    vol: { kit: 2.34, ebass: 0.14, guitar: 1.28, lgtr: 1.4, rgtr: 1.2, organ: 0.6, rhodes: 0.6, piano: 0.6 },
+    vol: { kit: 2.34, ebass: 0.14, guitar: 1.28, lgtr: 0.8, rgtr: 1.2, organ: 0.6, rhodes: 0.6, piano: 0.6 },
     lead: { parts: ['lead guitar', 'guitar'], inst: 'lgtr', note: 'the guitar' },
     controls: [
       { type: 'seg', key: 'piece', label: 'Piece', options: [['auto', 'Any'], ['groove', 'Groove'], ['floating', 'Floating'], ['jam', 'Frenzied jam']], info: 'Groove: a funk loop, a bass on one or two notes, guitar fragments, organ stabs, parts added one by one. Floating: cymbal shimmer, held organ, sparse bass. Frenzied jam: a pounding motorik beat with a guitar soaring over it.' },

@@ -524,7 +524,7 @@
       const warm = A.createBiquadFilter(); warm.type = 'lowshelf'; warm.frequency.value = 180; warm.gain.value = 3.5;
       const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 38;
       const comp = A.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 2.5; comp.knee.value = 12; comp.attack.value = 0.02; comp.release.value = 0.35;
-      this.out.connect(drive); drive.connect(sat); sat.connect(trim); trim.connect(warm); warm.connect(air); air.connect(hp); hp.connect(comp); comp.connect(A.destination);
+      this.out.connect(drive); drive.connect(sat); sat.connect(trim); trim.connect(warm); warm.connect(air); air.connect(hp); hp.connect(comp); if (window.OedioAudio && OedioAudio.output) OedioAudio.output(A, comp); else comp.connect(A.destination);
       this.rec = A.createMediaStreamDestination(); comp.connect(this.rec);
       // the room: early reflections and a diffuse, darkening tail, different in each ear
       this.verb = A.createConvolver(); this.verb.buffer = this.impulse(3.6);

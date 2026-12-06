@@ -1,0 +1,34 @@
+{% extends "darwin/base.html" %}
+{% block title %}Soundstroll feedback — DARWIN{% endblock %}
+{% block content %}
+<style>
+  .fb-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 16px; }
+  .fb-tabs a { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--outline, #8884); text-decoration: none; color: inherit; font-size: 14px; }
+  .fb-tabs a.on { background: var(--primary, #3d5afe); color: var(--on-primary, #fff); border-color: transparent; }
+  .fb { border: 1px solid var(--outline-variant, #8883); border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; }
+  .fb header { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; font-size: 13px; opacity: .8; }
+  .fb header b { font-size: 14px; opacity: 1; }
+  .fb p { white-space: pre-wrap; margin: 8px 0; font-size: 15px; line-height: 1.5; }
+  .fb.done { opacity: .55; }
+  .fb form { display: inline; }
+  .fb button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--outline, #8886); background: none; color: inherit; cursor: pointer; }
+</style>
+<div class="card" style="max-width:860px;margin:24px auto">
+  <p class="eyebrow">soundstroll.com</p>
+  <h1 style="margin-top:0">Listener feedback</h1>
+  <nav class="fb-tabs" aria-label="Filter">
+    <a href="?" class="{{ 'on' if not kind }}">All</a>
+    {% for k, label in kinds.items() %}<a href="?kind={{ k }}" class="{{ 'on' if kind == k }}">{{ label }} · {{ counts[k] }}</a>{% endfor %}
+    <a href="?{{ 'kind=' ~ kind ~ '&' if kind }}format=csv">Download CSV</a>
+  </nav>
+  {% if not rows %}<p class="muted">No feedback yet. Notes appear here as listeners send them from soundstroll.com/feedback.</p>{% endif %}
+  {% for r in rows %}
+  <article class="fb {{ 'done' if r.status == 'done' }}">
+    <header><b>{{ kinds.get(r.kind, r.kind) }}</b>{% if r.artist %}<span>{{ r.artist }}</span>{% endif %}{% if r.rating %}<span>{{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}</span>{% endif %}<span>{{ r.created[:16].replace('T', ' ') }} UTC</span>{% if r.email %}<a href="mailto:{{ r.email }}">{{ r.email }}</a>{% endif %}</header>
+    <p>{{ r.message }}</p>
+    <header>{% if r.page %}<span>{{ r.page }}</span>{% endif %}{% if r.device %}<span>{{ r.device[:90] }}</span>{% endif %}
+      <form method="post"><input type="hidden" name="id" value="{{ r.id }}"><input type="hidden" name="status" value="{{ 'new' if r.status == 'done' else 'done' }}"><button type="submit">{{ 'Reopen' if r.status == 'done' else 'Mark done' }}</button></form></header>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

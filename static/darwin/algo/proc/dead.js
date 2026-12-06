@@ -331,7 +331,7 @@
     name: 'algohead', Score: HeadScore, seed: 1977, instruments: INSTS,
     lead: { parts: ['vocal', 'theme'], note: 'the sung melody and the jam themes (the solos stay with the lead guitar)' },
     defaults: { piece: 'show', era: 'classic', tempo: 112, explore: 55, jam: 3, meter: '7', ens: INSTS.filter(n => n !== 'hammond'),
-      vol: { lgtr: 0.4, rgtr: 0.7, ebass: 0.42, piano: 1, hammond: 0.6, steel: 0.7, kit: 1, kit2: 1, perc: 0.8, drone: 0.5, gong: 0.5, timp: 0.55 } },
+      vol: { lgtr: 1.4, rgtr: 0.7, ebass: 0.42, piano: 1, hammond: 0.6, steel: 0.7, kit: 1, kit2: 1, perc: 0.8, drone: 0.5, gong: 0.5, timp: 0.55 } },
     controls: [
       { type: 'select', key: 'piece', label: 'Play', options: [['show', 'A show (with segues)'], ['song', 'A song'], ['jam', 'A modal jam'], ['shuffle', 'The Bo Diddley beat'], ['odd', 'A jam in 7 or 10'], ['drums', 'Drums > Space']],
         info: 'What the band plays.\n\nA show: a set of pieces running into one another ("segues", written >): a song, a modal jam, Drums, Space, another jam, a closing song. Each new key is chosen to share as many notes as possible with the last, so the band can slide from one to the next.\n\nA song: verses and choruses on country, folk or rock changes, sung in three-part harmony, with guitar fills, a pedal steel and a guitar solo.\n\nA modal jam: a two-chord vamp (Mixolydian, Dorian, Lydian or Aeolian); a theme, then a long improvisation that builds to a peak and drifts away.\n\nThe Bo Diddley beat: the old rhythm on the toms and maracas, one chord, a long jam.\n\nA jam in 7 or 10: a riff in an odd meter (choose below) as the ground for a jam.\n\nDrums > Space: two drummers playing against each other, then free sound without a beat.' },

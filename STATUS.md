@@ -1280,3 +1280,14 @@ Noel: "We need a little kraut, punk and experimental. Please add Can, Television
 - Balance (busrms4): ebass sits ~10 dB hot in rock mixes, so rock engines use ebass vol ≈0.15, kit ≈2, guitar ≈1.3–1.5.
 - MixStroll: 12 ENG entries (spb 0) + recipes canKraft, remainLagos, threnodyKidA, warpTwins, mingusTrane, horseHeat, jangleSummit, cbgbBoston. mixscore: all recipes bad 0.
 - Page helper: `/home/claude/work/tools/addrock.py` (PROC_PAGES, route, nav and sheet in one go).
+
+## Screen-lock audio, renew(), lead guitar, Soundstroll feedback store (2026-12-06)
+- `ios-audio.js`: `OedioAudio.ticker(fn, ms)` (Web Worker clock), `ahead(visible)` (3 s while hidden), `output(ctx, node)` (master →
+  speakers, plus an <audio> element that takes over while the page is hidden, outside iOS), `nowPlaying(info, handlers)`,
+  `playbackState()`. core.js and glass (engine.js/ui.js) use them; play/pause from the lock screen.
+- core.js: `ProcPlayer.renew(patch)` (new performance on the running clock, used by Soundstroll Radio), `ProcPlayer.nextT`;
+  `gs` glide shape; instrument `cap` (lowpass ceiling).
+- `lgtr` = recorded FreePats overdriven Fender (rock.dgtr samples, gain 0.085, cap 6500), no waveshaper; Noel: the old one (jazz
+  archtop + tanh drive) sounded tinny and synthetic. Rebalanced: Beefheart lgtr vol 1.1, Dead lgtr 1.4. KingSunny's lead is the clean guitar.
+- Soundstroll feedback: table `soundstroll_feedback` (darwin/store.py), POST `/darwin/api/soundstroll/feedback` (rate-limited,
+  honeypot), owner page `/darwin/soundstroll/feedback` (filter, mark done, CSV).

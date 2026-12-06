@@ -38,7 +38,7 @@
     stepSec() { return 60 / Math.max(60, this.tempo()); }
     cast() {
       const e = this.ctl.ens || [];
-      return { drums: pick(e, ['kit']), bass: pick(e, ['ebass', 'upright']), tgtr: pick(e, ['guitar', 'rgtr', 'lgtr', 'piano', 'rhodes']), rgtr: pick(e, ['rgtr', 'guitar']), lead: pick(e, ['lgtr', 'guitar', 'steel', 'vibes', 'piano', 'rhodes']),
+      return { drums: pick(e, ['kit']), bass: pick(e, ['ebass', 'upright']), tgtr: pick(e, ['guitar', 'rgtr', 'lgtr', 'piano', 'rhodes']), rgtr: pick(e, ['rgtr', 'guitar']), lead: pick(e, ['guitar', 'lgtr', 'steel', 'vibes', 'piano', 'rhodes']),
         steel: pick(e, ['steel', 'lgtr']), talk: pick(e, ['talk']), perc: pick(e, ['afro', 'perc']), keys: pick(e, ['vibes', 'rhodes']) };
     }
     song(R, key) {

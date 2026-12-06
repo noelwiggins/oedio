@@ -37,7 +37,7 @@
     defaultsCtl: { piece: 'auto', tempo: 0, heat: 60 }, build,
     cast: ens => ({ gtr1: C.pick(ens, ['guitar', 'lgtr']), gtr2: C.pick(ens, ['rgtr', 'guitar']), lead: C.pick(ens, ['lgtr', 'guitar']), bass: C.pick(ens, ['ebass']), drums: C.pick(ens, ['kit']) }),
     instruments: ['guitar', 'rgtr', 'lgtr', 'ebass', 'kit'], ens: ['guitar', 'rgtr', 'lgtr', 'ebass', 'kit'],
-    vol: { guitar: 1.44, rgtr: 1.2, lgtr: 1.54, ebass: 0.13, kit: 1.98 },
+    vol: { guitar: 1.44, rgtr: 1.2, lgtr: 1.1, ebass: 0.13, kit: 1.98 },
     lead: { parts: ['solo', 'Verlaine guitar'], inst: 'lgtr', note: 'Verlaine\'s guitar and the long solo' },
     controls: [
       { type: 'seg', key: 'piece', label: 'Piece', options: [['auto', 'Any'], ['epic', 'Epic'], ['song', 'Song'], ['fast', 'Fast song']], info: 'Epic: interlocking intro, verses, choruses, then a long climbing solo over a two-chord vamp. Song: the same parts, shorter. Fast song: punk tempo.' },
