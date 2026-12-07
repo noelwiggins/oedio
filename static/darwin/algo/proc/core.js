@@ -128,6 +128,24 @@
     gong:     { label: 'Tam-tam', type: 'kit', drum: true, set: m => ({ 52: m.drums.gong, 57: m.drums.swell }), range: [0, 127], pan: -0.2, send: 0.5, gain: 0.5 },
   };
 
+  // ── instruments made by the listener (Soundstroll's Instrument maker): up to three of the recorded instruments layered,
+  // each moved by octaves, detuned, panned, cut to its strike or its body, faded across the note or played backwards, with
+  // one tone filter and one envelope over the whole. Still only recordings. Kept in localStorage 'proc.made' as recipes
+  // {id, name, layers: [{src, level, oct, cents, pan, part, rev}], attack, release, bright}; a performance that plays a part
+  // on one carries the recipe with it (settings.swap._defs), so a session or favorite replays on any device. ──
+  const MADE_KEY = 'proc.made', MADE_SRC = ['piano', 'mallet', 'held', 'bowed', 'choir', 'pluck', 'keys'];
+  const madeKey = id => 'my:' + String(id).replace(/[^a-z0-9_-]/gi, '').slice(0, 24);
+  function defineMade(R) {
+    if (!R || !R.id) return null;
+    const layers = (R.layers || []).filter(l => l && INSTRUMENTS[l.src] && MADE_SRC.includes(INSTRUMENTS[l.src].type)).slice(0, 3);
+    const key = madeKey(R.id);
+    INSTRUMENTS[key] = { label: String(R.name || 'My instrument').slice(0, 40), type: 'made', made: Object.assign({}, R, { layers }), range: [21, 108], pan: 0, send: 0.34, gm: layers[0] ? INSTRUMENTS[layers[0].src].gm : 0 };
+    return key;
+  }
+  function madeList() { try { const l = JSON.parse(localStorage.getItem(MADE_KEY) || '[]'); return Array.isArray(l) ? l.filter(r => r && r.id) : []; } catch (e) { return []; } }
+  function madeSave(list) { try { localStorage.setItem(MADE_KEY, JSON.stringify(list)); } catch (e) {} list.forEach(defineMade); }
+  madeList().forEach(defineMade);
+
   class Kit {
     constructor(insts, preload) {
       const A = this.ctx = new (window.AudioContext || window.webkitAudioContext)((window.OedioAudio ? OedioAudio.options() : { latencyHint: 'playback' }));
@@ -194,7 +212,12 @@
       const done = n => { this.loading.done.push(n); if (this.onload) this.onload(this.loading); };
       await Promise.all(which.map(async n => { try {
         const I = INSTRUMENTS[n];
-        if (I.type === 'piano') {
+        if (I.type === 'made') {                                  // its source instruments, then it is ready
+          const src = [...new Set(I.made.layers.map(l => l.src))], need = src.filter(x => !this.asked.has(x));
+          if (need.length) { this.loading.want.push(...need); this.load(need); }
+          await new Promise(res => { const t0 = Date.now(), f = () => src.every(x => this.samples[x]) || Date.now() - t0 > 30000 ? res() : setTimeout(f, 80); f(); });
+          this.samples[n] = { made: true };
+        } else if (I.type === 'piano') {
           const NOTE = { C: 0, Ds: 3, Fs: 6, A: 9 }, names = ['A0']; for (let o = 1; o <= 7; o++) for (const x of ['C', 'Ds', 'Fs', 'A']) names.push(x + o); names.push('C8');
           this.samples.piano = { p: await list(names.map(x => { const m = x.match(/^([A-G]s?)(\d)/); return { f: `piano/${x}.mp3`, m: 12 * (+m[2] + 1) + NOTE[m[1]] }; })) };
         } else if (I.type === 'kit' || I.type === 'fx' || I.type === 'env') {
@@ -303,9 +326,10 @@
       if (I && !this.bus[inst]) this.addBus(inst);
       if (I && !S && !this.asked.has(inst) && this.bus[inst]) { this.loading.want.push(inst); this.load([inst]); }
       if (!I || !S || this.live > 140) return;
-      const A = this.ctx, dest = this.bus[inst], nodes = [];
+      const A = this.ctx, dest = this._route || this.bus[inst], nodes = [];
       let out = dest;
       if (pan !== undefined && pan !== null) { const p = A.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(dest); out = p; nodes.push(p); }
+      if (I.type === 'made') return this.made(I, m, dur, vel, t, out, shape);
       if (I.type === 'kit') return this.kitHit(I, S, inst, m, vel, t, out, nodes, shape);
       if (I.type === 'fx') return this.fx(I, S, m, dur, vel, t, out, nodes);
       if (I.type === 'env') return this.env(I, S, m, dur, vel, t, out, nodes);
@@ -390,6 +414,48 @@
       if (I.air && dur < 0.3) lp.frequency.value = Math.min(lp.frequency.value, 3800 + 6000 * vel);   // short notes are tongued, not blared
       lp.connect(g); g.connect(out); src.start(t); src.stop(stop); nodes.push(src, lp, g);
       this.done(nodes, src);
+    }
+    // a made instrument: each layer is its source instrument playing the note (routed into the layer's own gain), shaped
+    // by the layer's part of the note; the whole goes through one tone filter and one attack-and-release envelope
+    made(I, m, dur, vel, t, out, shape) {
+      const R = I.made, A = this.ctx, L = Math.max(0.08, dur), att = Math.max(0, Math.min(3, +R.attack || 0)), rel = Math.max(0.03, Math.min(6, +R.release || 0.1));
+      const br = R.bright === undefined ? 0.8 : Math.max(0, Math.min(1, +R.bright)), hold = L + rel;
+      const ng = A.createGain(), lp = A.createBiquadFilter(), hp = A.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 450 * Math.pow(40, br); lp.Q.value = 0.6; hp.type = 'highpass'; hp.frequency.value = 30;
+      const pk = 1 / Math.sqrt(Math.max(1, R.layers.length));          // layers add up: keep a made instrument as loud as one of its sources
+      ng.gain.setValueAtTime(att > 0.005 ? 0.0001 : pk, t); if (att > 0.005) ng.gain.linearRampToValueAtTime(pk, t + Math.min(att, L));
+      ng.gain.setValueAtTime(pk, t + L); ng.gain.linearRampToValueAtTime(0.0001, t + hold);
+      lp.connect(hp); hp.connect(ng); ng.connect(out);
+      const tmp = [ng, lp, hp];
+      for (const y of R.layers) {
+        const src = y.src;
+        if (!this.samples[src]) { if (!this.asked.has(src)) { this.loading.want.push(src); this.load([src]); } continue; }
+        const lv = Math.max(0, Math.min(2, y.level === undefined ? 1 : +y.level)); if (lv < 0.01) continue;
+        const lg = A.createGain(), pn = A.createStereoPanner(); pn.pan.value = Math.max(-1, Math.min(1, +y.pan || 0)); lg.connect(pn); pn.connect(lp); tmp.push(lg, pn);
+        const p = lg.gain, part = y.part || 'whole';
+        if (part === 'strike') { p.setValueAtTime(lv, t); p.setValueAtTime(lv, t + 0.04); p.setTargetAtTime(0, t + 0.04, 0.035); }        // the first moment only: the hammer, pluck or breath
+        else if (part === 'body') { p.setValueAtTime(0.0001, t); p.linearRampToValueAtTime(lv, t + Math.min(0.18, L * 0.5)); }        // everything after the strike
+        else if (part === 'fade') { p.setValueAtTime(lv, t); p.linearRampToValueAtTime(0.0001, t + Math.max(0.1, L)); }
+        else if (part === 'grow') { p.setValueAtTime(0.0001, t); p.linearRampToValueAtTime(lv, t + Math.max(0.1, L * 0.85)); }
+        else p.setValueAtTime(lv, t);
+        const mm = m + 12 * (+y.oct || 0) + (+y.cents || 0) / 100;
+        if (y.rev) this.revNote(src, mm, hold, vel, t, lg);
+        else { this._route = lg; try { this.play(src, mm, hold, vel, t, null, shape); } finally { this._route = null; } }
+      }
+      setTimeout(() => tmp.forEach(x => { try { x.disconnect(); } catch (e) {} }), Math.max(1000, (t - A.currentTime + hold + 8) * 1000));
+    }
+    // a recording played backwards: the ring swells up into the strike, which lands at the end of the note
+    revNote(inst, m, L, vel, t, out) {
+      const I = INSTRUMENTS[inst], S = this.samples[inst], A = this.ctx; if (!I || !S) return;
+      const set = I.type === 'piano' ? S.p : I.type === 'bowed' ? (S.mf && S.mf.length ? S.mf : S.ff) : I.type === 'choir' ? (S[m >= 64 ? 'S' : m >= 57 ? 'A' : m >= 48 ? 'T' : 'B'] || {}).ah : this.layer(S, vel);
+      if (!set || !set.length) return;
+      const e = this.nearest(set, m);
+      if (!e.rbuf) { const b = e.buf, r = A.createBuffer(b.numberOfChannels, b.length, b.sampleRate); for (let c = 0; c < b.numberOfChannels; c++) { const x = b.getChannelData(c), y = r.getChannelData(c), n = x.length; for (let i = 0; i < n; i++) y[i] = x[n - 1 - i]; } e.rbuf = r; }
+      const rate = Math.pow(2, (m - e.m) / 12), full = e.rbuf.duration / rate, span = Math.min(full, Math.max(0.25, L)), off = (full - span) * rate;
+      const src = A.createBufferSource(), g = A.createGain(); src.buffer = e.rbuf; src.playbackRate.value = rate; src.detune.value = this.detune(m);
+      const amp = (I.type === 'mallet' ? 0.55 * (I.level || 1) : I.type === 'piano' ? 0.5 : I.type === 'choir' ? 0.45 : I.gain || 0.45) * (0.3 + 0.7 * vel);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + Math.min(0.08, span * 0.3)); g.gain.setValueAtTime(amp, t + span - 0.012); g.gain.linearRampToValueAtTime(0.0001, t + span);
+      src.connect(g); g.connect(out); src.start(t, off); src.stop(t + span + 0.02); this.done([src, g], src);
     }
     bowed(S, inst, m, dur, vel, t, out, nodes, swell) {
       const A = this.ctx, I = INSTRUMENTS[inst], L = Math.max(0.12, dur), short = L < 0.36;
@@ -511,7 +577,7 @@
     const trk = evs => { evs.sort((a, b) => a[0] - b[0] || a[2] - b[2]); const out = []; let last = 0; for (const [t, bytes] of evs) { out.push(...vlq(Math.max(0, t - last)), ...bytes); last = t; } out.push(0, 0xff, 0x2f, 0); return [0x4d, 0x54, 0x72, 0x6b, ...[24, 16, 8, 0].map(s => (out.length >> s) & 255), ...out]; };
     tracks.push(trk([[0, [0xff, 0x51, 3, 0x07, 0xa1, 0x20]]]));
     insts.forEach((n, i) => {
-      const drum = n === 'claps' || (INSTRUMENTS[n] || {}).drum, ch = drum ? 9 : i % 9 + (i >= 9 ? 1 : 0), evs = [[0, [0xc0 | ch, GM[n] || 0]]];
+      const drum = n === 'claps' || (INSTRUMENTS[n] || {}).drum, ch = drum ? 9 : i % 9 + (i >= 9 ? 1 : 0), evs = [[0, [0xc0 | ch, GM[n] || (INSTRUMENTS[n] && INSTRUMENTS[n].made && INSTRUMENTS[n].made.layers[0] ? GM[INSTRUMENTS[n].made.layers[0].src] || INSTRUMENTS[n].gm : (INSTRUMENTS[n] || {}).gm) || 0]]];
       for (const [t, inst, m, d, v] of log) if (inst === n) {
         const key = n === 'claps' ? 39 : drum ? Math.round(m) : Math.max(0, Math.min(127, Math.round(m))), a = Math.round(t * 960), b = Math.round((t + Math.max(0.05, d)) * 960), vel = Math.max(1, Math.min(127, Math.round(v * 127)));
         evs.push([a, [0x90 | ch, key, vel]]); evs.push([b, [0x80 | ch, key, 0]]);
@@ -623,6 +689,7 @@
     function apply(key, value) {
       if (key.startsWith('oct.')) { const n = key.slice(4); settings.oct[n] = value; if (playing || replay) log.push([score.step, key, value]); if (octDials[n]) octDials[n].set(value + 2); return; }
       if (key === 'fxroom' || key === 'fxdrive') { settings[key] = value; if (playing || replay) log.push([score.step, key, value]); if (kit) key === 'fxroom' ? kit.setRoom(value) : kit.setDrive(value); (key === 'fxroom' ? roomDial : driveDial) && (key === 'fxroom' ? roomDial : driveDial).set(value); return; }
+      if (key === 'swap') { settings.swap = clone(value) || {}; if (playing || replay) log.push([score.step, key, clone(value)]); swapDefs(); preloadSwaps(); buildSwap(); return; }
       if (key === 'async') { settings.async = value; if (playing || replay) log.push([score.step, key, value]); if (asyncDial) { asyncDial.set(value); } return; }
       if (key === 'lead') { settings.lead = value; if (playing || replay) log.push([score.step, key, value]); if (leadDial) buildLead(); return; }
       settings[key] = clone(value); score.ctl[key] = clone(value);
@@ -665,14 +732,16 @@
     const pitched = n => INSTRUMENTS[n] && !INSTRUMENTS[n].drum && !['env', 'fx', 'kit', 'clap'].includes(INSTRUMENTS[n].type);
     function arrange(notes) {
       const L = settings.lead, lp = cfg.lead && cfg.lead.parts, useLead = L && L !== 'auto' && lp && settings.ens.includes(L) && pitched(L);
-      if (!useLead && !Object.values(settings.oct).some(Boolean)) return notes;
+      const SW = settings.swap || {}, swOn = Object.keys(SW).some(k => typeof SW[k] === 'string' && INSTRUMENTS[SW[k]]);
+      if (!useLead && !swOn && !Object.values(settings.oct).some(Boolean)) return notes;
       const out = [], seen = new Set();
       for (const n of notes) {
         let inst = n[0];
         if (useLead && lp.includes(n[4]) && pitched(inst)) inst = L;
-        const o = pitched(inst) ? (settings.oct[inst] || 0) : 0;
-        if (inst === n[0] && !o) { out.push(n); continue; }
+        const o = pitched(inst) ? (settings.oct[inst] || 0) : 0, sw = typeof SW[inst] === 'string' && INSTRUMENTS[SW[inst]] ? SW[inst] : null;
+        if (inst === n[0] && !o && !sw) { out.push(n); continue; }
         const R = INSTRUMENTS[inst].range; let m = n[1] + 12 * o; while (m < R[0]) m += 12; while (m > R[1]) m -= 12;
+        if (sw) inst = sw;                                  // the part plays on an instrument the listener made
         if (inst !== n[0]) { const k = inst + ':' + m + ':' + (n[5] || 0); if (seen.has(k)) continue; seen.add(k); }
         const x = n.slice(); x[0] = inst; x[1] = m; out.push(x);
       }
@@ -713,6 +782,7 @@
         if (first.length) { const rest = want.filter(n => !first.includes(n)); const iv = setInterval(() => { if (first.every(n => kit.ready(n))) { clearInterval(iv); kit.loading.want.push(...rest); kit.load(rest); } }, 150); } kit.onload = showLoading; kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
         for (const n of INST) kit.bus[n].gain.value = settings.vol[n];
         if (cfg.onControl) for (const k of Object.keys(cfg.defaults)) cfg.onControl(k, settings[k], kit, settings);
+        preloadSwaps();
       }
       kit.ctx.resume();
       return kit;
@@ -723,7 +793,7 @@
     function play() {
       ensureKit();
       const F1 = typeof cfg.first === 'function' ? cfg.first(settings.piece) : cfg.first;
-      const need = instNow().filter(n => settings.ens.includes(n) && (!F1 || F1.includes(n)));   // the rest load while it plays
+      const need = instNow().filter(n => settings.ens.includes(n) && (!F1 || F1.includes(n))).concat(swapsNow());   // the rest load while it plays
       if (!need.every(n => kit.ready(n))) {
         if (waitTimer) return;
         const t0 = Date.now(); $('pr-play').textContent = 'Loading…';
@@ -808,6 +878,48 @@
       roomDial = makeDial(row.querySelector('#pr-room'), ROOMS.map(a => a.name), settings.fxroom ?? 3, i => change('fxroom', i), { label: 'Room', out: row.querySelector('#pr-room-out'), outText: i => ROOMS[i].name + ': ' + ROOMS[i].about });
       driveDial = makeDial(row.querySelector('#pr-drive'), DRIVES.map(a => a.name), settings.fxdrive || 0, i => change('fxdrive', i), { label: 'Drive', out: row.querySelector('#pr-drive-out'), outText: i => DRIVES[i].name + ': ' + DRIVES[i].about });
       asyncDial = makeDial(row.querySelector('#pr-async'), ASYNC.map(a => a[0]), settings.async || 0, i => change('async', i), { label: 'Asynchrony', out: row.querySelector('#pr-async-out'), outText: i => ASYNC[i][0] + ': ' + ASYNC[i][1] }); }
+    // instruments the listener made (Soundstroll's Instrument maker): any part can play on one. The choice is logged like
+    // the other controls and carries the recipes, so the performance replays exactly anywhere.
+    const swapsNow = () => Object.entries(settings.swap || {}).filter(([k, v]) => k[0] !== '_' && typeof v === 'string' && INSTRUMENTS[v]).map(([, v]) => v);
+    function swapDefs() { const D = (settings.swap || {})._defs || {}; for (const r of Object.values(D)) defineMade(r); }
+    function preloadSwaps() { if (!kit) return; const add = swapsNow().filter(n => !kit.asked.has(n)); if (add.length) { kit.loading.want.push(...add); kit.load(add); } }
+    let swapRow = null;
+    function buildSwap() {
+      if (!swapRow) return;
+      const mine = madeList(), map = settings.swap || {}, defs = map._defs || {};
+      const parts = instNow().filter(n => settings.ens.includes(n) && pitched(n) && INSTRUMENTS[n].type !== 'made');
+      const has = mine.length || swapsNow().length;
+      swapRow.hidden = !has && !window.PROC_MAKER_URL;
+      const ps = swapRow.querySelector('#pr-sw-part'), is = swapRow.querySelector('#pr-sw-inst'), cur = ps.value;
+      ps.innerHTML = parts.map(n => `<option value="${n}">${INSTRUMENTS[n].label}${map[n] && INSTRUMENTS[map[n]] ? ' (now ' + INSTRUMENTS[map[n]].label + ')' : ''}</option>`).join('');
+      if (parts.includes(cur)) ps.value = cur;
+      const opts = mine.map(r => [madeKey(r.id), r.name || 'My instrument']);
+      for (const [k, r] of Object.entries(defs)) if (!opts.some(o => o[0] === k)) opts.push([k, (r.name || 'My instrument') + ' (from this performance)']);
+      is.innerHTML = '<option value="">Its own sound</option>' + opts.map(([k, nm]) => `<option value="${k}">${nm.replace(/</g, '&lt;')}</option>`).join('');
+      is.value = map[ps.value] && opts.some(o => o[0] === map[ps.value]) ? map[ps.value] : '';
+      is.disabled = !opts.length || !parts.length;
+      const now = Object.entries(map).filter(([k, v]) => k[0] !== '_' && INSTRUMENTS[k] && INSTRUMENTS[v]).map(([k, v]) => INSTRUMENTS[k].label + ' → ' + INSTRUMENTS[v].label);
+      swapRow.querySelector('#pr-sw-out').textContent = now.length ? 'Playing on your instruments: ' + now.join('; ') : opts.length ? 'Pick a part and one of your instruments.' : 'You have not made an instrument yet.';
+    }
+    { const row = swapRow = document.createElement('div'); row.className = 'pr-swaprow';
+      row.innerHTML = '<span class="pr-sw-cap">Your instruments</span><label>Part <select id="pr-sw-part" aria-label="Part"></select></label><label>plays on <select id="pr-sw-inst" aria-label="Instrument for this part"></select></label><output id="pr-sw-out"></output>' + (window.PROC_MAKER_URL ? `<a class="pr-sw-make" href="${window.PROC_MAKER_URL}">Make an instrument</a>` : '');
+      host.appendChild(row);
+      row.querySelector('#pr-sw-part').addEventListener('change', buildSwap);
+      row.querySelector('#pr-sw-inst').addEventListener('change', e => {
+        const part = row.querySelector('#pr-sw-part').value, v = e.target.value, map = Object.assign({}, settings.swap || {}), defs = Object.assign({}, map._defs || {}); delete map._defs;
+        if (v) map[part] = v; else delete map[part];
+        const used = new Set(Object.values(map)), out = {};
+        for (const k of used) { const r = madeList().find(x => madeKey(x.id) === k) || defs[k]; if (r) out[k] = r; }
+        map._defs = out; change('swap', map);
+        if (!playing) buildSwap();
+      });
+      window.addEventListener('focus', () => { madeList().forEach(defineMade); buildSwap(); });   // made in another tab
+    }
+    // ?use=<id>: open a page with one of the listener's instruments already on a part (the maker's "Try it in a song")
+    { const q = new URLSearchParams(location.search), u = q.get('use'), r = u && madeList().find(x => x.id === u);
+      if (r) { const k = defineMade(r), want = q.get('part'), cand = INST.filter(n => settings.ens.includes(n) && pitched(n));
+        const part = cand.includes(want) ? want : (cfg.lead && cfg.lead.parts && settings.lead && cand.includes(settings.lead) ? settings.lead : cand[0]);
+        if (part) settings.swap = { [part]: k, _defs: { [k]: r } }; } }
     // instrument chips: the score assigns its players to whichever are chosen
     const chips = $('pr-chips');
     for (const n of INST) { const L = document.createElement('label'), i = document.createElement('input'); L.className = 'ag-chip'; i.type = 'checkbox'; i.dataset.inst = n; L.appendChild(i); L.append(INSTRUMENTS[n].label); chips.appendChild(L);
@@ -844,7 +956,7 @@
       document.querySelectorAll('#pr-chips input').forEach(i => { i.checked = settings.ens.includes(i.dataset.inst); i.closest('label').hidden = !shown.has(i.dataset.inst); });
       for (const n of INST) { const r = $('pr-vol-' + n); if (r) { const on = shown.has(n); r.hidden = !on; r.previousElementSibling.hidden = !on; r.nextElementSibling.hidden = !on; } }
       for (const n of INST) { $('pr-vol-' + n).value = settings.vol[n]; if (octDials[n]) octDials[n].set((settings.oct[n] || 0) + 2); }
-      buildLead(); if (asyncDial) asyncDial.set(settings.async || 0); if (roomDial) roomDial.set(settings.fxroom ?? 3); if (driveDial) driveDial.set(settings.fxdrive || 0); if (kit) { kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); }
+      swapDefs(); buildSwap(); buildLead(); if (asyncDial) asyncDial.set(settings.async || 0); if (roomDial) roomDial.set(settings.fxroom ?? 3); if (driveDial) driveDial.set(settings.fxdrive || 0); if (kit) { kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); }
       if (cfg.describe) $('pr-note').textContent = cfg.describe(settings);
     }
     syncControls();
@@ -902,7 +1014,7 @@
     $('pr-load').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; loadSession(JSON.parse(await f.text())); e.target.value = ''; });
     function loadSession(s) {
       if (s.app !== cfg.name) { $('pr-replay').hidden = false; $('pr-replay').textContent = 'That session belongs to another piece.'; return; }
-      settings.oct = {}; settings.lead = 'auto';           // sessions saved before the instrument panel had neither
+      settings.oct = {}; settings.lead = 'auto'; settings.swap = {};   // sessions saved before the instrument panel had neither
       settings = Object.assign(settings, JSON.parse(JSON.stringify(s.settings))); $('pr-seed').value = settings.seed;
       replay = new Map(); for (const [st, k, v] of s.log) { if (!replay.has(st)) replay.set(st, []); replay.get(st).push([k, v]); }
       restart(true); syncControls(); if (kit) for (const n of INST) kit.bus[n].gain.value = settings.vol[n];
@@ -916,5 +1028,5 @@
   const engines = {};
   // a page plays its own engine; a file that holds several (a family of artists) is told which by window.PROC_ONLY
   function engine(cfg) { engines[cfg.name] = cfg; if (!window.PROC_MIX && (!window.PROC_ONLY || window.PROC_ONLY === cfg.name)) window.addEventListener('DOMContentLoaded', () => start(cfg)); }
-  window.Proc = { rng, Kit, INSTRUMENTS, midiFile, start, engine, engines };
+  window.Proc = { rng, Kit, INSTRUMENTS, midiFile, start, engine, engines, made: { list: madeList, save: madeSave, define: defineMade, key: madeKey, sources: MADE_SRC } };
 })();
