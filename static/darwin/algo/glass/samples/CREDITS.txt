@@ -31,3 +31,6 @@ Second expansion (xp2/, tools/prepx2.py), December 2026:
 Pack 06 (xp3/, tools/prepx3.py): Melodica (Hohner), eight held notes C4-Bb5 by fese, Freesound, CC BY 4.0
        (https://freesound.org/people/fese/sounds/23031/ to /23039/), public previews, trimmed, faded, levelled, re-encoded.
        Guzheng low strings C2-A2 (under the dan tranh), cut from "Lovely Chinese Guzheng Plucked" by Pufermufin, Freesound, CC0.
+Rooms (ir/, the Room dial): measured impulse responses from the OpenAIR library via Reverb.js (github.com/burnson/Reverb.js):
+       Basement wood shop, Empty apartment bedroom, Purnodes railroad tunnel (public domain); Spokane Woman's Club hall (CC BY).
+       EMT 140 plate (dark 3) by Greg Hopkins, via oramics/sampled (CC BY). Trimmed at -60 dB, resampled to 32 kHz.

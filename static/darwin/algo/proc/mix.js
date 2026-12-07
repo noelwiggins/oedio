@@ -104,6 +104,7 @@
     perry: { cls: 'PerryScore', name: 'algoperry', label: 'AlgoPerry', artist: "Lee “Scratch” Perry", spb: 0 },
     bombsquad: { cls: 'BombSquadScore', name: 'algobombsquad', label: 'AlgoBombSquad', artist: "Public Enemy & the Bomb Squad", spb: 0 },
     dilla: { cls: 'DillaScore', name: 'algodilla', label: 'AlgoDilla', artist: "J Dilla", spb: 0 },
+    frankenai: { cls: 'FrankenaiScore', name: 'algofrankenai', label: 'Frankenai', artist: "Frankenai", spb: 0 },
     flylo: { cls: 'FlyLoScore', name: 'algoflylo', label: 'AlgoFlyLo', artist: "Flying Lotus", spb: 0 },
     madvillain: { cls: 'MadvillainScore', name: 'algomadvillain', label: 'AlgoMadvillain', artist: "Madvillain", spb: 0 },
     shabazz: { cls: 'ShabazzScore', name: 'algoshabazz', label: 'AlgoShabazz', artist: "Shabazz Palaces", spb: 0 },

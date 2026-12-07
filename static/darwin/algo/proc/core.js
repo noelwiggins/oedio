@@ -140,13 +140,13 @@
       const air = A.createBiquadFilter(); air.type = 'lowpass'; air.frequency.value = 15000;
       const hp = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 35;
       const comp = A.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 2.5; comp.knee.value = 12; comp.attack.value = 0.015; comp.release.value = 0.3;
-      this._drive = drive; this.out.connect(drive); drive.connect(sat); sat.connect(trim); trim.connect(air); air.connect(hp); hp.connect(comp); if (window.OedioAudio && OedioAudio.output) OedioAudio.output(A, comp); else comp.connect(A.destination);
+      this._drive = drive; this._sat = sat; this._trim = trim; this._air = air; this.out.connect(drive); drive.connect(sat); sat.connect(trim); trim.connect(air); air.connect(hp); hp.connect(comp); if (window.OedioAudio && OedioAudio.output) OedioAudio.output(A, comp); else comp.connect(A.destination);
       this.rec = A.createMediaStreamDestination(); comp.connect(this.rec);
-      this.verb = A.createConvolver(); this.verb.buffer = this.impulse(3.2);
+      this.verb = A.createConvolver();                        // a measured room, set by setRoom (the Room dial)
       this.verbIn = A.createGain(); this.verbIn.gain.value = 0.35;
       const pre = A.createDelay(0.1); pre.delayTime.value = 0.02; this.verbIn.connect(pre); pre.connect(this.verb); this.verb.connect(this.out);
       this.bus = {}; this.send = {};
-      this.mus = A.createGain(); this.mus.connect(this.out);          // the piece's own instruments, summed (the texture lane listens to its level)
+      this.mus = A.createGain(); this.mus.connect(this.out);          // the piece's own instruments, summed
       for (const n of insts) {
         const I = INSTRUMENTS[n], g = A.createGain(); g.gain.value = 0.8;
         const pan = A.createStereoPanner(); pan.pan.value = I.pan; pan.connect(this.mus);
@@ -158,19 +158,26 @@
       this.loading = { want: (preload || insts).slice(), done: [] }; this.asked = new Set();
       this.load(preload || insts);
     }
-    // the texture lane's own buses, summed into one gain that follows how busy the piece is
-    // the music's level (an average of recent RMS), so the texture sits a little under whatever the piece is doing
-    musicLevel() {
-      if (!this.musAn) { this.musAn = this.ctx.createAnalyser(); this.musAn.fftSize = 2048; this.mus.connect(this.musAn); this.musBuf = new Float32Array(2048); this.musRms = 0.02; }
-      this.musAn.getFloatTimeDomainData(this.musBuf); let q = 0; for (const x of this.musBuf) q += x * x; const r = Math.sqrt(q / this.musBuf.length);
-      if (r > 0.0005) this.musRms = this.musRms * 0.96 + r * 0.04; return this.musRms;
+    // ── the room and the drive: a measured acoustic space (or a real EMT 140 plate) and analog-style saturation on the master ──
+    setRoom(i) {
+      const R = ROOMS[i] || ROOMS[0], A = this.ctx; this.roomI = i;
+      this.verbIn.gain.setTargetAtTime(R.wet, A.currentTime, 0.08);
+      if (!R.ir) return;
+      this.irs = this.irs || {};
+      const p = this.irs[R.ir] || (this.irs[R.ir] = fetch(BASE + 'ir/' + R.ir + '.wav').then(r => r.arrayBuffer()).then(b => A.decodeAudioData(b)).catch(() => null));
+      p.then(buf => { if (buf && this.roomI === i) this.verb.buffer = buf; });
     }
-    texBus(n) {
-      const A = this.ctx; if (!this.texOut) { this.texOut = A.createGain(); this.texOut.gain.value = 0.3; this.texOut.connect(this.out); this.tex = {}; }
-      if (this.tex[n]) return this.tex[n]; const g = A.createGain(); g.gain.value = 1; const sd = A.createGain(); sd.gain.value = 0.6;
-      g.connect(this.texOut); g.connect(sd); sd.connect(this.verbIn); return (this.tex[n] = g);
+    setDrive(i) {
+      const D = DRIVES[i] || DRIVES[0], A = this.ctx, t = A.currentTime;
+      this._drive.gain.setTargetAtTime(D.pre, t, 0.05); this._sat.curve = this.driveCurve(D.k, D.asym, D.hard); this._trim.gain.setTargetAtTime(D.trim, t, 0.05); this._air.frequency.setTargetAtTime(D.air, t, 0.05);
     }
-    // a bus for an instrument outside the engine's own list (the texture lane plays the pad, glasses, drone…)
+    driveCurve(k, asym, hard) {
+      const n = 2048, c = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1, y = x + asym * x * x;          // asym adds even harmonics, as a tube or tape does
+        c[i] = hard ? Math.max(-1, Math.min(1, Math.tanh(k * y) * 1.15)) : Math.tanh(k * y) / Math.tanh(k); }
+      return c;
+    }
+    // a bus for an instrument outside the engine's own list
     addBus(n) {
       if (this.bus[n] || !INSTRUMENTS[n]) return; const A = this.ctx, I = INSTRUMENTS[n], g = A.createGain(); g.gain.value = 0.8;
       const pan = A.createStereoPanner(); pan.pan.value = I.pan; pan.connect(this.mus); g.connect(pan);
@@ -296,8 +303,7 @@
       if (I && !this.bus[inst]) this.addBus(inst);
       if (I && !S && !this.asked.has(inst) && this.bus[inst]) { this.loading.want.push(inst); this.load([inst]); }
       if (!I || !S || this.live > 140) return;
-      let tex = false; if (typeof shape === 'string' && shape.startsWith('tex')) { tex = true; shape = shape.slice(4) || undefined; }
-      const A = this.ctx, dest = tex ? this.texBus(inst) : this.bus[inst], nodes = [];
+      const A = this.ctx, dest = this.bus[inst], nodes = [];
       let out = dest;
       if (pan !== undefined && pan !== null) { const p = A.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(dest); out = p; nodes.push(p); }
       if (I.type === 'kit') return this.kitHit(I, S, inst, m, vel, t, out, nodes, shape);
@@ -524,6 +530,19 @@
   //   3 Stutter  drum hits ratcheted into rolls of 2 to 8; now and then a whole step repeats like a skipping buffer
   //   4 Loops    a loop layer: a few steps just played, replayed as a loop of 3, 5, 7… steps against the bar (phasing)
   //   5 Storm    two loop layers, one of them at half speed, plus octave sparks; rolls and pushes more often
+  // the Room dial: measured spaces (OpenAIR library, public domain unless noted) and a real plate reverb; wet = send level
+  const ROOMS = [{ name: 'Dry', about: 'no room at all', wet: 0 },
+    { name: 'Room', about: 'a wood shop basement, close and warm', ir: 'room', wet: 0.9 },
+    { name: 'Chamber', about: 'an empty bedroom, bare walls', ir: 'chamber', wet: 0.8 },
+    { name: 'Hall', about: 'the Spokane Woman\'s Club hall, hardwood and a curved ceiling', ir: 'hall', wet: 0.34 },
+    { name: 'Plate', about: 'an EMT 140 plate, the studio reverb of the 1960s and 70s', ir: 'plate', wet: 0.3 },
+    { name: 'Tunnel', about: 'an 80-metre railway tunnel', ir: 'tunnel', wet: 0.42 }];
+  // the Drive dial: saturation on the master, as tape, a valve and a fuzz pedal colour a sound; trim keeps the level steady
+  const DRIVES = [{ name: 'Clean', about: 'as recorded', pre: 1.3, k: 1.4, asym: 0, trim: 0.8, air: 15000 },
+    { name: 'Tape', about: 'a tape machine pushed a little: rounder, warmer', pre: 1.7, k: 1.8, asym: 0.12, trim: 0.5, air: 12500 },
+    { name: 'Valve', about: 'a valve amplifier: thicker, with even harmonics', pre: 2.4, k: 2.4, asym: 0.28, trim: 0.275, air: 10000 },
+    { name: 'Overdrive', about: 'an amplifier turned up until it breaks up', pre: 3.6, k: 3.4, asym: 0.18, trim: 0.15, air: 7600 },
+    { name: 'Fuzz', about: 'a fuzz pedal: squared off and buzzing', pre: 6, k: 6, asym: 0.1, hard: true, trim: 0.077, air: 5600 }];
   const ASYNC = [['Off', 'as written'], ['Drift', 'every player on its own slightly wandering clock'], ['Push', 'notes pushed off the beat, ghost hits'],
     ['Stutter', 'drum rolls and skipping steps'], ['Loops', 'a loop of what was just played, in an odd length against the bar'], ['Storm', 'two loop layers, one at half speed, rolls everywhere']];
   function makeAsync() {
@@ -582,52 +601,6 @@
     };
   }
 
-  // ── Texture: a lane of slow, layered sound under any artist, made from recordings (no synthesis, no AI). It listens to the
-  // notes the piece has just played, keeps the pitch classes it hears most, and lays long tones built from them on
-  // instruments that suit the artist (pad, string machine, wine glasses, violins, harmonium drone), some swelling in and
-  // out like a reversed tape; at the deeper levels a landscape recording (wind, a stream) sits underneath. Seeded by the
-  // performance's seed and step, so a session replays exactly.
-  const TEXTURE = [['Off', 'no texture'], ['Air', 'now and then a high glass or pad tone from the piece\'s own notes'], ['Haze', 'soft chords of the piece\'s notes, swelling in and out'],
-    ['Cloud', 'overlapping layers, and a landscape recording underneath'], ['Deep', 'a dense cloud over a low drone on the key note']];
-  function texturePalette(insts) {
-    const has = list => list.some(n => insts.includes(n));
-    if (has(['sitar', 'dantranh', 'tabla', 'saron', 'mbira', 'balafon', 'hand', 'oud'])) return { hi: ['glass', 'pad'], mid: ['pad', 'drone'], low: 'drone' };
-    if (has(['edrums', 'moog', 'seq', 'lead', 'soft', '808'])) return { hi: ['glass', 'strings'], mid: ['pad', 'strings'], low: 'drone' };
-    if (has(['vlns', 'vcs', 'horn', 'cb', 'flute', 'oboe', 'clar']) && !has(['kit'])) return { hi: ['vlns', 'glass'], mid: ['pad', 'vlns'], low: 'drone' };
-    return { hi: ['glass', 'pad'], mid: ['pad', 'strings'], low: 'drone' };
-  }
-  function makeTexture(insts) {
-    const P = texturePalette(insts), w = new Array(12).fill(0); let st = 0, bedUntil = -1, act = 0.5;
-    const rng0 = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    const pitchedNote = n => INSTRUMENTS[n[0]] && !INSTRUMENTS[n[0]].drum && !['env', 'fx', 'kit', 'clap'].includes(INSTRUMENTS[n[0]].type) && typeof n[1] === 'number' && n[4] !== 'texture';
-    const pick = (R, a) => a[Math.floor(R() * a.length)];
-    const place = (pc, lo, hi) => { let m = lo + ((pc - lo) % 12 + 12) % 12; return m > hi ? m - 12 : m; };
-    run.palette = [...new Set([...P.hi, ...P.mid, P.low, 'land'])];
-    function run(notes, lvl, seed) {
-      const step = st++;
-      for (let i = 0; i < 12; i++) w[i] *= 0.97;                       // what was heard lately counts most
-      act = act * 0.98 + 0.02 * notes.filter(n => n[4] !== 'texture').length;   // a sparse piece gets a quieter texture
-      for (const n of notes) if (pitchedNote(n)) w[((Math.round(n[1]) % 12) + 12) % 12] += (n[3] || 0.5) * Math.min(4, n[2] || 1);
-      run.f = Math.min(1, 0.12 + 0.8 * act);
-      if (!lvl) return notes;
-      const total = w.reduce((a, b) => a + b, 0); if (total < 0.5) return notes;
-      const ranked = w.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).filter(x => x[0] > total * 0.06).map(x => x[1]);
-      if (!ranked.length) return notes;
-      const R = rng0((seed | 0) * 6131 + step * 92821), out = notes.slice(), root = ranked[0], f = Math.min(1, 0.12 + 0.8 * act); run.f = f;
-      const rate = [0, 0.035, 0.05, 0.075, 0.1][lvl];
-      if (R() < rate) {
-        if (lvl === 1 || R() < 0.4) { const inst = pick(R, P.hi), m = place(pick(R, ranked.slice(0, 3)), inst === 'glass' ? 72 : 67, inst === 'glass' ? 88 : 84);
-          out.push([inst, m, 10 + Math.floor(R() * 18), 0.2 + 0.2 * R(), 'texture', R() * 0.5, (R() - 0.5) * 1.6, R() < 0.55 ? 'tex-swell' : 'tex']); }
-        else { const inst = pick(R, P.mid), ch = ranked.slice(0, Math.min(ranked.length, 2 + Math.floor(R() * 2))), len = 12 + Math.floor(R() * 20), sw = R() < 0.6 ? 'tex-swell' : 'tex', pan = (R() - 0.5) * 1.2;
-          ch.forEach((pc, i) => out.push([inst, place(pc, 55, 74), len, 0.15 + 0.1 * R(), 'texture', i * 0.15, pan, sw])); }
-      }
-      if (lvl >= 3 && step >= bedUntil) { const len = 96 + Math.floor(R() * 64); out.push(['land', R() < 0.6 ? 1 : 4, len, lvl >= 4 ? 0.45 : 0.3, 'texture', 0, undefined, 'tex']); bedUntil = step + len - 8; }
-      if (lvl >= 4 && step % 32 === 0) { out.push([P.low, place(root, 36, 47), 30, 0.35, 'texture', 0, 0, 'tex-swell']); if (R() < 0.5) out.push([P.low, place((root + 7) % 12, 43, 55), 28, 0.22, 'texture', 0.5, 0, 'tex-swell']); }
-      return out;
-    }
-    return run;
-  }
-
   // ── the page: transport, controls, chips, mixer, picture, exports, sessions ──
   function start(cfg) {
     const $ = id => document.getElementById(id);
@@ -636,7 +609,7 @@
     let settings = Object.assign({ seed: cfg.seed, vol: {}, oct: {}, lead: 'auto' }, JSON.parse(JSON.stringify(cfg.defaults)));
     for (const n of INST) if (settings.vol[n] === undefined) settings.vol[n] = 0.8;
     let score = new G(settings.seed), kit = null, playing = false, timer = null, nextT = 0, start0 = null, log = [], pending = [], replay = null;
-    let asyncRun = makeAsync(); let texRun = makeTexture(cfg.instruments);
+    let asyncRun = makeAsync();
     const timeline = [], noteLog = [];
     const applyCtl = () => { for (const k of Object.keys(cfg.defaults)) if (k !== 'vol') score.ctl[k] = clone(settings[k]); };
     const clone = v => v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v;
@@ -649,7 +622,7 @@
     }
     function apply(key, value) {
       if (key.startsWith('oct.')) { const n = key.slice(4); settings.oct[n] = value; if (playing || replay) log.push([score.step, key, value]); if (octDials[n]) octDials[n].set(value + 2); return; }
-      if (key === 'texture') { settings.texture = value; if (playing || replay) log.push([score.step, key, value]); if (texDial) texDial.set(value); if (value && kit) { const need = texRun.palette.filter(n => !kit.asked.has(n)); need.forEach(n => kit.addBus(n)); if (need.length) kit.load(need); } return; }
+      if (key === 'room' || key === 'drive') { settings[key] = value; if (playing || replay) log.push([score.step, key, value]); if (kit) key === 'room' ? kit.setRoom(value) : kit.setDrive(value); (key === 'room' ? roomDial : driveDial) && (key === 'room' ? roomDial : driveDial).set(value); return; }
       if (key === 'async') { settings.async = value; if (playing || replay) log.push([score.step, key, value]); if (asyncDial) { asyncDial.set(value); } return; }
       if (key === 'lead') { settings.lead = value; if (playing || replay) log.push([score.step, key, value]); if (leadDial) buildLead(); return; }
       settings[key] = clone(value); score.ctl[key] = clone(value);
@@ -674,8 +647,6 @@
         if (r.tuning !== undefined) kit.tuning = r.tuning;
         r.notes = arrange(r.notes.filter(n => n[0]));
         r.notes = asyncRun(r.notes, settings.async || 0, settings.seed);
-        r.notes = texRun(r.notes, settings.texture || 0, settings.seed);
-        if (settings.texture && kit.texOut) kit.texOut.gain.setTargetAtTime(Math.max(0.05, Math.min(3, 36 * kit.musicLevel())), kit.ctx.currentTime, 1.5);
         for (const n of r.notes) {
           const [inst, m, len, vel, , off, pan, shape] = n;
           const t = nextT + (off || 0) * d;
@@ -737,7 +708,7 @@
     function ensureKit() {
       if (!kit) {
         // only the chosen instruments load at first; others load when switched on
-        kit = new Kit(INST, instNow().filter(n => settings.ens.includes(n))); kit.onload = showLoading; if (settings.texture) { texRun.palette.forEach(n => kit.addBus(n)); kit.load(texRun.palette); } showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
+        kit = new Kit(INST, instNow().filter(n => settings.ens.includes(n))); kit.onload = showLoading; kit.setRoom(settings.room ?? 3); kit.setDrive(settings.drive || 0); showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
         for (const n of INST) kit.bus[n].gain.value = settings.vol[n];
         if (cfg.onControl) for (const k of Object.keys(cfg.defaults)) cfg.onControl(k, settings[k], kit, settings);
       }
@@ -777,14 +748,14 @@
     // on the beat after the last one, with no gap and no restart of the audio); patch sets settings first (seed, pieces…)
     function renew(patch) {
       for (const [k, v] of Object.entries(patch || {})) settings[k] = clone(v);
-      score = new G(settings.seed); applyCtl(); asyncRun = makeAsync(); texRun = makeTexture(cfg.instruments); log = []; pending = []; noteLog.length = 0;
+      score = new G(settings.seed); applyCtl(); asyncRun = makeAsync(); log = []; pending = []; noteLog.length = 0;
       if (playing) { start0 = nextT; snapshot0 = JSON.parse(JSON.stringify(settings)); } else start0 = null;
       if (cfg.onControl && kit) for (const k of Object.keys(cfg.defaults)) cfg.onControl(k, settings[k], kit, settings);
       syncControls();
     }
     function restart(keepReplay) {
       const was = playing; pause();
-      score = new G(settings.seed); applyCtl(); asyncRun = makeAsync(); texRun = makeTexture(cfg.instruments);
+      score = new G(settings.seed); applyCtl(); asyncRun = makeAsync();
       log = []; pending = []; timeline.length = 0; noteLog.length = 0; start0 = null;
       if (!keepReplay) { replay = null; $('pr-replay').hidden = true; }
       if (was) play();
@@ -827,11 +798,12 @@
       host.appendChild(row);
     }
     // the Asynchrony dial, on every artist
-    let asyncDial = null, texDial = null;
+    let asyncDial = null, roomDial = null, driveDial = null;
     { const row = document.createElement('div'); row.className = 'pr-leadrow pr-asyncrow';
-      row.innerHTML = '<div class="ag-dial"><div id="pr-async"></div><output id="pr-async-out"></output><div class="cap">Asynchrony and loop layers, after Aphex Twin</div></div><div class="ag-dial"><div id="pr-texture"></div><output id="pr-texture-out"></output><div class="cap">Texture: slow layers made from the piece\'s own notes</div></div>';
+      row.innerHTML = '<div class="ag-dial"><div id="pr-async"></div><output id="pr-async-out"></output><div class="cap">Asynchrony and loop layers, after Aphex Twin</div></div><div class="ag-dial"><div id="pr-room"></div><output id="pr-room-out"></output><div class="cap">Room: real acoustic spaces and a plate</div></div><div class="ag-dial"><div id="pr-drive"></div><output id="pr-drive-out"></output><div class="cap">Drive: tape, valve and fuzz</div></div>';
       host.appendChild(row);
-      texDial = makeDial(row.querySelector('#pr-texture'), TEXTURE.map(a => a[0]), settings.texture || 0, i => change('texture', i), { label: 'Texture', out: row.querySelector('#pr-texture-out'), outText: i => TEXTURE[i][0] + ': ' + TEXTURE[i][1] });
+      roomDial = makeDial(row.querySelector('#pr-room'), ROOMS.map(a => a.name), settings.room ?? 3, i => change('room', i), { label: 'Room', out: row.querySelector('#pr-room-out'), outText: i => ROOMS[i].name + ': ' + ROOMS[i].about });
+      driveDial = makeDial(row.querySelector('#pr-drive'), DRIVES.map(a => a.name), settings.drive || 0, i => change('drive', i), { label: 'Drive', out: row.querySelector('#pr-drive-out'), outText: i => DRIVES[i].name + ': ' + DRIVES[i].about });
       asyncDial = makeDial(row.querySelector('#pr-async'), ASYNC.map(a => a[0]), settings.async || 0, i => change('async', i), { label: 'Asynchrony', out: row.querySelector('#pr-async-out'), outText: i => ASYNC[i][0] + ': ' + ASYNC[i][1] }); }
     // instrument chips: the score assigns its players to whichever are chosen
     const chips = $('pr-chips');
@@ -869,7 +841,7 @@
       document.querySelectorAll('#pr-chips input').forEach(i => { i.checked = settings.ens.includes(i.dataset.inst); i.closest('label').hidden = !shown.has(i.dataset.inst); });
       for (const n of INST) { const r = $('pr-vol-' + n); if (r) { const on = shown.has(n); r.hidden = !on; r.previousElementSibling.hidden = !on; r.nextElementSibling.hidden = !on; } }
       for (const n of INST) { $('pr-vol-' + n).value = settings.vol[n]; if (octDials[n]) octDials[n].set((settings.oct[n] || 0) + 2); }
-      buildLead(); if (asyncDial) asyncDial.set(settings.async || 0); if (texDial) texDial.set(settings.texture || 0);
+      buildLead(); if (asyncDial) asyncDial.set(settings.async || 0); if (roomDial) roomDial.set(settings.room ?? 3); if (driveDial) driveDial.set(settings.drive || 0); if (kit) { kit.setRoom(settings.room ?? 3); kit.setDrive(settings.drive || 0); }
       if (cfg.describe) $('pr-note').textContent = cfg.describe(settings);
     }
     syncControls();

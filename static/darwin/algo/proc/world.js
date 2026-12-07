@@ -103,7 +103,7 @@
     return C.register({
       cls: o.cls, name: o.name, salt: o.salt, seed: o.seed, sigKeys: ['piece'].concat(o.knob && o.knob.sig ? [o.knob.key] : []),
       defaultsCtl: dctl,
-      build: (R, ctl, perf) => { let piece = ctl.piece; if (!pieces[piece]) piece = r(R, pk); const k = o.knob ? (ctl[o.knob.key] ?? 50) / 100 : 0.5; const p = o.build(R, piece, k, ctl, perf); p.pieceName = p.pieceName || pieces[piece]; if (o.after && p.title && !/^After /.test(p.title)) p.title = 'After ' + p.title.replace(/ \((after|switched on)[^)]*\)/, '');
+      build: (R, ctl, perf) => { let piece = ctl.piece; if (!pieces[piece]) piece = r(R, pk); const k = o.knob ? (ctl[o.knob.key] ?? 50) / 100 : 0.5; const p = o.build(R, piece, k, ctl, perf); p.pieceName = p.pieceName || pieces[piece]; if (o.after && p.title && !o.ownTitles && !/^After /.test(p.title)) p.title = 'After ' + p.title.replace(/ \((after|switched on)[^)]*\)/, '');
         // short pieces are played again (da capo) so a performance lasts a few minutes
         const secsOf = list => list.reduce((a, x) => a + (x.len || x.bars * p.beats * p.sub) * 60 / ((ctl.tempo || p.tempo) * (x.tf || 1)) / p.sub, 0);
         const once = p.secs.slice(), target = o.minSecs || 110; let reps = 0;
