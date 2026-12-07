@@ -456,6 +456,135 @@
     },
   };
 
+  // ── Experiments: what makes tension and release, a hypnotic state, groove and chills, each built from the research ──
+  const LAB = (() => {
+    const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 11];        // harmonic minor: the raised seventh makes a leading tone
+    const mkc = (root, ints, sym) => C.mk(((root % 12) + 12) % 12, ints, ((root % 12) + 12) % 12, sym, C.MAJ, ((root % 12) + 12) % 12);
+    const NM = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+    // a chord by degree of a key: { root pitch class, the three or four pitch classes, its symbol }
+    const deg = (key, scale, d, seventh, alter) => { const root = (key + scale[d % 7] + (alter || 0) + 12) % 12, th = (key + scale[(d + 2) % 7] + 12) % 12, fi = (key + scale[(d + 4) % 7] + 12) % 12, se = (key + scale[(d + 6) % 7] + 12) % 12;
+      const q = (th - root + 12) % 12 === 3 ? 'm' : '', dim = (fi - root + 12) % 12 === 6 ? '°' : ''; return { root, p: seventh ? [root, th, fi, se] : [root, th, fi], sym: NM[root] + (dim ? '°' : q) + (seventh ? '7' : '') }; };
+    const raw = (root, ints, sym) => ({ root: (root + 12) % 12, p: ints.map(i => (root + i + 12) % 12), sym });
+    // voice leading: each upper voice moves to the nearest tone of the next chord (no doubled leaps), the bass takes the root
+    function voices(prev, c, lo = 55, hi = 76) {
+      const pool = []; for (let m = lo; m <= hi; m++) if (c.p.includes(m % 12)) pool.push(m);
+      const up = []; const want = prev || [60, 64, 67];
+      for (const w of want) { const cand = pool.filter(m => !up.includes(m)).sort((a, b) => Math.abs(a - w) - Math.abs(b - w)); up.push(cand[0] ?? w); }
+      // every chord tone at least once (the third above all)
+      for (const pc of c.p.slice(0, 3)) if (!up.some(m => m % 12 === pc)) { const i = up.findIndex(m => up.filter(x => x % 12 === m % 12).length > 1); if (i >= 0) up[i] = pool.filter(m => m % 12 === pc).sort((a, b) => Math.abs(a - up[i]) - Math.abs(b - up[i]))[0]; }
+      return up.sort((a, b) => a - b);
+    }
+    const bassOf = (c, lo = 36, hi = 50) => fold(c.root + 36, [lo, hi]);
+    const chordsFor = (list, bars) => per(list.flatMap(c => new Array(Math.max(1, Math.round(bars / list.length))).fill(mkc(c.root, c.p.map(p => (p - c.root + 12) % 12), c.sym))), 4);
+    // syncopation of a 16-step pattern: Longuet-Higgins and Lee metrical weights (an onset on a weak position followed by
+    // silence on a stronger one counts the difference)
+    const LHL = [0, -4, -3, -4, -2, -4, -3, -4, -1, -4, -3, -4, -2, -4, -3, -4];
+    const syncopation = pat => { let s = 0; for (let i = 0; i < 16; i++) if (pat[i]) for (let j = i + 1; j < i + 16; j++) { const jj = j % 16; if (pat[jj]) break; if (LHL[jj] > LHL[i]) { s += LHL[jj] - LHL[i]; break; } } return s; };
+    return { MAJ, MIN, deg, raw, voices, bassOf, chordsFor, syncopation, NM };
+  })();
+
+  function labBuild(R, piece) {
+    const S = 16, key = r(R, [0, 2, 5, 7, 9]), secs = [], L = LAB;
+    const sec = (name, label, bars, chords, fill, extra) => { const ev = []; fill(ev); secs.push(Object.assign({ name, label, bars, chords: L.chordsFor(chords, bars), events: ev, keyPc: key }, extra || {})); };
+    const pick = a => a[Math.floor(R() * a.length)];
+    if (piece === 'tension') {
+      // each section shows one way harmony makes tension and releases it; strings carry the chords, a solo line the melody
+      const D = (d, sev, alt) => L.deg(key, L.MAJ, d, sev, alt), Dm = (d, sev) => L.deg(key, L.MIN, d, sev);
+      const lead = pick(['violin', 'flute', 'oboe']);
+      let vprev = null;
+      // a progression played as string chords with a bass, a harp arpeggio, and (optionally) a melody over it
+      const play = (ev, list, perBar, opts = {}) => { let t = 0; list.forEach((c, i) => { const len = (opts.lens ? opts.lens[i] : perBar) * S, v = L.voices(vprev, c); vprev = v; const vel = opts.vel ? opts.vel(i, list.length) : 0.42;
+        ev.push([t, 'vcs', L.bassOf(c), len, vel + 0.05, 'bass']); v.forEach(m => ev.push([t, 'str', m, len, vel, 'harmony']));
+        if (opts.sus && opts.sus[i]) { const third = v.find(m => (m - c.root + 12) % 12 === 3 || (m - c.root + 12) % 12 === 4); if (third !== undefined) { ev.push([t, 'vla', third + ((third - c.root + 12) % 12 === 4 ? 1 : 2), len / 2, vel + 0.12, 'tension']); ev.push([t + len / 2, 'vla', third, len / 2, vel + 0.05, 'tension']); } }
+        for (let s0 = 0; s0 < len; s0 += 2) ev.push([t + s0, 'harp', v[(s0 / 2) % v.length] + 12, 2, 0.26 + (vel - 0.4) * 0.5, 'harmony']);
+        if (opts.mel) opts.mel(ev, t, len, c, v, i);
+        t += len; }); return t; };
+      const sing = (ev, t, len, notes) => { const d = len / notes.length; notes.forEach((m, q) => ev.push([t + q * d, lead, m, d, 0.5, 'melody'])); };
+      const I = D(0), ii = D(1), IV = D(3), V = D(4), V7 = D(4, true), vi = D(5), iii = D(2);
+      sec('home', 'Home: the tonic, at rest', 4, [I], ev => play(ev, [I, I], 2, { vel: () => 0.34, mel: (ev, t, len, c, v) => sing(ev, t, len, [v[2] + 12, v[1] + 12]) }));
+      sec('cadence', 'Away and home: IV, V, I (the authentic cadence)', 8, [I, IV, V, I], ev => play(ev, [I, IV, V7, I], 2, { vel: i => [0.36, 0.42, 0.5, 0.38][i], mel: (ev, t, len, c, v, i) => sing(ev, t, len, i === 3 ? [v[2] + 12] : [v[2] + 12, v[1] + 12]) }));
+      sec('pedal', 'The dominant held back: four bars on V, the tension rising', 8, [V, V, V, I], ev => { const t = play(ev, [V, V7, V7, I], 2, { vel: i => [0.4, 0.5, 0.62, 0.4][i] }); for (let s0 = 0; s0 < 6 * S; s0 += 1) if (s0 >= 4 * S) ev.push([s0, 'timp', 41, 1, 0.2 + 0.5 * (s0 - 4 * S) / (2 * S), 'drums']); ev.push([6 * S, 'gong', 57, 8, 0.4, 'drums']); });
+      sec('suspension', 'Suspensions: each chord\'s third delayed by a fourth that falls to it', 8, [I, vi, IV, V], ev => play(ev, [I, vi, IV, V], 2, { sus: [1, 1, 1, 1], vel: () => 0.42 }));
+      sec('appoggiatura', 'Appoggiatura: a dissonance on the beat leaning onto the chord tone (the note that brings chills)', 8, [vi, IV, I, V], ev => play(ev, [vi, IV, I, V], 2, { vel: i => 0.42 + 0.04 * i, mel: (ev, t, len, c, v) => { const top = v[2] + 12; ev.push([t, lead, top + 2, len / 2, 0.62, 'melody']); ev.push([t + len / 2, lead, top, len / 2, 0.46, 'melody']); } }));
+      sec('deceptive', 'The deceptive cadence: V goes to vi instead of home, then to ♭VI, and only then home', 12, [V, vi, V, I], ev => play(ev, [V7, vi, V7, L.raw((key + 8) % 12, [0, 4, 7], L.NM[(key + 8) % 12]), V7, I], 2, { vel: i => [0.48, 0.42, 0.55, 0.5, 0.6, 0.45][i] }));
+      sec('borrowed', 'Borrowed from minor: IV becomes iv, the sad chord, before home', 8, [I, IV, IV, I], ev => play(ev, [I, IV, L.raw((key + 5) % 12, [0, 3, 7], L.NM[(key + 5) % 12] + 'm'), I], 2, { vel: () => 0.4 }));
+      sec('minor', 'The same journey in minor: i, iv, V (harmonic minor\'s leading tone), i', 8, [Dm(0), Dm(3), Dm(4), Dm(0)], ev => play(ev, [Dm(0), Dm(3), Dm(4, true), Dm(0)], 2, { vel: i => [0.4, 0.44, 0.52, 0.4][i] }), { keyPc: key, minor: true });
+      sec('mediant', 'Chromatic mediants: ♭VI and III, chords a third away that share one note (the film-score lift)', 8, [I, I, I, I], ev => play(ev, [I, L.raw((key + 8) % 12, [0, 4, 7], L.NM[(key + 8) % 12]), I, L.raw((key + 4) % 12, [0, 4, 7], L.NM[(key + 4) % 12])], 2, { vel: () => 0.46 }));
+      sec('picardy', 'Picardy third: a minor ending that turns major on the last chord', 8, [Dm(0), Dm(3), Dm(4), I], ev => { play(ev, [Dm(0), Dm(3), Dm(4, true), I], 2, { lens: [2, 2, 2, 2], vel: i => [0.4, 0.44, 0.55, 0.5][i] }); ev.push([6 * S, 'choir', 60 + key + 4 - (key > 7 ? 12 : 0), 2 * S, 0.5, 'melody', 'swell']); });
+      sec('rest', 'Rest', 4, [I], ev => play(ev, [I], 4, { vel: () => 0.32 }));
+      return { title: 'Experiment: Tension and Release', keyPc: key, minor: false, beats: 4, sub: 4, tempo: r(R, [66, 72, 76]), secs };
+    }
+    if (piece === 'hypnosis') {
+      // entrainment: the tempo glides from 72 (a calm pulse) to 60 (a resting heart) and below; a drone in each ear a few
+      // hertz apart (a binaural beat: alpha at 10 Hz, then theta at 6 and 5 Hz; on speakers it is heard as a slow beating);
+      // swells every ten seconds, the pace of resonant breathing (six breaths a minute); three ostinatos in 12, 15 and 16
+      // steps that come back into line only every 240; a piano scale that seems to fall forever (Shepard's illusion)
+      const root = key + 36 + (key > 5 ? 0 : 12), hz = m => 440 * Math.pow(2, (m - 69) / 12), plus = (m, d) => 69 + 12 * Math.log2((hz(m) + d) / 440);
+      const pent = [0, 2, 4, 7, 9].map(x => (key + x) % 12), patt = n => Array.from({ length: n }, () => R() < 0.7 ? pick(pent) : null);
+      const os = [[12, pick(['marimba', 'charp']), 67], [15, pick(['vibes', 'harp2']), 72], [16, 'mbira', 60]].map(([n, inst, reg]) => ({ n, inst, reg, p: patt(n) }));
+      const plan = [['settle', 'Settling: 72 beats a minute; 10 Hz between the ears (alpha)', 8, 72, 66, 10, 0.9], ['slow', 'Slowing to a resting heart: 66 to 60', 8, 66, 60, 8, 0.8], ['breath', 'Breathing with the swells: six breaths a minute', 12, 60, 60, 7, 0.7],
+        ['deeper', 'Deeper: the scale that falls forever', 12, 60, 58, 6, 0.6], ['theta', 'Theta: 5 Hz, the ostinatos almost still', 12, 58, 54, 5, 0.45], ['wake', 'Waking: the scale rises, the pulse returns to 72', 8, 54, 72, 10, 0.8]];
+      plan.forEach(([name, label, bars, b0, b1, beat, dens], si) => {
+        const len = bars * S, ev = [];
+        // the binaural drone: left and right ear a few hertz apart, re-struck every four bars, swelling
+        for (let t = 0; t < len; t += 4 * S) { ev.push([t, 'drn', root, 4 * S, 0.42, 'drone', 'swell', -1]); ev.push([t, 'drn', plus(root, beat), 4 * S, 0.42, 'drone', 'swell', 1]); ev.push([t + 8, 'drn', root + 7, 3 * S, 0.18, 'drone', 'swell', 0]); }
+        // breathing: a swell every ten seconds (forty sixteenths at 60), on strings
+        const breath = Math.round(10 * (b0 + b1) / 2 / 60 * 4); for (let t = 0; t < len; t += breath) [0, 7, 16].forEach(d => ev.push([t, 'pad', root + 12 + d, breath, 0.32, 'harmony', 'swell']));
+        // the heartbeat at the tempo, lub-dub, softer as it slows
+        for (let t = 0; t < len; t += 4) { ev.push([t, 'hb', 36, 1, 0.3 * dens, 'drums']); ev.push([t + 1, 'hb', 36, 1, 0.16 * dens, 'drums']); }
+        // three ostinatos in 12, 15 and 16 steps, thinning as the trance deepens
+        os.forEach((o, q) => { if (si === 0 && q === 2) return; let gidx = 0; for (let t = 0; t < len; t++) { const pc = o.p[(t + si * len) % o.n]; if (pc === null || R() > dens) continue; ev.push([t, o.inst, fold(pc + o.reg, [o.reg - 2, o.reg + 12]), 3, 0.3 + 0.1 * (gidx++ % 4 === 0), 'pattern']); } });
+        // Shepard's scale on piano: the same pitch class in five octaves, loud in the middle and fading at the ends, one step a bar
+        if (name === 'deeper' || name === 'theta' || name === 'wake') { const dir = name === 'wake' ? 1 : -1;
+          for (let b = 0; b < bars; b++) { const pc = pent[((dir * b) % 5 + 5) % 5] + (dir < 0 ? -12 * Math.floor(b / 5) : 0); for (let o = 0; o < 5; o++) { const m = 36 + ((pc % 12) + 12) % 12 + 12 * o, w = Math.exp(-Math.pow((m - 66) / 14, 2)); ev.push([b * S, 'pno', m, 12, 0.08 + 0.4 * w, 'pattern']); } } }
+        secs.push({ name, label, bars, chords: L.chordsFor([L.raw(key, [0, 7], L.NM[key] + '5')], bars), events: ev, keyPc: key, tf: 1, tempoAt: (t) => (b0 + (b1 - b0) * t / len) / 66 });
+      });
+      return { title: 'Experiment: Induction', keyPc: key, minor: false, beats: 4, sub: 4, tempo: 66, secs };
+    }
+    if (piece === 'groove') {
+      // Witek et al. (2014): people want to move most, and enjoy it most, at a medium amount of syncopation; none is dull,
+      // too much loses the beat. Each section's patterns are searched for a target syncopation (Longuet-Higgins and Lee)
+      const target = [['none', 'No syncopation: everything on the beat', 0], ['little', 'A little syncopation', 8], ['sweet', 'The sweet spot: medium syncopation', 18], ['much', 'Too much: the beat gets lost', 44], ['sweet2', 'Back to the sweet spot', 18]];
+      const chs = [L.deg(key, L.MIN, 0, true), L.deg(key, L.MIN, 5, true), L.deg(key, L.MIN, 3, true), L.deg(key, L.MIN, 4, true)];
+      const findPat = (want, base) => { let best = null; for (let i = 0; i < 800; i++) { const p = i % 2 ? base.slice() : base.map(() => R() < 0.4 ? 1 : 0); if (i % 2 === 0) p[0] = 1; const nmv = Math.floor(R() * 6); for (let q = 0; q < nmv; q++) { const a = Math.floor(R() * 16); p[a] = p[a] ? 0 : 1; } const s = L.syncopation(p); if (!best || Math.abs(s - want) < Math.abs(best.s - want)) best = { p, s }; if (best.s === want) break; } return best; };
+      target.forEach(([name, label, want]) => {
+        const k1 = findPat(want * 0.45, [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]), b1 = findPat(want * 0.35, [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]), e1 = findPat(want * 0.4, [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]);
+        const sx = k1.s + b1.s + e1.s, ev = [], bars = 8;
+        for (let b = 0; b < bars; b++) { const c = chs[b % 4], t0 = b * S, vb = L.voices(null, c, 58, 72);
+          for (let s0 = 0; s0 < 16; s0++) { if (k1.p[s0]) ev.push([t0 + s0, 'kit', 36, 1, 0.8, 'drums']); if (s0 % 8 === 4) ev.push([t0 + s0, 'kit', 38, 1, 0.75, 'drums']); ev.push([t0 + s0, 'kit', 42, 1, s0 % 2 ? 0.2 : 0.38, 'drums']);
+            if (b1.p[s0]) ev.push([t0 + s0, 'eb', fold(c.root + 36, [28, 45]) + (s0 % 8 === 6 ? 12 : 0), 1.5, 0.7, 'bass']); if (e1.p[s0]) vb.forEach(m => ev.push([t0 + s0, 'ep', m, 1.5, 0.42, 'harmony'])); } }
+        secs.push({ name, label: `${label} (syncopation ${sx})`, bars, chords: L.chordsFor(chs, bars), events: ev, keyPc: key, minor: true });
+      });
+      return { title: 'Experiment: The Groove Sweet Spot', keyPc: key, minor: true, beats: 4, sub: 4, tempo: r(R, [104, 108, 112]), secs };
+    }
+    // chills (frisson): the moments listeners report as giving them chills (Sloboda 1991; Grewe et al. 2007; Huron 2006):
+    // a new voice entering, a sudden swell, an appoggiatura, an unexpected harmony, a high solo line, a hush, the theme's return
+    const D = d => L.deg(key, L.MAJ, d), I = D(0), IV = D(3), V = D(4), vi = D(5), bVI = L.raw((key + 8) % 12, [0, 4, 7], L.NM[(key + 8) % 12]);
+    const theme = [0, 2, 4, 7, 5, 4, 2, 4].map(d => 60 + key + L.MAJ[d % 7] + (d > 6 ? 12 : 0));
+    let vp = null;
+    const bed = (ev, list, vel, instr) => list.forEach((c, i) => { const v = L.voices(vp, c); vp = v; ev.push([i * 2 * S, 'vcs', L.bassOf(c), 2 * S, vel + 0.05, 'bass']); v.forEach(m => ev.push([i * 2 * S, instr || 'str', m, 2 * S, vel, 'harmony'])); });
+    const tune = (ev, inst, t0, vel, up, app) => theme.forEach((m, q) => { const t = t0 + q * 4; if (app && q === 3) { ev.push([t, inst, m + up + 2, 2, vel + 0.12, 'melody']); ev.push([t + 2, inst, m + up, 2, vel, 'melody']); } else ev.push([t, inst, m + up, 4, vel, 'melody']); });
+    sec('theme', 'The theme, alone on piano', 8, [I, vi, IV, V], ev => { [I, vi, IV, V].forEach((c, i) => L.voices(null, c, 48, 64).forEach(m => ev.push([i * 2 * S, 'pno', m, 2 * S, 0.3, 'harmony']))); tune(ev, 'pno', 0, 0.45, 12); tune(ev, 'pno', 4 * S, 0.42, 12); });
+    sec('entrance', 'A new voice enters: the horn takes the theme', 8, [I, vi, IV, V], ev => { bed(ev, [I, vi, IV, V], 0.32); tune(ev, 'horn', 0, 0.5, 0); tune(ev, 'horn', 4 * S, 0.5, 0); });
+    sec('swell', 'A sudden swell and an appoggiatura on the high violins', 8, [IV, V, vi, IV], ev => { bed(ev, [IV, V, vi, IV], 0.4); for (let t = 0; t < 4 * S; t++) ev.push([t, 'timp', 41, 1, 0.1 + 0.5 * t / (4 * S), 'drums']); ev.push([4 * S, 'gong', 57, 8, 0.45, 'drums']); tune(ev, 'vln', 4 * S, 0.6, 12, true); });
+    sec('surprise', 'An unexpected harmony: ♭VI where V should be', 8, [I, IV, bVI, V], ev => { bed(ev, [I, IV, bVI, V], 0.48); ev.push([4 * S, 'choir', 60 + (key + 8) % 12, 2 * S, 0.5, 'melody', 'swell']); tune(ev, 'vln', 0, 0.55, 12, true); });
+    sec('hush', 'A hush: everything drops to one quiet voice', 6, [vi, IV, V], ev => tune(ev, 'fl', 0, 0.35, 12));
+    sec('return', 'The theme returns in full, choir above, after its absence', 12, [I, vi, IV, V, I, I], ev => { bed(ev, [I, vi, IV, V, I, I], 0.55); tune(ev, 'horn', 0, 0.6, 0); tune(ev, 'vln', 0, 0.6, 12, true); tune(ev, 'choir', 4 * S, 0.5, 0); ev.push([0, 'gong', 52, 16, 0.5, 'drums']); ev.push([8 * S, 'timp', 41, 2, 0.6, 'drums']); });
+    return { title: 'Experiment: Chills', keyPc: key, minor: false, beats: 4, sub: 4, tempo: r(R, [72, 76, 80]), secs };
+  }
+  const LAB_INST = ['vcs', 'vlns', 'viola', 'violin', 'flute', 'oboe', 'charp', 'choir', 'timp', 'gong', 'drone', 'pad', 'kit', 'marimba', 'vibes', 'mbira', 'piano', 'ebass', 'rhodes', 'horn'];
+  W.def({ after: true, ownTitles: true, minSecs: 60, first: piece => ({ tension: ['vcs', 'vlns', 'charp'], hypnosis: ['drone', 'pad', 'kit'], groove: ['kit', 'ebass', 'rhodes'], chills: ['piano'] }[piece] || null),
+    cls: 'LabScore', name: 'algolab', salt: 0x1ab5, seed: 1991,
+    idea: 'experiments in what music does to a listener, each built from the research: how harmony creates tension and releases it (cadences, a held dominant, suspensions, appoggiaturas, deceptive cadences, borrowed and chromatic chords, the Picardy third); a hypnotic induction (a tempo gliding from 72 to a resting heart\'s 60, a binaural beat, swells at six breaths a minute, ostinatos in 12, 15 and 16 steps, a scale that falls forever); the groove sweet spot (Witek et al. 2014: medium syncopation moves people most); and chills (the moments listeners report as giving them frisson).',
+    describeAll: 'Any experiment', pieces: { tension: 'Tension and release (major and minor)', hypnosis: 'Induction (entrainment and binaural beats)', groove: 'The groove sweet spot (syncopation)', chills: 'Chills (frisson)' },
+    instruments: LAB_INST, ens: LAB_INST,
+    cast: { vcs: ['vcs', 'cello'], str: ['vlns'], vla: ['viola'], vln: ['violin', 'vlns'], violin: ['violin'], flute: ['flute'], fl: ['flute'], oboe: ['oboe'], harp: ['charp'], harp2: ['charp', 'vibes'], charp: ['charp'], choir: ['choir'], timp: ['timp'], gong: ['gong'], drn: ['drone'], pad: ['pad'], kit: ['kit'], hb: ['kit'], marimba: ['marimba'], vibes: ['vibes'], mbira: ['mbira', 'marimba'], pno: ['piano'], eb: ['ebass'], ep: ['rhodes'], horn: ['horn'] },
+    vol: { vcs: 0.8, vlns: 0.6, viola: 0.8, violin: 0.8, flute: 0.85, oboe: 0.8, charp: 0.8, choir: 0.7, timp: 0.8, gong: 0.6, drone: 0.5, pad: 0.6, kit: 1.1, marimba: 0.8, vibes: 0.6, mbira: 0.9, piano: 0.85, ebass: 0.9, rhodes: 0.85, horn: 0.75 },
+    lead: { parts: ['melody'], inst: 'violin', note: 'the melody' },
+    roles: [[['melody'], 'Melody'], [['tension', 'pattern'], 'Tension and patterns'], [['harmony', 'drone'], 'Harmony and drone'], [['bass'], 'Bass'], [['drums'], 'Pulse']], ranges: [[55, 96], [48, 90], [36, 84], [24, 55], [35, 60]],
+    look: { paper: '#0c0a14', line: 'rgba(220,200,255,.08)', ink: '#f1ecff', ink2: 'rgba(241,236,255,.5)', accent: '#c59bff', inks: ['#ffd36e', '#c59bff', '#7fe3c4', '#8fb3ff', '#ff8a6a'] },
+    build(R, piece) { return labBuild(R, piece); } });
+
   // ── Flying Lotus ──
   W.def({ after: true, cls: 'FlyLoScore', name: 'algoflylo', salt: 0xf170, seed: 2010, idea: 'electronic jazz: jazz harmony (extended chords on electric piano, harp runs, upright bass) cut into fragmented, glitching hip-hop beats that stutter, half-time and dissolve into cosmic washes.',
     describeAll: 'Cosmic beats', pieces: { cosmo: 'Harp and strings over glitching beats', quiet: 'Live jazz drums and electric piano' },

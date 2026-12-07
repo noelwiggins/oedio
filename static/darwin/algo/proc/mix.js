@@ -106,6 +106,7 @@
     dilla: { cls: 'DillaScore', name: 'algodilla', label: 'AlgoDilla', artist: "J Dilla", spb: 0 },
     automata: { cls: 'AutomataScore', name: 'algoautomata', label: 'Automata', artist: "Automata", spb: 0 },
     opus: { cls: 'OpusScore', name: 'algoopus', label: 'Magnum opus', artist: "Magnum opus", spb: 0 },
+    lab: { cls: 'LabScore', name: 'algolab', label: 'Experiments', artist: "Experiments", spb: 0 },
     flylo: { cls: 'FlyLoScore', name: 'algoflylo', label: 'AlgoFlyLo', artist: "Flying Lotus", spb: 0 },
     madvillain: { cls: 'MadvillainScore', name: 'algomadvillain', label: 'AlgoMadvillain', artist: "Madvillain", spb: 0 },
     shabazz: { cls: 'ShabazzScore', name: 'algoshabazz', label: 'AlgoShabazz', artist: "Shabazz Palaces", spb: 0 },
