@@ -708,7 +708,7 @@
     function ensureKit() {
       if (!kit) {
         // only the chosen instruments load at first; others load when switched on
-        const want = instNow().filter(n => settings.ens.includes(n)), first = cfg.first ? want.filter(n => cfg.first.includes(n)) : [];
+        const F1 = typeof cfg.first === 'function' ? cfg.first(settings.piece) : cfg.first, want = instNow().filter(n => settings.ens.includes(n)), first = F1 ? want.filter(n => F1.includes(n)) : [];
         kit = new Kit(INST, first.length ? first : want);                // an engine that names its first instruments loads those, then the rest
         if (first.length) { const rest = want.filter(n => !first.includes(n)); const iv = setInterval(() => { if (first.every(n => kit.ready(n))) { clearInterval(iv); kit.loading.want.push(...rest); kit.load(rest); } }, 150); } kit.onload = showLoading; kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
         for (const n of INST) kit.bus[n].gain.value = settings.vol[n];
@@ -722,7 +722,8 @@
     let waitTimer = null;
     function play() {
       ensureKit();
-      const need = instNow().filter(n => settings.ens.includes(n) && (!cfg.first || cfg.first.includes(n)));   // the rest load while it plays
+      const F1 = typeof cfg.first === 'function' ? cfg.first(settings.piece) : cfg.first;
+      const need = instNow().filter(n => settings.ens.includes(n) && (!F1 || F1.includes(n)));   // the rest load while it plays
       if (!need.every(n => kit.ready(n))) {
         if (waitTimer) return;
         const t0 = Date.now(); $('pr-play').textContent = 'Loading…';

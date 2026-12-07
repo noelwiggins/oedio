@@ -175,30 +175,15 @@
         secs: [intro, A, Object.assign({}, A, { name: 'loop-2', label: 'Loop', events: A.events.map(e => e.slice()) }), Bb, Object.assign({}, A, { name: 'loop-3', label: 'Loop', events: A.events.map(e => e.slice()) })] };
     } });
 
-  // ── Frankenai: one theme passed from hand to hand ──
-  // A single theme (a minor key, four chords, a six-note motif) travels through movements, each written with one
-  // innovator's idea, and every movement keeps a layer of the one before for its first bars so the hand-over is heard
-  // rather than cut: Eno's tape loops of unequal length, Reich's phasing, Glass's additive arpeggios, Bach's canon, a raga
-  // over tanpura and tabla, Dilla's drunk drums under a chopped record, Kraftwerk's machine, Coltrane's sheets of sound,
-  // Radiohead's interlocking guitars. One tempo and one key throughout; the arc goes calm, building, a peak, and home.
-  W.def({ after: true, ownTitles: true, first: ['piano', 'drone'], cls: 'FrankenaiScore', name: 'algofrankenai', salt: 0xf4a1, seed: 2026, idea: 'one theme passed from hand to hand: a six-note motif and four chords carried through movements, each in one innovator\'s manner (Eno, Reich, Glass, Bach, a raga, J Dilla, Kraftwerk, Coltrane, Radiohead), each keeping a layer of the last so the music changes hands without a cut; one key, one tempo, an arc from calm to a peak and home.',
-    describeAll: 'A journey through every hand', pieces: { journey: 'Journey (nine movements)', blend: 'Blends (two hands at once)', short: 'Short tour (five movements)' },
-    knob: { key: 'handover', label: 'Hand-over', info: 'How long each movement keeps the last one\'s layer before letting it go.', def: 55 },
-    instruments: ['piano', 'drone', 'marimba', 'vibes', 'hpsi', 'cello', 'viola', 'sitar', 'tabla', 'rhodes', 'edrums', 'moog', 'seq', 'tenorsax', 'upright', 'kit', 'guitar', 'acgtr', 'vlns', 'strings'],
-    ens: ['piano', 'drone', 'marimba', 'vibes', 'hpsi', 'cello', 'viola', 'sitar', 'tabla', 'rhodes', 'edrums', 'moog', 'seq', 'tenorsax', 'upright', 'kit', 'guitar', 'acgtr', 'vlns', 'strings'],
-    cast: { pno: ['piano'], drone: ['drone'], mar: ['marimba'], mar2: ['vibes', 'marimba'], hpsi: ['hpsi', 'piano'], vc: ['cello'], va: ['viola', 'cello'], sitar: ['sitar'], tabla: ['tabla'], ep: ['rhodes'], mpc: ['edrums'], bass: ['moog'], seq: ['seq'], sax: ['tenorsax'], up: ['upright'], kit: ['kit'], g1: ['guitar'], g2: ['acgtr', 'guitar'], str: ['vlns'], sm: ['strings'] },
-    vol: { piano: 0.9, drone: 0.3, marimba: 0.9, vibes: 0.8, hpsi: 0.8, cello: 0.8, viola: 0.7, sitar: 1, tabla: 0.9, rhodes: 0.85, edrums: 0.9, moog: 0.8, seq: 0.6, tenorsax: 0.8, upright: 0.9, kit: 1.1, guitar: 0.7, acgtr: 0.8, vlns: 0.5, strings: 0.6 },
-    lead: { parts: ['theme'], inst: 'piano', note: 'the theme, in whichever hand has it' },
-    roles: [[['theme'], 'The theme'], [['answer', 'canon'], 'Answer and canon'], [['harmony', 'pad'], 'Harmony and drone'], [['bass'], 'Bass'], [['drums'], 'Drums and tabla']], ranges: [[55, 88], [48, 84], [36, 84], [24, 52], [35, 70]],
-    look: { paper: '#10141a', line: 'rgba(200,230,255,.08)', ink: '#e8f1f8', ink2: 'rgba(232,241,248,.5)', accent: '#7fe3c4', inks: ['#7fe3c4', '#f2b84b', '#e86f8a', '#8fb3ff', '#e8f1f8'] },
-    build(R, piece, k) {
+  // the hands: one theme and a library of movements, each in one innovator's manner (used by Automata)
+  function hands(R, k, len) {
       const key = r(R, [2, 4, 7, 9, 11]), sc = [0, 2, 3, 5, 7, 8, 10].map(x => (x + key) % 12);
       const chs = [m7(key), M7(key + 8), M7(key + 3), m7(key + 10)];             // i – VI – III – VII, the theme's four chords
       const deg = [0, 2, 3, 7, 5, 3].map((d, i) => i === 3 ? r(R, [7, 8, 10]) : d);  // the motif, as semitones above the key
       const motif = deg.map(d => fold(key + d + 60, [60, 74]));
       const fifth = m => { const pc = ((m % 12) + 12) % 12; let i = sc.indexOf(pc); if (i < 0) return m + 7; const up = sc[(i + 4) % 7]; return m + ((up - pc + 12) % 12); };   // a fifth up, inside the key
       const hold = 2 + Math.round(4 * k);                                         // bars the last movement's layer stays
-      const bars = 8, S = 16, P = K.times(chs, 2);
+      const bars = len || 8, S = 16, P = K.times(chs, bars / 4);
       const sec = (name, label, carrier, fn) => { const ev = []; fn(ev); return { name, label, bars, chords: per(P, 4), events: ev, keyPc: key, carrier }; };
       const M = {
         eno: () => sec('eno', 'Loops of unequal length (after Eno)', 'drone', ev => {
@@ -240,18 +225,236 @@
             for (let s0 = 0; s0 < S; s0++) if ((i * S + s0) % 5 !== 4) ev.push([i * S + s0, 'g2', v[((i * S + s0) % 5) % v.length] + 12, 1.5, 0.28, 'answer']);
             for (let s0 = 0; s0 < S; s0++) { if (s0 % 8 === 0 || s0 % 8 === 3) ev.push([i * S + s0, 'kit', 36, 1, 0.7, 'drums']); if (s0 % 8 === 4) ev.push([i * S + s0, 'kit', 38, 1, 0.75, 'drums']); ev.push([i * S + s0, 'kit', 42, 1, s0 % 2 ? 0.22 : 0.4, 'drums']); }
             ev.push([i * S, 'bass', fold(c.root + 36, [28, 47]), 6, 0.6, 'bass']); if (i >= 4) motif.forEach((m, q) => ev.push([i * S + q * 2 + 1, 'str', m + 12, 2, 0.32, 'theme'])); }); }),
+        chorale: () => sec('chorale', 'A chorale for strings', 'vc', ev => {
+          P.forEach((c, i) => { const v = pcs(c).slice(0, 3).map(p => fold(p + 60, [55, 70])).sort((a, b) => a - b), b0 = fold(c.root + 36, [36, 50]);
+            [0, 8].forEach(h => { ev.push([i * S + h, 'vc', b0, 8, 0.5, 'bass']); v.forEach((m, q) => ev.push([i * S + h + (q === 2 && h === 0 && R() < 0.4 ? 2 : 0), q === 2 ? 'str' : 'va', m + (q === 2 ? 12 : 0), 8 - (q === 2 && h === 0 ? 0 : 0), 0.38, 'harmony'])); });
+            ev.push([i * S, 'str', motif[i % 6] + 12, 8, 0.42, 'theme']); ev.push([i * S + 8, 'str', motif[(i + 1) % 6] + 12, 8, 0.4, 'theme']); }); }),
+        impress: () => sec('impress', 'Parallel chords and a harp (after Debussy)', 'harp', ev => {
+          const pent = [0, 2, 4, 7, 9].map(x => (key + 3 + x) % 12);
+          P.forEach((c, i) => { for (let s0 = 0; s0 < S; s0++) ev.push([i * S + s0, 'harp', fold(pent[(s0 * 2 + i) % 5] + 60 + 12 * (Math.floor(s0 / 5) % 2), [55, 86]), 2, s0 % 4 ? 0.28 : 0.4, 'harmony']);
+            const top = motif[i % 6] + 12; [0, 5, 9].forEach(d => { ev.push([i * S, 'pno', top - 2 - d, 8, 0.32, 'harmony']); ev.push([i * S + 8, 'pno', top - d, 8, 0.34, 'harmony']); });
+            if (i % 2) motif.forEach((m, q) => ev.push([i * S + q * 2, 'fl', m + 12, 2, 0.45, 'theme'])); }); }),
+        swing: () => sec('swing', 'Swing (after the bebop quintets)', 'up', ev => {
+          P.forEach((c, i) => { const ch = pcs(c), nx = P[(i + 1) % P.length], r0 = fold(c.root + 36, [33, 48]);
+            [0, 4, 8, 12].forEach((s0, q) => ev.push([i * S + s0, 'up', q === 0 ? r0 : q === 3 ? fold(nx.root + 35, [33, 50]) : fold(ch[q % ch.length] + 36, [33, 50]), 4, 0.6, 'bass']));
+            for (let s0 = 0; s0 < S; s0 += 4) { ev.push([i * S + s0, 'kit', 51, 1, 0.45, 'drums']); if (s0 % 8 === 4) { ev.push([i * S + s0 + 2.66, 'kit', 51, 1, 0.32, 'drums']); ev.push([i * S + s0, 'kit', 44, 1, 0.4, 'drums']); } }
+            [2.66, 10.66].forEach(s0 => [ch[1], ch[3] ?? ch[2]].forEach(p => ev.push([i * S + s0, 'pno', fold(p + 60, [55, 69]), 2, 0.36, 'harmony'])));
+            motif.forEach((m, q) => { const t = q * 2 + (q % 2 ? 0.66 : 0); ev.push([i * S + t, 'sax', i % 2 ? fold(m + [0, 2, -1, 3, -2, 0][q], [55, 80]) : m, 1.5, 0.55, 'theme']); }); }); }),
+        ballad: () => sec('ballad', 'A ballad, brushes and muted trumpet', 'ep', ev => {
+          P.forEach((c, i) => { pcs(c).slice(0, 4).forEach(p => ev.push([i * S, 'ep', fold(p + 60, [55, 70]), 16, 0.34, 'harmony'])); ev.push([i * S, 'up', fold(c.root + 36, [33, 48]), 8, 0.55, 'bass']); ev.push([i * S + 8, 'up', fold(c.root + 43, [36, 52]), 8, 0.5, 'bass']);
+            for (let s0 = 0; s0 < S; s0 += 2) ev.push([i * S + s0, 'kit', s0 % 8 === 4 ? 38 : 42, 1, s0 % 8 === 4 ? 0.18 : 0.12, 'drums']);
+            if (i % 2 === 0) motif.forEach((m, q) => ev.push([i * S + q * 3, 'hmn', m, 3, 0.45, 'theme'])); }); }),
+        acid: () => sec('acid', 'A sequencer line and a drum machine (acid house)', 'seq', ev => {
+          const pat = Array.from({ length: 16 }, (_, q) => [motif[q % 6], R() < 0.3 ? 12 : 0, R() < 0.35]);
+          for (let t = 0; t < bars * S; t++) { const [m, o, acc] = pat[t % 16]; if (t % 16 !== 15) ev.push([t, 'seq', m + o - 12, 1, acc ? 0.6 : 0.36, 'theme']);
+            if (t % 4 === 0) ev.push([t, 'mpc', 36, 1, 0.85, 'drums']); if (t % 4 === 2) ev.push([t, 'mpc', 46, 0.5, 0.35, 'drums']); if (t % 8 === 4) ev.push([t, 'mpc', 39, 1, 0.55, 'drums']); }
+          P.forEach((c, i) => [0, 2, 3, 6, 8, 10, 11, 14].forEach((s0, q) => ev.push([i * S + s0, 'bass', fold(c.root + 36, [28, 47]) + (q % 3 === 2 ? 12 : 0), 1.5, 0.6, 'bass']))); }),
+        gamelan: () => sec('gamelan', 'Balungan and imbal on sarons (after Javanese gamelan)', 'saron', ev => {
+          const bal = motif.concat([motif[4], motif[2]]);
+          for (let t = 0; t < bars * S; t += 4) { const m = bal[(t / 4) % 8]; ev.push([t, 'saron', m, 4, 0.6, 'theme']); ev.push([t, 'saron', m - 12, 4, 0.45, 'harmony']); ev.push([t + 1, 'saron', m + 12, 1, 0.3, 'answer']); ev.push([t + 3, 'saron', bal[(t / 4 + 1) % 8] + 12, 1, 0.28, 'answer']); }
+          for (let b = 0; b < bars; b++) { if (b % 2 === 1) ev.push([b * S + 15, 'gong', 52, 8, 0.6, 'drums']); [[0, 62], [3, 63], [6, 62], [10, 64], [12, 63], [14, 62]].forEach(([s0, n]) => ev.push([b * S + s0, 'hand', n, 1, 0.42, 'drums'])); } }),
+        afro: () => sec('afro', 'Interlocking ostinatos over a bell (West and Central African)', 'mbira', ev => {
+          const bell = 'x.x.x..x.x.x..x.';
+          for (let t = 0; t < bars * S; t++) { if (bell[t % 16] === 'x') ev.push([t, 'perc', 67, 1, 0.38, 'drums']); if (t % 4 === 0) ev.push([t, 'perc', t % 8 ? 63 : 64, 1, 0.45, 'drums']); if (t % 3 === 0) ev.push([t, 'mbira', motif[(t / 3) % 6], 2, 0.42, 'theme']); if (t % 4 === 2) ev.push([t, 'bal', motif[(t / 2 + 3) % 6] + 12, 1, 0.34, 'answer']); }
+          P.forEach((c, i) => [0, 3, 6, 10].forEach(s0 => ev.push([i * S + s0, 'bass', fold(c.root + 36, [28, 47]), 2, 0.55, 'bass']))); }),
+        boom: () => sec('boom', 'Boom-bap with a chopped piano (after the golden era)', 'pno', ev => {
+          mpc(ev, R, { pat: PATS.boom, bars, who: 'kit', swing: 0.58, drunk: 0.4, drop: true });
+          const sl = record(R, chs, 55); pads(ev, R, sl, '0.....1...2...3.', { bars, who: 'pno', vel: 0.48, bass: (t, s0, len) => ev.push([t, 'up', fold(s0.root + 36, [28, 47]), Math.min(len, 4), 0.62, 'bass']) }); }),
+        donut: () => sec('donut', 'Short chops that never sit still (after Donuts)', 'str', ev => {
+          mpc(ev, R, { pat: PATS.donut, bars, who: 'mpc', swing: 0.55, drunk: 0.7, drop: true, repeat: 0.1 });
+          const sl = record(R, chs, 58); pads(ev, R, sl, b => ['0..*1..*2..*3...', '01..2...0..1..3.', '0.1.0.2.0.1.0.3.'][b % 3], { bars, who: 'str', vel: 0.45, rotate: 1, bass: (t, s0, len) => ev.push([t, 'bass', fold(s0.root + 36, [28, 47]), Math.min(len, 2), 0.6, 'bass']) }); }),
+        motorik: () => sec('motorik', 'Motorik: the straight road (after Neu! and Can)', 'g1', ev => {
+          for (let t = 0; t < bars * S; t++) { if (t % 8 === 0 || t % 16 === 10) ev.push([t, 'kit', 36, 1, 0.75, 'drums']); if (t % 8 === 4) ev.push([t, 'kit', 38, 1, 0.7, 'drums']); if (t % 2 === 0) ev.push([t, 'kit', 42, 1, 0.35, 'drums']); }
+          P.forEach((c, i) => { const r0 = fold(c.root + 36, [28, 47]); for (let s0 = 0; s0 < S; s0 += 2) { ev.push([i * S + s0, 'bass', r0, 1.5, 0.6, 'bass']); ev.push([i * S + s0, 'g1', fold(c.root + 55, [50, 62]), 2, 0.35, 'harmony']); ev.push([i * S + s0, 'g1', fold(c.root + 62, [57, 69]), 2, 0.3, 'harmony']); }
+            ev.push([i * S, 'org', fold(c.root + 60, [55, 67]), 16, 0.3, 'harmony']); if (i >= 2) motif.forEach((m, q) => ev.push([i * S + q * 2 + 1, 'g2', m + 12, 2, 0.34, 'theme'])); }); }),
       };
       // the hand-over: the last movement's carrier layer stays for the first bars, fading, so no change is a cut
       const relay = list => list.map((x, i) => { if (!i) return x; const prev = list[i - 1], keep = prev.events.filter(e => e[1] === prev.carrier && e[0] < hold * S);
         x.events = x.events.concat(keep.map(e => [e[0], e[1], e[2], e[3], e[4] * 0.75 * (1 - e[0] / (hold * S)), e[5], e[6]])); return x; });
       const blend = (a, b, label) => { const A = M[a](), B = M[b](); A.events = A.events.concat(B.events.map(e => [e[0], e[1], e[2], e[3], e[4] * 0.8, e[5] === 'theme' ? 'answer' : e[5], e[6]])); A.label = label; A.name = a + '-' + b; return A; };
-      let list;
-      if (piece === 'blend') list = [M.eno(), blend('reich', 'dilla', 'Phasing marimbas over drunk drums (Reich + Dilla)'), blend('bach', 'kraft', 'A canon on the machine (Bach + Kraftwerk)'), blend('raga', 'radiohead', 'A raga over guitars in three and five (Shankar + Radiohead)'), blend('trane', 'eno', 'Sheets of sound in a slow room (Coltrane + Eno)'), M.eno()];
-      else if (piece === 'short') { const mid = ['reich', 'glass', 'bach', 'raga', 'dilla', 'kraft', 'trane', 'radiohead'].sort(() => R() - 0.5).slice(0, 3); list = [M.eno()].concat(mid.map(n => M[n]()), [M.eno()]); }
-      else list = ['eno', 'reich', 'glass', 'bach', 'raga', 'dilla', 'kraft', 'radiohead', 'trane', 'eno'].map(n => M[n]());
-      list = relay(list); list[list.length - 1].label = 'Home: the loops again';
-      return { title: 'Frankenai: ' + r(R, ['One Theme, Many Hands', 'The Relay', 'Hand to Hand', 'Stitched', 'A Theme Walks Through the Library']), keyPc: key, minor: true, beats: 4, sub: 4, tempo: 96, secs: list };
+      return { M, relay, blend, key, motif, chs, P };
+  }
+
+  // ── Automata: compositions by rule, from each family of the library, and a mashup of them all ──
+  // An automaton makes the choices a composer makes (which movements, in what order, a key, a motif, tempo, whether two
+  // hands play at once, how long a hand-over lasts) by drawing on one family's techniques. Each performance is new.
+  const FAM = {
+    classical: { label: 'Classical and minimal', pool: ['reich', 'glass', 'bach', 'impress'], open: 'chorale', close: 'eno', tempo: [76, 84, 92], first: ['cello', 'viola', 'vlns'] },
+    jazz: { label: 'Jazz', pool: ['swing', 'trane', 'swing'], open: 'ballad', close: 'ballad', tempo: [96, 104, 112], first: ['rhodes', 'upright', 'kit', 'harmon'] },
+    electronic: { label: 'Electronic', pool: ['kraft', 'acid', 'reich', 'dilla'], open: 'eno', close: 'eno', tempo: [112, 118, 124], first: ['piano', 'drone'] },
+    hiphop: { label: 'Hip-hop and beats', pool: ['dilla', 'donut', 'boom'], open: 'boom', close: 'donut', tempo: [86, 90, 94], first: ['kit', 'piano', 'upright'] },
+    world: { label: 'Raga, gamelan and African', pool: ['raga', 'afro', 'gamelan'], open: 'raga', close: 'gamelan', tempo: [92, 100, 108], first: ['sitar', 'tabla'] },
+    rock: { label: 'Rock and kraut', pool: ['radiohead', 'kraft', 'motorik'], open: 'motorik', close: 'radiohead', tempo: [118, 124, 132], first: ['kit', 'moog', 'guitar', 'hammond'] },
+    mashup: { label: 'Mashup: every family', pool: ['reich', 'glass', 'bach', 'raga', 'dilla', 'kraft', 'radiohead', 'trane', 'gamelan', 'afro', 'acid', 'swing', 'impress', 'motorik'], open: 'eno', close: 'eno', tempo: [96], first: ['piano', 'drone'] },
+  };
+  const TITLES = { classical: ['Study in Shifting Light', 'Canon and Field', 'Chorale for an Empty Hall', 'Five Arrivals'], jazz: ['Late Set', 'Changes on a Rainy Street', 'Blue Relay', 'After Hours Automaton'],
+    electronic: ['Machine Weather', 'Pattern Garden', 'Night Circuit', 'Signal and Bloom'], hiphop: ['Dust and Swing', 'Crate Logic', 'Pads at 4am', 'Loose Grid'],
+    world: ['River of Cycles', 'Bells, Bronze and Strings', 'Three Shores', 'Tala and Balungan'], rock: ['Autobahn Dawn', 'Straight Road, Crooked Light', 'Interlock', 'Signal Fire'], mashup: ['The Whole Library', 'Hand to Hand', 'Every Room at Once', 'Relay for All Hands'] };
+  const ALL_INSTS = ['piano', 'drone', 'marimba', 'vibes', 'hpsi', 'cello', 'viola', 'sitar', 'tabla', 'rhodes', 'edrums', 'moog', 'seq', 'tenorsax', 'upright', 'kit', 'guitar', 'acgtr', 'vlns', 'strings', 'charp', 'flute', 'harmon', 'saron', 'gong', 'hand', 'perc', 'mbira', 'balafon', 'hammond'];
+  const HCAST = { pno: ['piano'], drone: ['drone'], mar: ['marimba'], mar2: ['vibes', 'marimba'], hpsi: ['hpsi', 'piano'], vc: ['cello'], va: ['viola', 'cello'], sitar: ['sitar'], tabla: ['tabla'], ep: ['rhodes'], mpc: ['edrums'], bass: ['moog'], seq: ['seq'], sax: ['tenorsax'], up: ['upright'], kit: ['kit'], g1: ['guitar'], g2: ['acgtr', 'guitar'], str: ['vlns'], sm: ['strings'],
+    harp: ['charp', 'piano'], fl: ['flute'], hmn: ['harmon'], saron: ['saron', 'vibes'], gong: ['gong'], hand: ['hand'], perc: ['perc'], mbira: ['mbira', 'marimba'], bal: ['balafon', 'marimba'], org: ['hammond'] };
+  const HVOL = { piano: 0.9, drone: 0.3, marimba: 0.9, vibes: 0.8, hpsi: 0.8, cello: 0.8, viola: 0.7, sitar: 1, tabla: 0.9, rhodes: 0.85, edrums: 0.9, moog: 0.8, seq: 0.6, tenorsax: 0.8, upright: 0.9, kit: 1.1, guitar: 0.7, acgtr: 0.8, vlns: 0.5, strings: 0.6, charp: 0.9, flute: 0.8, harmon: 0.8, saron: 0.9, gong: 0.7, hand: 0.9, perc: 0.9, mbira: 1, balafon: 1, hammond: 0.6 };
+  W.def({ after: true, ownTitles: true, minSecs: 60, first: piece => (FAM[piece] || {}).first || null, cls: 'AutomataScore', name: 'algoautomata', salt: 0xa070, seed: 2026,
+    idea: 'compositions by rule: an automaton chooses the movements, their order, a key, a motif, a tempo, which hands play together and how long each hand-over lasts, drawing on one family of the library\'s techniques, or on all of them at once.',
+    describeAll: 'Any family', pieces: Object.fromEntries(Object.entries(FAM).map(([k, f]) => [k, f.label])),
+    knob: { key: 'handover', label: 'Hand-over', info: 'How long each movement keeps the last one\'s layer before letting it go.', def: 55 },
+    instruments: ALL_INSTS, ens: ALL_INSTS, cast: HCAST, vol: HVOL,
+    lead: { parts: ['theme'], inst: 'piano', note: 'the theme, in whichever hand has it' },
+    roles: [[['theme'], 'The theme'], [['answer', 'canon'], 'Answer and canon'], [['harmony', 'pad'], 'Harmony and drone'], [['bass'], 'Bass'], [['drums'], 'Drums']], ranges: [[55, 88], [48, 84], [36, 84], [24, 52], [35, 70]],
+    look: { paper: '#0e1318', line: 'rgba(200,230,255,.08)', ink: '#e8f1f8', ink2: 'rgba(232,241,248,.5)', accent: '#7fe3c4', inks: ['#7fe3c4', '#f2b84b', '#e86f8a', '#8fb3ff', '#e8f1f8'] },
+    build(R, piece, k) {
+      const F = FAM[piece], H = hands(R, k, piece === 'mashup' ? 12 : 16), M = H.M;
+      const n = piece === 'mashup' ? 7 + Math.floor(R() * 2) : 4 + Math.floor(R() * 2), pool = F.pool.slice().sort(() => R() - 0.5);
+      let p2 = pool.filter(x => x !== F.open && x !== F.close); if (p2.length < 2) p2 = pool;
+      let mids = []; for (let i = 0; mids.length < n - 2 && i < 60; i++) { const x = p2[i % p2.length], prev = mids.length ? mids[mids.length - 1] : F.open; if (prev !== x) mids.push(x); }
+      if (mids.length > 1 && mids[mids.length - 1] === F.close) mids.pop();
+      // the busiest movement goes just past the middle, so the piece builds and comes home
+      const energy = { eno: 0, chorale: 1, ballad: 1, impress: 1, raga: 2, glass: 2, bach: 2, reich: 3, swing: 3, gamelan: 3, afro: 4, boom: 3, trane: 4, dilla: 4, donut: 4, kraft: 4, acid: 5, motorik: 5, radiohead: 5 };
+      mids.sort((a, b) => energy[a] - energy[b]); const peak = mids.pop(); mids.splice(Math.ceil(mids.length * 0.62), 0, peak);
+      let list = [F.open].concat(mids, [F.close]).map((x, i, a) => {
+        if (i > 0 && i < a.length - 1 && R() < (piece === 'mashup' ? 0.45 : 0.2)) { const y = r(R, F.pool.filter(z => z !== x)); return H.blend(x, y, `${M[x]().label.replace(/ \(after .*\)$/, '')} with ${M[y]().label.toLowerCase().replace(/ \(after .*\)$/, '')}`); }
+        return M[x](); });
+      list = H.relay(list);
+      return { title: r(R, TITLES[piece]), keyPc: H.key, minor: true, beats: 4, sub: 4, tempo: r(R, F.tempo), secs: list };
     } });
+
+  // ── Magnum opus: a long composition built on a real mathematical or astronomical structure, chosen from many ──
+  // Each principle fixes the form, the rhythms and the pitches; the automaton's choices (orchestration, phases, motif,
+  // tempo) vary by seed. OpusSearch composes candidates, judges each on harmony, rhythm, narrative arc, unity and
+  // sonic variety, and keeps the best; the house opus for each principle is the best of a long search run in advance.
+  const TRAPPIST = [['h', 18.7729], ['g', 12.35294], ['f', 9.20669], ['e', 6.09965], ['d', 4.04961], ['c', 2.42182], ['b', 1.51087]];   // orbital periods, days (Agol et al. 2021)
+  // Kepler, Harmonices Mundi (1619): each planet's slowest and fastest angular speed seen from the Sun, as a musical ratio
+  const KEPLER = [['Saturn', 29.457, 4 / 5, 43], ['Jupiter', 11.862, 5 / 6, 47], ['Mars', 1.881, 2 / 3, 53], ['Earth', 1, 15 / 16, 67], ['Venus', 0.615, 24 / 25, 76], ['Mercury', 0.241, 5 / 12, 72]];
+  const PHI = (1 + Math.sqrt(5)) / 2, GA = 2 * Math.PI * (1 - 1 / PHI);
+  const euclid = (k, n) => { const out = []; for (let i = 0; i < n; i++) out.push(Math.floor((i + 1) * k / n) - Math.floor(i * k / n)); return out; };   // Bjorklund-equivalent
+  const pisano7 = (n) => { const out = [0, 1]; while (out.length < n) out.push((out[out.length - 1] + out[out.length - 2]) % 7); return out; };
+  function opusBuild(R, piece) {
+    const S = 16, key = r(R, [0, 2, 5, 7, 9]), tempo = r(R, [72, 76, 80, 84]), ev = [], secs = [];
+    const acts = { trappist: [['star', 'I. The star alone', 8], ['accretion', 'II. Accretion: the outer worlds', 14], ['resonance', 'III. Resonance: seven orbits locked', 18], ['alignment', 'IV. Alignment', 14], ['transit', 'V. Transit', 10]],
+      golden: [['seed', 'I. Seed', 8], ['spiral', 'II. Spiral', 13], ['growth', 'III. Growth', 21], ['bloom', 'IV. Bloom at the golden section', 13], ['seed2', 'V. The seed again', 8]],
+      kepler: [['sun', 'I. The Sun', 8], ['spheres', 'II. The spheres enter', 14], ['motion', 'III. Contrary motions', 16], ['harmonia', 'IV. Harmonia: the rare consonance', 12], ['earth', 'V. Mi, fa, mi: the Earth alone', 8]] }[piece];
+    const total = acts.reduce((a, x) => a + x[2], 0) * S, starts = []; let acc = 0; for (const a of acts) { starts.push(acc); acc += a[2] * S; }
+    const actAt = t => { let i = 0; while (i + 1 < starts.length && t >= starts[i + 1]) i++; return i; };
+    const push = (t, role, m, len, vel, part, shape) => { if (t >= 0 && t < total) ev.push([t, role, m, len, vel, part, shape]); };
+    const pick = (a) => a[Math.floor(R() * a.length)];
+    const drumsAct = new Set([2, 3]);
+    if (piece === 'trappist') {
+      // pitch from orbital frequency (relative to planet h), rhythm from the orbits themselves: one note per orbit
+      const base = 36 + key, sp = 2 / 1.51087 * (0.9 + 0.3 * R()), enter = [0, 1, 1, 1, 2, 2, 2];
+      const insts = [pick(['vcs', 'cello']), pick(['cello', 'horn']), pick(['charp', 'marimba']), pick(['marimba', 'vibes']), pick(['vibes', 'saron']), pick(['glock', 'chimes', 'saron']), pick(['glock', 'vibes'])];
+      const pl = TRAPPIST.map(([nm, P], i) => ({ nm, P: P * sp, m: base + 12 * Math.log2(TRAPPIST[0][1] / P), ph: R() * P * sp, inst: insts[i], i }));
+      const chord = pl.map(p => p.m);
+      // the star: a low drone on the outer planet's pitch and its fifth, all the way
+      for (let t = 0; t < total; t += 64) { push(t, 'drone', base - 12, 64, actAt(t) === 4 ? 0.3 : 0.4, 'harmony', 'swell'); push(t + 8, 'drone', base - 5, 56, 0.22, 'harmony', 'swell'); }
+      pl.forEach(p => { for (let t = p.ph; t < total; t += p.P) { const a = actAt(t); if (a < enter[p.i] || (a === 4 && p.i > 6 - Math.floor((t - starts[4]) / (acts[4][2] * S) * 7))) continue;
+        const v = (a === 3 ? 0.55 : 0.42) * (0.85 + 0.3 * R()); push(t, p.inst, p.m + (p.i >= 5 ? 0 : 12 * (R() < 0.25)), Math.min(p.P, 8), v, p.i < 2 ? 'bass' : p.i < 4 ? 'harmony' : 'theme'); } });
+      // conjunctions: moments when five or more planets are near the same orbital phase; the strongest in act IV is the climax
+      const phase = (p, t) => (((t - p.ph) / p.P) % 1 + 1) % 1, conj = [];
+      for (let t = 0; t < total; t += 1) { const ph = pl.map(p => phase(p, t)); let best = 0; for (const c of ph) best = Math.max(best, ph.filter(x => Math.min(Math.abs(x - c), 1 - Math.abs(x - c)) < 0.08).length); if (best >= 5) conj.push([t, best]); }
+      const inIV = conj.filter(([t]) => actAt(t) === 3).sort((a, b) => b[1] - a[1]); const climax = inIV.length ? inIV[0][0] : starts[3] + 8 * S;
+      conj.forEach(([t, n]) => { if (actAt(t) >= 1) push(t, 'gong', 52, 8, 0.25 + 0.08 * (n - 5), 'drums'); });
+      push(climax, 'gong', 52, 16, 0.8, 'drums'); chord.forEach(m => push(climax - 16, 'choir', Math.max(48, Math.min(76, m + 12 * Math.round((62 - m) / 12))), 32, 0.5, 'harmony', 'swell'));
+      // resonance rhythm (acts III–IV): the chain's integer ratios 8:5:3:2 as interlocking drum cycles
+      for (let t = starts[2]; t < starts[4]; t++) { const a = actAt(t), x = t - starts[2]; if (x % 8 === 0) push(t, 'kit', 36, 1, 0.7, 'drums'); if (x % 5 === 0) push(t, 'perc', 63, 1, 0.45, 'drums'); if (x % 3 === 0) push(t, 'perc', 64, 1, 0.35, 'drums'); if (x % 16 === 12) push(t, 'kit', 38, 1, 0.6, 'drums'); if (a === 3 && x % 2 === 1) push(t, 'kit', 42, 1, 0.28, 'drums'); }
+      // the narrative thread: a song made of the resonance chord, durations in the chain's ratios, in acts II, IV and V
+      const song = [3, 4, 2, 5, 4, 3, 1, 2].map(i => chord[i] + (i < 3 ? 24 : 12)), dur = [8, 5, 3, 3, 5, 8, 3, 13];
+      [[0, 'glass', 1], [1, 'horn', 1], [3, 'vlns', 0.5], [4, 'cello', 2]].forEach(([a, inst, aug]) => { let t = starts[a] + (a === 0 ? 3 : 2) * S; song.forEach((m, i) => { push(t, inst, inst === 'cello' ? m - 24 : m, dur[i] * aug, 0.5, 'theme'); t += dur[i] * aug; }); });
+    } else if (piece === 'golden') {
+      // Fibonacci everywhere: act lengths 8, 13, 21, 13, 8 bars; the climax at the golden section; melody from the
+      // Fibonacci numbers mod 7 (a 16-step Pisano cycle) on the scale; Euclidean rhythms E(3,5), E(5,8), E(8,13), E(13,21)
+      const sc = [0, 2, 3, 5, 7, 8, 10], deg = pisano7(16), mel = deg.map(d => 60 + key + sc[d] + (d > 4 ? -12 : 0));
+      const layers = [[3, 5, pick(['marimba', 'charp']), 60, 0], [5, 8, pick(['vibes', 'saron']), 72, 1], [8, 13, pick(['piano', 'hpsi']), 55, 1], [13, 21, pick(['perc', 'hand']), 0, 2]];
+      const chordsAt = i => { const d = deg[i % 16]; return [0, 2, 4].map(q => key + sc[(d + q) % 7] + 12 * Math.floor((d + q) / 7)); };
+      for (let b = 0; b < total / S; b++) { const a = actAt(b * S), ch = chordsAt(b * 3); push(b * S, 'vcs', 36 + ((ch[0] % 12) + 12) % 12, 16, a === 3 ? 0.5 : 0.35, 'bass');
+        if (a >= 1) ch.forEach((m, q) => push(b * S + q * 0.2, 'vlns', 60 + ((m % 12) + 12) % 12, 16, a === 3 ? 0.36 : 0.2, 'harmony', 'swell')); }
+      layers.forEach(([k2, n, inst, reg, enterAct]) => { const pat = euclid(k2, n); let ni = 0;
+        for (let t = 0; t < total; t++) { const a = actAt(t); if (a < enterAct || (a === 4 && enterAct > 0)) continue; if (!pat[t % n]) continue;
+          if (inst === 'perc' || inst === 'hand') push(t, inst, inst === 'perc' ? [63, 64, 67][ni++ % 3] : [62, 63, 64][ni++ % 3], 1, 0.4, 'drums');
+          else push(t, inst, mel[ni++ % 16] + (reg - 60), 2, (a === 3 ? 0.55 : 0.4) * (0.8 + 0.4 * R()), 'answer', undefined); } });
+      // phyllotaxis: the theme's notes placed around the stereo field by the golden angle, entering at Fibonacci bars
+      const fib = [1, 2, 3, 5, 8, 13, 21, 34, 55]; let n0 = 0;
+      for (let a = 0; a < 5; a++) { const lead = [pick(['flute', 'oboe']), 'horn', pick(['cello', 'viola']), 'vlns', 'flute'][a]; let t = starts[a] + S;
+        while (t < starts[a] + acts[a][2] * S - 4) { const m = mel[n0 % 16] + (a === 3 ? 12 : 0) + (a === 4 ? 0 : 0); push(t, lead, (lead === 'cello' ? m - 12 : m), fib[(n0 % 4) + 1], 0.5, 'theme'); t += fib[(n0 % 4) + 1] + (a === 2 ? 0 : 1); n0++; } }
+      // the bloom: drums and choir at the golden section of the whole
+      const gs = Math.round(total / PHI / S) * S; push(gs, 'gong', 52, 16, 0.75, 'drums'); push(gs, 'timp', 41, 2, 0.8, 'drums');
+      chordsAt(7).forEach(m => push(gs - 8, 'choir', 60 + ((m % 12) + 12) % 12, 40, 0.5, 'harmony', 'swell'));
+      for (let t = starts[3]; t < starts[4]; t++) { const x = t - starts[3], e8 = euclid(8, 13)[x % 13], e5 = euclid(5, 8)[x % 8]; if (e8) push(t, 'kit', 36, 1, 0.6, 'drums'); if (e5 && x % 2) push(t, 'kit', 38, 1, 0.45, 'drums'); push(t, 'kit', 42, 1, 0.2 + 0.1 * (x % 3 === 0), 'drums'); }
+    } else {
+      // Kepler: each planet sings between its slowest and fastest speed (Kepler's own ratios), its pitch following its
+      // real angular speed round an eccentric orbit (Kepler's equation solved for each note); the Earth's semitone is mi-fa
+      const yr = 32 * (0.9 + 0.25 * R()), pulse = [16, 8, 4, 2, 2, 1].map(p => p * r(R, [1, 1, 2])), insts = [pick(['vcs', 'tuba']), pick(['horn', 'cello']), pick(['charp', 'marimba']), pick(['vlns', 'flute']), pick(['glass', 'flute']), pick(['glock', 'vibes'])];
+      const P = KEPLER.map(([nm, T, ratio, lo], i) => { const rr = 1 / ratio, e = (Math.sqrt(rr) - 1) / (Math.sqrt(rr) + 1); return { nm, T: T * yr, e, lo: lo + key - 7, span: 12 * Math.log2(rr), ph: R(), inst: insts[i], pulse: pulse[i], enter: [1, 1, 1, 1, 1, 1][i] + (i > 2 ? 0 : 0), i }; });
+      const pitchAt = (p, t) => { const M = 2 * Math.PI * ((t / p.T + p.ph) % 1); let E = M; for (let q = 0; q < 6; q++) E = E - (E - p.e * Math.sin(E) - M) / (1 - p.e * Math.cos(E));
+        const nu = 2 * Math.atan2(Math.sqrt(1 + p.e) * Math.sin(E / 2), Math.sqrt(1 - p.e) * Math.cos(E / 2)), w = (1 + p.e * Math.cos(nu)) ** 2, wmin = (1 - p.e) ** 2, wmax = (1 + p.e) ** 2;
+        return p.lo + p.span * Math.log2(w / wmin) / Math.log2(wmax / wmin); };
+      // the Sun: a drone throughout; planets enter one by one in act II, outermost first
+      for (let t = 0; t < total; t += 64) push(t, 'drone', 36 + key, 64, 0.28, 'harmony', 'swell');
+      P.forEach(p => { const tin = p.i === 0 ? starts[0] + 4 * S : starts[1] + p.i * 2 * S;
+        for (let t = tin; t < total; t += p.pulse) { const a = actAt(t); if (a === 4 && p.nm !== 'Earth') continue; const m = pitchAt(p, t);
+          push(t, p.inst, p.nm === 'Earth' && a === 4 ? (m - p.lo < p.span / 2 ? p.lo : p.lo + 1) : m, Math.max(p.pulse, 2), (a === 3 ? 0.5 : 0.36) * (0.85 + 0.3 * R()), p.i < 2 ? 'bass' : p.i < 4 ? 'harmony' : 'theme'); } });
+      // harmonia: find the most consonant moment of the whole in act IV, and set the climax there
+      const rough = [0, 1, 0.35, 0.12, 0.1, 0.05, 0.6, 0.04, 0.1, 0.12, 0.35, 0.8];
+      let best = starts[3] + S, bv = 9; for (let t = starts[3]; t < starts[4] - 2 * S; t += 2) { const ms = P.map(p => pitchAt(p, t)); let s = 0; for (let x = 0; x < ms.length; x++) for (let y = x + 1; y < ms.length; y++) s += rough[Math.round(Math.abs(ms[x] - ms[y])) % 12]; if (s < bv) { bv = s; best = t; } }
+      P.forEach(p => push(best - 12, 'choir', Math.max(48, Math.min(76, pitchAt(p, best) + 12 * Math.round((62 - pitchAt(p, best)) / 12))), 28, 0.5, 'harmony', 'swell'));
+      push(best, 'gong', 52, 16, 0.8, 'drums'); push(best, 'timp', 41, 2, 0.75, 'drums');
+      // contrary motions (act III): the planets' pulse ratios as drums, 16 against 8 against 3 (Mars to Earth, near 15:8)
+      for (let t = starts[2]; t < starts[4]; t++) { const x = t - starts[2]; if (x % 16 === 0 || x % 16 === 6) push(t, 'kit', 36, 1, 0.65, 'drums'); if (x % 15 === 8) push(t, 'kit', 38, 1, 0.6, 'drums'); if (x % 3 === 0) push(t, 'perc', 63, 1, 0.32, 'drums'); if (x % 8 === 4) push(t, 'perc', 64, 1, 0.4, 'drums'); if (actAt(t) === 3 && x % 2 === 0) push(t, 'kit', 42, 1, 0.25, 'drums'); }
+      // the thread: the Earth's mi-fa as a song on the cello, in acts II and V
+      [[0, 'cello'], [1, 'cello'], [4, 'cello']].forEach(([a, inst]) => { let t = starts[a] + (a === 0 ? 3 * S : S); for (let q = 0; q < 6; q++) { push(t, inst, 55 + key - 7 + (q % 2), 6, 0.8, 'theme'); t += 8; } });
+    }
+    // cut the events into the acts (each act is a section with its own events, times from its start)
+    const scD = [0, 2, 3, 5, 7, 8, 10], chordOf = d => [0, 3, 4].includes(d % 7) ? m7(key + scD[d % 7]) : M7(key + scD[d % 7]), fibD = pisano7(16);
+    acts.forEach(([name, label, bars], i) => { const t0 = starts[i], t1 = t0 + bars * S, ch = Array.from({ length: bars }, (_, b) => piece === 'golden' ? chordOf(fibD[((t0 / S + b) * 3) % 16]) : m7(key));
+      secs.push({ name, label, bars, chords: per(ch, 4), events: ev.filter(e => e[0] >= t0 && e[0] < t1).map(e => [e[0] - t0, ...e.slice(1)]), keyPc: key }); });
+    const T = { trappist: 'Seven Worlds in Resonance (TRAPPIST-1)', golden: 'The Golden Section', kepler: 'Harmonices Mundi (after Kepler, 1619)' }[piece];
+    return { title: 'Magnum Opus: ' + T, keyPc: key, minor: true, beats: 4, sub: 4, tempo, secs };
+  }
+  // judging a composition: harmony (roughness kept in a band), rhythm (syncopation and how many cycles run at once),
+  // narrative (a density curve that rises to a climax near the golden section and falls), unity (the theme's intervals
+  // recur), variety (how many instruments, and change between acts)
+  function opusJudge(P) {
+    const S = 16, rough = [0, 1, 0.35, 0.12, 0.1, 0.05, 0.6, 0.04, 0.1, 0.12, 0.35, 0.8]; let off = 0; const all = [];
+    P.secs.forEach(x => { for (const e of x.events) all.push([e[0] + off, ...e.slice(1)]); off += x.bars * S; });
+    const total = off, nb = Math.ceil(total / S), dens = new Array(nb).fill(0), on = [];
+    for (const e of all) { const b = Math.floor(e[0] / S); if (b < nb) dens[b] += e[4]; }
+    const mx = Math.max(...dens) || 1, cp = 0.62, arc = dens.map((d, i) => { const x = (i + 0.5) / nb; const target = x < cp ? 0.15 + 0.85 * Math.pow(x / cp, 1.3) : 1 - 0.85 * Math.pow((x - cp) / (1 - cp), 0.8); return 1 - Math.abs(d / mx - target); });
+    const narrative = arc.reduce((a, b) => a + b, 0) / nb;
+    let hs = 0, hn = 0; for (let t = 0; t < total; t += 4) { const ms = all.filter(e => e[0] <= t && e[0] + e[3] > t && typeof e[2] === 'number' && e[5] !== 'drums').map(e => e[2]); if (ms.length < 2) continue; let s = 0, c = 0; for (let x = 0; x < ms.length; x++) for (let y = x + 1; y < ms.length; y++) { s += rough[Math.round(Math.abs(ms[x] - ms[y])) % 12]; c++; } hs += Math.max(0, 1 - Math.abs(s / c - 0.22) * 3); hn++; }
+    const harmony = hn ? hs / hn : 0;
+    const dr = all.filter(e => e[5] === 'drums'), weak = dr.filter(e => Math.round(e[0]) % 4 !== 0).length / (dr.length || 1), rhythm = Math.max(0, 1 - Math.abs(weak - 0.45) * 2.2) * Math.min(1, dr.length / (total / 3));
+    const th = all.filter(e => e[5] === 'theme').sort((a, b) => a[0] - b[0]).map(e => e[2]), iv = []; for (let i = 1; i < th.length; i++) iv.push(Math.round(th[i] - th[i - 1]));
+    const grams = {}; for (let i = 2; i < iv.length; i++) { const g = iv.slice(i - 2, i + 1).join(','); grams[g] = (grams[g] || 0) + 1; } const rep = Object.values(grams).filter(v => v > 1).reduce((a, b) => a + b, 0) / (iv.length || 1), unity = Math.min(1, rep * 1.6);
+    const perAct = P.secs.map(x => new Set(x.events.map(e => e[1])).size), variety = Math.min(1, Math.max(...perAct) / 9) * 0.6 + Math.min(1, new Set(all.map(e => e[1])).size / 12) * 0.4;
+    const score = 0.3 * narrative + 0.25 * harmony + 0.2 * rhythm + 0.12 * unity + 0.13 * variety;
+    return { score, narrative, harmony, rhythm, unity, variety, notes: all.length };
+  }
+  W.def({ after: true, ownTitles: true, first: piece => ({ trappist: ['drone', 'cello', 'vcs'], golden: ['marimba', 'charp', 'vcs', 'cello'], kepler: ['drone', 'vcs', 'tuba'] }[piece] || null), cls: 'OpusScore', name: 'algoopus', salt: 0x0905, seed: 1619, minSecs: 60,
+    idea: 'a long composition whose form, rhythms and pitches come from a real structure in mathematics or astronomy: the resonant orbits of the seven TRAPPIST-1 planets, the golden ratio and the Fibonacci numbers, or Kepler\'s harmony of the planets (1619); the automaton composes many candidates, judges each on harmony, rhythm, narrative arc, unity and variety, and plays the best.',
+    describeAll: 'Any principle', pieces: { trappist: 'Seven Worlds in Resonance (TRAPPIST-1)', golden: 'The Golden Section (Fibonacci)', kepler: 'Harmonices Mundi (Kepler)' },
+    instruments: ['drone', 'cello', 'vcs', 'horn', 'charp', 'marimba', 'vibes', 'saron', 'glock', 'chimes', 'choir', 'gong', 'kit', 'perc', 'vlns', 'hpsi', 'piano', 'hand', 'flute', 'oboe', 'viola', 'timp', 'tuba', 'glass'],
+    ens: ['drone', 'cello', 'vcs', 'horn', 'charp', 'marimba', 'vibes', 'saron', 'glock', 'chimes', 'choir', 'gong', 'kit', 'perc', 'vlns', 'hpsi', 'piano', 'hand', 'flute', 'oboe', 'viola', 'timp', 'tuba', 'glass'],
+    cast: Object.fromEntries(['drone', 'cello', 'vcs', 'horn', 'charp', 'marimba', 'vibes', 'saron', 'glock', 'chimes', 'choir', 'gong', 'kit', 'perc', 'vlns', 'hpsi', 'piano', 'hand', 'flute', 'oboe', 'viola', 'timp', 'tuba', 'glass'].map(n => [n, [n]])),
+    vol: { drone: 0.35, cello: 0.85, vcs: 0.8, horn: 1.2, charp: 0.9, marimba: 0.8, vibes: 0.5, saron: 0.7, glock: 0.45, chimes: 0.55, choir: 0.7, gong: 0.7, kit: 1.4, perc: 1.1, vlns: 0.6, hpsi: 0.8, piano: 0.8, hand: 0.9, flute: 0.9, oboe: 0.85, viola: 0.8, timp: 0.9, tuba: 1.2, glass: 1.6 },
+    lead: { parts: ['theme'], inst: 'cello', note: 'the thread of the narrative' },
+    roles: [[['theme'], 'The thread'], [['answer'], 'Patterns'], [['harmony'], 'Harmony and drone'], [['bass'], 'Low voices'], [['drums'], 'Rhythm and gong']], ranges: [[55, 96], [48, 96], [36, 84], [24, 60], [35, 70]],
+    look: { paper: '#070a14', line: 'rgba(180,200,255,.07)', ink: '#eef2ff', ink2: 'rgba(238,242,255,.5)', accent: '#ffd36e', inks: ['#ffd36e', '#8fb3ff', '#c59bff', '#7fe3c4', '#ff8a6a'] },
+    build(R, piece) { return opusBuild(R, piece); } });
+  // the search: compose candidates for a principle for a while, judge each, keep the best (yields to the page often)
+  window.OpusSearch = {
+    // the house opus for each principle: the best of a long search run in advance (seed, candidates judged, scores)
+    house: {"trappist": {"seed": 11050, "n": 17820, "score": 0.7939, "narrative": 0.824, "harmony": 0.653, "rhythm": 0.668, "unity": 1, "variety": 1}, "golden": {"seed": 11861, "n": 18532, "score": 0.7487, "narrative": 0.807, "harmony": 0.794, "rhythm": 0.29, "unity": 1, "variety": 1}, "kepler": {"seed": 13526, "n": 20943, "score": 0.8231, "narrative": 0.809, "harmony": 0.677, "rhythm": 0.805, "unity": 1, "variety": 1}},
+    judge: opusJudge,
+    async run(piece, ms, onProgress, from) {
+      const t0 = performance.now(); let best = null, n = 0, seed = from || (1 + Math.floor(Math.random() * 1e9));
+      while (performance.now() - t0 < ms) {
+        const tSlice = performance.now();
+        while (performance.now() - tSlice < 40) { const s = seed++; const S = new window.OpusScore(s); S.ctl.piece = piece; S.advance(); const j = opusJudge(S.P); n++; if (!best || j.score > best.score) best = Object.assign({ seed: s }, j); }
+        if (onProgress) onProgress({ n, best, elapsed: performance.now() - t0 });
+        await new Promise(r => setTimeout(r, 0));
+      }
+      return Object.assign({ n }, best);
+    },
+  };
 
   // ── Flying Lotus ──
   W.def({ after: true, cls: 'FlyLoScore', name: 'algoflylo', salt: 0xf170, seed: 2010, idea: 'electronic jazz: jazz harmony (extended chords on electric piano, harp runs, upright bass) cut into fragmented, glitching hip-hop beats that stutter, half-time and dissolve into cosmic washes.',
