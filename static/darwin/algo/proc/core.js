@@ -495,6 +495,72 @@
     return new Uint8Array([...head, ...tracks.flat()]);
   }
 
+  // ── Asynchrony: a dial on every artist that loosens and layers whatever the score plays, after Aphex Twin and
+  // Autechre. It acts on the notes as they are scheduled (the score is untouched), seeded by the performance's seed and
+  // step, so a session still replays exactly. Levels add up:
+  //   1 Drift    each instrument keeps its own slightly early or late clock that wanders; every note a little off the grid
+  //   2 Push     notes pushed onto off-beats (a 32nd, a dotted 16th, an eighth late); ghost hits on the drums' off-beats
+  //   3 Stutter  drum hits ratcheted into rolls of 2 to 8; now and then a whole step repeats like a skipping buffer
+  //   4 Loops    a loop layer: a few steps just played, replayed as a loop of 3, 5, 7… steps against the bar (phasing)
+  //   5 Storm    two loop layers, one of them at half speed, plus octave sparks; rolls and pushes more often
+  const ASYNC = [['Off', 'as written'], ['Drift', 'every player on its own slightly wandering clock'], ['Push', 'notes pushed off the beat, ghost hits'],
+    ['Stutter', 'drum rolls and skipping steps'], ['Loops', 'a loop of what was just played, in an odd length against the bar'], ['Storm', 'two loop layers, one at half speed, rolls everywhere']];
+  function makeAsync() {
+    const hist = new Map(); let st = 0; const layers = [];
+    const rng0 = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const hash = n => { let h = 2166136261; for (const c of n) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h >>> 0) / 4294967296) * 2 - 1; };
+    const drum = n => INSTRUMENTS[n] && (INSTRUMENTS[n].drum || INSTRUMENTS[n].type === 'clap');
+    const pick = (R, a) => a[Math.floor(R() * a.length)];
+    return function run(notes, lvl, seed) {
+      const step = st++; hist.set(step, notes); hist.delete(step - 200);
+      if (!lvl) { layers.length = 0; return notes; }
+      const R = rng0((seed | 0) * 7919 + step * 104729), x = lvl / 5, out = [];
+      for (const n0 of notes) {
+        const n = n0.slice(), inst = n[0], isD = drum(inst), h = hash(inst);
+        // 1: each player's own clock, wandering slowly, and a little looseness per note
+        let off = (n[5] || 0) + (isD ? 0.35 : 1) * (h * 0.1 * x + Math.sin(step * 0.071 + h * 6) * 0.07 * x) + (R() - 0.5) * 0.07 * x;
+        // 2: pushed off the beat
+        if (lvl >= 2 && !isD && R() < 0.1 * x) off += pick(R, [0.5, 0.75, 1, 1.5]);
+        n[5] = Math.max(-0.2, off);
+        if (lvl >= 2 && isD && R() < 0.07 * x) { const g = n.slice(); g[5] = n[5] + 0.5; g[3] = n[3] * 0.38; out.push(g); }
+        // 3: ratchets
+        if (lvl >= 3 && isD && R() < 0.22 * Math.pow(x, 1.3)) {
+          const k = pick(R, [2, 3, 4, 4, 6, 8]), span = pick(R, [1, 1, 0.5, 2]), up = R() < 0.3;
+          for (let i = 0; i < k; i++) { const g = n.slice(); g[5] = n[5] + i * span / k; g[3] = n[3] * (up ? 0.45 + 0.55 * i / (k - 1) : Math.pow(0.82, i)); g[2] = Math.min(n[2] || 1, span / k); out.push(g); }
+          continue;
+        }
+        out.push(n);
+      }
+      // 3: the whole step skips, like a stuck buffer
+      if (lvl >= 3 && R() < 0.035 * x) for (const n of out.slice()) for (const k of [0.25, 0.5]) { const g = n.slice(); g[5] = (n[5] || 0) + k; g[3] = n[3] * (k === 0.25 ? 0.6 : 0.4); g[2] = Math.min(n[2] || 1, 0.25); out.push(g); }
+      // 4, 5: loop layers replaying recent steps in odd lengths (and, in a storm, one at half speed)
+      if (lvl >= 4) {
+        const want = lvl - 3;
+        for (let i = layers.length - 1; i >= 0; i--) if (step >= layers[i].end) layers.splice(i, 1);
+        if (layers.length < want && R() < 0.12) {
+          const W = pick(R, [3, 5, 6, 7, 9, 10, 12]), speed = lvl >= 5 && !layers.some(l => l.speed < 1) && R() < 0.6 ? 0.5 : 1;
+          const lanes = [...new Set([].concat(...[...hist.entries()].filter(([k]) => k > step - 16).map(([, ns]) => ns.map(q => q[0]))))];
+          if (lanes.length) {
+            const lane = R() < 0.55 && lanes.some(drum) ? 'drums' : pick(R, lanes);
+            layers.push({ t0: step, src: step - W, W, speed, lane, end: step + pick(R, [24, 32, 48, 64]), vel: lane === 'drums' ? 0.5 : 0.42, pan: (R() < 0.5 ? -1 : 1) * (0.35 + 0.4 * R()), oct: lane !== 'drums' && !drum(lane) && R() < 0.3 ? 12 : 0 });
+          }
+        }
+        for (const L of layers) {
+          const i = Math.floor(((step - L.t0) * L.speed)) % L.W, from = hist.get(L.src + i);
+          if (!from || ((step - L.t0) * L.speed) % 1) continue;
+          for (const q of from) {
+            if (L.lane === 'drums' ? !drum(q[0]) : q[0] !== L.lane) continue;
+            const g = q.slice(); g[3] = q[3] * L.vel; g[6] = L.pan; if (L.oct && typeof g[1] === 'number') g[1] += L.oct;
+            if (L.speed < 1) { g[2] = (q[2] || 1) * 2; g[5] = (q[5] || 0) * 2; }
+            out.push(g);
+          }
+        }
+        if (lvl >= 5) for (const n of notes) if (!drum(n[0]) && R() < 0.05) { const g = n.slice(); g[1] += 12; g[3] *= 0.35; g[5] = (n[5] || 0) + 0.25; g[2] = Math.min(n[2] || 1, 0.5); out.push(g); }
+      }
+      return out;
+    };
+  }
+
   // ── the page: transport, controls, chips, mixer, picture, exports, sessions ──
   function start(cfg) {
     const $ = id => document.getElementById(id);
@@ -503,6 +569,7 @@
     let settings = Object.assign({ seed: cfg.seed, vol: {}, oct: {}, lead: 'auto' }, JSON.parse(JSON.stringify(cfg.defaults)));
     for (const n of INST) if (settings.vol[n] === undefined) settings.vol[n] = 0.8;
     let score = new G(settings.seed), kit = null, playing = false, timer = null, nextT = 0, start0 = null, log = [], pending = [], replay = null;
+    let asyncRun = makeAsync();
     const timeline = [], noteLog = [];
     const applyCtl = () => { for (const k of Object.keys(cfg.defaults)) if (k !== 'vol') score.ctl[k] = clone(settings[k]); };
     const clone = v => v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v;
@@ -515,6 +582,7 @@
     }
     function apply(key, value) {
       if (key.startsWith('oct.')) { const n = key.slice(4); settings.oct[n] = value; if (playing || replay) log.push([score.step, key, value]); if (octDials[n]) octDials[n].set(value + 2); return; }
+      if (key === 'async') { settings.async = value; if (playing || replay) log.push([score.step, key, value]); if (asyncDial) { asyncDial.set(value); } return; }
       if (key === 'lead') { settings.lead = value; if (playing || replay) log.push([score.step, key, value]); if (leadDial) buildLead(); return; }
       settings[key] = clone(value); score.ctl[key] = clone(value);
       if (playing || replay) log.push([score.step, key, clone(value)]);
@@ -537,6 +605,7 @@
         const d = stepSec(), r = score.advance();
         if (r.tuning !== undefined) kit.tuning = r.tuning;
         r.notes = arrange(r.notes.filter(n => n[0]));
+        r.notes = asyncRun(r.notes, settings.async || 0, settings.seed);
         for (const n of r.notes) {
           const [inst, m, len, vel, , off, pan, shape] = n;
           const t = nextT + (off || 0) * d;
@@ -638,14 +707,14 @@
     // on the beat after the last one, with no gap and no restart of the audio); patch sets settings first (seed, pieces…)
     function renew(patch) {
       for (const [k, v] of Object.entries(patch || {})) settings[k] = clone(v);
-      score = new G(settings.seed); applyCtl(); log = []; pending = []; noteLog.length = 0;
+      score = new G(settings.seed); applyCtl(); asyncRun = makeAsync(); log = []; pending = []; noteLog.length = 0;
       if (playing) { start0 = nextT; snapshot0 = JSON.parse(JSON.stringify(settings)); } else start0 = null;
       if (cfg.onControl && kit) for (const k of Object.keys(cfg.defaults)) cfg.onControl(k, settings[k], kit, settings);
       syncControls();
     }
     function restart(keepReplay) {
       const was = playing; pause();
-      score = new G(settings.seed); applyCtl();
+      score = new G(settings.seed); applyCtl(); asyncRun = makeAsync();
       log = []; pending = []; timeline.length = 0; noteLog.length = 0; start0 = null;
       if (!keepReplay) { replay = null; $('pr-replay').hidden = true; }
       if (was) play();
@@ -687,6 +756,12 @@
       if (c.hint) { const h = document.createElement('p'); h.className = 'ag-read pr-hint'; h.style.flexBasis = '100%'; h.style.margin = '0 0 0 106px'; h.style.fontSize = '12px'; h.style.opacity = '.75'; h.textContent = c.hint; row.appendChild(h); }
       host.appendChild(row);
     }
+    // the Asynchrony dial, on every artist
+    let asyncDial = null;
+    { const row = document.createElement('div'); row.className = 'pr-leadrow pr-asyncrow';
+      row.innerHTML = '<div class="ag-dial"><div id="pr-async"></div><output id="pr-async-out"></output><div class="cap">Asynchrony and loop layers, after Aphex Twin</div></div>';
+      host.appendChild(row);
+      asyncDial = makeDial(row.querySelector('#pr-async'), ASYNC.map(a => a[0]), settings.async || 0, i => change('async', i), { label: 'Asynchrony', out: row.querySelector('#pr-async-out'), outText: i => ASYNC[i][0] + ': ' + ASYNC[i][1] }); }
     // instrument chips: the score assigns its players to whichever are chosen
     const chips = $('pr-chips');
     for (const n of INST) { const L = document.createElement('label'), i = document.createElement('input'); L.className = 'ag-chip'; i.type = 'checkbox'; i.dataset.inst = n; L.appendChild(i); L.append(INSTRUMENTS[n].label); chips.appendChild(L);
@@ -723,7 +798,7 @@
       document.querySelectorAll('#pr-chips input').forEach(i => { i.checked = settings.ens.includes(i.dataset.inst); i.closest('label').hidden = !shown.has(i.dataset.inst); });
       for (const n of INST) { const r = $('pr-vol-' + n); if (r) { const on = shown.has(n); r.hidden = !on; r.previousElementSibling.hidden = !on; r.nextElementSibling.hidden = !on; } }
       for (const n of INST) { $('pr-vol-' + n).value = settings.vol[n]; if (octDials[n]) octDials[n].set((settings.oct[n] || 0) + 2); }
-      buildLead();
+      buildLead(); if (asyncDial) asyncDial.set(settings.async || 0);
       if (cfg.describe) $('pr-note').textContent = cfg.describe(settings);
     }
     syncControls();
