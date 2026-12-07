@@ -80,22 +80,99 @@
     } });
 
   // ── J Dilla ──
-  W.def({ after: true, cls: 'DillaScore', name: 'algodilla', salt: 0xd111, seed: 2006, idea: 'microtiming: the drums played by hand on a drum machine without quantizing, so the kick lands a little early, the snare drags late and the hats lean, a "drunk" feel; under a soul phrase chopped and re-sequenced on an electric piano.',
-    describeAll: 'Beats', pieces: { slum: 'Laid-back loop', donuts: 'A run of short beats (each a different chop)' },
-    knob: { key: 'drunk', label: 'Drunk', info: 'How far the drums lean off the grid (early kicks, late snares, wandering hats).', def: 70 },
-    instruments: ['edrums', 'kit', 'rhodes', 'moog', 'vlns', 'piano', 'vibes', 'harmon'], cast: { mpc: ['edrums'], kit: ['kit'], ep: ['rhodes'], bass: ['moog'], str: ['vlns'], piano: ['piano'], vib: ['vibes'], horn: ['harmon'] },
-    vol: { edrums: 0.9, kit: 1.2, rhodes: 0.9, moog: 0.8, vlns: 0.5, piano: 0.8, vibes: 0.8, harmon: 0.8 }, lead: { parts: ['chop'], inst: 'rhodes', note: 'the chopped phrase' },
-    roles: [[['chop'], 'Chopped phrase'], [['pad'], 'Strings and pad'], [['bass'], 'Bass'], [['drums'], 'Drums (unquantized)']], ranges: [[48, 88], [48, 84], [24, 52], [35, 54]], look: { paper: '#1a120b', line: 'rgba(255,220,160,.1)', ink: '#f8e7cf', ink2: 'rgba(248,231,207,.5)', accent: '#e9a03b', inks: ['#e9a03b', '#c0d6df', '#6e7e85', '#f8e7cf'] },
+  // ── the MPC: the hip-hop producer's sequencer, shared by the beat engines ──
+  // Pads play 16-step patterns written as letters (X accent, x hit, g ghost, r a roll of 32nds, . rest). Each pad has its
+  // own swing (the MPC's 50–75%: how late the second sixteenth of each eighth falls), its own lean (a kick pushed early, a
+  // snare dragged late) and a drunk amount (hand-played looseness). Bars vary: a kick that wanders a step, a fill on the
+  // fourth bar, a bar with the kick dropped out. Chops are slices of a "record" (chords with a top line, played on an
+  // instrument) re-triggered on a grid like a sampler's pads, each slice cutting the last one off (a choke), with stutters.
+  const VEL = { X: 0.95, x: 0.74, g: 0.3, r: 0.5 };
+  const PATS = {
+    boom:   { k: 'X.....x...X.....', s: '....X.......X...', h: 'x.x.x.x.x.x.x.x.' },
+    ummah:  { k: 'X.......x.X.....', s: '....x.......x...', h: 'x.xgx.xgx.xgx.xg', rim: true },
+    slum:   { k: 'X......x..X..x..', s: '....X.......X..g', h: 'x.xgx.x.xgx.x.xg', o: '..............x.', clap: true },
+    drunk:  { k: 'X.x.......X.x...', s: '....X.....g.X...', h: 'xgx.xgx.xgx.xgx.' },
+    live:   { k: 'X......x.x......', s: '..g.X..g..g.X.g.', h: 'x.x.x.x.x.x.x.xr' },
+    detroit:{ k: 'X..x..X...x..x..', s: '....X.......X...', h: 'xxxxxxxxxxxxxxxx', clap: true },
+    ruff:   { k: 'X.X.....X.......', s: '....X.......X...', h: '..x...x...x...x.' },
+    donut:  { k: 'X.....X.X.......', s: '....X..g....X...', h: 'x.x.x.x.x.x.x.x.', o: '......x.......x.' },
+  };
+  function mpc(ev, R, o) {
+    const pat = o.pat, bars = o.bars, t0 = o.t0 || 0, sw = ((o.swing ?? 0.58) - 0.5) * 2, dr = o.drunk ?? 0.5, lean = Object.assign({ k: -0.12, s: 0.22, h: 0.06, o: 0.06 }, o.lean || {});
+    const pads = Object.assign({ k: [o.who, 36], s: [o.who, o.snare || (pat.rim ? 37 : 38)], h: [o.who, 42], o: [o.who, 46] }, o.pads || {});
+    for (let b = 0; b < bars; b++) {
+      const fill = b % 4 === 3 && R() < 0.7, noKick = o.drop && R() < 0.12;
+      for (const pad of ['k', 's', 'h', 'o']) {
+        let line = pat[pad]; if (!line) continue;
+        if (pad === 'k' && noKick) continue;
+        if (pad === 'k' && R() < 0.3) { const a = line.split(''), i = a.findIndex((c, q) => q > 4 && c !== '.'); if (i > 0 && a[i + 1] === '.') { a[i + 1] = a[i]; a[i] = '.'; } line = a.join(''); }
+        if (pad === 's' && fill) line = line.slice(0, 12) + r(R, ['gXgr', '.gXg', 'X.rr', 'g.gX']);
+        for (let st = 0; st < 16; st++) { const c = line[st]; if (c === '.') continue;
+          const t = t0 + b * 16 + st + (st % 2 ? sw : 0) + lean[pad] * dr + (R() - 0.5) * 0.3 * dr * (pad === 'h' ? 1.4 : 1);
+          const v = VEL[c] * (0.88 + 0.24 * R()) * (pad === 'h' && st % 4 === 2 ? 1.1 : 1);
+          if (c === 'r') { for (let q = 0; q < 2; q++) ev.push([Math.max(0, t + q / 2), pads[pad][0], pads[pad][1], 0.5, v * (0.7 + 0.3 * q), 'drums']); continue; }
+          ev.push([Math.max(0, t), pads[pad][0], pads[pad][1], 1, v, 'drums']);
+          if (pad === 'h' && o.repeat && R() < o.repeat) ev.push([Math.max(0, t + 0.5), pads[pad][0], pads[pad][1], 0.5, v * 0.6, 'drums']);
+        }
+        if (pad === 's' && pat.clap && o.clapWho) for (const st of [4, 12]) ev.push([t0 + b * 16 + st + lean.s * dr * 1.3, o.clapWho[0], o.clapWho[1], 1, 0.6, 'drums']);
+      }
+    }
+  }
+  // a "record" to chop: a progression voiced as chords with a top line, cut into slices (chord + one top note each)
+  function record(R, chs, lo) { const out = []; chs.forEach(c => { const v = pcs(c).slice(0, 4).map(p => fold(p + 60, [lo || 55, (lo || 55) + 14])).sort((a, b) => a - b); const top = fold(near(r(R, pcs(c)), 74), [67, 81]); out.push({ notes: v.concat([top]), root: c.root }, { notes: v.slice(1).concat([fold(top + r(R, [2, -1, 3, -2]), [66, 82])]), root: c.root }); }); return out; }
+  // play slices on a grid: the letters 0-9 pick a slice, '*' stutters the last one, '.' lets it ring; each cuts off the last
+  function pads(ev, R, sl, grid, o) {
+    for (let b = 0; b < o.bars; b++) { const g = typeof grid === 'function' ? grid(b) : grid; let last = null, lastT = 0;
+      const hits = []; for (let st = 0; st < 16; st++) { const c = g[st]; if (c === '.' || c === undefined) continue; hits.push([st, c]); }
+      hits.forEach(([st, c], i) => { const next = i + 1 < hits.length ? hits[i + 1][0] : 16, len = Math.max(0.5, next - st);
+        const idx = c === '*' ? last : (+c + (o.rotate ? b * o.rotate : 0)) % sl.length; if (idx === null) return; last = idx;
+        const t = (o.t0 || 0) + b * 16 + st + (o.late ? o.late() : 0);
+        sl[idx].notes.forEach((m, q) => ev.push([t + q * 0.03, o.who, m, c === '*' ? 0.5 : len * (o.hold ?? 0.95), (c === '*' ? 0.55 : 0.8) * (o.vel || 0.5) * (q === sl[idx].notes.length - 1 ? 1.15 : 0.9), o.part || 'chop']));
+        if (o.bass && c !== '*') o.bass(t, sl[idx], len); });
+    }
+  }
+
+  // ── J Dilla ──
+  W.def({ after: true, cls: 'DillaScore', name: 'algodilla', salt: 0xd111, seed: 2006, idea: 'microtiming: drums played by hand on an MPC without quantizing, so the kick lands early, the snare drags late and the hats lean, a "drunk" feel; soul records chopped into slices and played back on the pads; basslines that lock to the kick; and a sound that changed across ten years, from soft Ummah loops to Detroit electronics to the short, restless beats of Donuts.',
+    describeAll: 'Beats from every era', pieces: { ummah: 'The Ummah (soft electric piano, 1996)', slum: 'Fantastic Vol. 2 (drunk loop, 2000)', soulquarians: 'Soulquarians (live drums, horns, 2000)', welcome: 'Welcome 2 Detroit (electronic, 2001)', ruff: 'Ruff Draft (raw two-bar loop, 2003)', donuts: 'Donuts (a run of short beats, 2006)' },
+    knob: { key: 'drunk', label: 'Drunk', info: 'How far the drums lean off the grid (early kicks, late snares, wandering hats) and how loose the chops sit.', def: 70 },
+    instruments: ['edrums', 'kit', 'rhodes', 'moog', 'vlns', 'piano', 'vibes', 'harmon', 'strings', 'seq', 'ebass', 'upright', 'trumpet', 'charp', 'perc'],
+    ens: ['edrums', 'kit', 'rhodes', 'moog', 'vlns', 'piano', 'vibes', 'harmon', 'strings', 'seq', 'ebass', 'upright', 'trumpet', 'charp', 'perc'],
+    cast: { mpc: ['edrums'], kit: ['kit'], ep: ['rhodes'], bass: ['moog'], ebass: ['ebass', 'moog'], up: ['upright', 'moog'], str: ['vlns'], sm: ['strings', 'vlns'], piano: ['piano'], vib: ['vibes'], horn: ['harmon'], tpt: ['trumpet', 'harmon'], harp: ['charp', 'piano'], seq: ['seq'], perc: ['perc'] },
+    vol: { edrums: 0.9, kit: 1.2, rhodes: 0.9, moog: 0.8, vlns: 0.5, piano: 0.8, vibes: 0.8, harmon: 0.8, strings: 0.7, seq: 0.6, ebass: 0.9, upright: 0.9, trumpet: 0.6, charp: 0.8, perc: 0.7 }, lead: { parts: ['chop'], inst: 'rhodes', note: 'the chopped phrase' },
+    roles: [[['chop', 'horns'], 'Chopped record'], [['pad'], 'Strings and pad'], [['bass'], 'Bass'], [['drums'], 'Drums (unquantized)']], ranges: [[48, 88], [48, 84], [24, 52], [35, 54]], look: { paper: '#1a120b', line: 'rgba(255,220,160,.1)', ink: '#f8e7cf', ink2: 'rgba(248,231,207,.5)', accent: '#e9a03b', inks: ['#e9a03b', '#c0d6df', '#6e7e85', '#f8e7cf'] },
     build(R, piece, k) {
-      const off = () => (R() - 0.5) * 0.6 * k;
-      const drums = (ev, bars, who) => { for (let b = 0; b < bars; b++) { const t0 = b * 16; [0, 7, 10].forEach((s, i) => (i === 0 || R() < 0.7) && ev.push([t0 + s - 0.25 * k + off() * 0.4, who, 36, 1, 0.85, 'drums'])); [4, 12].forEach(s => ev.push([t0 + s + 0.3 * k + off() * 0.3, who, 38, 1, 0.8, 'drums'])); for (let s = 0; s < 16; s += 2) ev.push([Math.max(0, t0 + s + (s % 4 === 2 ? 0.5 * k : 0) + off()), who, 42, 1, 0.3 + 0.15 * R(), 'drums']); } };
-      const beat = (label, bars, who) => { const key = r(R, [2, 5, 9, 0]), prog = [m7(key), M7(key + 3), m7(key + 5), M7(key + 8)].slice(0, r(R, [2, 4])), P = K.times(prog, bars / prog.length), sl = chop(R, prog, who, 58, 79, 8), grid = r(R, [[0, 3, 6, 8, 11, 14], [0, 2, 6, 10, 12], [0, 4, 7, 10, 13]]);
-        const ev = []; drums(ev, bars, 'mpc'); sliceOut(ev, sl, 0, bars, who, 'chop', grid, { len: 2.5, late: () => off() * 0.3 }); P.forEach((c, i) => [[0, 3], [8, 2], [11, 2]].forEach(([s, l]) => ev.push([i * 16 + s + off() * 0.3, 'bass', fold(c.root + 36, [28, 48]), l, 0.7, 'bass']))); if (R() < 0.5) P.forEach((c, i) => pcs(c).slice(1, 4).forEach(p => ev.push([i * 16, 'str', fold(p + 60, [60, 79]), 16, 0.25, 'pad', 'swell'])));
-        return { name: label.toLowerCase().replace(/\W+/g, '-'), label, bars, chords: per(P, 4), events: ev, keyPc: key }; };
-      if (piece === 'donuts') return { title: 'Donuts-style: ' + r(R, ['Workinonit', 'Waves', 'Light It Up', 'Time: The Donut of the Heart', 'Don\'t Cry', 'Last Donut of the Night']), keyPc: 2, minor: true, beats: 4, sub: 4, tempo: 92,
-        secs: ['rhodes', 'vib', 'piano', 'horn', 'ep', 'vib'].map((w, i) => beat('Beat ' + (i + 1) + ' (' + { rhodes: 'electric piano', ep: 'electric piano', vib: 'vibraphone', piano: 'piano', horn: 'muted horn' }[w] + ')', 4, w === 'rhodes' ? 'ep' : w)) };
-      return { title: r(R, ['Fall in Love', 'Runnin\'', 'Players', 'Climax', 'Get Dis Money', 'So Far to Go']), keyPc: 2, minor: true, beats: 4, sub: 4, tempo: 88,
-        secs: [beat('Loop', 8, 'ep'), beat('Loop with strings', 8, 'ep'), beat('Switch-up', 4, 'vib'), beat('Loop', 8, 'ep')].map((s, i, a) => (i === 1 || i === 3 ? Object.assign(s, { events: a[0].events.concat(s.events.filter(e => e[5] === 'pad')) }) : s)) };
+      const off = () => (R() - 0.5) * 0.5 * k, key = r(R, [2, 5, 9, 0, 7, 10]);
+      const progs = { ummah: () => [M7(key), m7(key + 2), m7(key + 4), M7(key + 5)], slum: () => [m7(key), M7(key + 3), m7(key + 5), M7(key + 8)], soulquarians: () => [m7(key), m7(key + 5), M7(key + 10), M7(key + 3)],
+        welcome: () => [m7(key), m7(key + 3)], ruff: () => [m7(key), M7(key + 8)], donuts: () => r(R, [[m7(key), M7(key + 3)], [M7(key), m7(key + 4), M7(key + 5), m7(key + 7)], [m7(key), m7(key + 10), M7(key + 8), M7(key + 7)]]) };
+      const GRIDS = ['0..1..2...3..1..', '0...1.2...0...3.', '0.....1.2.....3.', '0..*1..*2..*3...', '01..2...0..1..3.', '0.1.0.2.0.1.0.3.', '0.......1...2.3.', '0..0..1...2.2..3'];
+      // one beat: drums on the MPC, a chopped record, a bass on the kick, extras by era
+      const beat = (label, era, bars, who, opt) => { opt = opt || {}; const chs = progs[era](), P = K.times(chs, Math.max(1, bars / chs.length)).slice(0, bars), sl = record(R, chs, opt.lo || 55), ev = [];
+        const E = { ummah: { pat: PATS.ummah, swing: 0.6, d: 'mpc', bassWho: 'up' }, slum: { pat: PATS.slum, swing: 0.62, d: 'mpc', bassWho: 'bass', clap: true }, soulquarians: { pat: PATS.live, swing: 0.6, d: 'kit', bassWho: 'ebass' },
+          welcome: { pat: PATS.detroit, swing: 0.52, d: 'mpc', bassWho: 'bass', clap: true }, ruff: { pat: PATS.ruff, swing: 0.56, d: 'mpc', bassWho: 'bass' }, donuts: { pat: r(R, [PATS.donut, PATS.boom, PATS.drunk, PATS.slum]), swing: r(R, [0.54, 0.6, 0.66]), d: 'mpc', bassWho: 'bass' } }[era];
+        const drunkLean = { ummah: { k: -0.06, s: 0.12 }, slum: { k: -0.2, s: 0.32, h: 0.1 }, soulquarians: { k: -0.05, s: 0.35 }, welcome: { k: 0, s: 0.05, h: 0 }, ruff: { k: -0.15, s: 0.25 }, donuts: { k: -0.18, s: 0.28 } }[era];
+        if (!opt.noDrums) mpc(ev, R, { pat: E.pat, bars, who: E.d, swing: E.swing, drunk: k, lean: drunkLean, drop: true, repeat: era === 'welcome' ? 0.15 : 0.05, clapWho: E.clap ? ['mpc', 39] : null });
+        const grid = opt.grid || r(R, GRIDS), grid2 = r(R, GRIDS);
+        const bassOn = era !== 'donuts' || R() < 0.7;
+        pads(ev, R, sl, b => (b % 4 === 3 && R() < 0.5 ? grid2 : grid), { bars, who, vel: opt.vel || 0.5, late: () => off() * 0.25, rotate: era === 'donuts' ? 1 : 0, hold: era === 'welcome' ? 0.5 : 0.95,
+          bass: bassOn ? (t, s, len) => ev.push([t + off() * 0.2, E.bassWho, fold(s.root + 36, [28, 47]), Math.min(len, era === 'ummah' ? 4 : 2.5), 0.72, 'bass']) : null });
+        if (era === 'ummah' || era === 'soulquarians') P.forEach((c, i) => pcs(c).slice(1, 4).forEach(p => ev.push([i * 16, era === 'ummah' ? 'vib' : 'str', fold(p + 60, [62, 79]), era === 'ummah' ? 3 : 16, era === 'ummah' ? 0.3 : 0.22, 'pad', era === 'ummah' ? undefined : 'swell'])));
+        if (era === 'soulquarians') P.forEach((c, i) => { if (i % 2) [[4, 2], [7, 1], [10, 4]].forEach(([s, l]) => pcs(c).slice(1, 3).forEach(p => ev.push([i * 16 + s + 0.3 * k, 'tpt', fold(p + 60, [60, 76]), l, 0.45, 'horns']))); });
+        if (era === 'welcome') P.forEach((c, i) => { const ns = pcs(c); for (let s = 0; s < 16; s += 2) ev.push([i * 16 + s, 'seq', fold(ns[(s / 2) % ns.length] + 72, [62, 84]), 1, s % 8 === 0 ? 0.5 : 0.35, 'pad']); });
+        if (era === 'slum' || era === 'donuts') for (let b = 0; b < bars; b++) if (R() < 0.4) ev.push([b * 16 + r(R, [6, 10, 14]), 'perc', r(R, [70, 68, 64]), 1, 0.35, 'drums']);
+        return { name: label.toLowerCase().replace(/\W+/g, '-'), label, bars, chords: per(P, 4), events: ev, keyPc: key };
+      };
+      const W2 = { ep: 'electric piano', vib: 'vibraphone', piano: 'piano', harp: 'harp', sm: 'string machine', str: 'strings', horn: 'muted horn', tpt: 'trumpet' };
+      if (piece === 'donuts') { const n = 7 + Math.floor(R() * 3), whos = ['ep', 'vib', 'piano', 'harp', 'sm', 'horn', 'str', 'tpt'];
+        return { title: 'Donuts-style: ' + r(R, ['Workinonit', 'Waves', 'Light It Up', 'Time: The Donut of the Heart', 'Don\'t Cry', 'Last Donut of the Night', 'Stop!', 'Two Can Win']), keyPc: key, minor: true, beats: 4, sub: 4, tempo: r(R, [88, 92, 96]),
+          secs: Array.from({ length: n }, (_, i) => { const w = whos[(i * 3 + Math.floor(R() * 2)) % whos.length]; return beat(`Beat ${i + 1} (${W2[w]})`, 'donuts', r(R, [2, 4, 4, 6]), w, { lo: r(R, [52, 55, 58]) }); }) }; }
+      const T = { ummah: [88, ['Runnin\'', 'Stakes Is High', 'Find a Way', 'Got \'Til It\'s Gone', 'Drop']], slum: [86, ['Fall in Love', 'Players', 'Climax', 'Get Dis Money', 'Raise It Up']], soulquarians: [84, ['The Light', 'Didn\'t Cry', 'Feel So Good', 'Untitled']],
+        welcome: [100, ['Pause', 'Rico Suave Bossa Nova', 'B.B.E.', 'African Rhythms']], ruff: [90, ['Make\'em NV', 'Nothing Like This', 'Shake It Down', 'Wild']] }[piece];
+      const lead = { ummah: 'ep', slum: 'ep', soulquarians: 'ep', welcome: 'sm', ruff: 'piano' }[piece], alt = { ummah: 'vib', slum: 'vib', soulquarians: 'horn', welcome: 'ep', ruff: 'ep' }[piece];
+      const A = beat('Loop', piece, 8, lead), Bb = beat('Switch-up', piece, 4, alt);
+      const intro = beat('Intro (the record alone)', piece, 4, lead, { noDrums: true, grid: '0.......1.......' });
+      return { title: r(R, T[1]), keyPc: key, minor: true, beats: 4, sub: 4, tempo: T[0],
+        secs: [intro, A, Object.assign({}, A, { name: 'loop-2', label: 'Loop', events: A.events.map(e => e.slice()) }), Bb, Object.assign({}, A, { name: 'loop-3', label: 'Loop', events: A.events.map(e => e.slice()) })] };
     } });
 
   // ── Flying Lotus ──

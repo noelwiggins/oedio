@@ -94,7 +94,7 @@
   // an artist as data
   function def(o) {
     const pieces = o.pieces, pk = Object.keys(pieces);
-    const controls = [{ type: 'seg', key: 'piece', label: 'Piece', options: [['auto', 'Any']].concat(pk.map(k => [k, pieces[k]])), info: o.pieceInfo || 'Which kind of piece to write.' },
+    const controls = [{ type: pk.length > 4 ? 'select' : 'seg', key: 'piece', label: 'Piece', options: [['auto', 'Any']].concat(pk.map(k => [k, pieces[k]])), info: o.pieceInfo || 'Which kind of piece to write.' },
       { type: 'range', key: 'tempo', label: 'Tempo', min: 0, max: o.maxTempo || 220, fmt: x => x ? x + ' BPM' : 'as written', info: 'Beats per minute; 0 keeps each piece\'s own.' }];
     const dctl = { piece: 'auto', tempo: 0 };
     if (o.knob) { controls.push({ type: 'range', key: o.knob.key, label: o.knob.label, min: 0, max: 100, fmt: x => x + '%', info: o.knob.info }); dctl[o.knob.key] = o.knob.def ?? 50; }
