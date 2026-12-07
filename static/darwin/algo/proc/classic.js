@@ -164,7 +164,12 @@
         const y = top + i * rowH, mid = y + rowH / 2;
         cx.strokeStyle = look.line; cx.lineWidth = 1;
         for (let l = -2; l <= 2; l++) { cx.beginPath(); cx.moveTo(x0, mid + l * rowH * 0.11); cx.lineTo(W - 20 * sc, mid + l * rowH * 0.11); cx.stroke(); }
-        cx.fillStyle = look.ink2; cx.font = `italic ${Math.round(11 * sc)}px "IBM Plex Serif", Georgia, serif`; cx.textAlign = 'right'; cx.textBaseline = 'middle'; cx.fillText(r[1], x0 - 8 * sc, mid);
+        cx.fillStyle = look.ink2; cx.textAlign = 'right'; cx.textBaseline = 'middle';
+        // the part's name, made smaller (then shortened) until it fits the margin
+        let fs = 11 * sc, label = r[1]; const room = x0 - 12 * sc; cx.font = `italic ${Math.round(fs)}px "IBM Plex Serif", Georgia, serif`;
+        while (cx.measureText(label).width > room && fs > 8 * sc) { fs -= 0.5 * sc; cx.font = `italic ${Math.round(fs)}px "IBM Plex Serif", Georgia, serif`; }
+        if (cx.measureText(label).width > room) { const words = label.split(' '); const l1 = []; while (words.length && cx.measureText(l1.concat(words[0]).join(' ')).width <= room) l1.push(words.shift()); if (l1.length && words.length) { cx.fillText(l1.join(' '), x0 - 8 * sc, mid - fs * 0.6); label = words.join(' '); while (label.length > 2 && cx.measureText(label).width > room) label = label.slice(0, -2) + '…'; cx.fillText(label, x0 - 8 * sc, mid + fs * 0.6); return; } while (label.length > 2 && cx.measureText(label).width > room) label = label.slice(0, -2) + '…'; }
+        cx.fillText(label, x0 - 8 * sc, mid);
       });
       // bar lines
       cx.strokeStyle = look.line; for (const e of s.timeline) { if (e.t > now + 0.05 || e.t < now - span) continue; const vv = e.view; if (vv && vv.beatInBar === 0) { const x = X(e.t); cx.beginPath(); cx.moveTo(x, top); cx.lineTo(x, H - 46 * sc); cx.stroke(); } }
@@ -191,9 +196,16 @@
       if (v) {
         cx.fillStyle = look.ink; cx.font = `600 ${Math.round(24 * sc)}px ${look.font || '"IBM Plex Serif", Georgia, serif'}`; cx.fillText(v.title, 24 * sc, 40 * sc);
         cx.font = `${Math.round(12.5 * sc)}px "IBM Plex Sans", sans-serif`; cx.fillStyle = look.ink2;
-        cx.fillText(`${v.pieceName} · ${v.sectionName}${v.stop ? '' : ' · ' + v.key + ' · ' + v.chord} · ${v.tempoNow} BPM`, 24 * sc, 62 * sc);
+        { let sub = `${v.pieceName} · ${v.sectionName}${v.stop ? '' : ' · ' + v.key + ' · ' + v.chord} · ${v.tempoNow} BPM`; const room = W - 48 * sc; while (sub.length > 10 && cx.measureText(sub).width > room) sub = sub.replace(/ \([^)]*\)/, '') === sub ? sub.slice(0, -2) : sub.replace(/ \([^)]*\)/, ''); cx.fillText(sub, 24 * sc, 62 * sc); }
         const n = v.secs.length, w = (W - 48 * sc) / n; cx.font = `${Math.round(10 * sc)}px "IBM Plex Sans", sans-serif`;
-        v.secs.forEach((x, i) => { cx.fillStyle = i === v.si ? look.accent : look.line; cx.fillRect(24 * sc + i * w, H - 24 * sc, w - 4 * sc, 6 * sc); cx.fillStyle = i === v.si ? look.ink : look.ink2; if (w > 40 * sc) cx.fillText(x, 24 * sc + i * w, H - 30 * sc); });
+        // section names: the one playing in full (it may run over its neighbours, which then stay unlabelled), the others
+        // shortened to fit their own segment
+        const fit = (t, room) => { if (cx.measureText(t).width <= room) return t; while (t.length > 3 && cx.measureText(t + '…').width > room) t = t.slice(0, -1); return t.length > 3 ? t.trimEnd() + '…' : ''; };
+        const cur = v.secs[v.si] || '', cx0 = 24 * sc + v.si * w, cw = Math.min(cx.measureText(cur).width, W - 24 * sc - cx0);
+        v.secs.forEach((x, i) => { cx.fillStyle = i === v.si ? look.accent : look.line; cx.fillRect(24 * sc + i * w, H - 24 * sc, w - 4 * sc, 6 * sc);
+          const x1 = 24 * sc + i * w; if (i === v.si || w < 40 * sc) return; if (x1 < cx0 + cw + 8 * sc && x1 + w > cx0) return;
+          cx.fillStyle = look.ink2; const t = fit(x, w - 10 * sc); if (t.length > 4) cx.fillText(t, x1, H - 30 * sc); });
+        cx.fillStyle = look.ink; cx.fillText(fit(cur, W - 24 * sc - cx0), cx0, H - 30 * sc);
       } else { cx.fillStyle = look.ink; cx.font = `${Math.round(18 * sc)}px "IBM Plex Sans", sans-serif`; cx.textAlign = 'center'; cx.fillText('Press Play', W / 2, H * 0.5); }
     };
   }
