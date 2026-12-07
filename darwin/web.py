@@ -1500,7 +1500,7 @@ PROC_PAGES["algotubby"] = dict(
     title="AlgoTubby", script="beats", only="algotubby", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
     recorder=dict(modes=[['dub', 'Dub echo'], ['radio', 'Radio'], ['slowed', 'Slowed tape'], ['plain', 'Plain']], grit="a toast|a rhyme|a chant"),
     eyebrow="AlgoTubby · Dub, after King Tubby",
-    lede="Make music the way King Tubby made it. Dub: a reggae rhythm track remixed live at the mixing desk as an instrument: instruments dropped out and thrown back in, a single snare hit sent into an echo that repeats and fades, the spring reverb shaken, the bass left alone. Choose dub version (rhythm remixed) or melodica version. The echo control: how often the engineer throws a hit into the echo, and how long it repeats. The lead is the melodica (an accordion, also a free-reed instrument, stands in) and horns.",
+    lede="Make music the way King Tubby made it. Dub: a reggae rhythm track remixed live at the mixing desk as an instrument: instruments dropped out and thrown back in, a single snare hit sent into an echo that repeats and fades, the spring reverb shaken, the bass left alone. Choose dub version (rhythm remixed) or melodica version. The echo control: how often the engineer throws a hit into the echo, and how long it repeats. The lead is the melodica and horns.",
     canvas="Each part drawn as it sounds, in King Tubby's colours",
     about="Every sound is a recording: drums, electric bass, rhythm guitar, organ, accordion, trumpet, trombone, found objects and piano.",
     credits="Versilian Community Sample Library (VCSL, CC0): anvils, ratchets, flexatone, brake drum, siren, didgeridoo; FreePats accordion (CC0); other instruments as on the other algo tabs. King Tubby's recordings and scores are not quoted; titles are prefixed \"After\" to mark them as new pieces in the manner of the originals.",
@@ -1657,6 +1657,10 @@ def _credit_update(c):
 
 for _pg in PROC_PAGES.values():
     if _pg.get("credits"):
+        if "melodica" in _pg.get("lede", "") and _pg.get("script") == "beats":
+            _pg["about"] = _pg.get("about", "").replace("accordion", "melodica"); _pg["credits"] = _pg["credits"].rstrip() + " Melodica: fese (Freesound, CC BY 4.0, https://freesound.org/people/fese/sounds/23033/ and the seven notes beside it), trimmed and re-encoded."
+        if "dan tranh" in _pg.get("about", "") + _pg.get("credits", "") and "guzheng" not in _pg["credits"]:
+            _pg["credits"] = _pg["credits"].rstrip() + " Dan tranh low strings: a guzheng recorded by Pufermufin (Freesound, CC0)."
         if _pg.get("script") == "beats" and "balafon" not in _pg["credits"]: _pg["credits"] = _pg["credits"].rstrip() + " Balafon: Hugo Kant (hugokant.com/samples/balafon, CC BY 3.0), one velocity layer, trimmed and re-encoded."
         if _pg.get("script") == "raga":
             _pg["about"] = _pg.get("about", "").replace("dan tranh (zither)", "sitar")
