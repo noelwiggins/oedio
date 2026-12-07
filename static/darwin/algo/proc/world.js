@@ -101,7 +101,7 @@
     const look = Object.assign({ paper: '#14161c', line: 'rgba(255,255,255,.1)', ink: '#eee', ink2: 'rgba(238,238,238,.55)', accent: '#f0c44a', inks: ['#f0c44a', '#7ec8e3', '#ff8a6a', '#b6e36a', '#c9a0ff', '#e0e0e0'] }, o.look || {});
     if (!look.roles) look.roles = o.roles; if (!look.ranges) look.ranges = o.ranges; look.span = look.span || 7;
     return C.register({
-      cls: o.cls, name: o.name, salt: o.salt, seed: o.seed, sigKeys: ['piece'].concat(o.knob && o.knob.sig ? [o.knob.key] : []),
+      cls: o.cls, name: o.name, salt: o.salt, seed: o.seed, first: o.first, sigKeys: ['piece'].concat(o.knob && o.knob.sig ? [o.knob.key] : []),
       defaultsCtl: dctl,
       build: (R, ctl, perf) => { let piece = ctl.piece; if (!pieces[piece]) piece = r(R, pk); const k = o.knob ? (ctl[o.knob.key] ?? 50) / 100 : 0.5; const p = o.build(R, piece, k, ctl, perf); p.pieceName = p.pieceName || pieces[piece]; if (o.after && p.title && !o.ownTitles && !/^After /.test(p.title)) p.title = 'After ' + p.title.replace(/ \((after|switched on)[^)]*\)/, '');
         // short pieces are played again (da capo) so a performance lasts a few minutes

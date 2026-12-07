@@ -622,7 +622,7 @@
     }
     function apply(key, value) {
       if (key.startsWith('oct.')) { const n = key.slice(4); settings.oct[n] = value; if (playing || replay) log.push([score.step, key, value]); if (octDials[n]) octDials[n].set(value + 2); return; }
-      if (key === 'room' || key === 'drive') { settings[key] = value; if (playing || replay) log.push([score.step, key, value]); if (kit) key === 'room' ? kit.setRoom(value) : kit.setDrive(value); (key === 'room' ? roomDial : driveDial) && (key === 'room' ? roomDial : driveDial).set(value); return; }
+      if (key === 'fxroom' || key === 'fxdrive') { settings[key] = value; if (playing || replay) log.push([score.step, key, value]); if (kit) key === 'fxroom' ? kit.setRoom(value) : kit.setDrive(value); (key === 'fxroom' ? roomDial : driveDial) && (key === 'fxroom' ? roomDial : driveDial).set(value); return; }
       if (key === 'async') { settings.async = value; if (playing || replay) log.push([score.step, key, value]); if (asyncDial) { asyncDial.set(value); } return; }
       if (key === 'lead') { settings.lead = value; if (playing || replay) log.push([score.step, key, value]); if (leadDial) buildLead(); return; }
       settings[key] = clone(value); score.ctl[key] = clone(value);
@@ -708,7 +708,9 @@
     function ensureKit() {
       if (!kit) {
         // only the chosen instruments load at first; others load when switched on
-        kit = new Kit(INST, instNow().filter(n => settings.ens.includes(n))); kit.onload = showLoading; kit.setRoom(settings.room ?? 3); kit.setDrive(settings.drive || 0); showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
+        const want = instNow().filter(n => settings.ens.includes(n)), first = cfg.first ? want.filter(n => cfg.first.includes(n)) : [];
+        kit = new Kit(INST, first.length ? first : want);                // an engine that names its first instruments loads those, then the rest
+        if (first.length) { const rest = want.filter(n => !first.includes(n)); const iv = setInterval(() => { if (first.every(n => kit.ready(n))) { clearInterval(iv); kit.loading.want.push(...rest); kit.load(rest); } }, 150); } kit.onload = showLoading; kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
         for (const n of INST) kit.bus[n].gain.value = settings.vol[n];
         if (cfg.onControl) for (const k of Object.keys(cfg.defaults)) cfg.onControl(k, settings[k], kit, settings);
       }
@@ -720,7 +722,7 @@
     let waitTimer = null;
     function play() {
       ensureKit();
-      const need = instNow().filter(n => settings.ens.includes(n));
+      const need = instNow().filter(n => settings.ens.includes(n) && (!cfg.first || cfg.first.includes(n)));   // the rest load while it plays
       if (!need.every(n => kit.ready(n))) {
         if (waitTimer) return;
         const t0 = Date.now(); $('pr-play').textContent = 'Loading…';
@@ -802,8 +804,8 @@
     { const row = document.createElement('div'); row.className = 'pr-leadrow pr-asyncrow';
       row.innerHTML = '<div class="ag-dial"><div id="pr-async"></div><output id="pr-async-out"></output><div class="cap">Asynchrony and loop layers, after Aphex Twin</div></div><div class="ag-dial"><div id="pr-room"></div><output id="pr-room-out"></output><div class="cap">Room: real acoustic spaces and a plate</div></div><div class="ag-dial"><div id="pr-drive"></div><output id="pr-drive-out"></output><div class="cap">Drive: tape, valve and fuzz</div></div>';
       host.appendChild(row);
-      roomDial = makeDial(row.querySelector('#pr-room'), ROOMS.map(a => a.name), settings.room ?? 3, i => change('room', i), { label: 'Room', out: row.querySelector('#pr-room-out'), outText: i => ROOMS[i].name + ': ' + ROOMS[i].about });
-      driveDial = makeDial(row.querySelector('#pr-drive'), DRIVES.map(a => a.name), settings.drive || 0, i => change('drive', i), { label: 'Drive', out: row.querySelector('#pr-drive-out'), outText: i => DRIVES[i].name + ': ' + DRIVES[i].about });
+      roomDial = makeDial(row.querySelector('#pr-room'), ROOMS.map(a => a.name), settings.fxroom ?? 3, i => change('fxroom', i), { label: 'Room', out: row.querySelector('#pr-room-out'), outText: i => ROOMS[i].name + ': ' + ROOMS[i].about });
+      driveDial = makeDial(row.querySelector('#pr-drive'), DRIVES.map(a => a.name), settings.fxdrive || 0, i => change('fxdrive', i), { label: 'Drive', out: row.querySelector('#pr-drive-out'), outText: i => DRIVES[i].name + ': ' + DRIVES[i].about });
       asyncDial = makeDial(row.querySelector('#pr-async'), ASYNC.map(a => a[0]), settings.async || 0, i => change('async', i), { label: 'Asynchrony', out: row.querySelector('#pr-async-out'), outText: i => ASYNC[i][0] + ': ' + ASYNC[i][1] }); }
     // instrument chips: the score assigns its players to whichever are chosen
     const chips = $('pr-chips');
@@ -841,7 +843,7 @@
       document.querySelectorAll('#pr-chips input').forEach(i => { i.checked = settings.ens.includes(i.dataset.inst); i.closest('label').hidden = !shown.has(i.dataset.inst); });
       for (const n of INST) { const r = $('pr-vol-' + n); if (r) { const on = shown.has(n); r.hidden = !on; r.previousElementSibling.hidden = !on; r.nextElementSibling.hidden = !on; } }
       for (const n of INST) { $('pr-vol-' + n).value = settings.vol[n]; if (octDials[n]) octDials[n].set((settings.oct[n] || 0) + 2); }
-      buildLead(); if (asyncDial) asyncDial.set(settings.async || 0); if (roomDial) roomDial.set(settings.room ?? 3); if (driveDial) driveDial.set(settings.drive || 0); if (kit) { kit.setRoom(settings.room ?? 3); kit.setDrive(settings.drive || 0); }
+      buildLead(); if (asyncDial) asyncDial.set(settings.async || 0); if (roomDial) roomDial.set(settings.fxroom ?? 3); if (driveDial) driveDial.set(settings.fxdrive || 0); if (kit) { kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); }
       if (cfg.describe) $('pr-note').textContent = cfg.describe(settings);
     }
     syncControls();

@@ -203,7 +203,7 @@
     const Score = make(S);
     window[S.cls] = Score;
     window.Proc.engine({
-      name: S.name, Score, seed: S.seed, instruments: S.instruments, lead: S.lead,
+      name: S.name, Score, seed: S.seed, instruments: S.instruments, lead: S.lead, first: S.first,
       defaults: Object.assign({}, S.defaultsCtl, { ens: S.ens, vol: S.vol }), controls: S.controls,
       onStep: (r, t, d, kit) => { if (window.VoiceStudio) window.VoiceStudio.onStep(r, t, d, kit); },
       onControl: (key, value, kit, settings) => { if (S.drive && kit) S.drive(kit, settings); },
