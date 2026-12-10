@@ -3439,6 +3439,124 @@
    }
   },
   {
+   "slug": "meister-eckhart",
+   "title": "Meister Eckhart: Sermons and Treatises",
+   "author": "Meister Eckhart (c. 1260–1328)",
+   "spine_color": "linear-gradient(160deg,#3a3a5c,#141428)",
+   "emblem": "em-sun",
+   "section": "religion",
+   "description": "The German sermons and treatises of the Dominican mystic Meister Eckhart, in Franz Pfeiffer's 1857 edition of the Middle High German, with C. de B. Evans's 1924 English translation of that same edition and Hermann Büttner's 1903 modern German.",
+   "overview": "Meister Eckhart (c. 1260–1328), a Dominican friar who taught at Paris and preached in Strasbourg and Cologne, delivered his most daring sermons in German rather than Latin, to nuns, lay people and friars: the birth of God in the soul, the ground where God and the soul are one, detachment, and a God beyond God. In 1326 he was tried for heresy at Cologne; he died before the verdict, and Pope John XXII condemned 28 of his propositions in 1329. His German writings survived largely in copies passed hand to hand, often under other names. Franz Pfeiffer's edition of 1857 gathered them for the first time: 110 sermons, 18 treatises, sayings and the Liber positionum, in the Middle High German of the manuscripts. C. de B. Evans translated that volume into English in 1924, keeping Pfeiffer's numbering; Hermann Büttner's 1903 selection put Eckhart into the German of his own day. Open Pfeiffer's scan and turn on the Evans layer to read the English beside the page it translates.",
+   "components": [
+    {
+     "slug": "eckhart-pfeiffer-1857",
+     "role": "Original text",
+     "title": "Meister Eckhart (Middle High German, ed. Franz Pfeiffer, 1857)",
+     "contributor": "Ed. Franz Pfeiffer",
+     "year": 1857,
+     "loc_item": "",
+     "note": "Volume 2 of Pfeiffer's Deutsche Mystiker des vierzehnten Jahrhunderts (Leipzig: Göschen, 1857): Eckhart's German sermons (I–CX), treatises (I–XVIII), sayings and the Liber positionum, in the Middle High German of the 14th-century manuscripts. Scanned from the page-for-page photographic reprint (Göttingen: Vandenhoeck & Ruprecht, 1906), University of Toronto copy.",
+     "facsimile": true,
+     "source_url": "https://archive.org/details/deutschemystiker02pfei",
+     "source_label": "Internet Archive"
+    },
+    {
+     "slug": "eckhart-pfeiffer-1857-transcription",
+     "role": "Original text",
+     "title": "Meister Eckhart (1857) — text (OCR, uncorrected)",
+     "contributor": "Internet Archive OCR, page headings and line numbers removed",
+     "year": 1857,
+     "loc_item": "",
+     "note": "The machine-read text of Pfeiffer's pages, for searching and following along. It is not yet corrected: Middle High German long vowels (î, â, ê, û) are often lost and some letters are misread (c for e, l for t). Check the scan for exact readings.",
+     "facsimile": false
+    },
+    {
+     "slug": "eckhart-pfeiffer-1857-evans",
+     "layer_of": "eckhart-pfeiffer-1857",
+     "layer_kind": "translation",
+     "role": "Translations",
+     "title": "English — C. de B. Evans (1924), page by page",
+     "contributor": "Trans. C. de B. Evans (1924), aligned to Pfeiffer's pages",
+     "year": 1924,
+     "loc_item": "",
+     "note": "Evans's English set beside the Pfeiffer page it translates. Sermons and treatises line up exactly where both books mark their start; within a sermon the English is divided across Pfeiffer's pages by length, so a page break can fall a sentence or two early or late. Where Evans left out a sermon or put a different piece in its place (his introduction, pp. xiii–xiv), the page says so.",
+     "facsimile": false
+    },
+    {
+     "slug": "eckhart-evans-1924",
+     "role": "Translations",
+     "title": "Meister Eckhart, by Franz Pfeiffer, translated by C. de B. Evans (1924), vol. I",
+     "contributor": "Trans. C. de B. Evans",
+     "year": 1924,
+     "loc_item": "",
+     "note": "The first English translation of Pfeiffer's volume (London: John M. Watkins, 1924), with Pfeiffer's preface, the sermons and collations I–CIV, the tractates, the sayings and the Liber positionum. Evans omitted the six last sermons as doubtful and replaced a few others with pieces from other sources. Scanned from the 1947 second impression, a photographic reprint of the 1924 setting.",
+     "facsimile": true,
+     "source_url": "https://archive.org/details/meistereckhart0001eckh",
+     "source_label": "Internet Archive"
+    },
+    {
+     "slug": "eckhart-evans-1924-transcription",
+     "role": "Translations",
+     "title": "Evans (1924) — text (OCR)",
+     "contributor": "Internet Archive OCR, running heads removed",
+     "year": 1924,
+     "loc_item": "",
+     "note": "The machine-read text of Evans's translation, beside his pages.",
+     "facsimile": false
+    },
+    {
+     "slug": "eckhart-buettner-1903-v1",
+     "role": "Modern German",
+     "title": "Meister Eckeharts Schriften und Predigten, vol. 1 (Büttner, 1903)",
+     "contributor": "Trans. Hermann Büttner",
+     "year": 1903,
+     "loc_item": "",
+     "note": "Hermann Büttner's translation of Eckhart into the German of 1903 (Leipzig: Eugen Diederichs), set in Fraktur: a reader's selection of the sermons and treatises, with his introduction.",
+     "facsimile": true,
+     "source_url": "https://archive.org/details/schriftenundpred01eckhuoft",
+     "source_label": "Internet Archive",
+     "group": "eckhart-buettner",
+     "group_title": "Schriften und Predigten (Büttner, 1903)",
+     "volume_label": "Vol. 1"
+    },
+    {
+     "slug": "eckhart-buettner-1903-v2",
+     "role": "Modern German",
+     "title": "Meister Eckeharts Schriften und Predigten, vol. 2 (Büttner, 1903)",
+     "contributor": "Trans. Hermann Büttner",
+     "year": 1903,
+     "loc_item": "",
+     "note": "The second volume of Büttner's selection.",
+     "facsimile": true,
+     "source_url": "https://archive.org/details/schriftenundpred02eckhuoft",
+     "source_label": "Internet Archive",
+     "group": "eckhart-buettner",
+     "group_title": "Schriften und Predigten (Büttner, 1903)",
+     "volume_label": "Vol. 2"
+    },
+    {
+     "slug": "eckhart-buettner-1903-v1-transcription",
+     "role": "Modern German",
+     "title": "Büttner vol. 1 — text (OCR of the Fraktur)",
+     "contributor": "Internet Archive OCR; long s set as s",
+     "year": 1903,
+     "loc_item": "",
+     "note": "The machine-read text of Büttner's first volume. Fraktur OCR: expect some misread letters.",
+     "facsimile": false
+    },
+    {
+     "slug": "eckhart-buettner-1903-v2-transcription",
+     "role": "Modern German",
+     "title": "Büttner vol. 2 — text (OCR of the Fraktur)",
+     "contributor": "Internet Archive OCR; long s set as s",
+     "year": 1903,
+     "loc_item": "",
+     "note": "The machine-read text of Büttner's second volume. Fraktur OCR: expect some misread letters.",
+     "facsimile": false
+    }
+   ]
+  },
+  {
    "slug": "boethius",
    "title": "Boethius: The Consolation of Philosophy",
    "author": "Boethius",
