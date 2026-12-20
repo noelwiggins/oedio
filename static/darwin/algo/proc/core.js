@@ -243,6 +243,7 @@
         } else {
           const L = I.type === 'bowed' && light ? { mf: await list(I.set(man).mf), ff: await list(I.set(man).ff) } : await layers(I.set(man));
           if (I.type === 'bowed' && !L.pp) L.pp = L.mf;
+          if (I.voice) for (const l of Object.values(L)) for (const e of l || []) this.smoothLoop(e);   // sung notes are short: a crossfaded loop so a held note does not stutter
           this.samples[n] = L;
           if (I.short) this.samples[n + ':short'] = await layers(I.short(man));
           if (I.vib && !light) this.samples[n + ':vib'] = await layers(I.vib(man));
@@ -254,6 +255,43 @@
     ready(n) { return !!this.samples[n]; }
     nearest(list, m) { let b = list[0]; for (const e of list) if (Math.abs(e.m - m) < Math.abs(b.m - m)) b = e; return b; }
     layer(S, vel) { return S.f && S.f.length && (vel > 0.62 || !S.p || !S.p.length) ? S.f : S.p; }
+    // a short recording made to sustain (a sung note is often under a second): its steady part is rebuilt into a 2 s sustain from
+    // overlapping 60 ms grains (WSOLA). Each grain is taken near a slowly wandering point in the note and nudged, within a pitch
+    // period, to where it lines up with the sound before it, so the grains add without dips or clicks; the sustain wraps round on
+    // itself, so looping it has no seam. The attack plays as recorded and runs straight into it. Replaces e.buf and fixes e.loop,
+    // which every player (score, keyboard, instrument maker) reads.
+    smoothLoop(e) {
+      if (!e || !e.buf || e.smooth) return; const buf = e.buf, sr = buf.sampleRate, x = buf.getChannelData(0), D = buf.duration;
+      const H = Math.round(sr * 0.03), N = 2 * H, T = Math.round(sr * 0.012);
+      const s0 = Math.round(Math.min(0.1, D * 0.15) * sr), rms = (p, n) => { let q = 0; for (let j = 0; j < n; j += 2) q += x[p + j] * x[p + j]; return Math.sqrt(2 * q / n); };
+      const lv = []; for (let p = s0; p + H < buf.length; p += H) lv.push(rms(p, H));
+      const ref = lv.slice().sort((u, v) => v - u)[Math.floor(lv.length * 0.3)] || 0;      // the note's main level
+      let last = 0; for (let i = 0; i < lv.length; i++) if (lv[i] >= ref * 0.56) last = i;   // steady part: until it falls 5 dB below that
+      const s1 = Math.min(s0 + last * H, Math.round((D - 0.09) * sr)) - N;
+      if (s1 - s0 < N) return;
+      const w = new Float32Array(N); for (let j = 0; j < N; j++) w[j] = 0.5 - 0.5 * Math.cos(2 * Math.PI * j / N);   // halves sum to 1
+      const corr = (p, q, n) => { let s = 0, a = 0, b = 0; for (let j = 0; j < n; j += 3) { const u = x[p + j], v = x[q + j]; s += u * v; a += u * u; b += v * v; } return s / Math.sqrt(a * b + 1e-12); };
+      const K = Math.max(8, Math.round(2.0 * sr / H)), span = s1 - s0, pos = [s0];
+      for (let k = 1; k < K; k++) {
+        const ph = (k * H * 0.7) / span, tri = ph % 2 < 1 ? ph % 2 : 2 - ph % 2, nom = s0 + Math.round(tri * span);   // wander through the note and back
+        const want = pos[k - 1] + H, last = k === K - 1;
+        const score = d => { const p = Math.min(s1, Math.max(s0, nom + d)); return corr(p, want, H) + (last ? corr(p + H, s0, H) : 0); };
+        let bd = 0, bs = -9; for (let d = -T; d <= T; d += 4) { const v = score(d); if (v > bs) { bs = v; bd = d; } }
+        for (let d = bd - 3; d <= bd + 3; d++) { const v = score(d); if (v > bs) { bs = v; bd = d; } }
+        pos.push(Math.min(s1, Math.max(s0, nom + bd)));
+      }
+      const gain = pos.map(p => Math.min(1.6, Math.max(0.7, ref / (rms(p, N) + 1e-6))));   // each grain brought to the note's main level
+      const Lc = K * H, tail = Math.round(sr * 0.09), len = s0 + H + Lc + tail, out = this.ctx.createBuffer(buf.numberOfChannels, len, sr);
+      for (let c = 0; c < buf.numberOfChannels; c++) {
+        const src = buf.getChannelData(c), C = new Float32Array(Lc);
+        for (let k = 0; k < K; k++) { const gk = gain[k]; for (let j = 0; j < N; j++) C[(k * H + j) % Lc] += gk * w[j] * src[pos[k] + j]; }   // cyclic overlap-add
+        const y = out.getChannelData(c); y.set(src.subarray(0, s0));
+        for (let j = 0; j < H; j++) y[s0 + j] = src[s0 + j];               // first pass: the recording itself carries into grain 0
+        for (let j = 0; j < Lc; j++) y[s0 + H + j] = C[(H + j) % Lc];       // one full turn of the sustain
+        for (let j = 0; j < tail; j++) y[s0 + H + Lc + j] = C[(H + j) % Lc] * (1 - j / tail);   // a note let go before the loop: it fades
+      }
+      e.buf = out; e.loop = [(s0 + H) / sr, (s0 + H + Lc) / sr]; e.smooth = true;
+    }
     loopOf(e, a0, b0) {                                    // a seamless loop found by correlation in the decoded audio
       if (e.loop) return e.loop;
       const buf = e.buf, x = buf.getChannelData(0), sr = buf.sampleRate, W = Math.floor(sr * 0.012), R = Math.floor(sr * 0.025);
@@ -1012,7 +1050,6 @@
       gbox.innerHTML = (G.length ? `<div class="pr-g-list">${G.map((g, i) => `<div class="pr-g" data-i="${i}"><b>${INSTRUMENTS[g.inst].label.replace(/</g, '&lt;')}</b>
           <select data-k="role" aria-label="What ${INSTRUMENTS[g.inst].label.replace(/"/g, '')} plays">${Object.entries(GROLES).filter(([r]) => isDrum(g.inst) ? r === 'beat' : r !== 'beat').map(([r, l]) => `<option value="${r}"${r === g.role ? ' selected' : ''}>${l}</option>`).join('')}</select>
           <label class="pr-g-vol">Level <input type="range" data-k="vol" min="0" max="1.5" step="0.01" value="${g.vol ?? 0.8}"></label>
-          ${window.OedioKeys ? '<button type="button" class="pr-g-keys">Play it on the keys</button>' : ''}
           <button type="button" class="pr-g-x" aria-label="Remove ${INSTRUMENTS[g.inst].label.replace(/"/g, '')}">Remove</button></div>`).join('')}</div>` : '') +
         (G.length < 4 ? `<div class="pr-g-add"><button type="button" class="pr-g-addbtn" aria-expanded="false">+ Add instrument</button><select class="pr-g-pick" hidden aria-label="Instrument to add">${guestOptions()}</select></div>` : '<p class="pr-g-max">Four added instruments at most.</p>');
       if (window.OedioKeys && OedioKeys.refresh) OedioKeys.refresh();
@@ -1022,7 +1059,6 @@
       if (b.classList.contains('pr-g-addbtn')) { const s = gbox.querySelector('.pr-g-pick'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', String(!s.hidden)); if (!s.hidden) { s.innerHTML = guestOptions(); s.focus(); try { s.showPicker && s.showPicker(); } catch (x) { } } return; }
       const row = b.closest('.pr-g'); if (!row) return; const G = guestsNow(), g = G[+row.dataset.i];
       if (b.classList.contains('pr-g-x')) setGuests(G.filter((_, i) => i !== +row.dataset.i));
-      else if (b.classList.contains('pr-g-keys') && window.OedioKeys) { OedioKeys.refresh(g.inst); const k = document.getElementById('kb-card') || document.querySelector('.kb-card'); if (k && k.scrollIntoView) k.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     });
     gbox.addEventListener('change', e => {
       if (e.target.classList.contains('pr-g-pick')) { const n = e.target.value; if (!n) return; if (n.startsWith('my:')) { const r = madeList().find(x => madeKey(x.id) === n); if (r) defineMade(r); }

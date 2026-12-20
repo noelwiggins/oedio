@@ -1342,3 +1342,6 @@ Every player page (artists, Automata, MixStroll/Studio, Radio, Oedio algo pages)
 - "Play it on the keys" switches the shared keyboard to that guest (`OedioKeys.refresh(inst)`); keys.js list() includes guests, plays made instruments, and loops short sung notes (`loopWide`).
 - Soundstroll: favorites and radio carry `gu`; instcat.js now loads on every page so the picker groups by instrument family.
 - Test: work/inst/guest.js (Ma Rainey + tabla on /play/ravi-shankar).
+
+## Smooth sung sustains, 2026-12-20
+Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoop (core.js): the steady part (until the level falls 5 dB under the note main level) becomes a 2 s cyclic WSOLA sustain of 60 ms Hann grains, each nudged within 12 ms to line up with the previous one and level-matched; attack plays as recorded; e.buf and e.loop are replaced so score, keyboard and instrument maker all use it. Versus the plain loop: level s.d. over 50 ms halved (1.0-1.8 dB to 0.45-0.9 dB), seam steps smaller (test work/inst/smooth.js). Removed the "Play it on the keys" button on added instruments; the keyboard dial already lists them.
