@@ -690,7 +690,7 @@
     const $ = id => document.getElementById(id);
     const G = cfg.Score, INST = cfg.instruments;
     let octDials = {}, leadDial = null, leadKey = '';
-    let settings = Object.assign({ seed: cfg.seed, vol: {}, oct: {}, lead: 'auto' }, JSON.parse(JSON.stringify(cfg.defaults)));
+    let settings = Object.assign({ seed: cfg.seed, vol: {}, oct: {}, lead: 'auto', guests: { list: [], defs: {} } }, JSON.parse(JSON.stringify(cfg.defaults)));
     for (const n of INST) if (settings.vol[n] === undefined) settings.vol[n] = 0.8;
     let score = new G(settings.seed), kit = null, playing = false, timer = null, nextT = 0, start0 = null, log = [], pending = [], replay = null;
     let asyncRun = makeAsync();
@@ -707,6 +707,7 @@
     function apply(key, value) {
       if (key.startsWith('oct.')) { const n = key.slice(4); settings.oct[n] = value; if (playing || replay) log.push([score.step, key, value]); if (octDials[n]) octDials[n].set(value + 2); return; }
       if (key === 'fxroom' || key === 'fxdrive') { settings[key] = value; if (playing || replay) log.push([score.step, key, value]); if (kit) key === 'fxroom' ? kit.setRoom(value) : kit.setDrive(value); (key === 'fxroom' ? roomDial : driveDial) && (key === 'fxroom' ? roomDial : driveDial).set(value); return; }
+      if (key === 'guests') { settings.guests = clone(value) || { list: [], defs: {} }; if (playing || replay) log.push([score.step, key, clone(value)]); guestDefs(); preloadGuests(); buildGuests(); return; }
       if (key === 'swap') { settings.swap = clone(value) || {}; if (playing || replay) log.push([score.step, key, clone(value)]); swapDefs(); preloadSwaps(); buildSwap(); return; }
       if (key === 'async') { settings.async = value; if (playing || replay) log.push([score.step, key, value]); if (asyncDial) { asyncDial.set(value); } return; }
       if (key === 'lead') { settings.lead = value; if (playing || replay) log.push([score.step, key, value]); if (leadDial) buildLead(); return; }
@@ -730,7 +731,7 @@
         else while (pending.length) { const [k, v] = pending.shift(); apply(k, v); }
         const d = stepSec(), r = score.advance();
         if (r.tuning !== undefined) kit.tuning = r.tuning;
-        r.notes = arrange(r.notes.filter(n => n[0]));
+        r.notes = arrange(r.notes.filter(n => n[0]), r.view, d);
         r.notes = asyncRun(r.notes, settings.async || 0, settings.seed);
         for (const n of r.notes) {
           const [inst, m, len, vel, , off, pan, shape] = n;
@@ -748,10 +749,11 @@
     // moved up or down two octaves. Both act on the notes as they are played (folded back into each instrument's real
     // range), so the score is untouched; the changes are logged, so a session still replays exactly.
     const pitched = n => INSTRUMENTS[n] && !INSTRUMENTS[n].drum && !['env', 'fx', 'kit', 'clap'].includes(INSTRUMENTS[n].type);
-    function arrange(notes) {
+    function arrange(notes, view, d) {
+      const G = guestsNow();
       const L = settings.lead, lp = cfg.lead && cfg.lead.parts, useLead = L && L !== 'auto' && lp && settings.ens.includes(L) && pitched(L);
       const SW = settings.swap || {}, swOn = Object.keys(SW).some(k => typeof SW[k] === 'string' && INSTRUMENTS[SW[k]]);
-      if (!useLead && !swOn && !Object.values(settings.oct).some(Boolean)) return notes;
+      if (!useLead && !swOn && !Object.values(settings.oct).some(Boolean)) return G.length ? notes.concat(guestNotes(notes, G, view, d)) : notes;
       const out = [], seen = new Set();
       for (const n of notes) {
         let inst = n[0];
@@ -762,6 +764,49 @@
         if (sw) inst = sw;                                  // the part plays on an instrument the listener made
         if (inst !== n[0]) { const k = inst + ':' + m + ':' + (n[5] || 0); if (seen.has(k)) continue; seen.add(k); }
         const x = n.slice(); x[0] = inst; x[1] = m; out.push(x);
+      }
+      return G.length ? out.concat(guestNotes(out, G, view, d)) : out;
+    }
+    // ── guests: any instrument added to the band (Soundstroll's "Add instrument", e.g. Ma Rainey's voice in a Ravi Shankar raga).
+    // A guest takes a role and its notes are drawn from what the band plays at that step: the tune (the engine's lead parts,
+    // else the top note of each onset), an answer to the tune a beat later, a harmony (an inner note of each chord), the bass
+    // (lowest note), or, for drums, the drum hits (or the bass and tune onsets where the band has no drums). Derived from the
+    // played notes and logged like any control, so a performance with guests replays exactly. ──
+    const GROLES = { tune: 'Doubles the tune', answer: 'Answers the tune', harmony: 'Fills the harmony', bass: 'Plays the bass line', beat: 'Follows the beat' };
+    const isDrum = n => INSTRUMENTS[n] && (INSTRUMENTS[n].drum || ['kit', 'clap'].includes(INSTRUMENTS[n].type));
+    const guestable = n => INSTRUMENTS[n] && !['env', 'fx', 'synth'].includes(INSTRUMENTS[n].type);
+    function guestRole(n) {
+      const I = INSTRUMENTS[n]; if (isDrum(n)) return 'beat';
+      if (I.range && I.range[1] < 64) return 'bass';
+      return ['piano', 'keys', 'pluck', 'mallet'].includes(I.type) ? 'harmony' : 'tune';
+    }
+    const guestsNow = () => ((settings.guests && settings.guests.list) || []).filter(g => g && INSTRUMENTS[g.inst] && GROLES[g.role]);
+    function guestDefs() { const D = (settings.guests && settings.guests.defs) || {}; for (const r of Object.values(D)) defineMade(r); }
+    function guestNotes(base, G, view, d) {
+      const band = base.filter(n => INSTRUMENTS[n[0]] && !String(n[4]).startsWith('guest'));
+      const tones = band.filter(n => pitched(n[0])), drums = band.filter(n => isDrum(n[0]));
+      const groups = {}; for (const n of tones) { const k = Math.round((n[5] || 0) * 50); (groups[k] = groups[k] || []).push(n); }
+      const G2 = Object.values(groups).map(g => g.slice().sort((a, b) => a[1] - b[1]));
+      const lp = cfg.lead && cfg.lead.parts, leadN = lp ? tones.filter(n => lp.includes(n[4])) : [];
+      const tune = leadN.length ? leadN : G2.filter(g => g.length).map(g => g[g.length - 1]);
+      const unit = (view && view.unit) || Math.max(1, Math.round(0.5 / (d || 0.125)));
+      const fold = (m, R) => { while (m < R[0]) m += 12; while (m > R[1]) m -= 12; return m; };
+      const out = [], seen = new Set();
+      const add = (g, src, m, extra = {}) => { const k = g.inst + ':' + m + ':' + ((extra.off ?? src[5]) || 0).toFixed(2); if (seen.has(k)) return; seen.add(k);
+        const x = src.slice(0, 8); x[0] = g.inst; x[1] = m; x[3] = Math.min(1, (src[3] || 0.7) * 0.85); x[4] = 'guest:' + g.role; if (extra.off !== undefined) x[5] = extra.off; if (extra.len !== undefined) x[2] = extra.len; x[6] = extra.pan ?? 0.1; out.push(x); };
+      for (const g of G) {
+        const R = INSTRUMENTS[g.inst].range || [0, 127];
+        if (g.role === 'beat') {
+          const keys = kit && kit.samples[g.inst] ? Object.keys(kit.samples[g.inst]).map(Number).filter(Number.isFinite).sort((a, b) => a - b) : [];
+          if (!keys.length) continue;
+          const lo = keys[0], mid = keys[Math.floor(keys.length / 2)], hi = keys[keys.length - 1];
+          const src = drums.length ? drums.map(n => [n, n[1] <= 36 || [41, 43, 45].includes(n[1]) ? lo : n[1] <= 40 ? mid : hi])
+            : G2.filter(x => x.length).map(x => [x[0], lo]).concat(tune.map(n => [n, hi]));
+          for (const [n, k] of src) add(g, n, k, { len: 0.5 });
+        } else if (g.role === 'bass') { for (const x of G2) if (x.length) add(g, x[0], fold(x[0][1], R)); }
+        else if (g.role === 'harmony') { for (const x of G2) if (x.length >= 2) { const n = x.length >= 3 ? x[Math.floor(x.length / 2)] : x[0]; add(g, n, fold(n[1], R)); } }
+        else if (g.role === 'answer') { for (const n of tune) add(g, n, fold(n[1], R), { off: (n[5] || 0) + unit, pan: -0.25 }); }
+        else for (const n of tune) add(g, n, fold(n[1], R));
       }
       return out;
     }
@@ -800,7 +845,7 @@
         if (first.length) { const rest = want.filter(n => !first.includes(n)); const iv = setInterval(() => { if (first.every(n => kit.ready(n))) { clearInterval(iv); kit.loading.want.push(...rest); kit.load(rest); } }, 150); } kit.onload = showLoading; kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
         for (const n of INST) kit.bus[n].gain.value = settings.vol[n];
         if (cfg.onControl) for (const k of Object.keys(cfg.defaults)) cfg.onControl(k, settings[k], kit, settings);
-        preloadSwaps();
+        preloadSwaps(); preloadGuests();
       }
       kit.ctx.resume();
       return kit;
@@ -811,7 +856,7 @@
     function play() {
       ensureKit();
       const F1 = typeof cfg.first === 'function' ? cfg.first(settings.piece) : cfg.first;
-      const need = instNow().filter(n => settings.ens.includes(n) && (!F1 || F1.includes(n))).concat(swapsNow());   // the rest load while it plays
+      const need = instNow().filter(n => settings.ens.includes(n) && (!F1 || F1.includes(n))).concat(swapsNow(), guestsNow().map(g => g.inst));   // the rest load while it plays
       if (!need.every(n => kit.ready(n))) {
         if (waitTimer) return;
         const t0 = Date.now(); $('pr-play').textContent = 'Loading…';
@@ -942,6 +987,54 @@
     const chips = $('pr-chips');
     for (const n of INST) { const L = document.createElement('label'), i = document.createElement('input'); L.className = 'ag-chip'; i.type = 'checkbox'; i.dataset.inst = n; L.appendChild(i); L.append(INSTRUMENTS[n].label); chips.appendChild(L);
       i.addEventListener('change', () => { let on = INST.filter(x => x === n ? i.checked : settings.ens.includes(x)); if (!on.length) { i.checked = true; return; } change('ens', on); }); }
+    // guests: "Add instrument" under the chips
+    function preloadGuests() {
+      if (!kit) return; const G = guestsNow();
+      for (const g of G) { if (!kit.bus[g.inst]) kit.addBus(g.inst); if (!kit.asked.has(g.inst)) { kit.loading.want.push(g.inst); kit.load([g.inst]); } kit.bus[g.inst].gain.setTargetAtTime(g.vol ?? 0.8, kit.ctx.currentTime, 0.05); }
+    }
+    const gbox = document.createElement('div'); gbox.className = 'pr-guests'; chips.after(gbox);
+    function guestOptions() {
+      const SS = window.SSInst, have = new Set(guestsNow().map(g => g.inst)), opt = (n, l) => have.has(n) ? '' : `<option value="${n}">${String(l).replace(/</g, '&lt;')}</option>`;
+      let html = '<option value="">Choose an instrument…</option>';
+      if (SS) for (const [f, label] of SS.FAM) { const l = SS.I.filter(x => x.fam === f && guestable(x.id)); if (l.length) html += `<optgroup label="${label}">${l.map(x => opt(x.id, INSTRUMENTS[x.id].label)).join('')}</optgroup>`; }
+      else { const T = { piano: 'Keyboards', keys: 'Keyboards', mallet: 'Mallets', pluck: 'Plucked strings', bowed: 'Bowed strings', held: 'Winds, brass and voices', choir: 'Voices', kit: 'Drums' }, by = {};
+        for (const n of Object.keys(INSTRUMENTS)) if (guestable(n) && !n.startsWith('my:')) (by[T[INSTRUMENTS[n].type] || 'Other'] = by[T[INSTRUMENTS[n].type] || 'Other'] || []).push(n);
+        for (const [k, l] of Object.entries(by)) html += `<optgroup label="${k}">${l.map(n => opt(n, INSTRUMENTS[n].label)).join('')}</optgroup>`; }
+      const mine = madeList(); if (mine.length) html += `<optgroup label="Your instruments">${mine.map(r => opt(madeKey(r.id), r.name || 'My instrument')).join('')}</optgroup>`;
+      return html;
+    }
+    function setGuests(list) {
+      const defs = {}; for (const g of list) if (g.inst.startsWith('my:')) { const r = madeList().find(x => madeKey(x.id) === g.inst) || ((settings.guests || {}).defs || {})[g.inst]; if (r) defs[g.inst] = r; }
+      change('guests', { list, defs }); if (!playing) buildGuests();
+    }
+    function buildGuests() {
+      const G = guestsNow();
+      gbox.innerHTML = (G.length ? `<div class="pr-g-list">${G.map((g, i) => `<div class="pr-g" data-i="${i}"><b>${INSTRUMENTS[g.inst].label.replace(/</g, '&lt;')}</b>
+          <select data-k="role" aria-label="What ${INSTRUMENTS[g.inst].label.replace(/"/g, '')} plays">${Object.entries(GROLES).filter(([r]) => isDrum(g.inst) ? r === 'beat' : r !== 'beat').map(([r, l]) => `<option value="${r}"${r === g.role ? ' selected' : ''}>${l}</option>`).join('')}</select>
+          <label class="pr-g-vol">Level <input type="range" data-k="vol" min="0" max="1.5" step="0.01" value="${g.vol ?? 0.8}"></label>
+          ${window.OedioKeys ? '<button type="button" class="pr-g-keys">Play it on the keys</button>' : ''}
+          <button type="button" class="pr-g-x" aria-label="Remove ${INSTRUMENTS[g.inst].label.replace(/"/g, '')}">Remove</button></div>`).join('')}</div>` : '') +
+        (G.length < 4 ? `<div class="pr-g-add"><button type="button" class="pr-g-addbtn" aria-expanded="false">+ Add instrument</button><select class="pr-g-pick" hidden aria-label="Instrument to add">${guestOptions()}</select></div>` : '<p class="pr-g-max">Four added instruments at most.</p>');
+      if (window.OedioKeys && OedioKeys.refresh) OedioKeys.refresh();
+    }
+    gbox.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('pr-g-addbtn')) { const s = gbox.querySelector('.pr-g-pick'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', String(!s.hidden)); if (!s.hidden) { s.innerHTML = guestOptions(); s.focus(); try { s.showPicker && s.showPicker(); } catch (x) { } } return; }
+      const row = b.closest('.pr-g'); if (!row) return; const G = guestsNow(), g = G[+row.dataset.i];
+      if (b.classList.contains('pr-g-x')) setGuests(G.filter((_, i) => i !== +row.dataset.i));
+      else if (b.classList.contains('pr-g-keys') && window.OedioKeys) { OedioKeys.refresh(g.inst); const k = document.getElementById('kb-card') || document.querySelector('.kb-card'); if (k && k.scrollIntoView) k.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    });
+    gbox.addEventListener('change', e => {
+      if (e.target.classList.contains('pr-g-pick')) { const n = e.target.value; if (!n) return; if (n.startsWith('my:')) { const r = madeList().find(x => madeKey(x.id) === n); if (r) defineMade(r); }
+        setGuests(guestsNow().concat([{ inst: n, role: guestRole(n), vol: 0.8 }])); return; }
+      const row = e.target.closest('.pr-g'); if (!row) return; const G = guestsNow().map(g => Object.assign({}, g)), g = G[+row.dataset.i];
+      if (e.target.dataset.k === 'role') { g.role = e.target.value; setGuests(G); }
+    });
+    gbox.addEventListener('input', e => {
+      if (e.target.dataset.k !== 'vol') return; const row = e.target.closest('.pr-g'), G = guestsNow().map(g => Object.assign({}, g)), g = G[+row.dataset.i]; g.vol = +e.target.value;
+      settings.guests = Object.assign({}, settings.guests, { list: G });                 // level is a mixer move: at once, not logged
+      if (kit && kit.bus[g.inst]) kit.bus[g.inst].gain.setTargetAtTime(g.vol, kit.ctx.currentTime, 0.05);
+    });
     // mixer
     const mix = $('pr-mixer'); mix.classList.add('pr-mix3');
     for (const n of INST) {
@@ -974,7 +1067,7 @@
       document.querySelectorAll('#pr-chips input').forEach(i => { i.checked = settings.ens.includes(i.dataset.inst); i.closest('label').hidden = !shown.has(i.dataset.inst); });
       for (const n of INST) { const r = $('pr-vol-' + n); if (r) { const on = shown.has(n); r.hidden = !on; r.previousElementSibling.hidden = !on; r.nextElementSibling.hidden = !on; } }
       for (const n of INST) { $('pr-vol-' + n).value = settings.vol[n]; if (octDials[n]) octDials[n].set((settings.oct[n] || 0) + 2); }
-      swapDefs(); buildSwap(); buildLead(); if (asyncDial) asyncDial.set(settings.async || 0); if (roomDial) roomDial.set(settings.fxroom ?? 3); if (driveDial) driveDial.set(settings.fxdrive || 0); if (kit) { kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); }
+      swapDefs(); buildSwap(); guestDefs(); buildGuests(); buildLead(); if (asyncDial) asyncDial.set(settings.async || 0); if (roomDial) roomDial.set(settings.fxroom ?? 3); if (driveDial) driveDial.set(settings.fxdrive || 0); if (kit) { kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); }
       if (cfg.describe) $('pr-note').textContent = cfg.describe(settings);
     }
     syncControls();
@@ -1032,7 +1125,7 @@
     $('pr-load').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; loadSession(JSON.parse(await f.text())); e.target.value = ''; });
     function loadSession(s) {
       if (s.app !== cfg.name) { $('pr-replay').hidden = false; $('pr-replay').textContent = 'That session belongs to another piece.'; return; }
-      settings.oct = {}; settings.lead = 'auto'; settings.swap = {};   // sessions saved before the instrument panel had neither
+      settings.oct = {}; settings.lead = 'auto'; settings.swap = {}; settings.guests = { list: [], defs: {} };   // sessions saved before the instrument panel had neither
       settings = Object.assign(settings, JSON.parse(JSON.stringify(s.settings))); $('pr-seed').value = settings.seed;
       replay = new Map(); for (const [st, k, v] of s.log) { if (!replay.has(st)) replay.set(st, []); replay.get(st).push([k, v]); }
       restart(true); syncControls(); if (kit) for (const n of INST) kit.bus[n].gain.value = settings.vol[n];

@@ -34,7 +34,7 @@
     const pitched = n => { const t = (I()[n] || {}).type; return t && !['kit', 'edrum', 'fx', 'env', 'clap'].includes(t); };
     return {
       ctx: () => P.ensureKit().ctx,
-      list: () => (P.cfg.instruments || []).filter(n => I()[n]).map(n => ({ id: n, label: I()[n].label, range: I()[n].range, drum: !pitched(n) })),
+      list: () => { const g = ((P.settings().guests || {}).list || []).map(x => x.inst); return [...new Set((P.cfg.instruments || []).concat(g))].filter(n => I()[n]).map(n => ({ id: n, label: I()[n].label, range: I()[n].range, drum: !pitched(n) })); },   // the band plus any added instruments
       lead() {                                            // the lead dial's choice, else whoever has been carrying the melody
         const s = P.settings(), parts = (P.cfg.lead && P.cfg.lead.parts) || ['lead', 'melody', 'vocal', 'solo'];
         if (s.lead && s.lead !== 'auto' && s.ens.includes(s.lead)) return s.lead;
@@ -56,6 +56,7 @@
       },
       spec0(n, vel, k, D, S, t) {
         if (t === 'synth') return { synth: true };
+        if (t === 'made') return { made: true };
         if (!pitched(n)) return { oneshot: true };
         if (t === 'bowed') return { set: S[vel < 0.5 ? 'mf' : 'ff'] || S.mf || S.pp, amp: (D.gain || 0.4) * (0.45 + 0.55 * vel), loop: true, rel: 0.15, attack: 0.04 };
         const set = t === 'piano' ? S.p : k.layer(S, vel);
@@ -63,7 +64,7 @@
         if (t === 'keys') return { set, amp: (D.gain || 0.5) * (0.15 + 0.85 * Math.pow(vel, 1.3)), rel: 0.15, bright: true };
         if (t === 'pluck') return { set, amp: (D.gain || 0.5) * (0.3 + 0.7 * vel), rel: 0.09, drive: D.drive && k.driveOn && k.driveOn[n] ? D.drive : 0 };
         if (t === 'mallet') return { set, amp: 0.55 * (D.level || 1) * (0.25 + 0.75 * vel), rel: Math.max(0.3, (D.ring || 1) * 0.35) };
-        return { set, amp: (D.gain || 0.4) * (0.35 + 0.65 * vel), loop: true, rel: D.release || 0.1, attack: Math.min(0.4, D.attack || 0.015) };
+        return { set, amp: (D.gain || 0.4) * (0.35 + 0.65 * vel), loop: true, wide: !!D.loopWide, rel: D.release || 0.1, attack: Math.min(0.4, D.attack || 0.015) };
       },
       synth: (n, m, vel, t, dest) => { const k = P.kit; return k.synth(I()[n], n, m, 30, vel, t, dest, []); },
       release: (h) => P.kit.release(h),
@@ -147,6 +148,14 @@
     if (!st.ad.ready(n)) { if (!quiet) { status(`Loading the ${info.label ? info.label.toLowerCase() : n}…`); setTimeout(() => status(''), 2500); } return { dead: true }; }
     const sp = st.ad.spec(n, vel);
     if (sp.oneshot) { st.ad.oneshot(n, m, vel, t); st.ad.log(n, m, t, 0.3, vel); return { dead: true }; }
+    if (sp.made) {                                        // an instrument the listener made: its layers play into one gain that the key releases
+      const k = window.ProcPlayer.kit, g = A.createGain(), srcs = [], mk = A.createBufferSource;
+      g.connect(C.vol(st.ad.dest(n))); A.createBufferSource = function () { const x = mk.call(A); srcs.push(x); return x; };
+      k._route = g; try { k.play(n, m, 12, vel, t); } finally { k._route = null; A.createBufferSource = mk; }
+      for (const x of srcs) { C.bend.connect(x.detune); C.depth.connect(x.detune); }
+      const v = { m, n, t, vel, src: { stop: at => srcs.forEach(x => { try { x.stop(at); } catch (e) { } }), disconnect() { srcs.forEach(x => { try { C.bend.disconnect(x.detune); C.depth.disconnect(x.detune); } catch (e) { } }); } }, g, out: g, rel: 0.12, extra: [] };
+      setTimeout(() => drop(v), 14000); return v;
+    }
     if (sp.synth) {
       const h = st.ad.synth(n, m, vel, t, C.vol(st.ad.dest(n))); if (!h) return { dead: true };
       for (const o of h.oscs || []) if (o.detune) { C.bend.connect(o.detune); C.depth.connect(o.detune); }
@@ -156,7 +165,8 @@
     const e = nearest(sp.set, m), src = A.createBufferSource(), lp = A.createBiquadFilter(), g = A.createGain(), out = A.createGain(), extra = [];
     src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (m - e.m) / 12);
     C.bend.connect(src.detune); C.depth.connect(src.detune);
-    if (sp.loop && e.buf.duration > 1.2) { const [a, b] = loopOf(e, 1.0, Math.min(4.2, e.buf.duration - 0.4)); if (b - a > 0.15) { src.loop = true; src.loopStart = a; src.loopEnd = b; } }
+    if (sp.loop && sp.wide && e.buf.duration > 0.45) { const [a, b] = loopOf(e, 0.15, e.buf.duration - 0.12); if (b - a > 0.12) { src.loop = true; src.loopStart = a; src.loopEnd = b; } }   // short sung notes: loop most of the note
+    else if (sp.loop && e.buf.duration > 1.2) { const [a, b] = loopOf(e, 1.0, Math.min(4.2, e.buf.duration - 0.4)); if (b - a > 0.15) { src.loop = true; src.loopStart = a; src.loopEnd = b; } }
     lp.type = 'lowpass'; lp.frequency.value = (sp.bright ? 1800 : 2600) + 11000 * vel * vel; lp.Q.value = 0.3;
     if (sp.attack) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(sp.amp, t + sp.attack); } else g.gain.setValueAtTime(sp.amp, t);
     let head = src;
@@ -440,5 +450,7 @@
     };
     start();
   });
-  window.OedioKeys = { state: st, noteOn, noteOff, instNow, loop: LP };
+  // the band changed (an instrument was added or removed): rebuild the dial; with a name, switch the keys to that instrument
+  function refresh(choice) { if (!st.ad || !$('kb-dial')) return; if (choice) st.choice = choice; else if (st.choice !== 'lead' && st.choice !== 'mine' && !st.ad.list().some(x => x.id === st.choice)) st.choice = 'lead'; buildDial(); if (choice) autoOct(); }
+  window.OedioKeys = { state: st, noteOn, noteOff, instNow, loop: LP, refresh };
 })();

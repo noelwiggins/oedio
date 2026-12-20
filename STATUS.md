@@ -1334,3 +1334,11 @@ Noel asked for Eckhart in the original German and a 19th/early-20th-century tran
   (fetching it from Railway variables was blocked). Same could be done for Büttner's Fraktur.
 - 2026-12-20: core.js loopOf() now ends a sample loop before the recording fades (first 50 ms window after loopStart+0.3 s whose power is < 0.36 of the start), so held notes on Iowa bow strokes (solo cello, violin, bass clarinet) stay level instead of dipping every loop.
 - 2026-12-20: Twelve recorded voices (INSTRUMENTS vgalli, vgluck, vschumann, vcaruso, vchaliapin, vbessie, vrainey, vmamie, vdalhart, vcarson, vguilbert, vsimon; type held, voice: true, loopWide). Sung notes cut from pre-1926 public-domain records: Demucs htdemucs two-stem separation, pYIN pitch track with a 15-frame vibrato average, steadiest take per semitone (work/tools/voxnotes.py), samples/vox/*.mp3 + manifest key "vox", credits in CREDITS.txt. Not yet cast in any engine's score (available through the maker and part swap).
+
+## Add instrument (guests), 2026-12-20
+Every player page (artists, Automata, MixStroll/Studio, Radio, Oedio algo pages) has "+ Add instrument" under the Band chips (core.js `guestsNow/guestNotes/buildGuests`, `settings.guests = {list:[{inst,role,vol}], defs}`; max 4).
+- A guest takes a role and its notes are derived each step from what the band plays: tune (cfg.lead.parts, else top note per onset), answer (tune one beat later), harmony (inner chord note), bass (lowest), beat (drum hits mapped to the guest kit low/mid/high keys). Notes are tagged part `guest:<role>`.
+- Logged via `change("guests")`, so sessions replay exactly; level slider is unlogged (mixer move).
+- "Play it on the keys" switches the shared keyboard to that guest (`OedioKeys.refresh(inst)`); keys.js list() includes guests, plays made instruments, and loops short sung notes (`loopWide`).
+- Soundstroll: favorites and radio carry `gu`; instcat.js now loads on every page so the picker groups by instrument family.
+- Test: work/inst/guest.js (Ma Rainey + tabla on /play/ravi-shankar).
