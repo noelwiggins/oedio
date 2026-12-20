@@ -126,6 +126,20 @@
     tabla:    { label: 'Tabla', type: 'kit', drum: true, set: m => Object.assign({}, m.world.hand, m.analog.tabla), range: [0, 127], pan: 0.1, send: 0.22, gain: 0.55 },
     objects:  { label: 'Found objects', type: 'kit', drum: true, set: m => m.world.objects, range: [0, 127], pan: -0.1, send: 0.42, gain: 0.5 },
     gong:     { label: 'Tam-tam', type: 'kit', drum: true, set: m => ({ 52: m.drums.gong, 57: m.drums.swell }), range: [0, 127], pan: -0.2, send: 0.5, gain: 0.5 },
+    // sung notes cut from public-domain records (published before 1926), the voice isolated from the band with Demucs and each
+    // note's pitch measured (pYIN): real singers, with the surface noise and narrow sound of the records they come from
+    vgalli:    { label: "Galli-Curci (soprano, 1924)", type: 'held', voice: true, set: m => ({ p: m.vox.galli }), loopWide: true, range: [61, 83], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    vgluck:    { label: "Alma Gluck (soprano, 1914)", type: 'held', voice: true, set: m => ({ p: m.vox.gluck }), loopWide: true, range: [55, 81], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    vschumann: { label: "Schumann-Heink (contralto, 1911)", type: 'held', voice: true, set: m => ({ p: m.vox.schumann }), loopWide: true, range: [48, 81], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    vcaruso:   { label: "Caruso (tenor)", type: 'held', voice: true, set: m => ({ p: m.vox.caruso }), loopWide: true, range: [55, 78], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    vchaliapin:{ label: "Chaliapin (bass, 1923)", type: 'held', voice: true, set: m => ({ p: m.vox.chaliapin }), loopWide: true, range: [40, 69], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    vbessie:   { label: "Bessie Smith (blues, 1923)", type: 'held', voice: true, set: m => ({ p: m.vox.bessie }), loopWide: true, range: [58, 81], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    vrainey:   { label: "Ma Rainey (blues, 1924)", type: 'held', voice: true, set: m => ({ p: m.vox.rainey }), loopWide: true, range: [48, 79], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    vmamie:    { label: "Mamie Smith (blues, 1920)", type: 'held', voice: true, set: m => ({ p: m.vox.mamie }), loopWide: true, range: [57, 80], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    vdalhart:  { label: "Vernon Dalhart (country, 1924)", type: 'held', voice: true, set: m => ({ p: m.vox.dalhart }), loopWide: true, range: [46, 76], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    vcarson:   { label: "Fiddlin' John Carson (Appalachian, 1925)", type: 'held', voice: true, set: m => ({ p: m.vox.carson }), loopWide: true, range: [39, 75], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    vguilbert: { label: "Yvette Guilbert (chanson, 1918)", type: 'held', voice: true, set: m => ({ p: m.vox.guilbert }), loopWide: true, range: [49, 76], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    vsimon:    { label: "Nahem Simon (Arabic, 1916)", type: 'held', voice: true, set: m => ({ p: m.vox.simon }), loopWide: true, range: [54, 79], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
   };
 
   // ── instruments made by the listener (Soundstroll's Instrument maker): up to three of the recorded instruments layered,

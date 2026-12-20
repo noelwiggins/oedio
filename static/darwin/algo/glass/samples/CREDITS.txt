@@ -34,3 +34,19 @@ Pack 06 (xp3/, tools/prepx3.py): Melodica (Hohner), eight held notes C4-Bb5 by f
 Rooms (ir/, the Room dial): measured impulse responses from the OpenAIR library via Reverb.js (github.com/burnson/Reverb.js):
        Basement wood shop, Empty apartment bedroom, Purnodes railroad tunnel (public domain); Spokane Woman's Club hall (CC BY).
        EMT 140 plate (dark 3) by Greg Hopkins, via oramics/sampled (CC BY). Trimmed at -60 dB, resampled to 32 kHz.
+
+vox/ — sung notes from public-domain recordings (US: sound recordings published before 1926). Each voice was isolated from its
+accompaniment with Demucs (htdemucs, MIT), notes found with pYIN pitch tracking, trimmed and re-encoded. Transfers from the
+Internet Archive (Great 78 Project / George Blood; Library of Congress National Jukebox, public domain mark).
+  galli     Amelita Galli-Curci, "Pretty Mocking Bird" (Bishop), Victor, 1924
+  gluck     Alma Gluck, "Carry Me Back to Old Virginny" (Bland), Victor, 1914
+  schumann  Ernestine Schumann-Heink, "Stille Nacht, heilige Nacht" (Gruber), Victor, 1911
+  caruso    Enrico Caruso, "Vesti la giubba" (Leoncavallo), early 1900s
+  chaliapin Feodor Chaliapin, "The Prophet" (Rimsky-Korsakov), 1923
+  bessie    Bessie Smith, "'Tain't Nobody's Biz-ness If I Do", Columbia A3898, 1923
+  rainey    Ma Rainey and Her Georgia Jazz Band, "Jelly Bean Blues", Paramount, 1924
+  mamie     Mamie Smith & Her Jazz Hounds, "Crazy Blues", OKeh, 1920
+  dalhart   Vernon Dalhart, "The Prisoner's Song", 1924
+  carson    Fiddlin' John Carson, "The Death of Floyd Collins", OKeh, 1925
+  guilbert  Yvette Guilbert, "L'hôtel du no. 3" (Xanrof), Columbia A2739, 1918
+  simon     Nahem Simon, "Taḥayyart wa-al-raḥmān", Victor 69105, 1916
