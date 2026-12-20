@@ -1332,3 +1332,4 @@ Noel asked for Eckhart in the original German and a 19th/early-20th-century tran
   `python3 scripts/forge_translate.py eckhart-pfeiffer-1857 1 708 "Middle High German (Pfeiffer's 1857 critical edition, with circumflexes)" --no-translation`
   after deleting the OCR file (forge skips pages already present). Not run: this session could not read the Anthropic API key
   (fetching it from Railway variables was blocked). Same could be done for Büttner's Fraktur.
+- 2026-12-20: core.js loopOf() now ends a sample loop before the recording fades (first 50 ms window after loopStart+0.3 s whose power is < 0.36 of the start), so held notes on Iowa bow strokes (solo cello, violin, bass clarinet) stay level instead of dipping every loop.

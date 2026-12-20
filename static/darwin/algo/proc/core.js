@@ -243,7 +243,11 @@
     loopOf(e, a0, b0) {                                    // a seamless loop found by correlation in the decoded audio
       if (e.loop) return e.loop;
       const buf = e.buf, x = buf.getChannelData(0), sr = buf.sampleRate, W = Math.floor(sr * 0.012), R = Math.floor(sr * 0.025);
-      const a = Math.floor(Math.min(a0, buf.duration * 0.3) * sr), bc = Math.floor(Math.min(b0, buf.duration - 0.2) * sr);
+      const a = Math.floor(Math.min(a0, buf.duration * 0.3) * sr); let bc = Math.floor(Math.min(b0, buf.duration - 0.2) * sr);
+      { // end the loop before the recording starts to fade (Iowa bow strokes die away after a second or two): a held note then stays level
+        const H = Math.floor(sr * 0.05), lvl = i => { let q = 0; for (let j = 0; j < H; j += 4) q += x[i + j] * x[i + j]; return q; }, ref = lvl(a);
+        for (let i = a + Math.floor(sr * 0.3); i + H < bc; i += H) if (lvl(i) < ref * 0.36) { bc = i; break; }   // 0.36 in power ≈ 0.6 in level
+      }
       let ea = 0; for (let j = 0; j < W; j += 2) ea += x[a + j] * x[a + j];
       let best = -2, bi = bc;
       for (let b = bc - R; b < bc + R && b + W < x.length; b++) { let s = 0, eb = 0; for (let j = 0; j < W; j += 2) { s += x[a + j] * x[b + j]; eb += x[b + j] * x[b + j]; } const cr = s / Math.sqrt(ea * eb + 1e-12); if (cr > best) { best = cr; bi = b; } }
