@@ -52,6 +52,11 @@
     guitar:   { label: 'Electric guitar', type: 'pluck', set: m => m.jazz.guitar, short: m => m.jazz.guitarstac, range: [40, 86], pan: 0.35, send: 0.25, gain: 0.42, gm: 27, drive: 1.8 },
     upright:  { label: 'Double bass', type: 'pluck', set: m => m.jazz.upright, range: [28, 60], pan: -0.05, send: 0.12, gain: 0.85, gm: 32, ring: 0.9 },
     ebass:    { label: 'Electric bass', type: 'pluck', set: m => ({ p: m.xp.ebass }), range: [26, 55], pan: 0, send: 0.08, gain: 0.7, gm: 33, ring: 0.6 },
+    // the Rhythm section's four drum machines (samples/dm; see CREDITS): exact, so no hit-to-hit pitch wander
+    dm909:    { label: 'TR-909 style', type: 'kit', drum: true, machine: true, exact: true, set: m => m.dm['909'], range: [0, 127], pan: 0, send: 0.08, gain: 0.55 },
+    dmlinn:   { label: 'LinnDrum', type: 'kit', drum: true, machine: true, exact: true, set: m => m.dm.linn, range: [0, 127], pan: 0, send: 0.1, gain: 0.55 },
+    dmdmx:    { label: 'DMX style', type: 'kit', drum: true, machine: true, exact: true, set: m => m.dm.dmx, range: [0, 127], pan: 0, send: 0.08, gain: 0.55 },
+    dmmpc:    { label: 'MPC60 style', type: 'kit', drum: true, machine: true, exact: true, set: m => m.dm.mpc, range: [0, 127], pan: 0, send: 0.1, gain: 0.55 },
     kit:      { label: 'Drums', type: 'kit', drum: true, set: m => m.jazz.kit, range: [0, 127], pan: 0, send: 0.18, gain: 0.45 },
     perc:     { label: 'Percussion', type: 'kit', drum: true, set: m => m.jazz.perc, range: [0, 127], pan: 0.3, send: 0.3, gain: 0.45 },
     // AlgoEno: a soft analog synth voice (the Synthi lines of Discreet Music), a string machine as the pad, an
@@ -355,12 +360,12 @@
       if (!list || !list.length) return;
       let pool = list; if (list[0].v !== undefined) { const target = 0.15 + 0.85 * vel; let best = Infinity; for (const e of list) best = Math.min(best, Math.abs(e.v - target)); pool = list.filter(e => Math.abs(e.v - target) <= best + 0.12); }
       const e = pool[(this.rr++) % pool.length], src = A.createBufferSource(), g = A.createGain();
-      src.buffer = e.buf; src.playbackRate.value = 0.985 + 0.03 * ((this.rr * 7919) % 100) / 100;
+      src.buffer = e.buf; src.playbackRate.value = I.exact ? Math.pow(2, (typeof shape === 'number' ? shape : 0) / 12) : 0.985 + 0.03 * ((this.rr * 7919) % 100) / 100;   // a machine's shape is its tuning, in semitones
       const amp = (I.gain || 0.5) * (0.25 + 0.75 * vel) * (e.v !== undefined ? 0.6 + 0.4 / Math.max(0.35, e.v) * vel : 1);
       g.gain.setValueAtTime(Math.min(1.2, amp), t);
       const hh = ['42', '44', '46'].includes(String(Math.round(m)));
       if (hh) { const prev = this._hh && this._hh[inst]; if (prev && prev.t < t) { try { prev.g.gain.setTargetAtTime(0, t, 0.015); } catch (er) {} } (this._hh = this._hh || {})[inst] = { g, t }; }
-      if (shape === 'swell') { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.min(1.2, amp), t + 0.6); }
+      if (shape === 'swell' && !I.exact) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.min(1.2, amp), t + 0.6); }
       src.connect(g); g.connect(out); src.start(t); nodes.push(src, g);
       this.done(nodes, src);
     }
@@ -816,6 +821,7 @@
     const pitched = n => INSTRUMENTS[n] && !INSTRUMENTS[n].drum && !['env', 'fx', 'kit', 'clap'].includes(INSTRUMENTS[n].type);
     function arrange(notes, view, d) {
       const G = guestsNow();
+      if (G.some(g => g.role === 'pattern' && g.rep)) notes = notes.filter(n => !isDrum(n[0]));   // a drum machine standing in for the band's drums
       const L = settings.lead, lp = cfg.lead && cfg.lead.parts, useLead = L && L !== 'auto' && lp && settings.ens.includes(L) && pitched(L);
       const SW = settings.swap || {}, swOn = Object.keys(SW).some(k => typeof SW[k] === 'string' && INSTRUMENTS[SW[k]]);
       if (!useLead && !swOn && !Object.values(settings.oct).some(Boolean)) return G.length ? notes.concat(guestNotes(notes, G, view, d)) : notes;
@@ -837,17 +843,19 @@
     // else the top note of each onset), an answer to the tune a beat later, a harmony (an inner note of each chord), the bass
     // (lowest note), or, for drums, the drum hits (or the bass and tune onsets where the band has no drums). Derived from the
     // played notes and logged like any control, so a performance with guests replays exactly. ──
-    const GROLES = { phrases: 'Sings phrases', tune: 'Doubles the tune', answer: 'Answers the tune', harmony: 'Fills the harmony', bass: 'Plays the bass line', beat: 'Follows the beat' };
+    const GROLES = { pattern: 'Plays a pattern', phrases: 'Sings phrases', tune: 'Doubles the tune', answer: 'Answers the tune', harmony: 'Fills the harmony', bass: 'Plays the bass line', beat: 'Follows the beat' };
     const isDrum = n => INSTRUMENTS[n] && (INSTRUMENTS[n].drum || ['kit', 'clap'].includes(INSTRUMENTS[n].type));
     const guestable = n => INSTRUMENTS[n] && !['env', 'fx', 'synth'].includes(INSTRUMENTS[n].type);
     const isPhrase = n => INSTRUMENTS[n] && INSTRUMENTS[n].type === 'phrase';
+    const isMachine = n => INSTRUMENTS[n] && INSTRUMENTS[n].machine && window.Rhythm;
+    const firstPattern = n => { const p = Object.assign({}, Rhythm.all(n)[0]); return p; };
     function guestRole(n) {
-      const I = INSTRUMENTS[n]; if (isDrum(n)) return 'beat'; if (isPhrase(n)) return 'phrases';
+      const I = INSTRUMENTS[n]; if (isMachine(n)) return 'pattern'; if (isDrum(n)) return 'beat'; if (isPhrase(n)) return 'phrases';
       if (I.range && I.range[1] < 64) return 'bass';
       return ['piano', 'keys', 'pluck', 'mallet'].includes(I.type) ? 'harmony' : 'tune';
     }
     const phState = { step: 0, until: {}, n: {} };
-    const guestsNow = () => ((settings.guests && settings.guests.list) || []).filter(g => g && INSTRUMENTS[g.inst] && GROLES[g.role]);
+    const guestsNow = () => ((settings.guests && settings.guests.list) || []).filter(g => g && INSTRUMENTS[g.inst] && GROLES[g.role] && (g.role !== 'pattern' || (g.p && g.p.tracks)));
     function guestDefs() { const D = (settings.guests && settings.guests.defs) || {}; for (const r of Object.values(D)) defineMade(r); }
     function guestNotes(base, G, view, d) {
       const band = base.filter(n => INSTRUMENTS[n[0]] && !String(n[4]).startsWith('guest'));
@@ -864,6 +872,11 @@
       const now = score.step; if (now < phState.step) phState.until = {}; phState.step = now;   // a restart begins the phrases again
       for (const g of G) {
         const R = INSTRUMENTS[g.inst].range || [0, 127];
+        if (g.role === 'pattern') {                         // a drum machine's pattern, in the piece's own time: its steps placed by beat
+          const unit = (view && view.unit) || Math.max(1, Math.round(0.5 / (d || 0.125))), b0 = now / unit;
+          for (const h of Rhythm.hits(g.p, b0, b0 + 1 / unit, 1)) out.push([g.inst, h.v, 0.5, h.vel, 'guest:pattern', (h.beat - b0) * unit, 0, h.tune]);
+          continue;
+        }
         if (g.role === 'phrases') {                         // a whole sung line when the last has ended (and a breath after), on a bass onset, in the band's key
           const list = kit && kit.samples[g.inst] && kit.samples[g.inst].p; if (!list || !list.length || now < (phState.until[g.inst] ?? -1)) continue;
           const low = G2.filter(x => x.length).sort((u, v) => (u[0][5] || 0) - (v[0][5] || 0))[0]; if (!low) continue;
@@ -1060,6 +1073,9 @@
       if (r) { const k = defineMade(r), want = q.get('part'), cand = INST.filter(n => settings.ens.includes(n) && pitched(n));
         const part = cand.includes(want) ? want : (cfg.lead && cfg.lead.parts && settings.lead && cand.includes(settings.lead) ? settings.lead : cand[0]);
         if (part) settings.swap = { [part]: k, _defs: { [k]: r } }; } }
+    // ?drum=<pattern>: a pattern sent from the Rhythm page plays with this piece, in place of its drums
+    { const q = new URLSearchParams(location.search), dp = q.get('drum') && window.Rhythm && Rhythm.unpack(q.get('drum'));
+      if (dp && INSTRUMENTS[dp.machine]) { dp.id = 'link'; settings.guests = { list: [{ inst: dp.machine, role: 'pattern', vol: 0.9, p: dp, rep: !q.get('keepdrums') }], defs: {} }; } }
     // instrument chips: the score assigns its players to whichever are chosen
     const chips = $('pr-chips');
     for (const n of INST) { const L = document.createElement('label'), i = document.createElement('input'); L.className = 'ag-chip'; i.type = 'checkbox'; i.dataset.inst = n; L.appendChild(i); L.append(INSTRUMENTS[n].label); chips.appendChild(L);
@@ -1087,10 +1103,18 @@
       const defs = {}; for (const g of list) if (g.inst.startsWith('my:')) { const r = madeList().find(x => madeKey(x.id) === g.inst) || ((settings.guests || {}).defs || {})[g.inst]; if (r) defs[g.inst] = r; }
       change('guests', { list, defs }); if (!playing) buildGuests();
     }
+    function patternOptions(g) {                            // the machine's presets, the listener's saved patterns, and one that came in a link
+      const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), list = Rhythm.all(g.inst), cur = g.p && g.p.id;
+      const own = cur && !list.some(p => p.id === cur) ? `<option value="${esc(cur)}" selected>${esc(g.p.name)}</option>` : '';
+      return own + `<optgroup label="Patterns">${list.filter(p => !p.mine && !String(p.id).startsWith('my:')).map(p => `<option value="${esc(p.id)}"${p.id === cur ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>` +
+        (list.some(p => String(p.id).startsWith('my:')) ? `<optgroup label="Your patterns">${list.filter(p => String(p.id).startsWith('my:')).map(p => `<option value="${esc(p.id)}"${p.id === cur ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>` : '');
+    }
     function buildGuests() {
       const G = guestsNow();
       gbox.innerHTML = (G.length ? `<div class="pr-g-list">${G.map((g, i) => `<div class="pr-g" data-i="${i}"><b>${INSTRUMENTS[g.inst].label.replace(/</g, '&lt;')}</b>
-          <select data-k="role" aria-label="What ${INSTRUMENTS[g.inst].label.replace(/"/g, '')} plays">${Object.entries(GROLES).filter(([r]) => isPhrase(g.inst) ? r === 'phrases' : isDrum(g.inst) ? r === 'beat' : r !== 'beat' && r !== 'phrases').map(([r, l]) => `<option value="${r}"${r === g.role ? ' selected' : ''}>${l}</option>`).join('')}</select>
+          ${isMachine(g.inst) ? `<select data-k="pat" aria-label="Pattern for ${INSTRUMENTS[g.inst].label.replace(/"/g, '')}">${patternOptions(g)}</select>
+            <label class="pr-g-rep"><input type="checkbox" data-k="rep"${g.rep ? ' checked' : ''}> Replace the band's drums</label>` :
+          `<select data-k="role" aria-label="What ${INSTRUMENTS[g.inst].label.replace(/"/g, '')} plays">${Object.entries(GROLES).filter(([r]) => r !== 'pattern' && (isPhrase(g.inst) ? r === 'phrases' : isDrum(g.inst) ? r === 'beat' : r !== 'beat' && r !== 'phrases')).map(([r, l]) => `<option value="${r}"${r === g.role ? ' selected' : ''}>${l}</option>`).join('')}</select>`}
           <label class="pr-g-vol">Level <input type="range" data-k="vol" min="0" max="1.5" step="0.01" value="${g.vol ?? 0.8}"></label>
           <button type="button" class="pr-g-x" aria-label="Remove ${INSTRUMENTS[g.inst].label.replace(/"/g, '')}">Remove</button></div>`).join('')}</div>` : '') +
         (G.length < 4 ? `<div class="pr-g-add"><button type="button" class="pr-g-addbtn" aria-expanded="false">+ Add instrument</button><select class="pr-g-pick" hidden aria-label="Instrument to add">${guestOptions()}</select></div>` : '<p class="pr-g-max">Four added instruments at most.</p>');
@@ -1104,9 +1128,12 @@
     });
     gbox.addEventListener('change', e => {
       if (e.target.classList.contains('pr-g-pick')) { const n = e.target.value; if (!n) return; if (n.startsWith('my:')) { const r = madeList().find(x => madeKey(x.id) === n); if (r) defineMade(r); }
-        setGuests(guestsNow().concat([{ inst: n, role: guestRole(n), vol: 0.8 }])); return; }
+        const add = { inst: n, role: guestRole(n), vol: 0.8 }; if (add.role === 'pattern') { add.p = firstPattern(n); add.vol = 0.9; }
+        setGuests(guestsNow().concat([add])); return; }
       const row = e.target.closest('.pr-g'); if (!row) return; const G = guestsNow().map(g => Object.assign({}, g)), g = G[+row.dataset.i];
       if (e.target.dataset.k === 'role') { g.role = e.target.value; setGuests(G); }
+      if (e.target.dataset.k === 'pat') { const p = Rhythm.all(g.inst).find(x => x.id === e.target.value); if (p) { g.p = JSON.parse(JSON.stringify(p)); setGuests(G); } }
+      if (e.target.dataset.k === 'rep') { g.rep = e.target.checked; setGuests(G); }
     });
     gbox.addEventListener('input', e => {
       if (e.target.dataset.k !== 'vol') return; const row = e.target.closest('.pr-g'), G = guestsNow().map(g => Object.assign({}, g)), g = G[+row.dataset.i]; g.vol = +e.target.value;

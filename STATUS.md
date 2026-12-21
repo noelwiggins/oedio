@@ -1351,3 +1351,11 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - Guest role "Sings phrases" (only role for phrase instruments): a line when the last has ended plus ~1.2 s, on the lowest band onset, its home note moved (max a tritone) onto that bass note; phState resets on restart.
 - Keyboard: "Play any instrument on the keys" select under the keys (_keyboard.html #kb-pick, keys.js st.extra), filled by ProcPlayer.pickerHTML; picked instruments join the dial without joining the band.
 - Soundstroll catalog: new "Sung phrases" family (instcat.js). Test work/inst/phr.js.
+
+## Rhythm section: four drum machines, 2026-12-21
+- Soundstroll /rhythm (templates/soundstroll/rhythm.html, static/soundstroll/drummachines.js, .rh-* in ss.css; nav "Rhythm"): TR-909 style, LinnDrum, DMX style, MPC60 style, each a skin over one step-grid layout (per-lane length = polymeter, accent/ghost/roll/chance steps, Euclid, tune, mutate, swing 50-75%, 16ths/triplets, 16 live pads on keys 1234/qwer/asdf/zxcv with Record, save to localStorage proc.rhythm), "Play it with an artist" → /play/<slug>?drum=<packed>[&keepdrums=1].
+- Engine: darwin/algo/proc/rhythm.js (window.Rhythm: PRESETS 30, hits(pat,b0,b1,salt) by beat position, euclid, mutate, pack/unpack, mine/saveMine/all/find); loaded before core.js in _proc_scripts.html.
+- core.js: kits dm909/dmlinn/dmdmx/dmmpc (machine:true, exact: no pitch wander, shape = tune in semitones); guest role "pattern" (g.p = pattern, g.rep = replace the band drums), pattern select + "Replace the band drums" in the guest row; ?drum= handled at init.
+- Sounds (samples/dm, built by work/tools/drummachines.py; CREDITS): LinnDrum = LM-2 hardware recordings (smpldsnds, public domain); DMX/MPC60 = Virtuosity Drums + VSCO (CC0) through 8-bit mu-law 25 kHz / 12-bit 40 kHz; 909 = TR-808 hardware recordings tuned/shortened + 6-bit 32 kHz cymbals. No openly licensed TR-909, DMX or MPC60 recordings found (909 sets are noncommercial/no-modify; DMX PD soundfont on polyphone.io needs a login and has an unknown author).
+- Removed 6 broken 358-byte sample entries from the manifest (jazz/kick_0, waits/tbn_p_50/53, world/frame69_0).
+- Tests: work/inst/rhythm.js, rhythm_audio.js, rh_mobile.js, drumguest.js.
