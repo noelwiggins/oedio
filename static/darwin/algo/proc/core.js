@@ -240,7 +240,7 @@
       const OA = window.OedioAudio, light = !!(OA && OA.light), dec = this._dec = this._dec || {};   // instruments that share recordings share the decoded audio
       const get = f => dec[f] || (dec[f] = (async () => { const b = await A.decodeAudioData(await (await fetch(BASE + f)).arrayBuffer()); return OA ? OA.shrink(A, b, f) : b; })().catch(er => { delete dec[f]; throw er; }));
       const list = async l => (await Promise.all((l || []).map(async e => { try { return Object.assign({}, e, { buf: await get(e.f) }); } catch (er) { return null; } }))).filter(Boolean);
-      const layers = async o => { const r = {}; for (const [k, l] of Object.entries(o || {})) r[k] = await list(l); return r; };
+      const layers = async o => { const r = {}; await Promise.all(Object.entries(o || {}).map(async ([k, l]) => { r[k] = await list(l); })); return r; };
       const done = n => { this.loading.done.push(n); if (this.onload) this.onload(this.loading); };
       await Promise.all(which.map(async n => { try {
         const I = INSTRUMENTS[n];
@@ -253,7 +253,7 @@
           const NOTE = { C: 0, Ds: 3, Fs: 6, A: 9 }, names = ['A0']; for (let o = 1; o <= 7; o++) for (const x of ['C', 'Ds', 'Fs', 'A']) names.push(x + o); names.push('C8');
           this.samples.piano = { p: await list(names.map(x => { const m = x.match(/^([A-G]s?)(\d)/); return { f: `piano/${x}.mp3`, m: 12 * (+m[2] + 1) + NOTE[m[1]] }; })) };
         } else if (I.type === 'kit' || I.type === 'fx' || I.type === 'env') {
-          const K = {}; for (const [key, l] of Object.entries(I.set(man))) K[key] = await list(l);
+          const K = {}; await Promise.all(Object.entries(I.set(man)).map(async ([key, l]) => { K[key] = await list(l); }));   // every pad at once, not one after another
           this.samples[n] = K;
         } else if (I.type === 'phrase') {
           this.samples[n] = { p: await list(I.set(man)) };

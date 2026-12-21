@@ -1359,3 +1359,4 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - Sounds (samples/dm, built by work/tools/drummachines.py; CREDITS): LinnDrum = LM-2 hardware recordings (smpldsnds, public domain); DMX/MPC60 = Virtuosity Drums + VSCO (CC0) through 8-bit mu-law 25 kHz / 12-bit 40 kHz; 909 = TR-808 hardware recordings tuned/shortened + 6-bit 32 kHz cymbals. No openly licensed TR-909, DMX or MPC60 recordings found (909 sets are noncommercial/no-modify; DMX PD soundfont on polyphone.io needs a login and has an unknown author).
 - Removed 6 broken 358-byte sample entries from the manifest (jazz/kick_0, waits/tbn_p_50/53, world/frame69_0).
 - Tests: work/inst/rhythm.js, rhythm_audio.js, rh_mobile.js, drumguest.js.
+- 2026-12-21: Kit.load fetched a kit's pads one after another (~0.4 s each live, ~9 s for a 22-pad machine); now all at once (core.js load: kit branch and layers()).
