@@ -1360,3 +1360,10 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - Removed 6 broken 358-byte sample entries from the manifest (jazz/kick_0, waits/tbn_p_50/53, world/frame69_0).
 - Tests: work/inst/rhythm.js, rhythm_audio.js, rh_mobile.js, drumguest.js.
 - 2026-12-21: Kit.load fetched a kit's pads one after another (~0.4 s each live, ~9 s for a 22-pad machine); now all at once (core.js load: kit branch and layers()).
+
+## Interweaving pass, 2026-12-21
+- Band panel "Drum machine" row (.pr-rh, core.js buildRhythm): Off/909/Linn/DMX/MPC60, pattern, Replace the band drums, level, "Edit this pattern" (Soundstroll) → /rhythm?p=&back=<path>[&keep=1]; the Rhythm page shows a bar "Back to <artist> with these drums" (drummachines.js). One machine per band; machines left out of + Add instrument.
+- InstPick (darwin/algo/instpick.js, self-styled, loaded by _keyboard.html): search + collapsible family sections (closed by default, current one open), bottom sheet under 640px. Used by + Add instrument (core instGroups) and the keyboard screen.
+- Keyboard: the instrument dial is replaced by an LCD screen (#kb-lcd: n/N, section, name) with ◀ ▶ (#kb-prev/#kb-next, arrow keys); tapping it lists Playing now (Lead @lead, band, added, on-the-keys, Your voice @mine) plus every instrument (incl. drum machines; picking one adds it to the keys only). The #kb-pick select row was removed.
+- Fixed: artist-page marquee pushed phones to 451px wide (wraps under 600px now).
+- Tests: work/inst/weave.js, weave_m.js, oe_weave.js (plus earlier suites, updated for the picker).

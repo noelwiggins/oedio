@@ -1085,7 +1085,37 @@
       if (!kit) return; const G = guestsNow();
       for (const g of G) { if (!kit.bus[g.inst]) kit.addBus(g.inst); if (!kit.asked.has(g.inst)) { kit.loading.want.push(g.inst); kit.load([g.inst]); } kit.bus[g.inst].gain.setTargetAtTime(g.vol ?? 0.8, kit.ctx.currentTime, 0.05); }
     }
-    const gbox = document.createElement('div'); gbox.className = 'pr-guests'; chips.after(gbox);
+    // ── the Rhythm row: one drum machine with this band, its pattern, and a round trip to the Rhythm page to edit it ──
+    const rbox = document.createElement('div'); rbox.className = 'pr-rh'; chips.after(rbox);
+    const gbox = document.createElement('div'); gbox.className = 'pr-guests'; rbox.after(gbox);
+    const MSHORT = { dm909: '909', dmlinn: 'Linn', dmdmx: 'DMX', dmmpc: 'MPC60' };
+    function buildRhythm() {
+      if (!window.Rhythm) { rbox.hidden = true; return; }
+      const G = guestsNow(), gi = G.findIndex(g => g.role === 'pattern'), g = G[gi], esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+      const edit = window.SSInst && g ? `${document.body.dataset.base || ''}/rhythm?p=${Rhythm.pack(Object.assign({}, g.p, { machine: g.inst }))}&back=${encodeURIComponent(location.pathname)}${g.rep ? '' : '&keep=1'}#${g.inst}` : '';
+      rbox.innerHTML = `<span class="pr-rh-l" id="pr-rh-l">Drum machine</span>
+        <span class="pr-rh-seg" role="radiogroup" aria-labelledby="pr-rh-l">${[['', 'Off']].concat(Object.keys(MSHORT).map(m => [m, MSHORT[m]])).map(([m, l]) =>
+          `<button type="button" role="radio" data-m="${m}" aria-checked="${(g ? g.inst : '') === m}" title="${m ? esc(Rhythm.MACHINES[m].name + ', ' + Rhythm.MACHINES[m].year) : 'No drum machine'}">${l}</button>`).join('')}</span>
+        ${g ? `<span class="pr-rh-on" data-i="${gi}"><select data-k="pat" aria-label="Pattern">${patternOptions(g)}</select>
+          <label class="pr-g-rep"><input type="checkbox" data-k="rep"${g.rep ? ' checked' : ''}> Replace the band's drums</label>
+          <label class="pr-g-vol">Level <input type="range" data-k="vol" min="0" max="1.5" step="0.01" value="${g.vol ?? 0.9}"></label>
+          ${edit ? `<a class="pr-rh-edit" href="${edit}">Edit this pattern</a>` : ''}</span>` : `<span class="pr-rh-hint">Choose a machine to play a pattern with this piece, in its tempo.</span>`}`;
+    }
+    rbox.addEventListener('click', e => {
+      const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m, rest = guestsNow().filter(g => g.role !== 'pattern');
+      if (!m) { setGuests(rest); return; }
+      const old = guestsNow().find(g => g.role === 'pattern'), p = old && old.inst === m ? old.p : firstPattern(m);
+      setGuests(rest.concat([{ inst: m, role: 'pattern', vol: old ? old.vol : 0.9, p, rep: old ? old.rep : true }]));
+    });
+    rbox.addEventListener('change', e => {
+      const G = guestsNow().map(g => Object.assign({}, g)), g = G.find(x => x.role === 'pattern'); if (!g) return;
+      if (e.target.dataset.k === 'pat') { const p = Rhythm.all(g.inst).find(x => x.id === e.target.value); if (p) { g.p = JSON.parse(JSON.stringify(p)); setGuests(G); } }
+      if (e.target.dataset.k === 'rep') { g.rep = e.target.checked; setGuests(G); }
+    });
+    rbox.addEventListener('input', e => {
+      if (e.target.dataset.k !== 'vol') return; const G = guestsNow().map(g => Object.assign({}, g)), g = G.find(x => x.role === 'pattern'); g.vol = +e.target.value;
+      settings.guests = Object.assign({}, settings.guests, { list: G }); if (kit && kit.bus[g.inst]) kit.bus[g.inst].gain.setTargetAtTime(g.vol, kit.ctx.currentTime, 0.05);
+    });
     function guestOptions(have0) {
       const SS = window.SSInst, have = have0 || new Set(guestsNow().map(g => g.inst)), opt = (n, l) => have.has(n) ? '' : `<option value="${n}">${String(l).replace(/</g, '&lt;')}</option>`;
       let html = '<option value="">Choose an instrument…</option>';
@@ -1096,8 +1126,24 @@
       const mine = madeList(); if (mine.length) html += `<optgroup label="Your instruments">${mine.map(r => opt(madeKey(r.id), r.name || 'My instrument')).join('')}</optgroup>`;
       return html;
     }
+    // the same families as data, for InstPick (the Band panel and the keyboard's screen); drum machines only if asked
+    function instGroups(have, o) {
+      o = o || {}; const SS = window.SSInst, skip = n => (have && have.has(n)) || (!o.machines && isMachine(n)), out = [];
+      const item = n => ({ id: n, label: INSTRUMENTS[n].label });
+      if (SS) for (const [f, label] of SS.FAM) { const l = SS.I.filter(x => x.fam === f && guestable(x.id) && !skip(x.id)).map(x => item(x.id)); if (l.length) out.push({ label, items: l }); }
+      else { const T = { piano: 'Keyboards', keys: 'Keyboards', mallet: 'Mallets', pluck: 'Plucked strings', bowed: 'Bowed strings', held: 'Winds, brass and voices', choir: 'Voices', phrase: 'Sung phrases', kit: 'Drums' }, by = {};
+        for (const n of Object.keys(INSTRUMENTS)) if (guestable(n) && !n.startsWith('my:') && !skip(n)) { const k = isMachine(n) ? 'Drum machines' : INSTRUMENTS[n].voice ? 'Voices' : T[INSTRUMENTS[n].type] || 'Other'; (by[k] = by[k] || []).push(item(n)); }
+        for (const [label, items] of Object.entries(by)) out.push({ label, items }); }
+      const mine = madeList().filter(r => !skip(madeKey(r.id))); if (mine.length) out.push({ label: 'Your instruments', items: mine.map(r => ({ id: madeKey(r.id), label: r.name || 'My instrument' })) });
+      return out;
+    }
     function pickerHTML(have) {                           // every instrument, grouped as on the Instruments page (the keyboard's picker uses it too)
       return guestOptions(have);
+    }
+    function addGuest(n) {
+      if (!n) return; if (n.startsWith('my:')) { const r = madeList().find(x => madeKey(x.id) === n); if (r) defineMade(r); }
+      if (!INSTRUMENTS[n]) return; const add = { inst: n, role: guestRole(n), vol: 0.8 }; if (add.role === 'pattern') { add.p = firstPattern(n); add.vol = 0.9; add.rep = true; }
+      setGuests(guestsNow().filter(g => !(add.role === 'pattern' && g.role === 'pattern')).concat([add]));
     }
     function setGuests(list) {
       const defs = {}; for (const g of list) if (g.inst.startsWith('my:')) { const r = madeList().find(x => madeKey(x.id) === g.inst) || ((settings.guests || {}).defs || {})[g.inst]; if (r) defs[g.inst] = r; }
@@ -1105,31 +1151,32 @@
     }
     function patternOptions(g) {                            // the machine's presets, the listener's saved patterns, and one that came in a link
       const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), list = Rhythm.all(g.inst), cur = g.p && g.p.id;
-      const own = cur && !list.some(p => p.id === cur) ? `<option value="${esc(cur)}" selected>${esc(g.p.name)}</option>` : '';
+      const own = cur && !list.some(p => p.id === cur) ? `<option value="${esc(cur)}" selected>${esc(g.p.name)} (your edit)</option>` : '';
       return own + `<optgroup label="Patterns">${list.filter(p => !p.mine && !String(p.id).startsWith('my:')).map(p => `<option value="${esc(p.id)}"${p.id === cur ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>` +
         (list.some(p => String(p.id).startsWith('my:')) ? `<optgroup label="Your patterns">${list.filter(p => String(p.id).startsWith('my:')).map(p => `<option value="${esc(p.id)}"${p.id === cur ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>` : '');
     }
     function buildGuests() {
-      const G = guestsNow();
-      gbox.innerHTML = (G.length ? `<div class="pr-g-list">${G.map((g, i) => `<div class="pr-g" data-i="${i}"><b>${INSTRUMENTS[g.inst].label.replace(/</g, '&lt;')}</b>
+      const G = guestsNow(); buildRhythm();
+      const others = G.filter(g => g.role !== 'pattern');
+      gbox.innerHTML = (others.length ? `<div class="pr-g-list">${G.map((g, i) => g.role === 'pattern' ? '' : `<div class="pr-g" data-i="${i}"><b>${INSTRUMENTS[g.inst].label.replace(/</g, '&lt;')}</b>
           ${isMachine(g.inst) ? `<select data-k="pat" aria-label="Pattern for ${INSTRUMENTS[g.inst].label.replace(/"/g, '')}">${patternOptions(g)}</select>
             <label class="pr-g-rep"><input type="checkbox" data-k="rep"${g.rep ? ' checked' : ''}> Replace the band's drums</label>` :
           `<select data-k="role" aria-label="What ${INSTRUMENTS[g.inst].label.replace(/"/g, '')} plays">${Object.entries(GROLES).filter(([r]) => r !== 'pattern' && (isPhrase(g.inst) ? r === 'phrases' : isDrum(g.inst) ? r === 'beat' : r !== 'beat' && r !== 'phrases')).map(([r, l]) => `<option value="${r}"${r === g.role ? ' selected' : ''}>${l}</option>`).join('')}</select>`}
           <label class="pr-g-vol">Level <input type="range" data-k="vol" min="0" max="1.5" step="0.01" value="${g.vol ?? 0.8}"></label>
           <button type="button" class="pr-g-x" aria-label="Remove ${INSTRUMENTS[g.inst].label.replace(/"/g, '')}">Remove</button></div>`).join('')}</div>` : '') +
-        (G.length < 4 ? `<div class="pr-g-add"><button type="button" class="pr-g-addbtn" aria-expanded="false">+ Add instrument</button><select class="pr-g-pick" hidden aria-label="Instrument to add">${guestOptions()}</select></div>` : '<p class="pr-g-max">Four added instruments at most.</p>');
+        (others.length < 4 ? `<div class="pr-g-add"><button type="button" class="pr-g-addbtn" aria-haspopup="dialog" aria-expanded="false">+ Add instrument</button></div>` : '<p class="pr-g-max">Four added instruments at most.</p>');
       if (window.OedioKeys && OedioKeys.refresh) OedioKeys.refresh();
     }
     gbox.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.classList.contains('pr-g-addbtn')) { const s = gbox.querySelector('.pr-g-pick'); s.hidden = !s.hidden; b.setAttribute('aria-expanded', String(!s.hidden)); if (!s.hidden) { s.innerHTML = guestOptions(); s.focus(); try { s.showPicker && s.showPicker(); } catch (x) { } } return; }
+      if (b.classList.contains('pr-g-addbtn')) {
+        if (!window.InstPick) return;
+        InstPick.open(b, { title: 'Add an instrument to the band', groups: instGroups(new Set(guestsNow().map(g => g.inst))), onPick: addGuest });
+        return; }
       const row = b.closest('.pr-g'); if (!row) return; const G = guestsNow(), g = G[+row.dataset.i];
       if (b.classList.contains('pr-g-x')) setGuests(G.filter((_, i) => i !== +row.dataset.i));
     });
     gbox.addEventListener('change', e => {
-      if (e.target.classList.contains('pr-g-pick')) { const n = e.target.value; if (!n) return; if (n.startsWith('my:')) { const r = madeList().find(x => madeKey(x.id) === n); if (r) defineMade(r); }
-        const add = { inst: n, role: guestRole(n), vol: 0.8 }; if (add.role === 'pattern') { add.p = firstPattern(n); add.vol = 0.9; }
-        setGuests(guestsNow().concat([add])); return; }
       const row = e.target.closest('.pr-g'); if (!row) return; const G = guestsNow().map(g => Object.assign({}, g)), g = G[+row.dataset.i];
       if (e.target.dataset.k === 'role') { g.role = e.target.value; setGuests(G); }
       if (e.target.dataset.k === 'pat') { const p = Rhythm.all(g.inst).find(x => x.id === e.target.value); if (p) { g.p = JSON.parse(JSON.stringify(p)); setGuests(G); } }
@@ -1193,6 +1240,7 @@
       '#pr-play': ['Play', 'Starts or pauses the performance. The first tap also unlocks sound on phones; recordings load the first time an instrument is needed.'],
       '#pr-restart': ['New performance', 'Starts again from the beginning with the next seed in a fixed sequence, so you hear a new performance of the same process: new patterns, new choices, same rules and settings.'],
       '#pr-seed-go': ['Seed', 'Every choice the process makes that is not set by a control comes from a sequence of numbers that starts from this seed. Type any whole number and press Use seed (or Enter) to hear that performance from the beginning.\n\nThe same seed with the same settings always plays the same piece, note for note, so you can share a number or come back to a performance you liked.'],
+      '.pr-rh': ['Drum machine', 'Play one of the four drum machines from the Rhythm page with this piece, in its tempo. Pick a pattern; "Replace the band\'s drums" lets the machine take over from the band\'s own drummer. "Edit this pattern" opens it on the Rhythm page, where you can change any step and bring it back here.'],
       '#pr-chips': ['Instruments', 'Choose which instruments play. The process assigns its players to whichever are chosen; switch one off and its part passes to the others. At least one stays on.'],
       '#pr-mixer': ['Mixer', 'Each instrument\'s volume and octave. The volume acts at once and never changes what is played. The octave dial moves an instrument up or down as much as two octaves, lead line included; notes that would fall outside the instrument\'s real range fold back by an octave. Octave changes are kept in saved sessions.'],
       '#pr-lead-cap': ['Lead', 'Turn the dial to choose which instrument plays the lead line (the tune, theme or head; what counts as the lead is listed under the dial). Auto plays it as the piece is written. Only instruments that are switched on appear on the dial.'],
@@ -1237,7 +1285,7 @@
       $('pr-replay').hidden = false; $('pr-replay').textContent = `Replaying a session: seed ${settings.seed}, ${s.log.length} control changes`;
       play();
     }
-    window.ProcPlayer = { cfg, get score() { return score; }, get kit() { return kit; }, ensureKit, get timeline() { return timeline; }, get start0() { return start0; }, get playing() { return playing; }, get nextT() { return nextT; }, change, play, pause, restart, renew, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS, pickerHTML: have => pickerHTML(have || new Set()) };
+    window.ProcPlayer = { cfg, get score() { return score; }, get kit() { return kit; }, ensureKit, get timeline() { return timeline; }, get start0() { return start0; }, get playing() { return playing; }, get nextT() { return nextT; }, change, play, pause, restart, renew, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS, pickerHTML: have => pickerHTML(have || new Set()), instGroups: (have, o) => instGroups(have || new Set(), o) };
   }
 
   // each tab's engine registers its configuration; a page plays it, unless the page is MixStroll, which combines them

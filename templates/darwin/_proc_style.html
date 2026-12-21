@@ -50,6 +50,18 @@
   .pr-asyncrow { gap: 8px 36px; flex-wrap: wrap; }
   .pr-swaprow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0 4px; padding: 10px 12px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; }
   .pr-swaprow[hidden] { display: none; }
+  /* the Rhythm row: one drum machine with the band */
+  .pr-rh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 12px 0 2px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--md-sys-color-tertiary, #e8b931) 9%, transparent); border: 1px solid color-mix(in srgb, var(--md-sys-color-tertiary, #e8b931) 35%, transparent); }
+  .pr-rh[hidden] { display: none; }
+  .pr-rh-l { font-weight: 700; }
+  .pr-rh-seg { display: inline-flex; border-radius: 18px; overflow: hidden; border: 1px solid var(--md-sys-color-outline); }
+  .pr-rh-seg button { border: 0; border-left: 1px solid var(--md-sys-color-outline-variant); background: transparent; color: var(--md-sys-color-on-surface); padding: 6px 12px; font: 600 13px "IBM Plex Sans", sans-serif; cursor: pointer; min-height: 34px; }
+  .pr-rh-seg button:first-child { border-left: 0; }
+  .pr-rh-seg button[aria-checked="true"] { background: var(--md-sys-color-tertiary, #e8b931); color: var(--md-sys-color-on-tertiary, #1b1300); }
+  .pr-rh-on { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .pr-rh-on select { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 5px 8px; max-width: 240px; }
+  .pr-rh-edit { font-weight: 600; color: var(--md-sys-color-primary); }
+  .pr-rh-hint { font-size: 13px; opacity: .75; }
   .pr-guests { margin: 10px 0 4px; display: grid; gap: 8px; }
   .pr-g-list { display: grid; gap: 6px; }
   .pr-g { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant); background: color-mix(in srgb, var(--md-sys-color-primary) 7%, transparent); }

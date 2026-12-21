@@ -376,14 +376,44 @@
     return { set: i => set(i, false), get: () => v };
   }
   let D = null, opts = [];
+  // the instrument screen: the choice in large type, where it sits in the list, ◀ ▶ to step; tapped, every instrument
   function buildDial() {
-    const host = $('kb-dial'); host.innerHTML = '';
     opts = ['lead', ...st.ad.list().map(x => x.id), 'mine'];
-    D = dial(host, opts.length, Math.max(0, opts.indexOf(st.choice)), i => { st.choice = opts[i]; instText(); autoOct(); });
+    if (!opts.includes(st.choice)) st.choice = 'lead';
     instText();
   }
+  function step(d) { const i = opts.indexOf(st.choice); st.choice = opts[(i + d + opts.length) % opts.length]; instText(); autoOct(); }
+  function section(n) {                                  // which part of the list a choice belongs to
+    if (n === 'lead') return 'LEAD'; if (n === 'mine') return 'YOUR VOICE';
+    const P = window.ProcPlayer, band = P && P.cfg ? P.cfg.instruments || [] : [], gs = P && P.settings ? ((P.settings().guests || {}).list || []).map(g => g.inst) : [];
+    return band.includes(n) ? 'THE BAND' : gs.includes(n) ? 'ADDED TO THE BAND' : st.extra.has(n) ? 'ON THE KEYS' : 'THE BAND';
+  }
+  function choose(n) {
+    const P = window.ProcPlayer;
+    if (n !== 'lead' && n !== 'mine' && !st.ad.list().some(x => x.id === n)) {   // not in the band: it joins the keys only
+      if (n.startsWith('my:') && window.Proc && P && !P.INSTRUMENTS[n]) { const r = Proc.made.list().find(x => Proc.made.key(x.id) === n); if (r) Proc.made.define(r); }
+      if (!P || !P.INSTRUMENTS[n]) return; const k = P.ensureKit(); if (!k.bus[n]) k.addBus(n); st.extra.add(n); st.ad.ready(n);
+    }
+    st.choice = n; buildDial(); autoOct();
+  }
+  function openList() {
+    if (!window.InstPick) return; const P = window.ProcPlayer, L = st.ad.list(), lab = id => labelOf(id);
+    const band = P && P.cfg ? (P.cfg.instruments || []) : L.map(x => x.id), gs = P && P.settings ? ((P.settings().guests || {}).list || []).map(g => g.inst) : [];
+    const groups = [{ label: 'Playing now', open: true, items: [{ id: '@lead', label: 'Lead', note: 'Whichever instrument has the tune: ' + labelOf(st.ad.lead()) }]
+        .concat(L.filter(x => band.includes(x.id)).map(x => ({ id: x.id, label: x.label, note: 'In the band' })))
+        .concat(L.filter(x => gs.includes(x.id) && !band.includes(x.id)).map(x => ({ id: x.id, label: x.label, note: 'Added to the band' })))
+        .concat(L.filter(x => st.extra.has(x.id) && !band.includes(x.id) && !gs.includes(x.id)).map(x => ({ id: x.id, label: x.label, note: 'On the keys' })))
+        .concat([{ id: '@mine', label: 'Your voice', note: 'Sing into the microphone' }]) }];
+    if (P && P.instGroups) for (const g of P.instGroups(new Set(L.map(x => x.id)), { machines: true })) groups.push(g);
+    const cur = st.choice === 'lead' ? '@lead' : st.choice === 'mine' ? '@mine' : st.choice;   // the two special choices can't be mistaken for an instrument named 'lead'
+    InstPick.open($('kb-lcd'), { title: 'Play on the keys', groups, current: cur, onPick: id => choose(id === '@lead' ? 'lead' : id === '@mine' ? 'mine' : id) });
+  }
   function labelOf(n) { if (n === 'mine') return 'Your voice'; const x = st.ad.list().find(y => y.id === n); return x ? x.label : n; }
-  function instText() { const n = instNow(); $('kb-inst').textContent = st.choice === 'lead' ? `Lead: ${labelOf(n)}` : labelOf(n); st.inst = n; }
+  function instText() {
+    const n = instNow(), i = opts.indexOf(st.choice); $('kb-inst').textContent = st.choice === 'lead' ? `Lead: ${labelOf(n)}` : labelOf(n); st.inst = n;
+    const top = $('kb-lcd-top'); if (top) top.textContent = `${i + 1} / ${opts.length} · ${section(st.choice)}`;
+    const lcd = $('kb-lcd'); if (lcd) lcd.setAttribute('aria-label', `Instrument: ${$('kb-inst').textContent}, ${i + 1} of ${opts.length}. Open the list`);
+  }
   function autoOct() {                                     // put the keys where the instrument lives
     const n = instNow(), x = st.ad.list().find(y => y.id === n); if (!x) return;
     const dk = x.drum && st.ad.drumKeys ? st.ad.drumKeys(n) : [], mid = x.drum ? (dk.length ? dk[Math.floor(dk.length / 2)] : 42) : (x.range[0] + x.range[1]) / 2, keysMid = (st.lo + st.hi) / 2;
@@ -416,15 +446,9 @@
     const start = () => {
       st.ad = window.ProcPlayer ? procAdapter() : window.GlassPlayer ? glassAdapter() : null; if (!st.ad) return setTimeout(start, 200);
       build(); wire(); buildDial(); autoOct();
-      const pick = $('kb-pick'), sel = $('kb-pick-sel'), P = window.ProcPlayer;   // any instrument, not only the band's: chosen here, it joins the dial
-      if (pick && sel && P && P.pickerHTML) {
-        const fill = () => { sel.innerHTML = P.pickerHTML(new Set()).replace('Choose an instrument…', 'Choose…'); sel.value = ''; };
-        fill(); pick.hidden = false; sel.addEventListener('focus', fill); sel.addEventListener('pointerdown', () => { if (document.activeElement !== sel) fill(); });
-        sel.addEventListener('change', () => {
-          const n = sel.value; if (n && n.startsWith('my:') && !P.INSTRUMENTS[n] && window.Proc) { const r = Proc.made.list().find(x => Proc.made.key(x.id) === n); if (r) Proc.made.define(r); } if (!n || !P.INSTRUMENTS[n]) return; const k = P.ensureKit(); if (!k.bus[n]) k.addBus(n);
-          st.extra.add(n); st.ad.ready(n); refresh(n); sel.blur();
-        });
-      }
+      $('kb-prev').addEventListener('click', () => step(-1)); $('kb-next').addEventListener('click', () => step(1));
+      $('kb-lcd').addEventListener('click', openList);
+      $('kb-lcd').addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); } });
       $('kb-oct-down').onclick = () => setOct(st.oct - 1); $('kb-oct-up').onclick = () => setOct(st.oct + 1);
       $('kb-trans').onchange = e => { st.trans = +e.target.value; octText(); shade(); };
       $('kb-vel').oninput = e => { st.vel = +e.target.value; $('kb-vel-out').textContent = Math.round(st.vel * 127); }; $('kb-vel-out').textContent = Math.round(st.vel * 127);
@@ -441,7 +465,7 @@
       LP.wire();
       setInterval(() => { if (st.choice === 'lead') { const before = st.inst; instText(); if (before && before !== st.inst) autoOct(); } shade(); }, 1000);
       if (window.OedioExplain) window.OedioExplain.addAll({
-        '#kb-dial': ['Instrument', 'Turn the dial (drag, scroll, tap or the arrow keys) to choose what the keys play. The first click is the lead: whichever instrument is carrying the melody right now, following the lead dial. Then every instrument of this tab, and last your own voice if you have recorded it.'],
+        '.kb-lcdbox': ['Instrument', 'What the keys play. Step with ◀ ▶ (or the arrow keys), or tap the screen for every instrument: the band, anything added to it, and any other instrument on the site, which then plays on the keys only. First comes the lead: whichever instrument is carrying the melody right now.'],
         '#kb-sus': ['Sustain', 'The sustain pedal: notes keep sounding after you let go of the keys, until the pedal is lifted. Tap to latch it, hold Space, or use a MIDI pedal (CC 64).'],
         '#kb-bend-lab': ['Pitch bend', 'Bends every sounding note up or down, and springs back to centre when you let go, like a pitch wheel. The range is 2 semitones (a whole step) or 12 (an octave). A MIDI keyboard\'s pitch wheel works too.'],
         '#kb-mod-lab': ['Modulation', 'The mod wheel: adds vibrato to every note, from none to wide. MIDI CC 1.'],
@@ -461,6 +485,6 @@
     start();
   });
   // the band changed (an instrument was added or removed): rebuild the dial; with a name, switch the keys to that instrument
-  function refresh(choice) { if (!st.ad || !$('kb-dial')) return; if (choice) st.choice = choice; else if (st.choice !== 'lead' && st.choice !== 'mine' && !st.ad.list().some(x => x.id === st.choice)) st.choice = 'lead'; buildDial(); if (choice) autoOct(); }
+  function refresh(choice) { if (!st.ad || !$('kb-lcd')) return; if (choice) st.choice = choice; else if (st.choice !== 'lead' && st.choice !== 'mine' && !st.ad.list().some(x => x.id === st.choice)) st.choice = 'lead'; buildDial(); if (choice) autoOct(); }
   window.OedioKeys = { state: st, noteOn, noteOff, instNow, loop: LP, refresh };
 })();
