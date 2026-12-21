@@ -14,7 +14,7 @@
   const PC_KEYS = ['a', 'w', 's', 'e', 'd', 'f', 't', 'g', 'y', 'h', 'u', 'j', 'k', 'o', 'l', 'p', ';', "'"];
   const WHITES = [0, 2, 4, 5, 7, 9, 11];
   const st = { choice: 'lead', inst: null, oct: 0, trans: 0, vel: 0.75, touch: false, vol: 1, sus: false, susHeld: false, bendRange: 2, bend: 0, mod: 0,
-    inkey: false, beat: false, held: new Map(), voices: [], midi: null, ad: null, ctx: null, nodes: null, lo: 48, hi: 72 };
+    inkey: false, beat: false, extra: new Set(), held: new Map(), voices: [], midi: null, ad: null, ctx: null, nodes: null, lo: 48, hi: 72 };
 
   // ── a seamless loop for a held recording (cached on the sample entry, as both engines do) ──
   function loopOf(e, a0, b0) {
@@ -34,7 +34,7 @@
     const pitched = n => { const t = (I()[n] || {}).type; return t && !['kit', 'edrum', 'fx', 'env', 'clap'].includes(t); };
     return {
       ctx: () => P.ensureKit().ctx,
-      list: () => { const g = ((P.settings().guests || {}).list || []).map(x => x.inst); return [...new Set((P.cfg.instruments || []).concat(g))].filter(n => I()[n]).map(n => ({ id: n, label: I()[n].label, range: I()[n].range, drum: !pitched(n) })); },   // the band plus any added instruments
+      list: () => { const g = ((P.settings().guests || {}).list || []).map(x => x.inst); return [...new Set((P.cfg.instruments || []).concat(g, [...st.extra]))].filter(n => I()[n]).map(n => ({ id: n, label: I()[n].label, range: I()[n].range, drum: !pitched(n) })); },   // the band plus any added instruments
       lead() {                                            // the lead dial's choice, else whoever has been carrying the melody
         const s = P.settings(), parts = (P.cfg.lead && P.cfg.lead.parts) || ['lead', 'melody', 'vocal', 'solo'];
         if (s.lead && s.lead !== 'auto' && s.ens.includes(s.lead)) return s.lead;
@@ -57,6 +57,7 @@
       spec0(n, vel, k, D, S, t) {
         if (t === 'synth') return { synth: true };
         if (t === 'made') return { made: true };
+        if (t === 'phrase') return { set: [k.phraseFor(S.p, this._m ?? 60)], amp: (D.gain || 0.45) * (0.4 + 0.6 * vel), rel: 0.12 };   // a sung line, transposed to the key; let go and it fades
         if (!pitched(n)) return { oneshot: true };
         if (t === 'bowed') return { set: S[vel < 0.5 ? 'mf' : 'ff'] || S.mf || S.pp, amp: (D.gain || 0.4) * (0.45 + 0.55 * vel), loop: true, rel: 0.15, attack: 0.04 };
         const set = t === 'piano' ? S.p : k.layer(S, vel);
@@ -146,7 +147,7 @@
       const v = { m, n, t, vel, src, g, out, rel: 0.06, extra: [] }; src.onended = () => drop(v); return v;
     }
     if (!st.ad.ready(n)) { if (!quiet) { status(`Loading the ${info.label ? info.label.toLowerCase() : n}…`); setTimeout(() => status(''), 2500); } return { dead: true }; }
-    const sp = st.ad.spec(n, vel);
+    st.ad._m = m; const sp = st.ad.spec(n, vel);
     if (sp.oneshot) { st.ad.oneshot(n, m, vel, t); st.ad.log(n, m, t, 0.3, vel); return { dead: true }; }
     if (sp.made) {                                        // an instrument the listener made: its layers play into one gain that the key releases
       const k = window.ProcPlayer.kit, g = A.createGain(), srcs = [], mk = A.createBufferSource;
@@ -415,6 +416,15 @@
     const start = () => {
       st.ad = window.ProcPlayer ? procAdapter() : window.GlassPlayer ? glassAdapter() : null; if (!st.ad) return setTimeout(start, 200);
       build(); wire(); buildDial(); autoOct();
+      const pick = $('kb-pick'), sel = $('kb-pick-sel'), P = window.ProcPlayer;   // any instrument, not only the band's: chosen here, it joins the dial
+      if (pick && sel && P && P.pickerHTML) {
+        const fill = () => { sel.innerHTML = P.pickerHTML(new Set()).replace('Choose an instrument…', 'Choose…'); sel.value = ''; };
+        fill(); pick.hidden = false; sel.addEventListener('focus', fill); sel.addEventListener('pointerdown', () => { if (document.activeElement !== sel) fill(); });
+        sel.addEventListener('change', () => {
+          const n = sel.value; if (n && n.startsWith('my:') && !P.INSTRUMENTS[n] && window.Proc) { const r = Proc.made.list().find(x => Proc.made.key(x.id) === n); if (r) Proc.made.define(r); } if (!n || !P.INSTRUMENTS[n]) return; const k = P.ensureKit(); if (!k.bus[n]) k.addBus(n);
+          st.extra.add(n); st.ad.ready(n); refresh(n); sel.blur();
+        });
+      }
       $('kb-oct-down').onclick = () => setOct(st.oct - 1); $('kb-oct-up').onclick = () => setOct(st.oct + 1);
       $('kb-trans').onchange = e => { st.trans = +e.target.value; octText(); shade(); };
       $('kb-vel').oninput = e => { st.vel = +e.target.value; $('kb-vel-out').textContent = Math.round(st.vel * 127); }; $('kb-vel-out').textContent = Math.round(st.vel * 127);

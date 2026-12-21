@@ -140,6 +140,19 @@
     vcarson:   { label: "Fiddlin' John Carson (Appalachian, 1925)", type: 'held', voice: true, set: m => ({ p: m.vox.carson }), loopWide: true, range: [39, 75], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
     vguilbert: { label: "Yvette Guilbert (chanson, 1918)", type: 'held', voice: true, set: m => ({ p: m.vox.guilbert }), loopWide: true, range: [49, 76], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
     vsimon:    { label: "Nahem Simon (Arabic, 1916)", type: 'held', voice: true, set: m => ({ p: m.vox.simon }), loopWide: true, range: [54, 79], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    // the same singers, a few seconds at a time: whole sung lines, words and all, cut at breaths; a key transposes one
+    pgalli:     { label: "Galli-Curci, sung phrases", type: 'phrase', set: m => m.voxph.galli, range: [63, 86], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
+    pgluck:     { label: "Alma Gluck, sung phrases", type: 'phrase', set: m => m.voxph.gluck, range: [66, 83], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
+    pschumann:  { label: "Schumann-Heink, sung phrases", type: 'phrase', set: m => m.voxph.schumann, range: [65, 83], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
+    pcaruso:    { label: "Caruso, sung phrases", type: 'phrase', set: m => m.voxph.caruso, range: [52, 80], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
+    pchaliapin: { label: "Chaliapin, sung phrases", type: 'phrase', set: m => m.voxph.chaliapin, range: [37, 72], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
+    pbessie:    { label: "Bessie Smith, sung phrases", type: 'phrase', set: m => m.voxph.bessie, range: [58, 74], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
+    prainey:    { label: "Ma Rainey, sung phrases", type: 'phrase', set: m => m.voxph.rainey, range: [55, 75], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
+    pmamie:     { label: "Mamie Smith, sung phrases", type: 'phrase', set: m => m.voxph.mamie, range: [60, 78], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
+    pdalhart:   { label: "Vernon Dalhart, sung phrases", type: 'phrase', set: m => m.voxph.dalhart, range: [47, 69], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
+    pcarson:    { label: "Fiddlin' John Carson, sung phrases", type: 'phrase', set: m => m.voxph.carson, range: [52, 69], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
+    pguilbert:  { label: "Yvette Guilbert, sung phrases", type: 'phrase', set: m => m.voxph.guilbert, range: [58, 76], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
+    psimon:     { label: "Nahem Simon, sung phrases", type: 'phrase', set: m => m.voxph.simon, range: [53, 68], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
   };
 
   // ── instruments made by the listener (Soundstroll's Instrument maker): up to three of the recorded instruments layered,
@@ -237,6 +250,8 @@
         } else if (I.type === 'kit' || I.type === 'fx' || I.type === 'env') {
           const K = {}; for (const [key, l] of Object.entries(I.set(man))) K[key] = await list(l);
           this.samples[n] = K;
+        } else if (I.type === 'phrase') {
+          this.samples[n] = { p: await list(I.set(man)) };
         } else if (I.type === 'choir') {
           const C = {}; for (const [sec, vowels] of Object.entries(man.choir)) { C[sec] = {}; for (const vw of (light ? ['ah'] : ['ah', 'oo'])) C[sec][vw] = await list(vowels[vw]); if (!C[sec].oo) C[sec].oo = C[sec].ah; }
           this.samples[n] = C;
@@ -253,6 +268,10 @@
       }));
     }
     ready(n) { return !!this.samples[n]; }
+    phraseFor(list, m) {                                   // the phrases whose home note is within 2 semitones take turns; else the nearest
+      const near = list.filter(e => Math.abs(e.m - m) <= 2), pool = near.length ? near : [this.nearest(list, m)];
+      return pool[(this.prr = (this.prr || 0) + 1) % pool.length];
+    }
     nearest(list, m) { let b = list[0]; for (const e of list) if (Math.abs(e.m - m) < Math.abs(b.m - m)) b = e; return b; }
     layer(S, vel) { return S.f && S.f.length && (vel > 0.62 || !S.p || !S.p.length) ? S.f : S.p; }
     // a short recording made to sustain (a sung note is often under a second): its steady part is rebuilt into a 2 s sustain from
@@ -389,6 +408,14 @@
       if (I.type === 'kit') return this.kitHit(I, S, inst, m, vel, t, out, nodes, shape);
       if (I.type === 'fx') return this.fx(I, S, m, dur, vel, t, out, nodes);
       if (I.type === 'env') return this.env(I, S, m, dur, vel, t, out, nodes);
+      if (I.type === 'phrase') {                                // a sung line: shape picks which, else the one whose home note is nearest
+        const list = S.p; if (!list || !list.length) return;
+        const e = Number.isInteger(shape) ? list[shape % list.length] : this.phraseFor(list, m), src = A.createBufferSource(), g = A.createGain();
+        src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (m - e.m) / 12);
+        const full = e.buf.duration / src.playbackRate.value, L = Math.min(full, Math.max(0.3, dur)), amp = (I.gain || 0.45) * (0.4 + 0.6 * vel);
+        g.gain.setValueAtTime(amp, t); if (L < full - 0.05) g.gain.setTargetAtTime(0, t + L, 0.12);
+        src.connect(g); g.connect(out); src.start(t); src.stop(t + Math.min(full, L + 0.8)); nodes.push(src, g); return this.done(nodes, src);
+      }
       if (I.type === 'clap') {
         const list = S.p, e = list[this.rr++ % list.length], src = A.createBufferSource(), g = A.createGain();
         src.buffer = e.buf; src.playbackRate.value = 0.97 + 0.06 * ((this.rr * 7919) % 100) / 100; g.gain.value = 0.6 * (0.35 + 0.65 * vel);
@@ -810,14 +837,16 @@
     // else the top note of each onset), an answer to the tune a beat later, a harmony (an inner note of each chord), the bass
     // (lowest note), or, for drums, the drum hits (or the bass and tune onsets where the band has no drums). Derived from the
     // played notes and logged like any control, so a performance with guests replays exactly. ──
-    const GROLES = { tune: 'Doubles the tune', answer: 'Answers the tune', harmony: 'Fills the harmony', bass: 'Plays the bass line', beat: 'Follows the beat' };
+    const GROLES = { phrases: 'Sings phrases', tune: 'Doubles the tune', answer: 'Answers the tune', harmony: 'Fills the harmony', bass: 'Plays the bass line', beat: 'Follows the beat' };
     const isDrum = n => INSTRUMENTS[n] && (INSTRUMENTS[n].drum || ['kit', 'clap'].includes(INSTRUMENTS[n].type));
     const guestable = n => INSTRUMENTS[n] && !['env', 'fx', 'synth'].includes(INSTRUMENTS[n].type);
+    const isPhrase = n => INSTRUMENTS[n] && INSTRUMENTS[n].type === 'phrase';
     function guestRole(n) {
-      const I = INSTRUMENTS[n]; if (isDrum(n)) return 'beat';
+      const I = INSTRUMENTS[n]; if (isDrum(n)) return 'beat'; if (isPhrase(n)) return 'phrases';
       if (I.range && I.range[1] < 64) return 'bass';
       return ['piano', 'keys', 'pluck', 'mallet'].includes(I.type) ? 'harmony' : 'tune';
     }
+    const phState = { step: 0, until: {}, n: {} };
     const guestsNow = () => ((settings.guests && settings.guests.list) || []).filter(g => g && INSTRUMENTS[g.inst] && GROLES[g.role]);
     function guestDefs() { const D = (settings.guests && settings.guests.defs) || {}; for (const r of Object.values(D)) defineMade(r); }
     function guestNotes(base, G, view, d) {
@@ -832,8 +861,18 @@
       const out = [], seen = new Set();
       const add = (g, src, m, extra = {}) => { const k = g.inst + ':' + m + ':' + ((extra.off ?? src[5]) || 0).toFixed(2); if (seen.has(k)) return; seen.add(k);
         const x = src.slice(0, 8); x[0] = g.inst; x[1] = m; x[3] = Math.min(1, (src[3] || 0.7) * 0.85); x[4] = 'guest:' + g.role; if (extra.off !== undefined) x[5] = extra.off; if (extra.len !== undefined) x[2] = extra.len; x[6] = extra.pan ?? 0.1; out.push(x); };
+      const now = score.step; if (now < phState.step) phState.until = {}; phState.step = now;   // a restart begins the phrases again
       for (const g of G) {
         const R = INSTRUMENTS[g.inst].range || [0, 127];
+        if (g.role === 'phrases') {                         // a whole sung line when the last has ended (and a breath after), on a bass onset, in the band's key
+          const list = kit && kit.samples[g.inst] && kit.samples[g.inst].p; if (!list || !list.length || now < (phState.until[g.inst] ?? -1)) continue;
+          const low = G2.filter(x => x.length).sort((u, v) => (u[0][5] || 0) - (v[0][5] || 0))[0]; if (!low) continue;
+          const k = (phState.n[g.inst] = (phState.n[g.inst] ?? -1) + 1) % list.length, e = list[k], pc = ((low[0][1] % 12) + 12) % 12;
+          let t = ((pc - e.m) % 12 + 12) % 12; if (t > 6) t -= 12;   // the line's home note onto the band's bass note, moved at most a tritone
+          const len = e.buf.duration / Math.pow(2, t / 12) / (d || 0.125), off = low[0][5] || 0;
+          phState.until[g.inst] = now + off + len + Math.max(2, Math.round(1.2 / (d || 0.125)));
+          const x = low[0].slice(0, 8); x[0] = g.inst; x[1] = e.m + t; x[2] = len; x[3] = 0.85; x[4] = 'guest:phrases'; x[6] = 0.1; x[7] = k; out.push(x); continue;
+        }
         if (g.role === 'beat') {
           const keys = kit && kit.samples[g.inst] ? Object.keys(kit.samples[g.inst]).map(Number).filter(Number.isFinite).sort((a, b) => a - b) : [];
           if (!keys.length) continue;
@@ -1031,15 +1070,18 @@
       for (const g of G) { if (!kit.bus[g.inst]) kit.addBus(g.inst); if (!kit.asked.has(g.inst)) { kit.loading.want.push(g.inst); kit.load([g.inst]); } kit.bus[g.inst].gain.setTargetAtTime(g.vol ?? 0.8, kit.ctx.currentTime, 0.05); }
     }
     const gbox = document.createElement('div'); gbox.className = 'pr-guests'; chips.after(gbox);
-    function guestOptions() {
-      const SS = window.SSInst, have = new Set(guestsNow().map(g => g.inst)), opt = (n, l) => have.has(n) ? '' : `<option value="${n}">${String(l).replace(/</g, '&lt;')}</option>`;
+    function guestOptions(have0) {
+      const SS = window.SSInst, have = have0 || new Set(guestsNow().map(g => g.inst)), opt = (n, l) => have.has(n) ? '' : `<option value="${n}">${String(l).replace(/</g, '&lt;')}</option>`;
       let html = '<option value="">Choose an instrument…</option>';
       if (SS) for (const [f, label] of SS.FAM) { const l = SS.I.filter(x => x.fam === f && guestable(x.id)); if (l.length) html += `<optgroup label="${label}">${l.map(x => opt(x.id, INSTRUMENTS[x.id].label)).join('')}</optgroup>`; }
-      else { const T = { piano: 'Keyboards', keys: 'Keyboards', mallet: 'Mallets', pluck: 'Plucked strings', bowed: 'Bowed strings', held: 'Winds, brass and voices', choir: 'Voices', kit: 'Drums' }, by = {};
+      else { const T = { piano: 'Keyboards', keys: 'Keyboards', mallet: 'Mallets', pluck: 'Plucked strings', bowed: 'Bowed strings', held: 'Winds, brass and voices', choir: 'Voices', phrase: 'Sung phrases', kit: 'Drums' }, by = {};
         for (const n of Object.keys(INSTRUMENTS)) if (guestable(n) && !n.startsWith('my:')) (by[T[INSTRUMENTS[n].type] || 'Other'] = by[T[INSTRUMENTS[n].type] || 'Other'] || []).push(n);
         for (const [k, l] of Object.entries(by)) html += `<optgroup label="${k}">${l.map(n => opt(n, INSTRUMENTS[n].label)).join('')}</optgroup>`; }
       const mine = madeList(); if (mine.length) html += `<optgroup label="Your instruments">${mine.map(r => opt(madeKey(r.id), r.name || 'My instrument')).join('')}</optgroup>`;
       return html;
+    }
+    function pickerHTML(have) {                           // every instrument, grouped as on the Instruments page (the keyboard's picker uses it too)
+      return guestOptions(have);
     }
     function setGuests(list) {
       const defs = {}; for (const g of list) if (g.inst.startsWith('my:')) { const r = madeList().find(x => madeKey(x.id) === g.inst) || ((settings.guests || {}).defs || {})[g.inst]; if (r) defs[g.inst] = r; }
@@ -1048,7 +1090,7 @@
     function buildGuests() {
       const G = guestsNow();
       gbox.innerHTML = (G.length ? `<div class="pr-g-list">${G.map((g, i) => `<div class="pr-g" data-i="${i}"><b>${INSTRUMENTS[g.inst].label.replace(/</g, '&lt;')}</b>
-          <select data-k="role" aria-label="What ${INSTRUMENTS[g.inst].label.replace(/"/g, '')} plays">${Object.entries(GROLES).filter(([r]) => isDrum(g.inst) ? r === 'beat' : r !== 'beat').map(([r, l]) => `<option value="${r}"${r === g.role ? ' selected' : ''}>${l}</option>`).join('')}</select>
+          <select data-k="role" aria-label="What ${INSTRUMENTS[g.inst].label.replace(/"/g, '')} plays">${Object.entries(GROLES).filter(([r]) => isPhrase(g.inst) ? r === 'phrases' : isDrum(g.inst) ? r === 'beat' : r !== 'beat' && r !== 'phrases').map(([r, l]) => `<option value="${r}"${r === g.role ? ' selected' : ''}>${l}</option>`).join('')}</select>
           <label class="pr-g-vol">Level <input type="range" data-k="vol" min="0" max="1.5" step="0.01" value="${g.vol ?? 0.8}"></label>
           <button type="button" class="pr-g-x" aria-label="Remove ${INSTRUMENTS[g.inst].label.replace(/"/g, '')}">Remove</button></div>`).join('')}</div>` : '') +
         (G.length < 4 ? `<div class="pr-g-add"><button type="button" class="pr-g-addbtn" aria-expanded="false">+ Add instrument</button><select class="pr-g-pick" hidden aria-label="Instrument to add">${guestOptions()}</select></div>` : '<p class="pr-g-max">Four added instruments at most.</p>');
@@ -1168,7 +1210,7 @@
       $('pr-replay').hidden = false; $('pr-replay').textContent = `Replaying a session: seed ${settings.seed}, ${s.log.length} control changes`;
       play();
     }
-    window.ProcPlayer = { cfg, get score() { return score; }, get kit() { return kit; }, ensureKit, get timeline() { return timeline; }, get start0() { return start0; }, get playing() { return playing; }, get nextT() { return nextT; }, change, play, pause, restart, renew, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS };
+    window.ProcPlayer = { cfg, get score() { return score; }, get kit() { return kit; }, ensureKit, get timeline() { return timeline; }, get start0() { return start0; }, get playing() { return playing; }, get nextT() { return nextT; }, change, play, pause, restart, renew, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS, pickerHTML: have => pickerHTML(have || new Set()) };
   }
 
   // each tab's engine registers its configuration; a page plays it, unless the page is MixStroll, which combines them

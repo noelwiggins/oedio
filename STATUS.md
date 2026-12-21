@@ -1345,3 +1345,9 @@ Every player page (artists, Automata, MixStroll/Studio, Radio, Oedio algo pages)
 
 ## Smooth sung sustains, 2026-12-20
 Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoop (core.js): the steady part (until the level falls 5 dB under the note main level) becomes a 2 s cyclic WSOLA sustain of 60 ms Hann grains, each nudged within 12 ms to line up with the previous one and level-matched; attack plays as recorded; e.buf and e.loop are replaced so score, keyboard and instrument maker all use it. Versus the plain loop: level s.d. over 50 ms halved (1.0-1.8 dB to 0.45-0.9 dB), seam steps smaller (test work/inst/smooth.js). Removed the "Play it on the keys" button on added instruments; the keyboard dial already lists them.
+
+## Sung phrases + keyboard picker, 2026-12-20
+- 12 phrase instruments (p<voice>, type "phrase"): six 2-6 s sung lines per singer, cut at breaths from the Demucs vocal stems by work/tools/voxphrases.py; manifest key "voxph" ({f, m, dur}, m = level-weighted most-sung semitone). Kit.play type phrase: shape = phrase index, else phraseFor (phrases within 2 semitones take turns); plays to the note length, fades on release.
+- Guest role "Sings phrases" (only role for phrase instruments): a line when the last has ended plus ~1.2 s, on the lowest band onset, its home note moved (max a tritone) onto that bass note; phState resets on restart.
+- Keyboard: "Play any instrument on the keys" select under the keys (_keyboard.html #kb-pick, keys.js st.extra), filled by ProcPlayer.pickerHTML; picked instruments join the dial without joining the band.
+- Soundstroll catalog: new "Sung phrases" family (instcat.js). Test work/inst/phr.js.

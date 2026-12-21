@@ -28,6 +28,9 @@
   .kb-ctl label { display: inline-flex; align-items: center; gap: 6px; }
   .kb-ctl input[type=range] { width: 110px; accent-color: var(--md-sys-color-primary); }
   .kb-ctl select { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 5px 8px; }
+  .kb-pick { margin: 2px 0 10px; }
+  .kb-pick label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 500; }
+  .kb-pick select { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 6px 8px; max-width: 300px; }
   .kb-loop { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--md-sys-color-outline-variant); }
   .kb-lp-canvas { display: block; width: 100%; height: 44px; margin: 8px 0 2px; border-radius: 8px; background: var(--md-sys-color-surface-container-high); }
   .kb-ctl input[type=number] { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 4px 6px; }
@@ -60,6 +63,7 @@
     </div>
     <div class="kb-keys" id="kb-keys" aria-label="Keyboard"></div>
   </div>
+  <div class="kb-pick" id="kb-pick" hidden><label>Play any instrument on the keys <select id="kb-pick-sel"></select></label></div>
   <div class="kb-ctl">
     <label id="kb-vol-lab">Volume <input type="range" id="kb-vol" min="0" max="1.5" step="0.01" value="1"></label>
     <label id="kb-vel-lab">Velocity <input type="range" id="kb-vel" min="0.1" max="1" step="0.01" value="0.75"><output class="ag-read" id="kb-vel-out"></output>
