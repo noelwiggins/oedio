@@ -1402,7 +1402,7 @@
         const sound = [(ROOMS[settings.fxroom ?? 3] || ROOMS[0]).name + ' room', (DRIVES[settings.fxdrive || 0] || DRIVES[0]).name];
         if (settings.async) sound.push('loose timing');
         const V = window.VoiceStudio, takes = V && V.state && V.state.tr ? V.state.tr.filter(t => t.buf).length : 0;
-        const K = window.OedioKeys, keys = K && K.instNow ? (K.state && K.state.choice === 'lead' ? 'Lead: ' : '') + L(K.instNow()) : '';
+        const K = window.OedioKeys, kn = K && K.instNow && K.state && K.state.ad ? K.instNow() : null, keys = kn ? (K.state.choice === 'lead' ? 'Lead: ' : '') + L(kn) : '';   // the keyboard may still be starting
         const M = window.MixStroll, lanes = M && settings.L1 !== undefined ? [1, 2, 3, 4].map(k => settings['L' + k]).filter(e => e && e !== 'none' && M.ENG[e]).map(e => M.ENG[e].label) : null;   // the Studio: its lanes' artists
         return { sound, band: lanes || (settings.ens || []).map(L), added: G.filter(g => g.role !== 'pattern').map(g => L(g.inst) + ((g.fx && g.fx.oct) ? (g.fx.oct > 0 ? ' +' : ' \u2212') + Math.abs(g.fx.oct) + ' oct' : '')),
           drums: drum ? Rhythm.MACHINES[drum.inst].name + ': ' + drum.p.name : '', keys, voice: takes ? takes + (takes > 1 ? ' takes' : ' take') + ' recorded' : 'Nothing recorded yet' };

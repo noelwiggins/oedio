@@ -132,7 +132,7 @@
     for (let k = 0; k < 7; k++) for (const d of [0, -1, 1]) { const x = m + d * k; if (sc.steps.includes((((x - sc.root) % 12) + 12) % 12)) return x; }
     return m;
   }
-  function instNow() { return st.choice === 'lead' ? (st.ad.lead() || st.ad.list()[0].id) : st.choice; }
+  function instNow() { if (!st.ad) return null; return st.choice === 'lead' ? (st.ad.lead() || st.ad.list()[0].id) : st.choice; }
 
   // ── one note ──
   // sound note m of instrument n at time t; returns its voice ({ dead } for a one-shot, or one that can't sound yet)
