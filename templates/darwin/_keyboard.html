@@ -53,6 +53,9 @@
     .kb-wheel input[type=range] { writing-mode: horizontal-tb; direction: ltr; width: 120px; height: 28px; }
     .kb-inst { min-width: 0; }
   }
+  .kb-ctl select, .kb-card select { min-height: 40px; font-size: 15px; border-radius: 10px; padding: 0 10px; }
+  .kb-card input[type=number] { min-height: 40px; font-size: 15px; border-radius: 10px; padding: 0 8px; }
+  .kb-card button:not(.kb-stepb):not(.kb-lcd):not(.ox-btn) { min-height: 40px; font-size: 14px; }
 </style>
 <script src="{{ asset('darwin/algo/instpick.js') }}"></script>
 <section class="ag-card kb-card" aria-label="Keyboard">

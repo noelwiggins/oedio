@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const css = `
-  .ox-btn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; padding: 0; margin: 0 2px 0 6px;
+  .ox-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; margin: 0 2px 0 6px;
     border-radius: 50%; border: 1px solid var(--md-sys-color-outline, #8a8f98); background: transparent; color: var(--md-sys-color-on-surface-variant, #c4c7cf);
     font: 600 12px/1 "IBM Plex Serif", Georgia, serif; font-style: italic; cursor: pointer; vertical-align: middle; flex: 0 0 auto;
     text-transform: none; letter-spacing: 0; position: relative; }

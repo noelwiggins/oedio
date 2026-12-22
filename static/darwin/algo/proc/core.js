@@ -1074,8 +1074,22 @@
         const part = cand.includes(want) ? want : (cfg.lead && cfg.lead.parts && settings.lead && cand.includes(settings.lead) ? settings.lead : cand[0]);
         if (part) settings.swap = { [part]: k, _defs: { [k]: r } }; } }
     // ?drum=<pattern>: a pattern sent from the Rhythm page plays with this piece, in place of its drums
+    // Coming back from the Rhythm page, the piece is as it was left (its instruments, added singers, knobs: saved when the
+    // page was left, below) with only the drum machine changed.
+    const SNAP = 'proc.snap:' + location.pathname, fromRhythm = { on: false };
     { const q = new URLSearchParams(location.search), dp = q.get('drum') && window.Rhythm && Rhythm.unpack(q.get('drum'));
-      if (dp && INSTRUMENTS[dp.machine]) { dp.id = 'link'; settings.guests = { list: [{ inst: dp.machine, role: 'pattern', vol: 0.9, p: dp, rep: !q.get('keepdrums') }], defs: {} }; } }
+      if (dp && INSTRUMENTS[dp.machine]) {
+        let snap = null; try { snap = JSON.parse(sessionStorage.getItem(SNAP) || 'null'); } catch (e) { }
+        if (snap && snap.settings && Date.now() - snap.at < 6 * 3600e3) { const keep = snap.settings; delete keep.guests; Object.assign(settings, keep); settings.guests = snap.settings_guests || settings.guests; }
+        dp.id = 'link'; const others = ((settings.guests && settings.guests.list) || []).filter(g => g.role !== 'pattern');
+        settings.guests = { list: others.concat([{ inst: dp.machine, role: 'pattern', vol: 0.9, p: dp, rep: !q.get('keepdrums') }]), defs: (settings.guests && settings.guests.defs) || {} };
+        fromRhythm.on = true;
+      } }
+    // remember this piece as it is left, and that it was the last one open (the Rhythm page offers the way back to it)
+    const saveSnap = () => { try { const c = JSON.parse(JSON.stringify(settings)); const g = c.guests; delete c.guests; sessionStorage.setItem(SNAP, JSON.stringify({ at: Date.now(), settings: c, settings_guests: g }));
+      sessionStorage.setItem('proc.lastCard', JSON.stringify({ path: location.pathname, name: (document.title || '').split(' · ')[0].trim(), at: Date.now() })); } catch (e) { } };
+    window.addEventListener('pagehide', saveSnap); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSnap(); });
+    saveSnap();
     // instrument chips: the score assigns its players to whichever are chosen
     const chips = $('pr-chips');
     for (const n of INST) { const L = document.createElement('label'), i = document.createElement('input'); L.className = 'ag-chip'; i.type = 'checkbox'; i.dataset.inst = n; L.appendChild(i); L.append(INSTRUMENTS[n].label); chips.appendChild(L);
@@ -1099,10 +1113,12 @@
         ${g ? `<span class="pr-rh-on" data-i="${gi}"><select data-k="pat" aria-label="Pattern">${patternOptions(g)}</select>
           <label class="pr-g-rep"><input type="checkbox" data-k="rep"${g.rep ? ' checked' : ''}> Replace the band's drums</label>
           <label class="pr-g-vol">Level <input type="range" data-k="vol" min="0" max="1.5" step="0.01" value="${g.vol ?? 0.9}"></label>
-          ${edit ? `<a class="pr-rh-edit" href="${edit}">Edit this pattern</a>` : ''}</span>` : `<span class="pr-rh-hint">Choose a machine to play a pattern with this piece, in its tempo.</span>`}`;
+          ${edit ? `<a class="pr-rh-edit" href="${edit}">Edit this pattern</a>` : ''}</span>` : `<span class="pr-rh-hint">Choose a machine to play a pattern with this piece, in its tempo.</span>`}
+        ${g && fromRhythm.on ? `<p class="pr-rh-msg" role="status">Your drums from the Rhythm page are on. Press Play to hear them with this piece.</p>` : ''}`;
     }
     rbox.addEventListener('click', e => {
-      const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m, rest = guestsNow().filter(g => g.role !== 'pattern');
+      if (e.target.closest('.pr-rh-edit')) { saveSnap(); return; }
+      const b = e.target.closest('[data-m]'); if (!b) return; fromRhythm.on = false; const m = b.dataset.m, rest = guestsNow().filter(g => g.role !== 'pattern');
       if (!m) { setGuests(rest); return; }
       const old = guestsNow().find(g => g.role === 'pattern'), p = old && old.inst === m ? old.p : firstPattern(m);
       setGuests(rest.concat([{ inst: m, role: 'pattern', vol: old ? old.vol : 0.9, p, rep: old ? old.rep : true }]));
@@ -1235,6 +1251,11 @@
     };
     $('pr-seed-go').addEventListener('click', useSeed);
     $('pr-seed').addEventListener('keydown', e => { if (e.key === 'Enter') useSeed(); });
+    // back from the Rhythm page: open the panel holding the drum machine and light it, so the new drums are the first thing seen
+    if (fromRhythm.on) setTimeout(() => {
+      const pn = rbox.closest('[id^="panel-"]'); if (pn && pn.hidden) { const k = document.getElementById('key-' + pn.id.slice(6)); if (k) k.click(); }
+      rbox.classList.add('pr-rh-new'); rbox.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }, 350);
     // explainers for the parts every composer page shares
     if (window.OedioExplain) window.OedioExplain.addAll({
       '#pr-play': ['Play', 'Starts or pauses the performance. The first tap also unlocks sound on phones; recordings load the first time an instrument is needed.'],

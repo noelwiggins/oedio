@@ -1367,3 +1367,10 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - Keyboard: the instrument dial is replaced by an LCD screen (#kb-lcd: n/N, section, name) with ◀ ▶ (#kb-prev/#kb-next, arrow keys); tapping it lists Playing now (Lead @lead, band, added, on-the-keys, Your voice @mine) plus every instrument (incl. drum machines; picking one adds it to the keys only). The #kb-pick select row was removed.
 - Fixed: artist-page marquee pushed phones to 451px wide (wraps under 600px now).
 - Tests: work/inst/weave.js, weave_m.js, oe_weave.js (plus earlier suites, updated for the picker).
+
+## Rhythm round trip + one control size, 2026-12-21
+- Every proc page saves its settings to sessionStorage (proc.snap:<path>, plus proc.lastCard {path,name}) on pagehide/hidden and before "Edit this pattern"; returning with ?drum= restores the snapshot (6 h) and swaps only the drum machine, then opens the Band panel, glows the Drum machine row (.pr-rh-new) and says "press Play".
+- Rhythm page: #rh-back is a fixed bottom bar ("Play these drums with <artist>") shown for ?back= or the last card open in the tab; full-width button on phones.
+- Control standard: buttons, toggles and lists 40px with 14-15px type; help icons 28px (explain.js); Rhythm lane tools 36px. Shared rules at the end of _proc_style.html and _keyboard.html; Soundstroll block at the end of ss.css. .btn.sm is now 40px.
+- Phone overflow fixed on Rhythm (desktop-only lane width), Studio (selects max-width 100%), Instruments (minmax(0,1fr) columns, wrapping drive toggle).
+- Tests: work/inst/loop.js (both routes back), audit.js (control sizes), ovf_all.js (phone overflow on 9 pages).

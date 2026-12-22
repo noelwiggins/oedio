@@ -132,4 +132,17 @@
   .pr-text { flex: 1 1 100%; min-height: 84px; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 8px 10px; font: 13px/1.5 "IBM Plex Mono", monospace; resize: vertical; }
   .pr-textrow { align-items: flex-start; }
   .ks-row select, .pr-sel { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 6px 8px; font: 13px "IBM Plex Sans", sans-serif; }
+  /* one size for every control: buttons and lists 40px with 14-15px type (M3), help icons 28px */
+  .pr-sel, .ks-row select, .pr-g select, .pr-rh-on select, #pr-sw-part, #pr-sw-inst, .ag-card select { min-height: 40px; font-size: 15px; border-radius: 10px; padding: 0 10px; }
+  .pr-num, .ag-card input[type=number], .ag-card input[type=text] { min-height: 40px; font-size: 15px; border-radius: 10px; padding: 0 10px; }
+  .pr-g button, .pr-rh-seg button { min-height: 40px; font-size: 14px; padding: 0 16px; }
+  .pr-rh-seg { border-radius: 20px; }
+  .pr-g-addbtn { min-height: 40px; padding: 0 20px; border-radius: 20px; border: 0; background: var(--md-sys-color-secondary-container, #3b4252); color: var(--md-sys-color-on-secondary-container, #fff); font: 600 14px "IBM Plex Sans", sans-serif; cursor: pointer; }
+  .pr-g-addbtn:hover { filter: brightness(1.1); }
+  .pr-g-rep, .pr-g-vol, .pr-rh-hint { font-size: 14px; }
+  .pr-rh-edit { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 20px; border: 1px solid currentColor; text-decoration: none; font-size: 14px; }
+  .pr-rh-msg { flex: 1 0 100%; margin: 2px 0 0; font-weight: 600; font-size: 14px; }
+  .pr-rh.pr-rh-new { animation: prRhGlow 1.2s ease-out 2; }
+  @keyframes prRhGlow { 0% { box-shadow: 0 0 0 0 var(--md-sys-color-tertiary, #e8b931); } 100% { box-shadow: 0 0 0 14px transparent; } }
+  @media (prefers-reduced-motion: reduce) { .pr-rh.pr-rh-new { animation: none; outline: 3px solid var(--md-sys-color-tertiary, #e8b931); } }
 </style>
