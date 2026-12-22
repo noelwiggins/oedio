@@ -1387,3 +1387,9 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - Engine: darwin/algo/expand.js Expand.make({seed, step, level, pitched, range, pan, skip}); uses only pitch classes in current use (fading count, 0.94/step, ≥30% of the most used), never touches added instruments (guest:*) or sung syllables/drums in Glass. Favorites/radio carry `ex`.
 - Tests: work/inst/expand.js, expand_replay.js, expand_many.js, expand_glass.js, expand_pcs.js.
 - 2026-12-22: fixed a load-time error on slow pages (Palette summary read OedioKeys.instNow() before the keyboard adapter existed); instNow() now returns null until ready.
+
+## Drum Expand, 2026-12-22
+- Rhythm.expand(pat, hits, b0, b1, level, salt, pads) in proc/rhythm.js: 1 snare ghosts, hat fills, flams on accents; 2 + hat rolls, kick pickups, open-hat lifts, crash at each 4-bar phrase, tom fill on its last beat; 3 + 3-against-4 layer (rim/cowbell/conga), snare anticipations, stuttered hats every second bar. Pattern untouched; hash-based so replays match; only pads the kit has.
+- Level lives on the pattern (pat.ex; packed as "e" in ?drum= links), so it travels between the Rhythm page and artist cards.
+- Rhythm page: #rh-expand beside Play, LCD shows EXP n, kept when choosing another preset. Artist card Drum machine row: .pr-rh-exp button (logged via setGuests; lamps update at once).
+- Guide: Rhythm tour step + beacon for drum Expand. Test: work/inst/drumexp.js.

@@ -109,12 +109,50 @@
     }
     return out.sort((a, b) => a.beat - b.beat);
   }
+  // ── Expand for drums: ornaments on the beat, three steps, from the pattern's own lanes and the machine's pads ──
+  //   1  ghost notes on the snare, hat fills between the hats, flams on accents
+  //   2  + hat rolls, kick pickups into the beat, open-hat lifts, a crash at the top of each four-bar phrase, a tom fill on its last beat
+  //   3  + a three-against-four layer (rim, cowbell or conga), snare anticipations, stuttered hats at the end of every second bar
+  // The pattern underneath stays as written; choices come from a hash of the step, so it always plays the same way.
+  const GROUP = { kick: [36, 35], snare: [38, 40, 39], hat: [42, 44], open: [46], crash: [49, 51], toms: [50, 48, 47, 45, 43, 41], poly: [37, 56, 63, 75, 70, 54] };
+  function expand(pat, base, b0, b1, level, salt, pads) {
+    level = Math.max(0, Math.min(3, level | 0)); if (!level) return base;
+    const res = pat.res || 4, sw = Math.max(0.5, Math.min(0.78, pat.swing || 0.5)), have = new Set(pads && pads.length ? pads : (pat.tracks || []).map(t => +t.v));
+    const lane = g => (pat.tracks || []).find(t => GROUP[g].includes(+t.v) && !t.mute), pad = g => { const l = lane(g); if (l) return +l.v; return GROUP[g].find(v => have.has(v)); };
+    const at = (t, k) => t ? t.steps[k % t.steps.length] : '.', on = c => c && c !== '.';
+    const when = k => { let b = k / res; if (res % 2 === 0 && k % 2) b += (sw - 0.5) * 2 / res; return b; };
+    const out = base.slice(), add = (b, v, vel) => { if (v === undefined || !have.has(v) || b < b0 || b >= b1) return; out.push({ beat: b, v, vel: Math.min(1, vel), tune: 0, track: -1, x: 1 }); };
+    const K = lane('kick'), S = lane('snare'), H = lane('hat'), sv = pad('snare'), hv = pad('hat'), kv = pad('kick'), ov = pad('open'), cv = pad('crash');
+    const toms = GROUP.toms.filter(v => have.has(v)), pv = GROUP.poly.find(v => have.has(v) && !(pat.tracks || []).some(t => +t.v === v)) ?? GROUP.poly.find(v => have.has(v));
+    const step = 1 / res, k0 = Math.max(0, Math.floor(b0 * res) - 1), k1 = Math.ceil(b1 * res) + 1, bar = 4, phrase = 16;
+    for (let k = k0; k <= k1; k++) {
+      const u = j => hash(salt * 7 + 101, k * 13 + j, 3), b = k / res, inPhrase = b % phrase, inBar = b % bar;
+      // 1
+      if (S && !on(at(S, k)) && k % 2 && u(1) < 0.2) add(when(k), sv, 0.26);
+      if (H && !on(at(H, k)) && on(at(H, k - 1)) && on(at(H, k + 1)) && u(2) < 0.4) add(when(k), hv, 0.42);
+      if (S && at(S, k) === 'X' && u(3) < 0.7) add(when(k) - step / 4, sv, 0.32);
+      if (level < 2) continue;
+      // 2
+      if (H && at(H, k) === 'x' && u(4) < 0.12) { add(when(k) + step / 3, hv, 0.5); add(when(k) + 2 * step / 3, hv, 0.45); }
+      if (K && !on(at(K, k)) && (k + 1) % res === 0 && on(at(K, k + 1)) && u(5) < 0.3) add(when(k), kv, 0.55);
+      if (H && on(at(H, k)) && res % 2 === 0 && k % res === res / 2 && u(6) < 0.14) add(when(k), ov, 0.6);
+      if (Math.abs(inPhrase) < 1e-6 && b > 0) add(b, cv, 0.7);
+      if (inPhrase >= phrase - 1 && toms.length) { const j = Math.round((inPhrase - (phrase - 1)) * res); add(when(k), toms[Math.min(toms.length - 1, Math.floor(j * toms.length / res))], 0.72 - j * 0.03); }
+      if (level < 3) continue;
+      // 3
+      if (k % (res === 3 ? 4 : 3) === 0) add(when(k), pv, 0.38);
+      if (S && (k + 2) % (res * 2) === 0 && !on(at(S, k)) && u(7) < 0.22) add(when(k), sv, 0.55);
+      if (inBar >= bar - 1 && Math.floor(b / bar) % 2 === 1 && H) { add(when(k), hv, 0.38); add(when(k) + step / 2, hv, 0.34); }
+    }
+    return out.sort((a, b) => a.beat - b.beat);
+  }
+
   // a pattern as a short string for links (?drum=) and back
-  const pack = p => btoa(unescape(encodeURIComponent(JSON.stringify({ n: p.name, m: p.machine, b: p.bpm, s: p.swing, r: p.res || 4, t: p.tracks.map(t => [t.v, t.steps, t.tune || 0]) })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const pack = p => btoa(unescape(encodeURIComponent(JSON.stringify({ n: p.name, m: p.machine, b: p.bpm, s: p.swing, r: p.res || 4, t: p.tracks.map(t => [t.v, t.steps, t.tune || 0]), e: p.ex || 0 })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   function unpack(s) {
     try { const o = JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))); if (!MACHINES[o.m] || !Array.isArray(o.t)) return null;
       return { name: String(o.n || 'My pattern').slice(0, 40), machine: o.m, bpm: Math.max(40, Math.min(220, +o.b || 110)), swing: Math.max(0.5, Math.min(0.78, +o.s || 0.5)), res: [3, 4, 6].includes(+o.r) ? +o.r : 4,
-        tracks: o.t.slice(0, 12).map(([v, steps, tune]) => ({ v: +v, steps: String(steps).replace(/[^.xXorR?]/g, '.').slice(0, 64) || '.', tune: Math.max(-12, Math.min(12, +tune || 0)) })) };
+        ex: Math.max(0, Math.min(3, o.e | 0)), tracks: o.t.slice(0, 12).map(([v, steps, tune]) => ({ v: +v, steps: String(steps).replace(/[^.xXorR?]/g, '.').slice(0, 64) || '.', tune: Math.max(-12, Math.min(12, +tune || 0)) })) };
     } catch (e) { return null; }
   }
   // patterns the listener saved (localStorage 'proc.rhythm'), each with an id
@@ -123,5 +161,5 @@
   const all = machine => PRESETS[machine].map((p, i) => Object.assign({ id: machine + ':' + i }, p)).concat(mine().filter(p => p.machine === machine));
   const find = id => { for (const m of Object.keys(PRESETS)) { const x = all(m).find(p => p.id === id); if (x) return x; } return null; };
 
-  window.Rhythm = { MACHINES, PRESETS, PADS, VEL, euclid, mutate, hits, pack, unpack, mine, saveMine, all, find };
+  window.Rhythm = { MACHINES, PRESETS, PADS, VEL, euclid, mutate, hits, expand, pack, unpack, mine, saveMine, all, find };
 })();

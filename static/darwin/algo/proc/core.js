@@ -906,7 +906,9 @@
         const R = INSTRUMENTS[g.inst].range || [0, 127];
         if (g.role === 'pattern') {                         // a drum machine's pattern, in the piece's own time: its steps placed by beat
           const unit = (view && view.unit) || Math.max(1, Math.round(0.5 / (d || 0.125))), b0 = now / unit;
-          for (const h of Rhythm.hits(g.p, b0, b0 + 1 / unit, 1)) out.push([g.inst, h.v, 0.5, h.vel, 'guest:pattern', (h.beat - b0) * unit, 0, h.tune]);
+          let H = Rhythm.hits(g.p, b0, b0 + 1 / unit, 1);
+          if (g.p.ex) H = Rhythm.expand(g.p, H, b0, b0 + 1 / unit, g.p.ex, 1, kit && kit.samples[g.inst] ? Object.keys(kit.samples[g.inst]).map(Number) : null);   // the row's Expand: ornaments on the beat
+          for (const h of H) out.push([g.inst, h.v, 0.5, h.vel, 'guest:pattern', (h.beat - b0) * unit, 0, h.tune]);
           continue;
         }
         if (g.role === 'phrases') {                         // a whole sung line when the last has ended (and a breath after), on a bass onset, in the band's key
@@ -1143,6 +1145,7 @@
         <span class="pr-rh-seg" role="radiogroup" aria-labelledby="pr-rh-l">${[['', 'Off']].concat(Object.keys(MSHORT).map(m => [m, MSHORT[m]])).map(([m, l]) =>
           `<button type="button" role="radio" data-m="${m}" aria-checked="${(g ? g.inst : '') === m}" title="${m ? esc(Rhythm.MACHINES[m].name + ', ' + Rhythm.MACHINES[m].year) : 'No drum machine'}">${l}</button>`).join('')}</span>
         ${g ? `<span class="pr-rh-on" data-i="${gi}"><select data-k="pat" aria-label="Pattern">${patternOptions(g)}</select>
+          <button type="button" class="btn tonal pr-expand pr-rh-exp" aria-pressed="${!!g.p.ex}" aria-label="${g.p.ex ? `Expand the beat: level ${g.p.ex} of 3. Press for ${g.p.ex < 3 ? 'more' : 'off'}` : 'Expand the beat: off. Press for ghost notes, fills and flams'}" title="Ornaments on the beat: ghost notes, fills and flams; then rolls, pickups and a tom fill every four bars; then a three-against-four layer and stutters. A fourth press turns it off."><span>Expand</span><i aria-hidden="true">${[1, 2, 3].map(k => `<b class="${k <= (g.p.ex || 0) ? 'on' : ''}"></b>`).join('')}</i></button>
           <label class="pr-g-rep"><input type="checkbox" data-k="rep"${g.rep ? ' checked' : ''}> Replace the band's drums</label>
           ${edit ? `<a class="pr-rh-edit" href="${edit}">Edit this pattern</a>` : ''}</span>` : `<span class="pr-rh-hint">Choose a machine to play a pattern with this piece, in its tempo.</span>`}
         ${g && fromRhythm.on ? `<p class="pr-rh-msg" role="status">Your drums from the Rhythm page are on. Press Play to hear them with this piece.</p>` : ''}`;
@@ -1151,6 +1154,9 @@
     }
     rbox.addEventListener('click', e => {
       if (e.target.closest('.pr-rh-edit')) { saveSnap(); return; }
+      if (e.target.closest('.pr-rh-exp')) { const G = guestsNow().map(g => Object.assign({}, g)), g = G.find(x => x.role === 'pattern'); if (!g) return;
+        const b = e.target.closest('.pr-rh-exp'), L = (b.querySelectorAll('i b.on').length + 1) % 4; g.p = Object.assign({}, g.p, { ex: L }); setGuests(G); b.setAttribute('aria-pressed', String(L > 0)); b.querySelectorAll('i b').forEach((d, k) => d.classList.toggle('on', k < L));   // shown now, heard from the next beat
+        b.setAttribute('aria-label', L ? `Expand the beat: level ${L} of 3. Press for ${L < 3 ? 'more' : 'off'}` : 'Expand the beat: off. Press for ghost notes, fills and flams'); return; }
       const b = e.target.closest('[data-m]'); if (!b) return; fromRhythm.on = false; const m = b.dataset.m, rest = guestsNow().filter(g => g.role !== 'pattern');
       if (!m) { setGuests(rest); return; }
       const old = guestsNow().find(g => g.role === 'pattern'), p = old && old.inst === m ? old.p : firstPattern(m);
@@ -1158,7 +1164,7 @@
     });
     rbox.addEventListener('change', e => {
       const G = guestsNow().map(g => Object.assign({}, g)), g = G.find(x => x.role === 'pattern'); if (!g) return;
-      if (e.target.dataset.k === 'pat') { const p = Rhythm.all(g.inst).find(x => x.id === e.target.value); if (p) { g.p = JSON.parse(JSON.stringify(p)); setGuests(G); } }
+      if (e.target.dataset.k === 'pat') { const p = Rhythm.all(g.inst).find(x => x.id === e.target.value); if (p) { g.p = Object.assign(JSON.parse(JSON.stringify(p)), { ex: g.p.ex || 0 }); setGuests(G); } }
       if (e.target.dataset.k === 'rep') { g.rep = e.target.checked; setGuests(G); }
     });
     rbox.addEventListener('input', e => {
