@@ -801,6 +801,7 @@
     function apply(key, value) {
       if (key.startsWith('oct.')) { const n = key.slice(4); settings.oct[n] = value; if (playing || replay) log.push([score.step, key, value]); if (octDials[n]) octDials[n].set(value + 2); return; }
       if (key === 'fxroom' || key === 'fxdrive') { settings[key] = value; if (playing || replay) log.push([score.step, key, value]); if (kit) key === 'fxroom' ? kit.setRoom(value) : kit.setDrive(value); (key === 'fxroom' ? roomDial : driveDial) && (key === 'fxroom' ? roomDial : driveDial).set(value); return; }
+      if (key === 'expand') { settings.expand = value | 0; settings.expandSeed = (settings.expandSeed || 0) + 1; if (playing || replay) log.push([score.step, key, value]); if (exWant === (value | 0)) exWant = null; showExpand(exWant ?? undefined); return; }
       if (key === 'guests') { settings.guests = clone(value) || { list: [], defs: {} }; if (playing || replay) log.push([score.step, key, clone(value)]); guestDefs(); preloadGuests(); buildGuests(); return; }
       if (key === 'swap') { settings.swap = clone(value) || {}; if (playing || replay) log.push([score.step, key, clone(value)]); swapDefs(); preloadSwaps(); buildSwap(); return; }
       if (key === 'async') { settings.async = value; if (playing || replay) log.push([score.step, key, value]); if (asyncDial) { asyncDial.set(value); } return; }
@@ -826,6 +827,7 @@
         const d = stepSec(), r = score.advance();
         if (r.tuning !== undefined) kit.tuning = r.tuning;
         r.notes = arrange(r.notes.filter(n => n[0]), r.view, d);
+        if (settings.expand) r.notes = expandNotes(r.notes, r.view, d);
         r.notes = asyncRun(r.notes, settings.async || 0, settings.seed);
         for (const n of r.notes) {
           const [inst, m, len, vel, part, off, pan, shape] = n;
@@ -863,6 +865,9 @@
       }
       return G.length ? out.concat(guestNotes(out, G, view, d)) : out;
     }
+    // ── Expand (darwin/algo/expand.js): more variety from the piece's own material, three steps; replays exactly ──
+    const expandNotes = window.Expand ? Expand.make({ seed: () => [settings.seed || 1, settings.expandSeed || 0], step: () => score.step, level: () => settings.expand,
+      pitched: n => pitched(n) && !isDrum(n), range: n => INSTRUMENTS[n] && INSTRUMENTS[n].range, pan: 6, skip: n => typeof n[4] === 'string' && n[4].startsWith('guest') }) : notes => notes;
     // ── guests: any instrument added to the band (Soundstroll's "Add instrument", e.g. Ma Rainey's voice in a Ravi Shankar raga).
     // A guest takes a role and its notes are drawn from what the band plays at that step: the tune (the engine's lead parts,
     // else the top note of each onset), an answer to the tune a beat later, a harmony (an inner note of each chord), the bass
@@ -1317,6 +1322,15 @@
     syncControls();
 
     $('pr-play').addEventListener('click', () => playing || waitTimer ? pause() : play());
+    // Expand, beside Play: each press a step more variety (three steps, then off); heard from the next beat
+    const exBtn = document.createElement('button'); exBtn.type = 'button'; exBtn.className = 'btn tonal pr-expand'; exBtn.id = 'pr-expand';
+    exBtn.title = 'More variety from the piece\'s own ideas: ornaments and echoes, then octave leaps and harmony, then a phasing copy and a pedal. Press again for more; a fourth press turns it off.';
+    $('pr-play').after(exBtn);
+    function showExpand(want) { const L = want ?? (settings.expand | 0); exBtn.innerHTML = `<span>Expand</span><i aria-hidden="true">${[1, 2, 3].map(k => `<b class="${k <= L ? 'on' : ''}"></b>`).join('')}</i>`;
+      exBtn.setAttribute('aria-pressed', String(L > 0)); exBtn.setAttribute('aria-label', L ? `Expand: level ${L} of 3. Press for ${L < 3 ? 'more' : 'off'}` : 'Expand: off. Press for more variety'); }
+    let exWant = null;
+    exBtn.addEventListener('click', () => { const L = ((exWant ?? (settings.expand | 0)) + 1) % 4; exWant = L; showExpand(L); change('expand', L); });
+    showExpand();
     $('pr-restart').addEventListener('click', () => { settings.seed = (settings.seed * 1103515245 + 12345) % 2147483647 || 7; $('pr-seed').value = settings.seed; restart(); });
     $('pr-seed').value = settings.seed;
     // a seed typed in: the same number always gives the same performance (with the same settings)

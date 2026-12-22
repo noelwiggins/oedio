@@ -163,4 +163,10 @@
   .ag-seg { flex-wrap: wrap; max-width: 100%; }
   .ag-seg label { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; }
   @media (max-width: 600px) { .ag-seg { display: flex; gap: 6px; border: 0; border-radius: 0; overflow: visible; } .ag-seg label { border: 1px solid var(--md-sys-color-outline); border-radius: 20px; line-height: 1.25; padding: 8px 14px; } }
+  /* Expand: three lamps show how far the variety goes */
+  .pr-expand { display: inline-flex; align-items: center; gap: 8px; }
+  .pr-expand i { display: inline-flex; gap: 3px; }
+  .pr-expand i b { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .25; }
+  .pr-expand i b.on { opacity: 1; box-shadow: 0 0 6px currentColor; }
+  .pr-expand[aria-pressed="true"] { background: var(--md-sys-color-tertiary-container, #4a3a00); color: var(--md-sys-color-on-tertiary-container, #ffe08a); }
 </style>

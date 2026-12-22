@@ -1381,3 +1381,8 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - Each added instrument has its own channel: Kit.guestBus/guestLevel/guestFx (level → low-pass → waveshaper → panner, beat-timed echo, own reverb send); the score routes parts "guest:*" there, so a guest never changes the band part on the same instrument (also fixed: adding a band instrument as a guest failed to connect).
 - .ag-seg (piece chooser etc.) wraps as 40px chips on phones.
 - Tests: work/inst/palette.js, pal_m.js, studio_pal.js, dbg_tabla.js.
+
+## Expand, 2026-12-22
+- Button beside Play on every player (core.js #pr-expand after #pr-play; glass/ui.js #ag-expand; stage.js moves it into the launch area). Each press = one more level (1 ornaments + echoes, 2 + octave leaps, repeated-note figures, harmony a third/sixth under, 3 + phasing copy drifting a sixteenth per two bars, bar pedal, thinned inner parts), fourth press off. Logged setting `expand` (+ expandSeed) so sessions replay exactly (185/185).
+- Engine: darwin/algo/expand.js Expand.make({seed, step, level, pitched, range, pan, skip}); uses only pitch classes in current use (fading count, 0.94/step, ≥30% of the most used), never touches added instruments (guest:*) or sung syllables/drums in Glass. Favorites/radio carry `ex`.
+- Tests: work/inst/expand.js, expand_replay.js, expand_many.js, expand_glass.js, expand_pcs.js.

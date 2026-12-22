@@ -11,7 +11,7 @@
   const timeline = [];                            // [audio time, step, result] for the picture (recent)
   const noteLog = [];                             // [step, instrument, midi, length, velocity] for MIDI export
   const tempoLog = [[0, 112]];
-  const settings = { seed: 1976, complexity: 55, tempo: 112, lead: 0, master: 0.8, duration: 0,
+  const settings = { seed: 1976, complexity: 55, tempo: 112, lead: 0, master: 0.8, duration: 0, expand: 0, expandSeed: 0,
     vol: { piano: 0.8, organ: 0.7, violin: 0.75, voice: 0.8, bass: 0.75, drums: 0.7, cello: 0.75 }, oct: { piano: 0, organ: 0, violin: 0, voice: 0, bass: 0, drums: 0, cello: 0 },
     period: 1, rhythm: 'euclid', triplets: true, knees: true, drums: true, cello: true, ens: null, harmony: 'glass', text: 'numbers', preset: 'chamber', engineer: false, picture: 'score', counting: true, intermission: 0, concert: false,
     voice: { mode: 'harmonizer', clarity: 0.6, wet: 0.45, reverb: 0.35, layers: 2, speed: 1, reps: 1, loop: false, trim: [0, 1] } };
@@ -20,6 +20,12 @@
   const stepDur = () => 60 / score.ctl.tempo / 2;
 
   // ── control changes: applied on a step boundary, logged by that step, replayable exactly ──
+  // Expand (darwin/algo/expand.js): more variety from the piece's own notes; sung syllables and the drums are left alone
+  const expandNotes = window.Expand ? Expand.make({ seed: () => [settings.seed || 1, settings.expandSeed || 0], step: () => score.step, level: () => settings.expand,
+    pitched: n => n !== 'drums' && n !== 'voice', range: () => [28, 96], pan: null, skip: n => !!n[6] }) : n => n;
+  let exWant = null; const exBtn = document.createElement('button');
+  function showExpand(want) { const L = want ?? (settings.expand | 0); exBtn.innerHTML = `<span>Expand</span><i aria-hidden="true">${[1, 2, 3].map(k => `<b class="${k <= L ? 'on' : ''}"></b>`).join('')}</i>`;
+    exBtn.setAttribute('aria-pressed', String(L > 0)); exBtn.setAttribute('aria-label', L ? `Expand: level ${L} of 3. Press for ${L < 3 ? 'more' : 'off'}` : 'Expand: off. Press for more variety'); }
   function change(key, value) {
     if (key === 'seed') { settings.seed = value; restart(); return; }
     pending.push([key, value]);
@@ -27,7 +33,8 @@
   }
   function applyNow(key, value, at) {
     const k = key.split('.');
-    if (k[0] === 'complexity') { score.ctl.complexity = value; settings.complexity = value; }
+    if (k[0] === 'expand') { settings.expand = value | 0; settings.expandSeed = (settings.expandSeed || 0) + 1; if (exWant === (value | 0)) exWant = null; showExpand(exWant ?? undefined); }
+    else if (k[0] === 'complexity') { score.ctl.complexity = value; settings.complexity = value; }
     else if (k[0] === 'tempo') { score.ctl.tempo = value; settings.tempo = value; }
     else if (k[0] === 'lead') { settings.lead = value; score.ctl.lead = value; if (audio) audio.setLead(value, at); }
     else if (k[0] === 'master') { settings.master = value; if (audio) audio.out.gain.setTargetAtTime(value, at || audio.ctx.currentTime, 0.03); }
@@ -72,7 +79,8 @@
         const C = r.chord;
         if (false && C) {}                                                // (the time-lapse chant was the choir; retired)
       }
-      for (const [inst, midi, len, vel, part, off, syl] of r.notes) {
+      const notes = settings.expand ? expandNotes(r.notes, null, d) : r.notes;
+      for (const [inst, midi, len, vel, part, off, syl] of notes) {
         audio.play(inst, midi, len * d, vel, nextT + (off || 0) * d, syl, part);
         const name = inst === 'lead' ? INST[settings.lead] : inst;
         let om = midi + 12 * (settings.oct[name] || 0); while (om < 24) om += 12; while (om > 108) om -= 12;
@@ -513,6 +521,9 @@
   $('ag-speed').addEventListener('input', () => { $('ag-speed-out').textContent = (+$('ag-speed').value).toFixed(2) + '×'; });
   document.querySelectorAll('input[name=ag-mode]').forEach(r => r.addEventListener('change', () => change('voice.mode', r.value)));
   $('ag-play').onclick = () => (playing ? pause() : play());
+  exBtn.type = 'button'; exBtn.className = 'btn tonal pr-expand'; exBtn.id = 'ag-expand'; exBtn.title = 'More variety from the piece\'s own ideas: ornaments and echoes, then octave leaps and harmony, then a phasing copy and a pedal. Press again for more; a fourth press turns it off.';
+  $('ag-play').after(exBtn); showExpand();
+  exBtn.addEventListener('click', () => { const L = ((exWant ?? (settings.expand | 0)) + 1) % 4; exWant = L; showExpand(L); change('expand', L); });
   $('ag-restart').onclick = () => restart(!!replay);
   $('ag-seed-go').onclick = () => { const v = parseInt($('ag-seed').value, 10); if (Number.isFinite(v)) change('seed', v); };
   $('ag-duration').onchange = () => { settings.duration = +$('ag-duration').value; log.push([score.step, 'duration', settings.duration]); };
