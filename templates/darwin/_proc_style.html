@@ -65,7 +65,7 @@
   .pr-guests { margin: 10px 0 4px; display: grid; gap: 8px; }
   .pr-g-list { display: grid; gap: 6px; }
   .pr-g { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--md-sys-color-outline-variant); background: color-mix(in srgb, var(--md-sys-color-primary) 7%, transparent); }
-  .pr-g b { min-width: 9em; }
+  .pr-g > b { min-width: 9em; }
   .pr-g select, .pr-g-pick { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 5px 8px; max-width: 260px; }
   .pr-g-vol { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
   .pr-g-vol input { width: 90px; }
@@ -145,4 +145,22 @@
   .pr-rh.pr-rh-new { animation: prRhGlow 1.2s ease-out 2; }
   @keyframes prRhGlow { 0% { box-shadow: 0 0 0 0 var(--md-sys-color-tertiary, #e8b931); } 100% { box-shadow: 0 0 0 14px transparent; } }
   @media (prefers-reduced-motion: reduce) { .pr-rh.pr-rh-new { animation: none; outline: 3px solid var(--md-sys-color-tertiary, #e8b931); } }
+  /* an added instrument's sound: a row of knobs */
+  .pr-g { flex-direction: row; }
+  .pr-g-knobs { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px 4px; padding-top: 6px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+  .pr-rh .pr-g-knobs { margin-top: 2px; }
+  .pr-knob { display: grid; justify-items: center; gap: 0; width: 76px; padding: 4px 2px 6px; border-radius: 12px; cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
+  .pr-knob:hover, .pr-knob.on { background: color-mix(in srgb, var(--md-sys-color-primary, #e8b931) 10%, transparent); }
+  .pr-knob:focus-visible { box-shadow: 0 0 0 2px var(--md-sys-color-primary, #e8b931); }
+  .pr-knob svg { width: 48px; height: 48px; }
+  .pr-knob .k-bg { fill: var(--md-sys-color-surface-container-highest, #2b2d31); stroke: var(--md-sys-color-outline-variant, #555); }
+  .pr-knob .k-tr { fill: none; stroke: var(--md-sys-color-outline-variant, #555); stroke-width: 3.5; stroke-linecap: round; }
+  .pr-knob .k-on { fill: none; stroke: var(--md-sys-color-primary, #e8b931); stroke-width: 3.5; stroke-linecap: round; }
+  .pr-knob .k-pt { stroke: var(--md-sys-color-on-surface, #eee); stroke-width: 3; stroke-linecap: round; }
+  .pr-knob b, .pr-g .pr-knob b { font-size: 13px; font-weight: 600; margin-top: 2px; min-width: 0; }
+  .pr-knob output { font: 500 12px/1.2 "IBM Plex Mono", ui-monospace, monospace; opacity: .8; white-space: nowrap; }
+  @media (max-width: 600px) { .pr-knob { width: calc((100% - 12px) / 3); } }
+  .ag-seg { flex-wrap: wrap; max-width: 100%; }
+  .ag-seg label { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; }
+  @media (max-width: 600px) { .ag-seg { display: flex; gap: 6px; border: 0; border-radius: 0; overflow: visible; } .ag-seg label { border: 1px solid var(--md-sys-color-outline); border-radius: 20px; line-height: 1.25; padding: 8px 14px; } }
 </style>

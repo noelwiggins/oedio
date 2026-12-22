@@ -233,6 +233,30 @@
       const pan = A.createStereoPanner(); pan.pan.value = I.pan; pan.connect(this.mus); g.connect(pan);
       const sd = A.createGain(); sd.gain.value = Math.max(I.send, 0.5); pan.connect(sd); sd.connect(this.verbIn); this.bus[n] = g; this.send[n] = sd;
     }
+    // an added instrument has a channel of its own (so its knobs never touch the band's own part on the same instrument):
+    // level → tone (low-pass) → drive (soft clipping) → panner, an echo (a feedback delay timed to the beat) beside it, and
+    // its own send to the room's reverb. The score routes every guest note here (part 'guest:…').
+    guestBus(n) {
+      const G = this.gb = this.gb || {}; if (G[n]) return G[n].in;
+      const A = this.ctx, I = INSTRUMENTS[n] || {}, g = A.createGain(); g.gain.value = 0.8;
+      const tone = A.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 20000; tone.Q.value = 0.5;
+      const sat = A.createWaveShaper(); sat.oversample = '2x'; const trim = A.createGain(), pan = A.createStereoPanner(); pan.pan.value = I.pan || 0;
+      const d = A.createDelay(3), fb = A.createGain(), lp = A.createBiquadFilter(), wet = A.createGain(); lp.type = 'lowpass'; lp.frequency.value = 3800; fb.gain.value = 0; wet.gain.value = 0;
+      const sd = A.createGain(); sd.gain.value = Math.max(I.send || 0, 0.35);
+      g.connect(tone); tone.connect(sat); sat.connect(trim); trim.connect(pan); trim.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(pan);
+      pan.connect(this.mus); pan.connect(sd); sd.connect(this.verbIn);
+      G[n] = { in: g, tone, sat, trim, d, fb, wet, sd, k: -1 }; return g;
+    }
+    guestLevel(n, v) { this.guestBus(n); this.gb[n].in.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
+    guestFx(n, f) {
+      this.guestBus(n); const X = this.gb[n], t = this.ctx.currentTime;
+      const tone = f.tone ?? 1, drive = f.drive ?? 0, echo = f.echo ?? 0, rev = f.rev ?? 0.35, beat = Math.max(0.2, Math.min(1.5, f.beat || 0.5));
+      X.tone.frequency.setTargetAtTime(220 * Math.pow(2, tone * 6.5), t, 0.03);
+      const k = Math.round(drive * 40) / 40; if (k !== X.k) { X.k = k; if (k <= 0) X.sat.curve = null; else { const K = 1 + k * 14, c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; c[i] = Math.tanh(K * x) / Math.tanh(K); } X.sat.curve = c; } }
+      X.trim.gain.setTargetAtTime(1 / (1 + drive * 1.6), t, 0.03);
+      X.d.delayTime.setTargetAtTime(beat * 0.75, t, 0.05); X.fb.gain.setTargetAtTime(echo ? 0.25 + echo * 0.4 : 0, t, 0.03); X.wet.gain.setTargetAtTime(echo * 0.7, t, 0.03);
+      X.sd.gain.setTargetAtTime(rev * 1.6, t, 0.05);
+    }
     // load these instruments; any other is fetched the first time it is asked to play (light mode keeps memory low)
     async load(which) {
       which.forEach(n => this.asked.add(n));
@@ -804,9 +828,10 @@
         r.notes = arrange(r.notes.filter(n => n[0]), r.view, d);
         r.notes = asyncRun(r.notes, settings.async || 0, settings.seed);
         for (const n of r.notes) {
-          const [inst, m, len, vel, , off, pan, shape] = n;
+          const [inst, m, len, vel, part, off, pan, shape] = n;
           const t = nextT + (off || 0) * d;
-          kit.play(inst, m, len * d, vel, t, pan, shape);
+          if (typeof part === 'string' && part.startsWith('guest:')) { kit._route = kit.guestBus(inst); try { kit.play(inst, m, len * d, vel, t, pan, shape); } finally { kit._route = null; } }
+          else kit.play(inst, m, len * d, vel, t, pan, shape);
           noteLog.push([+(t - start0).toFixed(4), inst, m, +(len * d).toFixed(4), vel]);
         }
         timeline.push({ t: nextT, d, view: r.view, notes: r.notes });
@@ -854,7 +879,8 @@
       if (I.range && I.range[1] < 64) return 'bass';
       return ['piano', 'keys', 'pluck', 'mallet'].includes(I.type) ? 'harmony' : 'tune';
     }
-    const phState = { step: 0, until: {}, n: {} };
+    const phState = { step: 0, until: {}, n: {} }; let beatSec = 0.5;
+    const FX0 = n => ({ rev: Math.min(1, Math.max(0.15, (INSTRUMENTS[n] && INSTRUMENTS[n].send) || 0.35)), echo: 0, tone: 1, drive: 0, oct: 0 });
     const guestsNow = () => ((settings.guests && settings.guests.list) || []).filter(g => g && INSTRUMENTS[g.inst] && GROLES[g.role] && (g.role !== 'pattern' || (g.p && g.p.tracks)));
     function guestDefs() { const D = (settings.guests && settings.guests.defs) || {}; for (const r of Object.values(D)) defineMade(r); }
     function guestNotes(base, G, view, d) {
@@ -868,8 +894,9 @@
       const fold = (m, R) => { while (m < R[0]) m += 12; while (m > R[1]) m -= 12; return m; };
       const out = [], seen = new Set();
       const add = (g, src, m, extra = {}) => { const k = g.inst + ':' + m + ':' + ((extra.off ?? src[5]) || 0).toFixed(2); if (seen.has(k)) return; seen.add(k);
-        const x = src.slice(0, 8); x[0] = g.inst; x[1] = m; x[3] = Math.min(1, (src[3] || 0.7) * 0.85); x[4] = 'guest:' + g.role; if (extra.off !== undefined) x[5] = extra.off; if (extra.len !== undefined) x[2] = extra.len; x[6] = extra.pan ?? 0.1; out.push(x); };
-      const now = score.step; if (now < phState.step) phState.until = {}; phState.step = now;   // a restart begins the phrases again
+        const x = src.slice(0, 8); x[0] = g.inst; x[1] = m + (g.role !== 'beat' ? 12 * ((g.fx && g.fx.oct) || 0) : 0); x[3] = Math.min(1, (src[3] || 0.7) * 0.85); x[4] = 'guest:' + g.role; if (extra.off !== undefined) x[5] = extra.off; if (extra.len !== undefined) x[2] = extra.len; x[6] = extra.pan ?? 0.1; out.push(x); };
+      const now = score.step; if (now < phState.step) phState.until = {}; phState.step = now;
+      beatSec = ((view && view.unit) || Math.max(1, Math.round(0.5 / (d || 0.125)))) * (d || 0.125);   // a restart begins the phrases again
       for (const g of G) {
         const R = INSTRUMENTS[g.inst].range || [0, 127];
         if (g.role === 'pattern') {                         // a drum machine's pattern, in the piece's own time: its steps placed by beat
@@ -884,7 +911,7 @@
           let t = ((pc - e.m) % 12 + 12) % 12; if (t > 6) t -= 12;   // the line's home note onto the band's bass note, moved at most a tritone
           const len = e.buf.duration / Math.pow(2, t / 12) / (d || 0.125), off = low[0][5] || 0;
           phState.until[g.inst] = now + off + len + Math.max(2, Math.round(1.2 / (d || 0.125)));
-          const x = low[0].slice(0, 8); x[0] = g.inst; x[1] = e.m + t; x[2] = len; x[3] = 0.85; x[4] = 'guest:phrases'; x[6] = 0.1; x[7] = k; out.push(x); continue;
+          const x = low[0].slice(0, 8); x[0] = g.inst; x[1] = e.m + t + 12 * ((g.fx && g.fx.oct) || 0); x[2] = len; x[3] = 0.85; x[4] = 'guest:phrases'; x[6] = 0.1; x[7] = k; out.push(x); continue;
         }
         if (g.role === 'beat') {
           const keys = kit && kit.samples[g.inst] ? Object.keys(kit.samples[g.inst]).map(Number).filter(Number.isFinite).sort((a, b) => a - b) : [];
@@ -1097,7 +1124,7 @@
     // guests: "Add instrument" under the chips
     function preloadGuests() {
       if (!kit) return; const G = guestsNow();
-      for (const g of G) { if (!kit.bus[g.inst]) kit.addBus(g.inst); if (!kit.asked.has(g.inst)) { kit.loading.want.push(g.inst); kit.load([g.inst]); } kit.bus[g.inst].gain.setTargetAtTime(g.vol ?? 0.8, kit.ctx.currentTime, 0.05); }
+      for (const g of G) { if (!kit.bus[g.inst]) kit.addBus(g.inst); if (!kit.asked.has(g.inst)) { kit.loading.want.push(g.inst); kit.load([g.inst]); } kit.guestLevel(g.inst, g.vol ?? 0.8); kit.guestFx(g.inst, Object.assign({ beat: beatSec }, FX0(g.inst), g.fx)); }
     }
     // ── the Rhythm row: one drum machine with this band, its pattern, and a round trip to the Rhythm page to edit it ──
     const rbox = document.createElement('div'); rbox.className = 'pr-rh'; chips.after(rbox);
@@ -1112,9 +1139,10 @@
           `<button type="button" role="radio" data-m="${m}" aria-checked="${(g ? g.inst : '') === m}" title="${m ? esc(Rhythm.MACHINES[m].name + ', ' + Rhythm.MACHINES[m].year) : 'No drum machine'}">${l}</button>`).join('')}</span>
         ${g ? `<span class="pr-rh-on" data-i="${gi}"><select data-k="pat" aria-label="Pattern">${patternOptions(g)}</select>
           <label class="pr-g-rep"><input type="checkbox" data-k="rep"${g.rep ? ' checked' : ''}> Replace the band's drums</label>
-          <label class="pr-g-vol">Level <input type="range" data-k="vol" min="0" max="1.5" step="0.01" value="${g.vol ?? 0.9}"></label>
           ${edit ? `<a class="pr-rh-edit" href="${edit}">Edit this pattern</a>` : ''}</span>` : `<span class="pr-rh-hint">Choose a machine to play a pattern with this piece, in its tempo.</span>`}
         ${g && fromRhythm.on ? `<p class="pr-rh-msg" role="status">Your drums from the Rhythm page are on. Press Play to hear them with this piece.</p>` : ''}`;
+      if (g) rbox.appendChild(knobRow(g.inst, true));
+      if (window.OedioExplain) OedioExplain.add(rbox.querySelector('.pr-rh-l'), 'Play one of the four drum machines from the Rhythm page with this piece, in its tempo. Pick a pattern; "Replace the band\'s drums" lets the machine take over from the band\'s own drummer. "Edit this pattern" opens it on the Rhythm page, where you can change any step and bring it back here.', { label: 'Drum machine' });
     }
     rbox.addEventListener('click', e => {
       if (e.target.closest('.pr-rh-edit')) { saveSnap(); return; }
@@ -1130,7 +1158,7 @@
     });
     rbox.addEventListener('input', e => {
       if (e.target.dataset.k !== 'vol') return; const G = guestsNow().map(g => Object.assign({}, g)), g = G.find(x => x.role === 'pattern'); g.vol = +e.target.value;
-      settings.guests = Object.assign({}, settings.guests, { list: G }); if (kit && kit.bus[g.inst]) kit.bus[g.inst].gain.setTargetAtTime(g.vol, kit.ctx.currentTime, 0.05);
+      settings.guests = Object.assign({}, settings.guests, { list: G }); if (kit) kit.guestLevel(g.inst, g.vol);
     });
     function guestOptions(have0) {
       const SS = window.SSInst, have = have0 || new Set(guestsNow().map(g => g.inst)), opt = (n, l) => have.has(n) ? '' : `<option value="${n}">${String(l).replace(/</g, '&lt;')}</option>`;
@@ -1165,6 +1193,54 @@
       const defs = {}; for (const g of list) if (g.inst.startsWith('my:')) { const r = madeList().find(x => madeKey(x.id) === g.inst) || ((settings.guests || {}).defs || {})[g.inst]; if (r) defs[g.inst] = r; }
       change('guests', { list, defs }); if (!playing) buildGuests();
     }
+    // ── knobs: drag up or down (or sideways), scroll, or use the arrow keys; double-click puts one back where it started ──
+    function knob(o) {                                     // o: { label, min, max, step, value, def, fmt, onInput, onChange }
+      const el = document.createElement('div'); el.className = 'pr-knob'; el.tabIndex = 0; el.setAttribute('role', 'slider'); el.setAttribute('aria-label', o.label);
+      el.setAttribute('aria-valuemin', o.min); el.setAttribute('aria-valuemax', o.max);
+      el.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle class="k-bg" cx="24" cy="24" r="17"/><path class="k-tr" d=""/><path class="k-on" d=""/><line class="k-pt" x1="24" y1="24" x2="24" y2="11"/></svg><b>${o.label}</b><output></output>`;
+      let v = o.value; const A0 = -135, A1 = 135, pt = a => [24 + 19 * Math.sin(a * Math.PI / 180), 24 - 19 * Math.cos(a * Math.PI / 180)];
+      const arc = (a, b) => { const [x0, y0] = pt(a), [x1, y1] = pt(b); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A19 19 0 ${b - a > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
+      el.querySelector('.k-tr').setAttribute('d', arc(A0, A1));
+      const draw = () => { const f = (v - o.min) / (o.max - o.min), a = A0 + f * (A1 - A0), z = o.min < 0 ? A0 + (0 - o.min) / (o.max - o.min) * (A1 - A0) : A0;
+        el.querySelector('.k-on').setAttribute('d', Math.abs(a - z) < 0.5 ? '' : arc(Math.min(a, z), Math.max(a, z)));
+        el.querySelector('.k-pt').setAttribute('transform', `rotate(${a} 24 24)`); const t = o.fmt(v); el.querySelector('output').textContent = t; el.setAttribute('aria-valuenow', v); el.setAttribute('aria-valuetext', t); };
+      const set = (x, done) => { x = Math.max(o.min, Math.min(o.max, Math.round(x / o.step) * o.step)); if (x !== v) { v = x; draw(); o.onInput && o.onInput(v); } if (done) o.onChange && o.onChange(v); };
+      let drag = null;
+      el.addEventListener('pointerdown', e => { e.preventDefault(); el.focus(); el.setPointerCapture(e.pointerId); drag = { x: e.clientX, y: e.clientY, v }; el.classList.add('on'); });
+      el.addEventListener('pointermove', e => { if (!drag) return; const d = (drag.y - e.clientY) + (e.clientX - drag.x); set(drag.v + d / 160 * (o.max - o.min)); });
+      const up = () => { if (!drag) return; drag = null; el.classList.remove('on'); set(v, true); };
+      el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      el.addEventListener('wheel', e => { e.preventDefault(); set(v - Math.sign(e.deltaY) * o.step); clearTimeout(el._t); el._t = setTimeout(() => set(v, true), 250); }, { passive: false });
+      el.addEventListener('keydown', e => { const k = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key];
+        if (k) { e.preventDefault(); set(v + k * o.step, true); } else if (e.key === 'Home') { e.preventDefault(); set(o.min, true); } else if (e.key === 'End') { e.preventDefault(); set(o.max, true); } });
+      el.addEventListener('dblclick', () => set(o.def, true));
+      draw(); return el;
+    }
+    const pct = v => Math.round(v * 100) + '%';
+    const KNOBS = [
+      { k: 'rev', label: 'Reverb', min: 0, max: 1, step: 0.01, fmt: v => v < 0.01 ? 'dry' : pct(v) },
+      { k: 'echo', label: 'Echo', min: 0, max: 1, step: 0.01, fmt: v => v < 0.01 ? 'off' : pct(v) },
+      { k: 'tone', label: 'Tone', min: 0, max: 1, step: 0.01, fmt: v => v > 0.99 ? 'open' : (f => f >= 1000 ? (f / 1000).toFixed(1) + ' kHz' : Math.round(f) + ' Hz')(220 * Math.pow(2, v * 6.5)) },
+      { k: 'drive', label: 'Drive', min: 0, max: 1, step: 0.01, fmt: v => v < 0.01 ? 'clean' : pct(v) },
+      { k: 'oct', label: 'Octave', min: -2, max: 2, step: 1, fmt: v => v === 0 ? 'as is' : (v > 0 ? '+' : '\u2212') + Math.abs(v) + ' oct' },
+    ];
+    function knobRow(inst, machine) {                       // the added instrument's own sound; octave reshapes its part (and is logged)
+      const row = document.createElement('div'); row.className = 'pr-g-knobs'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Sound of ' + INSTRUMENTS[inst].label);
+      const g0 = guestsNow().find(g => g.inst === inst), fx = Object.assign({}, FX0(inst), g0 && g0.fx);
+      row.appendChild(knob({ label: 'Level', min: 0, max: 1.5, step: 0.01, value: g0 ? g0.vol ?? 0.8 : 0.8, def: machine ? 0.9 : 0.8, fmt: v => v < 0.01 ? 'off' : Math.round(v / 0.8 * 100) + '%',
+        onInput: v => { const G = guestsNow().map(g => Object.assign({}, g)), g = G.find(x => x.inst === inst); if (!g) return; g.vol = v; settings.guests = Object.assign({}, settings.guests, { list: G });
+          if (kit) kit.guestLevel(inst, v); } }));
+      for (const K of KNOBS) {
+        if (K.k === 'oct' && (machine || isDrum(inst))) continue;
+        row.appendChild(knob(Object.assign({}, K, { value: fx[K.k], def: FX0(inst)[K.k],
+          onInput: v => { if (K.k === 'oct') return; const G = guestsNow().map(g => Object.assign({}, g)), g = G.find(x => x.inst === inst); if (!g) return;
+            g.fx = Object.assign({}, FX0(inst), g.fx, { [K.k]: v }); settings.guests = Object.assign({}, settings.guests, { list: G });   // a mixer move: heard at once, not logged
+            if (kit) kit.guestFx(inst, Object.assign({ beat: beatSec }, g.fx)); },
+          onChange: v => { if (K.k !== 'oct') return; const G = guestsNow().map(g => Object.assign({}, g)), g = G.find(x => x.inst === inst); if (!g || (g.fx && g.fx.oct) === v) return;
+            g.fx = Object.assign({}, FX0(inst), g.fx, { oct: v }); setGuests(G); } })));
+      }
+      return row;
+    }
     function patternOptions(g) {                            // the machine's presets, the listener's saved patterns, and one that came in a link
       const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), list = Rhythm.all(g.inst), cur = g.p && g.p.id;
       const own = cur && !list.some(p => p.id === cur) ? `<option value="${esc(cur)}" selected>${esc(g.p.name)} (your edit)</option>` : '';
@@ -1178,9 +1254,9 @@
           ${isMachine(g.inst) ? `<select data-k="pat" aria-label="Pattern for ${INSTRUMENTS[g.inst].label.replace(/"/g, '')}">${patternOptions(g)}</select>
             <label class="pr-g-rep"><input type="checkbox" data-k="rep"${g.rep ? ' checked' : ''}> Replace the band's drums</label>` :
           `<select data-k="role" aria-label="What ${INSTRUMENTS[g.inst].label.replace(/"/g, '')} plays">${Object.entries(GROLES).filter(([r]) => r !== 'pattern' && (isPhrase(g.inst) ? r === 'phrases' : isDrum(g.inst) ? r === 'beat' : r !== 'beat' && r !== 'phrases')).map(([r, l]) => `<option value="${r}"${r === g.role ? ' selected' : ''}>${l}</option>`).join('')}</select>`}
-          <label class="pr-g-vol">Level <input type="range" data-k="vol" min="0" max="1.5" step="0.01" value="${g.vol ?? 0.8}"></label>
           <button type="button" class="pr-g-x" aria-label="Remove ${INSTRUMENTS[g.inst].label.replace(/"/g, '')}">Remove</button></div>`).join('')}</div>` : '') +
         (others.length < 4 ? `<div class="pr-g-add"><button type="button" class="pr-g-addbtn" aria-haspopup="dialog" aria-expanded="false">+ Add instrument</button></div>` : '<p class="pr-g-max">Four added instruments at most.</p>');
+      for (const row of gbox.querySelectorAll('.pr-g[data-i]')) { const g = G[+row.dataset.i]; if (g) row.appendChild(knobRow(g.inst)); }
       if (window.OedioKeys && OedioKeys.refresh) OedioKeys.refresh();
     }
     gbox.addEventListener('click', e => {
@@ -1201,7 +1277,7 @@
     gbox.addEventListener('input', e => {
       if (e.target.dataset.k !== 'vol') return; const row = e.target.closest('.pr-g'), G = guestsNow().map(g => Object.assign({}, g)), g = G[+row.dataset.i]; g.vol = +e.target.value;
       settings.guests = Object.assign({}, settings.guests, { list: G });                 // level is a mixer move: at once, not logged
-      if (kit && kit.bus[g.inst]) kit.bus[g.inst].gain.setTargetAtTime(g.vol, kit.ctx.currentTime, 0.05);
+      if (kit) kit.guestLevel(g.inst, g.vol);
     });
     // mixer
     const mix = $('pr-mixer'); mix.classList.add('pr-mix3');
@@ -1261,7 +1337,6 @@
       '#pr-play': ['Play', 'Starts or pauses the performance. The first tap also unlocks sound on phones; recordings load the first time an instrument is needed.'],
       '#pr-restart': ['New performance', 'Starts again from the beginning with the next seed in a fixed sequence, so you hear a new performance of the same process: new patterns, new choices, same rules and settings.'],
       '#pr-seed-go': ['Seed', 'Every choice the process makes that is not set by a control comes from a sequence of numbers that starts from this seed. Type any whole number and press Use seed (or Enter) to hear that performance from the beginning.\n\nThe same seed with the same settings always plays the same piece, note for note, so you can share a number or come back to a performance you liked.'],
-      '.pr-rh': ['Drum machine', 'Play one of the four drum machines from the Rhythm page with this piece, in its tempo. Pick a pattern; "Replace the band\'s drums" lets the machine take over from the band\'s own drummer. "Edit this pattern" opens it on the Rhythm page, where you can change any step and bring it back here.'],
       '#pr-chips': ['Instruments', 'Choose which instruments play. The process assigns its players to whichever are chosen; switch one off and its part passes to the others. At least one stays on.'],
       '#pr-mixer': ['Mixer', 'Each instrument\'s volume and octave. The volume acts at once and never changes what is played. The octave dial moves an instrument up or down as much as two octaves, lead line included; notes that would fall outside the instrument\'s real range fold back by an octave. Octave changes are kept in saved sessions.'],
       '#pr-lead-cap': ['Lead', 'Turn the dial to choose which instrument plays the lead line (the tune, theme or head; what counts as the lead is listed under the dial). Auto plays it as the piece is written. Only instruments that are switched on appear on the dial.'],
@@ -1306,7 +1381,18 @@
       $('pr-replay').hidden = false; $('pr-replay').textContent = `Replaying a session: seed ${settings.seed}, ${s.log.length} control changes`;
       play();
     }
-    window.ProcPlayer = { cfg, get score() { return score; }, get kit() { return kit; }, ensureKit, get timeline() { return timeline; }, get start0() { return start0; }, get playing() { return playing; }, get nextT() { return nextT; }, change, play, pause, restart, renew, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS, pickerHTML: have => pickerHTML(have || new Set()), instGroups: (have, o) => instGroups(have || new Set(), o) };
+    window.ProcPlayer = { cfg, get score() { return score; }, get kit() { return kit; }, ensureKit, get timeline() { return timeline; }, get start0() { return start0; }, get playing() { return playing; }, get nextT() { return nextT; }, change, play, pause, restart, renew, noteLog, get log() { return log; }, loadSession, settings: () => settings, INSTRUMENTS, pickerHTML: have => pickerHTML(have || new Set()), instGroups: (have, o) => instGroups(have || new Set(), o),
+      // what is shaping the sound right now, in words, for the Palette's summary (Soundstroll)
+      palette: () => {
+        const L = n => (INSTRUMENTS[n] && INSTRUMENTS[n].label || n).replace(/ \(.*\)$/, ''), G = guestsNow(), drum = G.find(g => g.role === 'pattern');
+        const sound = [(ROOMS[settings.fxroom ?? 3] || ROOMS[0]).name + ' room', (DRIVES[settings.fxdrive || 0] || DRIVES[0]).name];
+        if (settings.async) sound.push('loose timing');
+        const V = window.VoiceStudio, takes = V && V.state && V.state.tr ? V.state.tr.filter(t => t.buf).length : 0;
+        const K = window.OedioKeys, keys = K && K.instNow ? (K.state && K.state.choice === 'lead' ? 'Lead: ' : '') + L(K.instNow()) : '';
+        const M = window.MixStroll, lanes = M && settings.L1 !== undefined ? [1, 2, 3, 4].map(k => settings['L' + k]).filter(e => e && e !== 'none' && M.ENG[e]).map(e => M.ENG[e].label) : null;   // the Studio: its lanes' artists
+        return { sound, band: lanes || (settings.ens || []).map(L), added: G.filter(g => g.role !== 'pattern').map(g => L(g.inst) + ((g.fx && g.fx.oct) ? (g.fx.oct > 0 ? ' +' : ' \u2212') + Math.abs(g.fx.oct) + ' oct' : '')),
+          drums: drum ? Rhythm.MACHINES[drum.inst].name + ': ' + drum.p.name : '', keys, voice: takes ? takes + (takes > 1 ? ' takes' : ' take') + ' recorded' : 'Nothing recorded yet' };
+      } };
   }
 
   // each tab's engine registers its configuration; a page plays it, unless the page is MixStroll, which combines them

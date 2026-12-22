@@ -66,4 +66,7 @@
   .ag-checks input, .ag-pics input[type=checkbox] { accent-color: var(--md-sys-color-primary); }
   .ag-stage.hide-cursor:fullscreen { cursor: none; }
   .ag-card h3 { display: flex; align-items: center; }
+  .ag-seg { flex-wrap: wrap; max-width: 100%; }
+  .ag-seg label { display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; }
+  @media (max-width: 600px) { .ag-seg { display: flex; gap: 6px; border: 0; border-radius: 0; overflow: visible; } .ag-seg label { border: 1px solid var(--md-sys-color-outline); border-radius: 20px; line-height: 1.25; padding: 8px 14px; } }
 </style>

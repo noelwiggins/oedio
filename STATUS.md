@@ -1374,3 +1374,10 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - Control standard: buttons, toggles and lists 40px with 14-15px type; help icons 28px (explain.js); Rhythm lane tools 36px. Shared rules at the end of _proc_style.html and _keyboard.html; Soundstroll block at the end of ss.css. .btn.sm is now 40px.
 - Phone overflow fixed on Rhythm (desktop-only lane width), Studio (selects max-width 100%), Instruments (minmax(0,1fr) columns, wrapping drive toggle).
 - Tests: work/inst/loop.js (both routes back), audit.js (control sizes), ovf_all.js (phone overflow on 9 pages).
+
+## Palette + guest knobs, 2026-12-21
+- Soundstroll stage: the Sound, Band (Mix), Keys and Voice drawers are one "Palette" key/panel (stage.html #panel-palette, stage.js): summary tiles (ProcPlayer.palette(): room/drive, band or Studio lanes, added instruments with octave, drum machine + pattern, keys instrument, voice takes), sticky section tabs (.pal-nav, lit by IntersectionObserver; #sound/#band/#keys/#voice deep links still work), sections .pal-sec with the old data-slots. Keys now: Palette, Learn, Save, About.
+- Added instruments: a knob row per card (Level, Reverb, Echo, Tone, Drive, Octave; drum machine row without Octave). core.js knob() (drag/scroll/arrows/PageUp/Home/End, double-click resets), g.fx {rev, echo, tone, drive, oct}; octave reshapes the part (logged), the rest are mixer moves.
+- Each added instrument has its own channel: Kit.guestBus/guestLevel/guestFx (level → low-pass → waveshaper → panner, beat-timed echo, own reverb send); the score routes parts "guest:*" there, so a guest never changes the band part on the same instrument (also fixed: adding a band instrument as a guest failed to connect).
+- .ag-seg (piece chooser etc.) wraps as 40px chips on phones.
+- Tests: work/inst/palette.js, pal_m.js, studio_pal.js, dbg_tabla.js.
