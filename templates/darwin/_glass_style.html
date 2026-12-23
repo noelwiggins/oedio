@@ -73,4 +73,14 @@
   .pr-expand i { display: inline-flex; gap: 3px; }
   .pr-expand i b { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .25; }
   .pr-expand i b.on { opacity: 1; }
+  /* Match my pace: a footprint when off, a pulsing dot and the steps a minute when on */
+  .pr-pace, .pr-pace-tap { display: inline-flex; align-items: center; gap: 8px; }
+  .pr-pace .pp-shoe { width: 18px; height: 18px; fill: currentColor; }
+  .pr-pace .pp-dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: ppBeat .6s ease-in-out infinite alternate; }
+  @keyframes ppBeat { from { opacity: .35; } to { opacity: 1; } }
+  .pr-pace[aria-pressed="true"] { background: var(--md-sys-color-tertiary-container, #4a3a00); color: var(--md-sys-color-on-tertiary-container, #ffe08a); }
+  .pr-pace-tap[hidden], .pr-pace-msg[hidden] { display: none; }
+  .pr-pace-tap.on { transform: scale(.95); }
+  .pr-pace-msg { margin: 8px 0 0; font-size: 14px; opacity: .9; }
+  @media (prefers-reduced-motion: reduce) { .pr-pace .pp-dot { animation: none; } }
 </style>

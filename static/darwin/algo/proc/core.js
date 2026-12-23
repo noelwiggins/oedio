@@ -801,6 +801,7 @@
     function apply(key, value) {
       if (key.startsWith('oct.')) { const n = key.slice(4); settings.oct[n] = value; if (playing || replay) log.push([score.step, key, value]); if (octDials[n]) octDials[n].set(value + 2); return; }
       if (key === 'fxroom' || key === 'fxdrive') { settings[key] = value; if (playing || replay) log.push([score.step, key, value]); if (kit) key === 'fxroom' ? kit.setRoom(value) : kit.setDrive(value); (key === 'fxroom' ? roomDial : driveDial) && (key === 'fxroom' ? roomDial : driveDial).set(value); return; }
+      if (key === 'pace') { settings.pace = +value || 1; if (playing || replay) log.push([score.step, key, value]); return; }
       if (key === 'expand') { settings.expand = value | 0; settings.expandSeed = (settings.expandSeed || 0) + 1; if (playing || replay) log.push([score.step, key, value]); if (exWant === (value | 0)) exWant = null; showExpand(exWant ?? undefined); return; }
       if (key === 'guests') { settings.guests = clone(value) || { list: [], defs: {} }; if (playing || replay) log.push([score.step, key, clone(value)]); guestDefs(); preloadGuests(); buildGuests(); return; }
       if (key === 'swap') { settings.swap = clone(value) || {}; if (playing || replay) log.push([score.step, key, clone(value)]); swapDefs(); preloadSwaps(); buildSwap(); return; }
@@ -817,7 +818,8 @@
       if (cfg.onControl) cfg.onControl(key, value, kit, settings);
       syncControls();
     }
-    function stepSec() { return score.stepSec(); }
+    let lastUnit = 0;                                     // steps per beat, as the score last said (for the pace match)
+    function stepSec() { return score.stepSec() / (settings.pace || 1); }   // pace: the listener's footfall (pace.js), 1 = the piece's own tempo
     function tick() {
       if (!kit) return;
       const ahead = window.OedioAudio && OedioAudio.ahead ? OedioAudio.ahead(0.35) : (document.hidden ? 1.6 : 0.35);
@@ -826,6 +828,7 @@
         else while (pending.length) { const [k, v] = pending.shift(); apply(k, v); }
         const d = stepSec(), r = score.advance();
         if (r.tuning !== undefined) kit.tuning = r.tuning;
+        if (r.view && r.view.unit) lastUnit = r.view.unit;
         r.notes = arrange(r.notes.filter(n => n[0]), r.view, d);
         if (settings.expand) r.notes = expandNotes(r.notes, r.view, d);
         r.notes = asyncRun(r.notes, settings.async || 0, settings.seed);
@@ -1337,6 +1340,8 @@
     let exWant = null;
     exBtn.addEventListener('click', () => { const L = ((exWant ?? (settings.expand | 0)) + 1) % 4; exWant = L; showExpand(L); change('expand', L); });
     showExpand();
+    // Match my pace (pace.js), beside Expand: the piece's natural beat is its engine's step times its steps per beat
+    if (window.Pace) Pace.attach(exBtn, { natural: () => { const base = score.stepSec(), u = lastUnit || Math.max(1, Math.round(0.5 / base)); return 60 / (u * base); }, set: f => change('pace', f) });
     $('pr-restart').addEventListener('click', () => { settings.seed = (settings.seed * 1103515245 + 12345) % 2147483647 || 7; $('pr-seed').value = settings.seed; restart(); });
     $('pr-seed').value = settings.seed;
     // a seed typed in: the same number always gives the same performance (with the same settings)

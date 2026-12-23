@@ -17,7 +17,7 @@
     voice: { mode: 'harmonizer', clarity: 0.6, wet: 0.45, reverb: 0.35, layers: 2, speed: 1, reps: 1, loop: false, trim: [0, 1] } };
   score.ctl.drums = settings.drums; score.ctl.text = settings.text; score.ctl.cello = settings.cello;              // a new page plays the percussion; the Score's own default stays off for old sessions
   let midiOut = null;
-  const stepDur = () => 60 / score.ctl.tempo / 2;
+  const stepDur = () => 60 / score.ctl.tempo / 2 / (settings.pace || 1);   // pace: the listener's footfall (pace.js)
 
   // ── control changes: applied on a step boundary, logged by that step, replayable exactly ──
   // Expand (darwin/algo/expand.js): more variety from the piece's own notes; sung syllables and the drums are left alone
@@ -33,7 +33,8 @@
   }
   function applyNow(key, value, at) {
     const k = key.split('.');
-    if (k[0] === 'expand') { settings.expand = value | 0; settings.expandSeed = (settings.expandSeed || 0) + 1; if (exWant === (value | 0)) exWant = null; showExpand(exWant ?? undefined); }
+    if (k[0] === 'pace') settings.pace = +value || 1;
+    else if (k[0] === 'expand') { settings.expand = value | 0; settings.expandSeed = (settings.expandSeed || 0) + 1; if (exWant === (value | 0)) exWant = null; showExpand(exWant ?? undefined); }
     else if (k[0] === 'complexity') { score.ctl.complexity = value; settings.complexity = value; }
     else if (k[0] === 'tempo') { score.ctl.tempo = value; settings.tempo = value; }
     else if (k[0] === 'lead') { settings.lead = value; score.ctl.lead = value; if (audio) audio.setLead(value, at); }
@@ -523,6 +524,7 @@
   $('ag-play').onclick = () => (playing ? pause() : play());
   exBtn.type = 'button'; exBtn.className = 'btn tonal pr-expand'; exBtn.id = 'ag-expand'; exBtn.title = 'More variety from the piece\'s own ideas: ornaments and echoes, then octave leaps and harmony, then a phasing copy and a pedal. Press again for more; a fourth press turns it off.';
   $('ag-play').after(exBtn); showExpand();
+  if (window.Pace) Pace.attach(exBtn, { id: 'ag-pace', natural: () => score.ctl.tempo, set: f => change('pace', f) });
   exBtn.addEventListener('click', () => { const L = ((exWant ?? (settings.expand | 0)) + 1) % 4; exWant = L; showExpand(L); change('expand', L); });
   $('ag-restart').onclick = () => restart(!!replay);
   $('ag-seed-go').onclick = () => { const v = parseInt($('ag-seed').value, 10); if (Number.isFinite(v)) change('seed', v); };

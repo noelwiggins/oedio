@@ -1393,3 +1393,10 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - Level lives on the pattern (pat.ex; packed as "e" in ?drum= links), so it travels between the Rhythm page and artist cards.
 - Rhythm page: #rh-expand beside Play, LCD shows EXP n, kept when choosing another preset. Artist card Drum machine row: .pr-rh-exp button (logged via setGuests; lamps update at once).
 - Guide: Rhythm tour step + beacon for drum Expand. Test: work/inst/drumexp.js.
+
+## Match my pace (2026-12-23)
+- `static/darwin/algo/pace.js` (window.Pace): step detection from `devicemotion` (gravity-removed bounce, adaptive peaks, median of last 8 intervals), iOS permission, Screen Wake Lock held while on. If no moving readings arrive in 1.2 s it falls back to Tap mode (button + T key).
+- `Pace.attach(afterBtn, {id, natural(), set(f)})` puts the button beside Expand; picks spm, spm/2 or spm*2 nearest the piece's natural bpm, factor clamped 0.5–2, sent only on >2% change.
+- proc/core.js: `settings.pace` divides `stepSec()`; logged through change/apply so replays match. glass/ui.js: `stepDur` divides by `settings.pace`.
+- Loaded by `_proc_scripts.html` and `_glass_body.html`; styles in `_proc_style.html` / `_glass_style.html`.
+- Test: /home/claude/work/inst/pace.js, pace2.js, pace_rate.js (synthetic DeviceMotionEvents; grant 'accelerometer' in the context or the probe sees nothing).
