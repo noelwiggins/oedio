@@ -32,6 +32,31 @@
   // the page is hidden, so the phone treats the page as a music player (it keeps it awake and shows lock-screen controls).
   const WORKER = 'let t=null;onmessage=e=>{clearInterval(t);t=null;if(e.data>0)t=setInterval(()=>postMessage(0),e.data)}';
   let workerURL = null, meta = null, handlers = {};
+  // ── keeping the sound alive through a fold, a screen switch or a change of output ──
+  // Folding a phone like the Galaxy Z Fold moves the page from the inner screen to the cover screen (or locks it). Android
+  // can pause the <audio> element that carries the sound and suspend the audio context during that switch, and nothing
+  // started them again while the page stayed hidden. While the player says it is playing, a watchdog on the worker clock
+  // (which keeps running in a hidden page) and every screen, posture and focus change start both again.
+  let want = false, dog = null; const ctxs = new Set(), els = new Set();
+  function keepAlive() {
+    if (!want) return;
+    for (const c of ctxs) if (c.state !== 'running' && c.state !== 'closed') { try { c.resume().catch(() => {}); } catch (e) {} }
+    for (const el of els) if (el.paused) { try { el.play().catch(() => {}); } catch (e) {} }
+    if (iOS && silent && silent.paused && !navigator.audioSession) silent.play().catch(() => {});
+  }
+  const soon = () => { keepAlive(); setTimeout(keepAlive, 300); setTimeout(keepAlive, 1200); setTimeout(keepAlive, 3000); };
+  ['resize', 'orientationchange', 'pageshow', 'focus', 'blur'].forEach(ev => window.addEventListener(ev, soon, { passive: true }));
+  document.addEventListener('visibilitychange', soon);
+  try { if (screen.orientation) screen.orientation.addEventListener('change', soon); } catch (e) {}
+  try { if (navigator.devicePosture) navigator.devicePosture.addEventListener('change', soon); } catch (e) {}
+  try { if (window.matchMedia) for (const q of ['(horizontal-viewport-segments: 2)', '(vertical-viewport-segments: 2)']) { const m = matchMedia(q); m.addEventListener && m.addEventListener('change', soon); } } catch (e) {}
+  try { if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', soon); } catch (e) {}
+  function watch(on) {
+    want = on;
+    if (on && !dog) { dog = window.OedioAudio.ticker(keepAlive, 1000); }
+    if (dog) { if (on) dog.start(); else dog.stop(); }
+    if (on) soon();
+  }
   function setSession() {
     const ms = navigator.mediaSession; if (!ms) return;
     try { if (meta && window.MediaMetadata) ms.metadata = new MediaMetadata(meta); } catch (e) {}
@@ -53,7 +78,8 @@
       if (iOS || !ctx.createMediaStreamDestination || !window.HTMLMediaElement) return live;
       try {
         const bg = ctx.createGain(); bg.gain.value = 0; const dest = ctx.createMediaStreamDestination(); node.connect(bg); bg.connect(dest);
-        const el = document.createElement('audio'); el.srcObject = dest.stream; el.setAttribute('playsinline', ''); el.autoplay = false;
+        const el = document.createElement('audio'); el.srcObject = dest.stream; els.add(el); ctxs.add(ctx);
+        el.addEventListener('pause', () => { if (want) { setTimeout(keepAlive, 150); setTimeout(keepAlive, 1000); } }); el.setAttribute('playsinline', ''); el.autoplay = false;
         const start = () => { if (el.paused && ctx.state !== 'closed') el.play().then(setSession).catch(() => {}); };
         const swap = () => { const t = ctx.currentTime, h = document.hidden; live.gain.setTargetAtTime(h ? 0 : 1, t, 0.06); bg.gain.setTargetAtTime(h ? 1 : 0, t, 0.06); if (h) start(); };
         document.addEventListener('visibilitychange', swap);
@@ -65,7 +91,8 @@
     },
     // what is playing, for the lock screen and the notification: info {title, artist, album}; on {play, pause, nexttrack, previoustrack}
     nowPlaying(info, on) { if (info) meta = info; if (on) handlers = Object.assign({}, handlers, on); setSession(); },
-    playbackState(st) { try { if (navigator.mediaSession) navigator.mediaSession.playbackState = st; } catch (e) {} },
+    playbackState(st) { try { if (navigator.mediaSession) navigator.mediaSession.playbackState = st; } catch (e) {} watch(st === 'playing'); },
+    keepAlive,
     // the options for new AudioContext(...)
     options() { return light ? { latencyHint: 'playback', sampleRate: 32000 } : { latencyHint: 'playback' }; },
     // call inside the tap that starts the sound
@@ -74,14 +101,14 @@
       if (iOS) { try { if (!silent) silent = silentLoop(); if (!navigator.audioSession) silent.play().catch(() => {}); } catch (e) {} }
       try { ctx.resume(); } catch (e) {}
       if (!watched.has(ctx)) {
-        watched.add(ctx);
+        watched.add(ctx); ctxs.add(ctx);
         const wake = () => {
           if (iOS && silent && silent.paused) silent.play().catch(() => {});
           if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {});
         };
         document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
         ['touchend', 'pointerup', 'keydown'].forEach(ev => document.addEventListener(ev, wake, { passive: true }));
-        ctx.addEventListener && ctx.addEventListener('statechange', () => { if (ctx.state === 'interrupted' && !document.hidden) setTimeout(wake, 300); });
+        ctx.addEventListener && ctx.addEventListener('statechange', () => { if (ctx.state === 'interrupted' && !document.hidden) setTimeout(wake, 300); if (want && ctx.state !== 'running') soon(); });
       }
     },
     // the microphone. On iOS a "playback" audio session (set above so the silent switch doesn't mute the music) cannot

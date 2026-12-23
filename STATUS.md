@@ -1400,3 +1400,6 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - proc/core.js: `settings.pace` divides `stepSec()`; logged through change/apply so replays match. glass/ui.js: `stepDur` divides by `settings.pace`.
 - Loaded by `_proc_scripts.html` and `_glass_body.html`; styles in `_proc_style.html` / `_glass_style.html`.
 - Test: /home/claude/work/inst/pace.js, pace2.js, pace_rate.js (synthetic DeviceMotionEvents; grant 'accelerometer' in the context or the probe sees nothing).
+
+## Fold / screen-switch keep-alive (2026-12-23)
+- ios-audio.js: while a player reports playbackState('playing'), a worker-ticker watchdog (1 s) plus resize/orientation/devicePosture/viewport-segments/focus/visibility/devicechange events resume suspended contexts and re-play the paused background <audio> element. Folding a Z Fold paused them and nothing restarted them while hidden. Test: work/inst/fold.js.
