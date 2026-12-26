@@ -921,17 +921,18 @@
       for (const g of G) {
         const R = INSTRUMENTS[g.inst].range || [0, 127];
         if (g.role === 'pattern') {                         // a drum machine's pattern, in the piece's own time: its steps placed by beat
-          const unit = (view && view.unit) || Math.max(1, Math.round(0.5 / (d || 0.125))), b0 = now / unit;
-          let H = Rhythm.hits(g.p, b0, b0 + 1 / unit, 1);
-          if (g.p.ex) H = Rhythm.expand(g.p, H, b0, b0 + 1 / unit, g.p.ex, 1, kit && kit.samples[g.inst] ? Object.keys(kit.samples[g.inst]).map(Number) : null);   // the row's Expand: ornaments on the beat
+          // its Tempo dial: the pattern's beats per beat of the piece (½ for a piece the machine reads twice too fast, as jazz often is)
+          const unit = (view && view.unit) || Math.max(1, Math.round(0.5 / (d || 0.125))), tf = g.tempo || 1, b0 = now / unit * tf, w = tf / unit, per = unit / tf;
+          let H = Rhythm.hits(g.p, b0, b0 + w, 1);
+          if (g.p.ex) H = Rhythm.expand(g.p, H, b0, b0 + w, g.p.ex, 1, kit && kit.samples[g.inst] ? Object.keys(kit.samples[g.inst]).map(Number) : null);   // the row's Expand: ornaments on the beat
           for (const h of H) {
             if (h.vox) {                                   // a voice lane: its singer's line, sliced, in the pattern's place (loaded on first use)
               const S = kit && kit.samples[h.vox.inst], list = S && S.p;
               if (!S) { if (kit && INSTRUMENTS[h.vox.inst] && !kit.asked.has(h.vox.inst)) { kit.loading.want.push(h.vox.inst); kit.load([h.vox.inst]); } continue; }
               if (!list || !list.length) continue; const e = list[h.vox.line % list.length];
-              out.push([h.vox.inst, e.m + (h.tune || 0), h.vox.len * unit, h.vel, 'guest:pattern', (h.beat - b0) * unit, 0, { line: h.vox.line, at: h.vox.at }]); continue;
+              out.push([h.vox.inst, e.m + (h.tune || 0), h.vox.len * per, h.vel, 'guest:pattern', (h.beat - b0) * per, 0, { line: h.vox.line, at: h.vox.at }]); continue;
             }
-            out.push([g.inst, h.v, 0.5, h.vel, 'guest:pattern', (h.beat - b0) * unit, 0, h.tune]);
+            out.push([g.inst, h.v, 0.5, h.vel, 'guest:pattern', (h.beat - b0) * per, 0, h.tune]);
           }
           continue;
         }
@@ -1291,6 +1292,15 @@
       row.appendChild(knob({ label: 'Level', min: 0, max: 1.5, step: 0.01, value: g0 ? g0.vol ?? 0.8 : 0.8, def: machine ? 0.9 : 0.8, fmt: v => v < 0.01 ? 'off' : Math.round(v / 0.8 * 100) + '%',
         onInput: v => { const G = guestsNow().map(g => Object.assign({}, g)), g = G.find(x => x.inst === inst); if (!g) return; g.vol = v; settings.guests = Object.assign({}, settings.guests, { list: G });
           if (kit) kit.guestLevel(inst, v); } }));
+      if (machine) {                                         // Tempo: slow the machine against the piece (or speed it), heard from the next step
+        const DET = [0.5, 2 / 3, 0.75, 1, 4 / 3, 1.5], FR = { 0.5: '½', 0.667: '⅔', 0.75: '¾', 1: 'in time', 1.333: '4⁄3', 1.5: '1½' };
+        const snap = v => { const d0 = DET.find(x => Math.abs(x - v) < 0.025); return d0 === undefined ? v : d0; };
+        const bpmOf = v => beatSec ? Math.round(60 / beatSec * v) : 0;
+        row.appendChild(knob({ label: 'Tempo', min: 0.5, max: 1.5, step: 0.01, value: (g0 && g0.tempo) || 1, def: 1,
+          fmt: v => { v = snap(v); const f = FR[Math.round(v * 1000) / 1000], b = bpmOf(v); return (f || Math.round(v * 100) + '%') + (b ? ' · ' + b + ' bpm' : ''); },
+          onInput: v => { v = snap(v); const G = guestsNow().map(g => Object.assign({}, g)), g = G.find(x => x.inst === inst); if (!g) return; g.tempo = v === 1 ? undefined : v;
+            settings.guests = Object.assign({}, settings.guests, { list: G }); } }));
+      }
       for (const K of KNOBS) {
         if (K.k === 'oct' && (machine || isDrum(inst))) continue;
         row.appendChild(knob(Object.assign({}, K, { value: fx[K.k], def: FX0(inst)[K.k],
