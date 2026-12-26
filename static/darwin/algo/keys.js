@@ -342,7 +342,7 @@
       const k = e.key.toLowerCase(); if (PC_KEYS.includes(k)) noteOff('k' + k);
     });
     window.addEventListener('blur', () => { [...st.held.keys()].forEach(noteOff); st.susHeld = false; susUI(); pedal(false); });
-    let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
+    let rt, lastW = innerWidth; window.addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) < 2) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(build, 200); });  // width only: phones fire resize as the address bar slides
   }
   function shade() {
     const sc = st.ad && st.ad.scale();
