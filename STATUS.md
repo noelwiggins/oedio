@@ -1403,3 +1403,7 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 
 ## Fold / screen-switch keep-alive (2026-12-23)
 - ios-audio.js: while a player reports playbackState('playing'), a worker-ticker watchdog (1 s) plus resize/orientation/devicePosture/viewport-segments/focus/visibility/devicechange events resume suspended contexts and re-play the paused background <audio> element. Folding a Z Fold paused them and nothing restarted them while hidden. Test: work/inst/fold.js.
+
+## Field voices from the Lomax 1939 recordings (2026-12-26)
+- Six phrase instruments (core.js lvhall, ltruvillion, lhudson, lgriffin, lparchman, lsuarez; manifest voxph.*; samples/vox/l*_ph_NN.mp3), cut from LoC AFC 1939/001 discs (no known U.S. copyright).
+- Pipeline: download from tile.loc.gov slowly (bursts get 5xx or truncated files: check sizes); mono + 70 Hz high-pass; noisereduce stationary (prop 0.7) for disc hiss; Demucs only where there is a guitar (Suarez); tools/voxphrases_field.py = voxphrases with an adaptive gate (floor + GATE·(loud − floor)), BRIDGE/MIND/VP env knobs and a "held" filter (share of frames with < 0.25 semitone change ≥ 0.55) that keeps speech and announcements out. Hollers needed GATE=0.12 BRIDGE=0.32 MIND=1.5 VP=0.05. Iron Head Baker gave too few clean lines and was left out.

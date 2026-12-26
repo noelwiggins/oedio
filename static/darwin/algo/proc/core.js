@@ -158,6 +158,13 @@
     pcarson:    { label: "Fiddlin' John Carson, sung phrases", type: 'phrase', set: m => m.voxph.carson, range: [52, 69], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
     pguilbert:  { label: "Yvette Guilbert, sung phrases", type: 'phrase', set: m => m.voxph.guilbert, range: [58, 76], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
     psimon:     { label: "Nahem Simon, sung phrases", type: 'phrase', set: m => m.voxph.simon, range: [53, 68], pan: 0.05, send: 0.38, gain: 0.46, gm: 53 },
+    // Folkways: lines cut from John and Ruby Lomax's 1939 Library of Congress field recordings (no known U.S. copyright), disc noise reduced
+    lvhall:     { label: "Vera Hall, 1939 field recording", type: 'phrase', set: m => m.voxph.lvhall, range: [51, 74], pan: 0.05, send: 0.34, gain: 0.5, gm: 53 },
+    ltruvillion: { label: "Henry Truvillion, 1939 field recording", type: 'phrase', set: m => m.voxph.ltruvillion, range: [49, 67], pan: 0.05, send: 0.34, gain: 0.5, gm: 53 },
+    lhudson:    { label: "Roosevelt \"Giant\" Hudson, 1939 holler", type: 'phrase', set: m => m.voxph.lhudson, range: [58, 86], pan: 0.05, send: 0.34, gain: 0.5, gm: 53 },
+    lgriffin:   { label: "Mrs. G. A. Griffin, 1939 field recording", type: 'phrase', set: m => m.voxph.lgriffin, range: [57, 78], pan: 0.05, send: 0.34, gain: 0.5, gm: 53 },
+    lparchman:  { label: "Parchman work gang, 1939", type: 'phrase', set: m => m.voxph.lparchman, range: [53, 81], pan: 0.05, send: 0.34, gain: 0.5, gm: 53 },
+    lsuarez:    { label: "Jos\u00e9 Suarez, 1939 corridos", type: 'phrase', set: m => m.voxph.lsuarez, range: [51, 70], pan: 0.05, send: 0.34, gain: 0.5, gm: 53 },
   };
 
   // ── instruments made by the listener (Soundstroll's Instrument maker): up to three of the recorded instruments layered,
