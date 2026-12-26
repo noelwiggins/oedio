@@ -179,4 +179,13 @@
   .pr-pace-tap.on { transform: scale(.95); }
   .pr-pace-msg { margin: 8px 0 0; font-size: 14px; opacity: .9; }
   @media (prefers-reduced-motion: reduce) { .pr-pace .pp-dot { animation: none; } }
+  /* choosing instruments in groups: Select all, Deselect all, and one toggle per family */
+  .pr-ens-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+  .pr-ens-b { min-height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); background: transparent; color: inherit; font: 600 13.5px inherit; cursor: pointer; }
+  .pr-ens-b:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .pr-ens-fam[aria-pressed="true"] { background: var(--md-sys-color-secondary-container, #3a4a7a); border-color: transparent; }
+  .pr-ens-fam[aria-pressed="mixed"] { background: color-mix(in srgb, var(--md-sys-color-secondary-container, #3a4a7a) 45%, transparent); }
+  .pr-ens-sep { width: 1px; height: 22px; background: color-mix(in srgb, currentColor 25%, transparent); margin: 0 4px; }
+  .pr-hush { margin: 8px 0 0; font-size: 14px; opacity: .85; }
+  .pr-hush[hidden] { display: none; }
 </style>

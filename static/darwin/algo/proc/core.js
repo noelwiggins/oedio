@@ -812,6 +812,7 @@
     function apply(key, value) {
       if (key.startsWith('oct.')) { const n = key.slice(4); settings.oct[n] = value; if (playing || replay) log.push([score.step, key, value]); if (octDials[n]) octDials[n].set(value + 2); return; }
       if (key === 'fxroom' || key === 'fxdrive') { settings[key] = value; if (playing || replay) log.push([score.step, key, value]); if (kit) key === 'fxroom' ? kit.setRoom(value) : kit.setDrive(value); (key === 'fxroom' ? roomDial : driveDial) && (key === 'fxroom' ? roomDial : driveDial).set(value); return; }
+      if (key === 'hush') { settings.hush = !!value; if (playing || replay) log.push([score.step, key, value]); syncControls(); return; }   // the band silent (None): guests, drum machine and turntables carry on
       if (key === 'pace') { settings.pace = +value || 1; if (playing || replay) log.push([score.step, key, value]); return; }
       if (key === 'expand') { settings.expand = value | 0; settings.expandSeed = (settings.expandSeed || 0) + 1; if (playing || replay) log.push([score.step, key, value]); if (exWant === (value | 0)) exWant = null; showExpand(exWant ?? undefined); return; }
       if (key === 'guests') { settings.guests = clone(value) || { list: [], defs: {} }; if (playing || replay) log.push([score.step, key, clone(value)]); guestDefs(); preloadGuests(); buildGuests(); return; }
@@ -843,6 +844,7 @@
         r.notes = arrange(r.notes.filter(n => n[0]), r.view, d);
         if (settings.expand) r.notes = expandNotes(r.notes, r.view, d);
         r.notes = asyncRun(r.notes, settings.async || 0, settings.seed);
+        if (settings.hush) r.notes = r.notes.filter(n => typeof n[4] === 'string' && n[4].startsWith('guest:'));   // the band unseen: its score still leads the guests
         for (const n of r.notes) {
           const [inst, m, len, vel, part, off, pan, shape] = n;
           const t = nextT + (off || 0) * d;
@@ -1148,8 +1150,32 @@
     saveSnap();
     // instrument chips: the score assigns its players to whichever are chosen
     const chips = $('pr-chips');
-    for (const n of INST) { const L = document.createElement('label'), i = document.createElement('input'); L.className = 'ag-chip'; i.type = 'checkbox'; i.dataset.inst = n; L.appendChild(i); L.append(INSTRUMENTS[n].label); chips.appendChild(L);
-      i.addEventListener('change', () => { let on = INST.filter(x => x === n ? i.checked : settings.ens.includes(x)); if (!on.length) { i.checked = true; return; } change('ens', on); }); }
+    // instrument families, for choosing them in groups (the Soundstroll catalog when present, else by kind of instrument)
+    const FAMNAME = { keys: 'Keyboards', mallets: 'Mallets', plucked: 'Strings', bowed: 'Strings', winds: 'Woodwinds', reeds: 'Woodwinds', brass: 'Horns', voices: 'Voices', phrases: 'Voices', field: 'Voices', electric: 'Electric', perc: 'Drums', machines: 'Drums', places: 'Places' };
+    const famOf = n => { const SS = window.SSInst, c = SS && SS.I.find(x => x.id === n); if (c && FAMNAME[c.fam]) return FAMNAME[c.fam];
+      const I = INSTRUMENTS[n] || {}; if (I.drum || ['kit', 'clap'].includes(I.type)) return 'Drums'; if (I.voice || I.type === 'choir' || I.type === 'phrase') return 'Voices';
+      if (['piano', 'keys'].includes(I.type)) return 'Keyboards'; if (I.type === 'mallet') return 'Mallets'; if (I.type === 'pluck' || I.type === 'bowed') return 'Strings'; if (I.type === 'env' || I.type === 'fx') return 'Places';
+      return /horn|trumpet|trombone|tuba|sax|bugle|cornet/i.test(I.label || n) ? 'Horns' : /flute|clarinet|oboe|bassoon|recorder|pipe|whistle/i.test(I.label || n) ? 'Woodwinds' : 'Other'; };
+    const hushMsg = document.createElement('p'); hushMsg.className = 'pr-hush'; hushMsg.id = 'pr-hush'; hushMsg.hidden = true; hushMsg.setAttribute('role', 'status');
+    hushMsg.textContent = 'The band is silent. Add an instrument, a drum machine or the turntables below, or switch any of these back on.'; chips.after(hushMsg);
+    const tools = document.createElement('div'); tools.className = 'pr-ens-tools'; tools.setAttribute('role', 'group'); tools.setAttribute('aria-label', 'Choose instruments in groups'); chips.before(tools);
+    function setEns(on) { if (!on.length) { if (!settings.hush) change('hush', true); } else { if (settings.hush) change('hush', false); change('ens', on); }
+      chips.querySelectorAll('input').forEach(i => { i.checked = on.includes(i.dataset.inst); }); buildTools(on); hushMsg.hidden = !!on.length; }   // shown now, heard from the next step
+    for (const n of INST) { const L = document.createElement('label'), i = document.createElement('input'); L.className = 'ag-chip'; L.dataset.fam = famOf(n); i.type = 'checkbox'; i.dataset.inst = n; L.appendChild(i); L.append(INSTRUMENTS[n].label); chips.appendChild(L);
+      i.addEventListener('change', () => { setEns([...chips.querySelectorAll('input:checked')].map(x => x.dataset.inst)); }); }
+    function buildTools(cur) {                              // All, None, and a toggle for each family the piece uses
+      const shown = instNow(), on = cur || (settings.hush ? [] : settings.ens), fams = [...new Set(shown.map(famOf))];
+      const state = f => { const l = shown.filter(n => famOf(n) === f), k = l.filter(n => on.includes(n)).length; return k === l.length ? 'true' : k ? 'mixed' : 'false'; };
+      tools.innerHTML = `<button type="button" class="pr-ens-b" data-e="all">Select all</button><button type="button" class="pr-ens-b" data-e="none">Deselect all</button>` +
+        (fams.length > 1 ? `<span class="pr-ens-sep" aria-hidden="true"></span>` + fams.map(f => `<button type="button" class="pr-ens-b pr-ens-fam" data-f="${f}" aria-pressed="${state(f)}" title="Switch all ${f.toLowerCase()} on or off">${f}</button>`).join('') : '');
+    }
+    tools.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return; const shown = instNow(), on = [...chips.querySelectorAll('input:checked')].map(i => i.dataset.inst);
+      if (b.dataset.e === 'all') setEns(shown.slice());
+      else if (b.dataset.e === 'none') setEns([]);
+      else if (b.dataset.f) { const l = shown.filter(n => famOf(n) === b.dataset.f), all = l.every(n => on.includes(n));
+        setEns(all ? on.filter(n => !l.includes(n)) : [...new Set(on.concat(l))].filter(n => shown.includes(n))); }
+    });
     // guests: "Add instrument" under the chips
     function preloadGuests() {
       if (!kit) return; const G = guestsNow();
@@ -1343,7 +1369,9 @@
         const row = host.querySelector(`[data-key="${c.key}"]`); if (row && c.when) row.hidden = !c.when(settings);
       }
       const shown = new Set(instNow());
-      document.querySelectorAll('#pr-chips input').forEach(i => { i.checked = settings.ens.includes(i.dataset.inst); i.closest('label').hidden = !shown.has(i.dataset.inst); });
+      document.querySelectorAll('#pr-chips input').forEach(i => { i.checked = !settings.hush && settings.ens.includes(i.dataset.inst); i.closest('label').hidden = !shown.has(i.dataset.inst); });
+      if (typeof buildTools === 'function') buildTools();
+      if ($('pr-hush')) $('pr-hush').hidden = !settings.hush;
       for (const n of INST) { const r = $('pr-vol-' + n); if (r) { const on = shown.has(n); r.hidden = !on; r.previousElementSibling.hidden = !on; r.nextElementSibling.hidden = !on; } }
       for (const n of INST) { $('pr-vol-' + n).value = settings.vol[n]; if (octDials[n]) octDials[n].set((settings.oct[n] || 0) + 2); }
       swapDefs(); buildSwap(); guestDefs(); buildGuests(); buildLead(); if (asyncDial) asyncDial.set(settings.async || 0); if (roomDial) roomDial.set(settings.fxroom ?? 3); if (driveDial) driveDial.set(settings.fxdrive || 0); if (kit) { kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); }
