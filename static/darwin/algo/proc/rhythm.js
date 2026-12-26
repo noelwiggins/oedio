@@ -103,12 +103,15 @@
         const n = c === 'r' ? 2 : c === 'R' ? 3 : 1, step = 1 / res;
         for (let j = 0; j < n; j++) {
           const b = beat + j * step / n; if (b < b0 || b >= b1) continue;
-          out.push({ beat: b, v: +t.v, vel: VEL[c] * (j ? 0.8 : 1), tune: t.tune || 0, track: ti });
+          out.push({ beat: b, v: +t.v, vel: VEL[c] * (j ? 0.8 : 1), tune: t.tune || 0, track: ti, vox: t.vox ? { inst: t.vox, line: t.line || 0, at: t.at || 0, len: t.len || 0.5 } : undefined });
         }
       }
     }
     return out.sort((a, b) => a.beat - b.beat);
   }
+  // A voice lane plays a slice of a singer's recorded line (a phrase instrument of proc/core.js) on its steps, like a
+  // sampler's chop: { v: 200+, vox: 'lvhall', line, at (seconds into the line), len (beats) }. Its v is a lane id, not a pad.
+  const VOXV = 200;
   // ── Expand for drums: ornaments on the beat, three steps, from the pattern's own lanes and the machine's pads ──
   //   1  ghost notes on the snare, hat fills between the hats, flams on accents
   //   2  + hat rolls, kick pickups into the beat, open-hat lifts, a crash at the top of each four-bar phrase, a tom fill on its last beat
@@ -148,11 +151,12 @@
   }
 
   // a pattern as a short string for links (?drum=) and back
-  const pack = p => btoa(unescape(encodeURIComponent(JSON.stringify({ n: p.name, m: p.machine, b: p.bpm, s: p.swing, r: p.res || 4, t: p.tracks.map(t => [t.v, t.steps, t.tune || 0]), e: p.ex || 0 })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const pack = p => btoa(unescape(encodeURIComponent(JSON.stringify({ n: p.name, m: p.machine, b: p.bpm, s: p.swing, r: p.res || 4, t: p.tracks.map(t => t.vox ? [t.v, t.steps, t.tune || 0, [t.vox, t.line || 0, t.at || 0, t.len || 0.5]] : [t.v, t.steps, t.tune || 0]), e: p.ex || 0 })))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   function unpack(s) {
     try { const o = JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))); if (!MACHINES[o.m] || !Array.isArray(o.t)) return null;
       return { name: String(o.n || 'My pattern').slice(0, 40), machine: o.m, bpm: Math.max(40, Math.min(220, +o.b || 110)), swing: Math.max(0.5, Math.min(0.78, +o.s || 0.5)), res: [3, 4, 6].includes(+o.r) ? +o.r : 4,
-        ex: Math.max(0, Math.min(3, o.e | 0)), tracks: o.t.slice(0, 12).map(([v, steps, tune]) => ({ v: +v, steps: String(steps).replace(/[^.xXorR?]/g, '.').slice(0, 64) || '.', tune: Math.max(-12, Math.min(12, +tune || 0)) })) };
+        ex: Math.max(0, Math.min(3, o.e | 0)), tracks: o.t.slice(0, 12).map(([v, steps, tune, vx]) => Object.assign({ v: +v, steps: String(steps).replace(/[^.xXorR?]/g, '.').slice(0, 64) || '.', tune: Math.max(-12, Math.min(12, +tune || 0)) },
+          Array.isArray(vx) && /^[a-z][a-z0-9]{1,24}$/.test(vx[0]) ? { vox: vx[0], line: Math.max(0, Math.min(11, vx[1] | 0)), at: Math.max(0, Math.min(8, +vx[2] || 0)), len: Math.max(0.05, Math.min(16, +vx[3] || 0.5)) } : {})) };
     } catch (e) { return null; }
   }
   // patterns the listener saved (localStorage 'proc.rhythm'), each with an id
@@ -161,5 +165,5 @@
   const all = machine => PRESETS[machine].map((p, i) => Object.assign({ id: machine + ':' + i }, p)).concat(mine().filter(p => p.machine === machine));
   const find = id => { for (const m of Object.keys(PRESETS)) { const x = all(m).find(p => p.id === id); if (x) return x; } return null; };
 
-  window.Rhythm = { MACHINES, PRESETS, PADS, VEL, euclid, mutate, hits, expand, pack, unpack, mine, saveMine, all, find };
+  window.Rhythm = { VOXV, MACHINES, PRESETS, PADS, VEL, euclid, mutate, hits, expand, pack, unpack, mine, saveMine, all, find };
 })();

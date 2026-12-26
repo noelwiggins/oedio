@@ -525,6 +525,7 @@
   exBtn.type = 'button'; exBtn.className = 'btn tonal pr-expand'; exBtn.id = 'ag-expand'; exBtn.title = 'More variety from the piece\'s own ideas: ornaments and echoes, then octave leaps and harmony, then a phasing copy and a pedal. Press again for more; a fourth press turns it off.';
   $('ag-play').after(exBtn); showExpand();
   if (window.Pace) Pace.attach(exBtn, { id: 'ag-pace', natural: () => score.ctl.tempo, set: f => change('pace', f) });
+  if (window.Decks && $('ag-ens')) Decks.button($('ag-ens'), { id: 'ag-decks', cls: 'btn tonal ag-decks', audio: () => { ensureAudio(); return { ctx: audio.ctx, dest: audio.out }; } });   // turntables, mixed into the piece
   exBtn.addEventListener('click', () => { const L = ((exWant ?? (settings.expand | 0)) + 1) % 4; exWant = L; showExpand(L); change('expand', L); });
   $('ag-restart').onclick = () => restart(!!replay);
   $('ag-seed-go').onclick = () => { const v = parseInt($('ag-seed').value, 10); if (Number.isFinite(v)) change('seed', v); };

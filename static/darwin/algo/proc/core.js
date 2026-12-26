@@ -446,11 +446,15 @@
       if (I.type === 'env') return this.env(I, S, m, dur, vel, t, out, nodes);
       if (I.type === 'phrase') {                                // a sung line: shape picks which, else the one whose home note is nearest
         const list = S.p; if (!list || !list.length) return;
-        const e = Number.isInteger(shape) ? list[shape % list.length] : this.phraseFor(list, m), src = A.createBufferSource(), g = A.createGain();
+        // shape: a line's index; or { line, at } for a chop (the drum machines' voice lanes): that line from `at` seconds, cut short
+        const chop = shape && typeof shape === 'object' ? shape : null;
+        const e = chop ? list[(chop.line | 0) % list.length] : Number.isInteger(shape) ? list[shape % list.length] : this.phraseFor(list, m), src = A.createBufferSource(), g = A.createGain();
         src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (m - e.m) / 12);
-        const full = e.buf.duration / src.playbackRate.value, L = Math.min(full, Math.max(0.3, dur)), amp = (I.gain || 0.45) * (0.4 + 0.6 * vel);
-        g.gain.setValueAtTime(amp, t); if (L < full - 0.05) g.gain.setTargetAtTime(0, t + L, 0.12);
-        src.connect(g); g.connect(out); src.start(t); src.stop(t + Math.min(full, L + 0.8)); nodes.push(src, g); return this.done(nodes, src);
+        const off = chop ? Math.max(0, Math.min(e.buf.duration - 0.05, chop.at || 0)) : 0, full = (e.buf.duration - off) / src.playbackRate.value;
+        const L = Math.min(full, Math.max(chop ? 0.04 : 0.3, dur)), amp = (I.gain || 0.45) * (0.4 + 0.6 * vel) * (chop ? 1.25 : 1);
+        g.gain.setValueAtTime(chop ? 0 : amp, t); if (chop) g.gain.linearRampToValueAtTime(amp, t + 0.004);   // a chop starts mid-line: a 4 ms fade-in, no click
+        if (L < full - 0.05) g.gain.setTargetAtTime(0, t + L, chop ? 0.015 : 0.12);
+        src.connect(g); g.connect(out); src.start(t, off); src.stop(t + Math.min(full, L + (chop ? 0.12 : 0.8))); nodes.push(src, g); return this.done(nodes, src);
       }
       if (I.type === 'clap') {
         const list = S.p, e = list[this.rr++ % list.length], src = A.createBufferSource(), g = A.createGain();
@@ -918,7 +922,15 @@
           const unit = (view && view.unit) || Math.max(1, Math.round(0.5 / (d || 0.125))), b0 = now / unit;
           let H = Rhythm.hits(g.p, b0, b0 + 1 / unit, 1);
           if (g.p.ex) H = Rhythm.expand(g.p, H, b0, b0 + 1 / unit, g.p.ex, 1, kit && kit.samples[g.inst] ? Object.keys(kit.samples[g.inst]).map(Number) : null);   // the row's Expand: ornaments on the beat
-          for (const h of H) out.push([g.inst, h.v, 0.5, h.vel, 'guest:pattern', (h.beat - b0) * unit, 0, h.tune]);
+          for (const h of H) {
+            if (h.vox) {                                   // a voice lane: its singer's line, sliced, in the pattern's place (loaded on first use)
+              const S = kit && kit.samples[h.vox.inst], list = S && S.p;
+              if (!S) { if (kit && INSTRUMENTS[h.vox.inst] && !kit.asked.has(h.vox.inst)) { kit.loading.want.push(h.vox.inst); kit.load([h.vox.inst]); } continue; }
+              if (!list || !list.length) continue; const e = list[h.vox.line % list.length];
+              out.push([h.vox.inst, e.m + (h.tune || 0), h.vox.len * unit, h.vel, 'guest:pattern', (h.beat - b0) * unit, 0, { line: h.vox.line, at: h.vox.at }]); continue;
+            }
+            out.push([g.inst, h.v, 0.5, h.vel, 'guest:pattern', (h.beat - b0) * unit, 0, h.tune]);
+          }
           continue;
         }
         if (g.role === 'phrases') {                         // a whole sung line when the last has ended (and a breath after), on a bass onset, in the band's key
@@ -1145,6 +1157,8 @@
     }
     // ── the Rhythm row: one drum machine with this band, its pattern, and a round trip to the Rhythm page to edit it ──
     const rbox = document.createElement('div'); rbox.className = 'pr-rh'; chips.after(rbox);
+    // Turntables: two decks in a pop-up, mixed into this piece, for scratching recorded voices over it (decks.js)
+    if (window.Decks) Decks.button(rbox, { id: 'pr-decks', cls: 'btn tonal pr-decks', audio: () => { ensureKit(); return { ctx: kit.ctx, dest: kit.out }; } });
     const gbox = document.createElement('div'); gbox.className = 'pr-guests'; rbox.after(gbox);
     const MSHORT = { dm909: '909', dmlinn: 'Linn', dmdmx: 'DMX', dmmpc: 'MPC60' };
     function buildRhythm() {
