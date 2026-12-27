@@ -1,6 +1,13 @@
 # Oedio STATUS — Library of Alexandria
 
-Last updated: 2026-11-29
+Last updated: 2026-12-27
+
+
+## Decks inline + no-store fetch (2026-12-27)
+decks.js: Decks.button(...) now returns a button with mountAt(host): builds the turntables into a page section instead of the
+pop-up (Soundstroll's Palette has a Turntables section; Oedio pages keep the pop-up). Pitch slider shrinks to fit narrow decks.
+core.js: samples at absolute URLs are fetched with cache 'no-store' (S3-hosted UCSB cylinders send CORS headers only on CORS
+requests, so a copy cached by <audio> blocked the fetch).
 
 ## Mobile app (2026-10-29)
 Phones get static/m/ (index.html, m.css, m.js) at "/" (UA check in app.py); "Full site" sets cookie oedio_view=full
