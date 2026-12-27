@@ -49,7 +49,9 @@
     soprano:  { label: 'Soprano sax', type: 'held', set: m => ({ p: m.jazz.soprano.p }), short: m => m.jazz.saxellostac, vib: m => ({ p: m.jazz.soprano.v }), range: [56, 88], pan: 0.18, send: 0.34, gain: 0.36, gm: 64, air: true },
     bassclar: { label: 'Bass clarinet', type: 'held', set: m => m.jazz.bassclar, range: [37, 76], pan: -0.3, send: 0.3, gain: 0.45, gm: 71, air: true },
     rhodes:   { label: 'Electric piano', type: 'keys', set: m => m.jazz.rhodes, range: [29, 96], pan: -0.2, send: 0.25, gain: 0.5, gm: 4 },
-    guitar:   { label: 'Electric guitar', type: 'pluck', set: m => m.jazz.guitar, short: m => m.jazz.guitarstac, range: [40, 86], pan: 0.35, send: 0.25, gain: 0.42, gm: 27, drive: 1.8 },
+    // electric guitars are a real Fender Stratocaster recorded note by note through an amp (FreePats FSBS, CC0; tools/prepstrat.py):
+    // the old archtop pushed through a waveshaper sounded synthetic (Noel, 2026-12-27), so no added drive
+    guitar:   { label: 'Electric guitar', type: 'pluck', set: m => ({ p: m.strat.jazz.p, f: m.strat.jazz.f }), short: m => ({ p: m.strat.jazz.s, f: m.strat.jazz.s }), range: [40, 86], pan: 0.35, send: 0.25, gain: 0.13, gm: 27 },
     upright:  { label: 'Double bass', type: 'pluck', set: m => m.jazz.upright, range: [28, 60], pan: -0.05, send: 0.12, gain: 0.85, gm: 32, ring: 0.9 },
     ebass:    { label: 'Electric bass', type: 'pluck', set: m => ({ p: m.xp.ebass }), range: [26, 55], pan: 0, send: 0.08, gain: 0.7, gm: 33, ring: 0.6 },
     // the Rhythm section's four drum machines (samples/dm; see CREDITS): exact, so no hit-to-hit pitch wander
@@ -71,8 +73,9 @@
     // the lead guitar is a recorded Fender through a real amp (FreePats FSBS, CC0): the old one, a clean archtop pushed through a
     // waveshaper, sounded thin and synthetic (Noel, 2026-12-06). No added drive: the recording is already overdriven.
     lgtr:     { label: 'Lead guitar', type: 'pluck', set: m => m.xp.dgtr, range: [40, 88], pan: 0.28, send: 0.3, gain: 0.076, gm: 29, ring: 2.2, cap: 6500 },
-    rgtr:     { label: 'Rhythm guitar', type: 'pluck', set: m => m.jazz.guitar, short: m => m.jazz.guitarstac, range: [40, 80], pan: -0.38, send: 0.22, gain: 0.7, gm: 27, drive: 1.3 },
-    steel:    { label: 'Pedal steel', type: 'pluck', set: m => m.jazz.guitar, range: [52, 88], pan: 0.45, send: 0.42, gain: 1.0, gm: 25, ring: 1.6 },
+    rgtr:     { label: 'Rhythm guitar', type: 'pluck', set: m => ({ p: m.strat.clean.p, f: m.strat.clean.f }), short: m => ({ p: m.strat.clean.s, f: m.strat.clean.s }), range: [40, 80], pan: -0.38, send: 0.22, gain: 0.2, gm: 27 },
+    cgtr:     { label: 'Crunch guitar', type: 'pluck', set: m => ({ p: m.strat.crunch.p, f: m.strat.crunch.f }), short: m => ({ p: m.strat.crunch.s, f: m.strat.crunch.s }), range: [40, 86], pan: 0.3, send: 0.2, gain: 0.12, gm: 29, ring: 2.6 },
+    steel:    { label: 'Pedal steel', type: 'pluck', set: m => ({ p: m.strat.clean.p, f: m.strat.clean.f }), range: [52, 88], pan: 0.45, send: 0.42, gain: 0.23, gm: 25, ring: 1.6 },
     hammond:  { label: 'Hammond organ', type: 'held', set: m => m.analog.b3, loopWide: true, range: [36, 91], pan: -0.2, send: 0.25, gain: 0.3, attack: 0.006, release: 0.06, gm: 16 },
     kit2:     { label: 'Drums 2', type: 'kit', drum: true, set: m => m.jazz.kit, range: [0, 127], pan: 0.3, send: 0.2, gain: 0.42 },
     timp:     { label: 'Timpani', type: 'kit', drum: true, set: m => ({ 41: m.drums.timp, 43: m.drums.troll }), range: [0, 127], pan: 0.2, send: 0.4, gain: 0.5 },
@@ -277,7 +280,7 @@
     // load these instruments; any other is fetched the first time it is asked to play (light mode keeps memory low)
     async load(which) {
       which.forEach(n => this.asked.add(n));
-      const A = this.ctx, man = this.man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=8', { cache: 'no-cache' }).then(r => r.json()));
+      const A = this.ctx, man = this.man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=9', { cache: 'no-cache' }).then(r => r.json()));
       const OA = window.OedioAudio, light = !!(OA && OA.light), dec = this._dec = this._dec || {};   // instruments that share recordings share the decoded audio
       const get = f => dec[f] || (dec[f] = (async () => { const b = await A.decodeAudioData(await (await fetch(/^https?:/.test(f) ? f : BASE + f)).arrayBuffer()); return OA ? OA.shrink(A, b, f) : b; })().catch(er => { delete dec[f]; throw er; }));
       const list = async l => (await Promise.all((l || []).map(async e => { try { return Object.assign({}, e, { buf: await get(e.f) }); } catch (er) { return null; } }))).filter(Boolean);
@@ -637,7 +640,7 @@
     analogBuf(key) {
       const cache = this._abuf = this._abuf || {};
       if (!cache[key]) cache[key] = (async () => {
-        const man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=8', { cache: 'no-cache' }).then(r => r.json())); this.man = man;
+        const man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=9', { cache: 'no-cache' }).then(r => r.json())); this.man = man;
         const e = (man.analog[key] || [])[0]; if (!e) return null;
         const b = await this.ctx.decodeAudioData(await (await fetch(BASE + e.f)).arrayBuffer());
         return { buf: b, m: e.m };

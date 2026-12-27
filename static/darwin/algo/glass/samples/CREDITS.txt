@@ -59,3 +59,9 @@ Drum machines (dm/*.mp3), for the Rhythm section:
   909_*    kick, snare, toms, rim and clap from the TR-808 hardware recordings above, shortened and tuned up as the 909's
            circuits are; hats and cymbals from Virtuosity Drums (CC0) at 6 bits and 32 kHz, as the 909's ROM held them.
            No openly licensed TR-909 recordings were found, so these are not the 909's own sounds.
+Electric guitars (strat/, tools/prepstrat.py), December 2026: FreePats "Electric Guitar FSBS" (a Fender Stratocaster sampled
+       note by note, played through an amplifier and effects rack), clean, jazz and dist1 banks, CC0 1.0
+       (github.com/freepats/electric-guitar-FSBS-clean, -jazz, -dist1). Loud and soft takes, 6 s with a fade, plus 0.42 s
+       staccato cuts; sounding pitch measured with pYIN. Replace the earlier archtop set for the electric, rhythm and steel guitars.
+Field guitars (fgtr/, tools/guitarnotes.py, tools/guitarlicks.py): Library of Congress AFC 1939/001 (no known U.S. copyright),
+       guitar separated from the voice with Demucs htdemucs.
