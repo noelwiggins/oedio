@@ -215,11 +215,16 @@
     if ((last - first) * H > 3 * N) s0 = b0 + first * H;
     const s1 = Math.min(b0 + last * H, Math.round((D - 0.09) * sr)) - N;
     if (s1 - s0 < N) return null;
+    const ok = lv.map((v, i) => v >= ref * 0.75 && (lv[i + 1] === undefined || lv[i + 1] >= ref * 0.75));
+    const steady = q => { const i0 = Math.max(0, Math.min(lv.length - 1, Math.floor((q - b0) / H))); if (ok[i0]) return q;
+      for (let d = 1; d < lv.length; d++) for (const i of [i0 - d, i0 + d]) { const p = b0 + i * H; if (i >= 0 && i < lv.length && ok[i] && p >= s0 && p <= s1) return p; }
+      return q; };
     const w = new Float32Array(N); for (let j = 0; j < N; j++) w[j] = 0.5 - 0.5 * Math.cos(2 * Math.PI * j / N);   // halves sum to 1
     const corr = (p, q, n) => { let s = 0, a = 0, b = 0; for (let j = 0; j < n; j += 3) { const u = x[p + j], v = x[q + j]; s += u * v; a += u * u; b += v * v; } return s / Math.sqrt(a * b + 1e-12); };
     const K = Math.max(8, Math.round(2.0 * sr / H)), span = s1 - s0, pos = [s0];
     for (let k = 1; k < K; k++) {
-      const ph = (k * H * 0.7) / span, tri = ph % 2 < 1 ? ph % 2 : 2 - ph % 2, nom = s0 + Math.round(tri * span);   // wander through the note and back
+      const ph = (k * H * 0.7) / span, tri = ph % 2 < 1 ? ph % 2 : 2 - ph % 2; let nom = s0 + Math.round(tri * span);   // wander through the note and back
+      nom = steady(nom);                                    // but never through a dip in the recording (a rubbed glass, a bow change)
       const want = pos[k - 1] + H, end = k === K - 1;
       const score = d => { const p = Math.min(s1, Math.max(s0, nom + d)); return corr(p, want, H) + (end ? corr(p + H, s0, H) : 0); };
       let bd = 0, bs = -9; for (let d = -T; d <= T; d += 4) { const v = score(d); if (v > bs) { bs = v; bd = d; } }
@@ -322,7 +327,7 @@
     // load these instruments; any other is fetched the first time it is asked to play (light mode keeps memory low)
     async load(which) {
       which.forEach(n => this.asked.add(n));
-      const A = this.ctx, man = this.man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=9', { cache: 'no-cache' }).then(r => r.json()));
+      const A = this.ctx, man = this.man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=10', { cache: 'no-cache' }).then(r => r.json()));
       const OA = window.OedioAudio, light = !!(OA && OA.light), dec = this._dec = this._dec || {};   // instruments that share recordings share the decoded audio
       const get = f => dec[f] || (dec[f] = (async () => { const b = await A.decodeAudioData(await (await fetch(/^https?:/.test(f) ? f : BASE + f)).arrayBuffer()); return OA ? OA.shrink(A, b, f) : b; })().catch(er => { delete dec[f]; throw er; }));
       const list = async l => (await Promise.all((l || []).map(async e => { try { return Object.assign({}, e, { buf: await get(e.f) }); } catch (er) { return null; } }))).filter(Boolean);
@@ -345,12 +350,12 @@
           this.samples[n] = { p: await list(I.set(man)) };
         } else if (I.type === 'choir') {
           const C = {}; for (const [sec, vowels] of Object.entries(man.choir)) { C[sec] = {}; for (const vw of (light ? ['ah'] : ['ah', 'oo'])) C[sec][vw] = await list(vowels[vw]); if (!C[sec].oo) C[sec].oo = C[sec].ah; }
-          this.samples[n] = C;
+          this.samples[n] = C; this.idleSmooth(C);   // a held choir chord: a seamless sustain, built in the worker
         } else {
           const L = I.type === 'bowed' && light ? { mf: await list(I.set(man).mf), ff: await list(I.set(man).ff) } : await layers(I.set(man));
           if (I.type === 'bowed' && !L.pp) L.pp = L.mf;
           if (I.voice) for (const l of Object.values(L)) for (const e of l || []) this.smoothLoop(e);   // sung notes are short: a crossfaded loop so a held note does not stutter
-          else if ((I.type === 'bowed' || I.type === 'held') && !I.loopWide) this.idleSmooth(L);   // bowed and blown notes: rebuilt in idle moments, before a long note needs them
+          else if (I.type === 'bowed' || I.type === 'held' || I.type === 'choir') this.idleSmooth(L, I.loopWide ? 3 : 0);   // bowed, blown and sung notes rebuilt in a worker before a long note needs them (long steady loopWide recordings loop as they are)
           this.samples[n] = L;
           if (I.short) this.samples[n + ':short'] = await layers(I.short(man));
           if (I.vib && !light) this.samples[n + ':vib'] = await layers(I.vib(man));
@@ -367,8 +372,9 @@
     nearest(list, m) { let b = list[0]; for (const e of list) if (Math.abs(e.m - m) < Math.abs(b.m - m)) b = e; return b; }
     layer(S, vel) { return S.f && S.f.length && (vel > 0.62 || !S.p || !S.p.length) ? S.f : S.p; }
     // rebuilt sustains (SUSTAIN, above the class) replace e.buf and set e.loop, which every player (score, keyboard, instrument maker) reads
-    idleSmooth(L) {                                       // in a background worker, so building them never stalls the music
-      const q = []; for (const l of Object.values(L)) for (const e of l || []) if (e && !e.smooth) q.push(e);
+    idleSmooth(L, under) {                                // in a background worker, so building them never stalls the music; `under`: only recordings shorter than this (s)
+      const q = [], walk = o => { for (const v of Object.values(o || {})) { if (Array.isArray(v)) { for (const e of v) if (e && e.buf && !e.smooth && (!under || e.buf.duration < under)) q.push(e); } else if (v && typeof v === 'object' && !v.buf) walk(v); } };
+      walk(L);
       if (!q.length) return;
       if (!Kit._sw) { try { Kit._sw = new Worker(URL.createObjectURL(new Blob(['const SUSTAIN = ' + SUSTAIN.toString() + ';onmessage = m => { const r = SUSTAIN(m.data.ch, m.data.sr); postMessage({ id: m.data.id, r }, r ? r.ch.map(c => c.buffer) : []); };'], { type: 'text/javascript' }))); Kit._swq = new Map(); Kit._swid = 0;
         Kit._sw.onmessage = m => { const j = Kit._swq.get(m.data.id); Kit._swq.delete(m.data.id); if (j && m.data.r) j.kit.takeSustain(j.e, m.data.r); }; } catch (er) { Kit._sw = null; } }
@@ -524,7 +530,7 @@
       const e = this.nearest(set, m), src = A.createBufferSource();
       // a held note longer than its recording: rebuild the recording's steady part as a seamless sustain first (smoothLoop),
       // since a plain loop of a short bowed or blown note stutters; long steady recordings (loopWide) loop as they are
-      if (!['piano', 'keys', 'pluck', 'mallet'].includes(I.type) && !I.loopWide && !e.smooth && Math.max(0.1, dur) + 0.8 > e.buf.duration / Math.pow(2, (m - e.m) / 12) - 0.4) this.smoothLoop(e);
+      if (!['piano', 'keys', 'pluck', 'mallet'].includes(I.type) && (!I.loopWide || e.buf.duration < 3) && !e.smooth && Math.max(0.1, dur) + 0.8 > e.buf.duration / Math.pow(2, (m - e.m) / 12) - 0.4) this.smoothLoop(e);
       src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (m - e.m) / 12); src.detune.value = this.detune(m);
       if (typeof shape === 'string' && (shape.startsWith('gl') || shape.startsWith('gs'))) {      // a pitch glide during the note: 'gl+3' (semitones), 'gl+3:-2' (there, then on); 'gs' glides over the whole note (string glissandi)
         const [a1, a2] = shape.slice(2).split(':').map(Number), d0 = src.detune.value, T = shape[1] === 's' ? Math.max(0.3, dur * 0.95) : Math.max(0.06, Math.min(0.6, dur * 0.85));
@@ -668,7 +674,7 @@
     analogBuf(key) {
       const cache = this._abuf = this._abuf || {};
       if (!cache[key]) cache[key] = (async () => {
-        const man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=9', { cache: 'no-cache' }).then(r => r.json())); this.man = man;
+        const man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=10', { cache: 'no-cache' }).then(r => r.json())); this.man = man;
         const e = (man.analog[key] || [])[0]; if (!e) return null;
         const b = await this.ctx.decodeAudioData(await (await fetch(BASE + e.f)).arrayBuffer());
         return { buf: b, m: e.m };
