@@ -3,7 +3,7 @@
    dragging the platter moves through their real lines. Sound is a small AudioWorklet that reads the record at any speed,
    forwards or backwards, so a hand on the platter scratches as on vinyl; let go and the motor brings it back up to speed.
    Decks.mount(el, { audio: () => ({ ctx, dest }) }) builds the decks into el; Decks.button(after, opts) adds a
-   "Turntables" button that opens them in a pop-up. Self-styled. Every sound is a recording; nothing is synthesized. */
+   "Turntables" button that opens them in a pop-up (or, with button.mountAt(host), builds them into a page section). Self-styled. Every sound is a recording; nothing is synthesized. */
 (function () {
   'use strict';
   const BASE = '/static/darwin/algo/glass/samples/', REV = 1.8;          // seconds of record under one turn of the platter (33 1/3 rpm)
@@ -62,7 +62,8 @@
   .dk-btn:hover{background:rgba(255,255,255,.12)}.dk-btn[aria-pressed=true]{background:var(--dk-acc);border-color:var(--dk-acc);color:#0a1230}
   .dk-pick{flex:1 1 100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
   .dk-pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .dk-pitch{display:flex;align-items:center;gap:8px;flex:1 1 100%;color:var(--dk-dim);font-size:13px}.dk-pitch input{flex:1;min-width:0;accent-color:var(--dk-acc)}
+  .dk-pitch{display:flex;align-items:center;gap:8px;flex:1 1 100%;color:var(--dk-dim);font-size:13px}
+  .dk-pitch input{flex:1 1 auto;min-width:0;width:100%}.dk-pitch input{flex:1;min-width:0;accent-color:var(--dk-acc)}
   .dk-mid{display:flex;flex-direction:column;gap:12px;align-items:stretch;padding-top:12px;color:var(--dk-dim);font-size:13px;text-align:center}
   .dk-mid input[type=range]{width:100%;accent-color:var(--dk-acc)}
   .dk-mid select{display:block;width:100%;margin-top:4px;min-height:40px;border-radius:10px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:inherit;font:600 14px inherit;padding:0 8px}.dk-mid select option{color:#111}
@@ -229,8 +230,17 @@
     const b = document.createElement('button'); b.type = 'button'; b.id = opts.id || 'dk-open'; b.className = opts.cls || 'btn tonal dk-open'; b.textContent = 'Turntables';
     b.title = 'Two turntables: put a singer on each and scratch their voices into the music';
     after.after(b);
-    let dlg = null, api = null;
+    let dlg = null, api = null, inline = null;
+    // b.mountAt(host): build the decks into a section of the page instead of the pop-up (Soundstroll's Turntables
+    // section); the button then hides, and if the pop-up was already used its decks move across with their records
+    b.mountAt = host => {
+      if (inline) return api;
+      if (dlg) { if (dlg.open) dlg.close(); host.appendChild(dlg.querySelector('.dk-host')); dlg.remove(); dlg = null; }
+      else { const h = document.createElement('div'); h.className = 'dk-host'; host.appendChild(h); api = mount(h, opts); }
+      inline = host; b.hidden = true; b.style.display = 'none'; return api;
+    };
     b.addEventListener('click', () => {
+      if (inline) { inline.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
       if (!dlg) {
         dlg = document.createElement('dialog'); dlg.className = 'dk-pop'; dlg.setAttribute('aria-labelledby', 'dk-pop-t');
         dlg.innerHTML = `<div class="dk-pop-in"><div class="dk-pop-h"><h2 id="dk-pop-t">Turntables</h2><button type="button" class="dk-x" aria-label="Close the turntables">×</button></div>

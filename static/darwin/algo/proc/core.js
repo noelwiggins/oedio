@@ -329,7 +329,7 @@
       which.forEach(n => this.asked.add(n));
       const A = this.ctx, man = this.man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=10', { cache: 'no-cache' }).then(r => r.json()));
       const OA = window.OedioAudio, light = !!(OA && OA.light), dec = this._dec = this._dec || {};   // instruments that share recordings share the decoded audio
-      const get = f => dec[f] || (dec[f] = (async () => { const b = await A.decodeAudioData(await (await fetch(/^https?:/.test(f) ? f : BASE + f)).arrayBuffer()); return OA ? OA.shrink(A, b, f) : b; })().catch(er => { delete dec[f]; throw er; }));
+      const get = f => dec[f] || (dec[f] = (async () => { const b = await A.decodeAudioData(await (await (/^https?:/.test(f) ? fetch(f, { mode: 'cors', cache: 'no-store' }) : fetch(BASE + f))).arrayBuffer()); return OA ? OA.shrink(A, b, f) : b; })().catch(er => { delete dec[f]; throw er; }));
       const list = async l => (await Promise.all((l || []).map(async e => { try { return Object.assign({}, e, { buf: await get(e.f) }); } catch (er) { return null; } }))).filter(Boolean);
       const layers = async o => { const r = {}; await Promise.all(Object.entries(o || {}).map(async ([k, l]) => { r[k] = await list(l); })); return r; };
       const done = n => { this.loading.done.push(n); if (this.onload) this.onload(this.loading); };
