@@ -64,6 +64,7 @@
     soft:     { label: 'Synthi', type: 'held', set: m => m.xp.soft, range: [43, 91], pan: 0.1, send: 0.45, gain: 0.26, attack: 0.3, release: 0.9, gm: 88 },
     pad:      { label: 'Pad (string machine)', type: 'held', set: m => m.analog.mecate, range: [36, 88], pan: -0.1, send: 0.55, gain: 1.4, attack: 1.6, release: 2.5, gm: 89 },
     drone:    { label: 'Drone', type: 'held', set: m => m.analog.drone, range: [24, 60], pan: 0, send: 0.4, gain: 0.54, attack: 3, release: 4, gm: 95 },
+    folkrec:  { label: 'The 1939 recording', type: 'tape', set: () => (window.FOLK_REC && window.FOLK_REC.url ? [{ f: window.FOLK_REC.url, m: 60 }] : []), range: [0, 127], pan: 0, send: 0.06, gain: 0.9, nomidi: true },
     land:     { label: 'Landscape', type: 'env', set: m => m.analog.land, range: [0, 127], pan: 0, send: 0.5, gain: 0.36, nomidi: true },
     // AlgoHead: a rock band of the late 1960s and 1970s (the guitars share the electric guitar's recordings; the organ is a
     // real Hammond B3 through a Leslie on slow, recorded note by note: hammondman's samples on Freesound, CC0)
@@ -165,6 +166,15 @@
     lgriffin:   { label: "Mrs. G. A. Griffin, 1939 field recording", type: 'phrase', set: m => m.voxph.lgriffin, range: [57, 78], pan: 0.05, send: 0.34, gain: 0.5, gm: 53 },
     lparchman:  { label: "Parchman work gang, 1939", type: 'phrase', set: m => m.voxph.lparchman, range: [53, 81], pan: 0.05, send: 0.34, gain: 0.5, gm: 53 },
     lsuarez:    { label: "Jos\u00e9 Suarez, 1939 corridos", type: 'phrase', set: m => m.voxph.lsuarez, range: [51, 70], pan: 0.05, send: 0.34, gain: 0.5, gm: 53 },
+    // guitars from the same discs: single notes cut from the guitar under the singing (tools/guitarnotes.py) and, where the singer
+    // stops, whole licks the keys move like a sung line (tools/guitarlicks.py); Library of Congress AFC 1939/001
+    gcasey:     { label: "Smith Casey's guitar, 1939", type: 'pluck', set: m => ({ p: m.fgtr.gcasey, f: m.fgtr.gcasey }), range: [36, 76], pan: -0.15, send: 0.26, gain: 1.2, gm: 25, ring: 1.4 },
+    ggoodwyn:   { label: "Frank Goodwyn's guitar, 1939", type: 'pluck', set: m => ({ p: m.fgtr.ggoodwyn, f: m.fgtr.ggoodwyn }), range: [36, 76], pan: -0.15, send: 0.26, gain: 1.2, gm: 25, ring: 1.4 },
+    gsuarez:    { label: "Jos\u00e9 Suarez's guitar, 1939", type: 'pluck', set: m => ({ p: m.fgtr.gsuarez, f: m.fgtr.gsuarez }), range: [36, 80], pan: -0.15, send: 0.26, gain: 1.2, gm: 25, ring: 1.4 },
+    gchains:    { label: "Stavin' Chain's guitar, 1939", type: 'pluck', set: m => ({ p: m.fgtr.gchains, f: m.fgtr.gchains }), range: [40, 84], pan: -0.15, send: 0.26, gain: 1.2, gm: 25, ring: 1.4 },
+    ggarnett:   { label: "Roger Garnett's guitar, 1939", type: 'pluck', set: m => ({ p: m.fgtr.ggarnett, f: m.fgtr.ggarnett }), range: [40, 76], pan: -0.15, send: 0.26, gain: 1.2, gm: 25, ring: 1.4 },
+    lcasey:     { label: "Smith Casey, guitar licks", type: 'phrase', set: m => m.fgtr.lcasey, range: [32, 56], pan: -0.1, send: 0.28, gain: 0.5, gm: 25 },
+    lgarnett:   { label: "Roger Garnett, guitar licks", type: 'phrase', set: m => m.fgtr.lgarnett, range: [40, 60], pan: -0.1, send: 0.28, gain: 0.5, gm: 25 },
   };
 
   // ── instruments made by the listener (Soundstroll's Instrument maker): up to three of the recorded instruments layered,
@@ -267,9 +277,9 @@
     // load these instruments; any other is fetched the first time it is asked to play (light mode keeps memory low)
     async load(which) {
       which.forEach(n => this.asked.add(n));
-      const A = this.ctx, man = this.man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=7', { cache: 'no-cache' }).then(r => r.json()));
+      const A = this.ctx, man = this.man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=8', { cache: 'no-cache' }).then(r => r.json()));
       const OA = window.OedioAudio, light = !!(OA && OA.light), dec = this._dec = this._dec || {};   // instruments that share recordings share the decoded audio
-      const get = f => dec[f] || (dec[f] = (async () => { const b = await A.decodeAudioData(await (await fetch(BASE + f)).arrayBuffer()); return OA ? OA.shrink(A, b, f) : b; })().catch(er => { delete dec[f]; throw er; }));
+      const get = f => dec[f] || (dec[f] = (async () => { const b = await A.decodeAudioData(await (await fetch(/^https?:/.test(f) ? f : BASE + f)).arrayBuffer()); return OA ? OA.shrink(A, b, f) : b; })().catch(er => { delete dec[f]; throw er; }));
       const list = async l => (await Promise.all((l || []).map(async e => { try { return Object.assign({}, e, { buf: await get(e.f) }); } catch (er) { return null; } }))).filter(Boolean);
       const layers = async o => { const r = {}; await Promise.all(Object.entries(o || {}).map(async ([k, l]) => { r[k] = await list(l); })); return r; };
       const done = n => { this.loading.done.push(n); if (this.onload) this.onload(this.loading); };
@@ -286,7 +296,7 @@
         } else if (I.type === 'kit' || I.type === 'fx' || I.type === 'env') {
           const K = {}; await Promise.all(Object.entries(I.set(man)).map(async ([key, l]) => { K[key] = await list(l); }));   // every pad at once, not one after another
           this.samples[n] = K;
-        } else if (I.type === 'phrase') {
+        } else if (I.type === 'phrase' || I.type === 'tape') {
           this.samples[n] = { p: await list(I.set(man)) };
         } else if (I.type === 'choir') {
           const C = {}; for (const [sec, vowels] of Object.entries(man.choir)) { C[sec] = {}; for (const vw of (light ? ['ah'] : ['ah', 'oo'])) C[sec][vw] = await list(vowels[vw]); if (!C[sec].oo) C[sec].oo = C[sec].ah; }
@@ -444,6 +454,7 @@
       if (I.type === 'kit') return this.kitHit(I, S, inst, m, vel, t, out, nodes, shape);
       if (I.type === 'fx') return this.fx(I, S, m, dur, vel, t, out, nodes);
       if (I.type === 'env') return this.env(I, S, m, dur, vel, t, out, nodes);
+      if (I.type === 'tape') return this.tape(I, S, dur, vel, t, out, nodes, shape);
       if (I.type === 'phrase') {                                // a sung line: shape picks which, else the one whose home note is nearest
         const list = S.p; if (!list || !list.length) return;
         // shape: a line's index; or { line, at } for a chop (the drum machines' voice lanes): that line from `at` seconds, cut short
@@ -626,7 +637,7 @@
     analogBuf(key) {
       const cache = this._abuf = this._abuf || {};
       if (!cache[key]) cache[key] = (async () => {
-        const man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=7', { cache: 'no-cache' }).then(r => r.json())); this.man = man;
+        const man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=8', { cache: 'no-cache' }).then(r => r.json())); this.man = man;
         const e = (man.analog[key] || [])[0]; if (!e) return null;
         const b = await this.ctx.decodeAudioData(await (await fetch(BASE + e.f)).arrayBuffer());
         return { buf: b, m: e.m };
@@ -677,6 +688,18 @@
       const fi = Math.min(L * 0.4, m === 5 ? 0.6 : 2), fo = Math.min(1.5, L * 0.4);
       g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + fi); g.gain.setValueAtTime(amp, t + L - fo); g.gain.linearRampToValueAtTime(0.0001, t + L);
       src.connect(g); g.connect(p); p.connect(out); src.start(t, off); src.stop(t + L + 0.05); nodes.push(src, g, p); this.done(nodes, src);
+    }
+    // a stretch of a long recording (folk.js: one bar per note), sped up or slowed by the ratio of its own length to the
+    // time the score gives it, so the player's tempo and pace act like a turntable's pitch; 25 ms overlaps hide the joins
+    tape(I, S, dur, vel, t, out, nodes, shape) {
+      const e = S.p && S.p[0]; if (!e || !shape || shape.tape === undefined || shape.tape >= e.buf.duration) return;
+      const A = this.ctx, rate = Math.max(0.25, Math.min(4, (shape.len || dur) / Math.max(0.05, dur))), X = 0.025;
+      if (e.norm === undefined) { const d = e.buf.getChannelData(0); let q = 0, n = 0; for (let i = 0; i < d.length; i += 11) { q += d[i] * d[i]; n++; } e.norm = Math.max(0.35, Math.min(3, 0.05 / (Math.sqrt(q / Math.max(1, n)) || 0.05))); }   // discs differ: level them
+      const src = A.createBufferSource(), g = A.createGain(), amp = (I.gain || 0.9) * e.norm * (0.4 + 0.6 * vel);
+      src.buffer = e.buf; src.playbackRate.value = rate;
+      const t0 = Math.max(A.currentTime, t - X / 2), L = dur + X;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(amp, t0 + X); g.gain.setValueAtTime(amp, t0 + L - X); g.gain.linearRampToValueAtTime(0.0001, t0 + L);
+      src.connect(g); g.connect(out); src.start(t0, Math.max(0, shape.tape - X / 2 * rate), (L + 0.02) * rate); src.stop(t0 + L + 0.05); nodes.push(src, g); this.done(nodes, src);
     }
     done(nodes, last) { this.live++; last.onended = () => { this.live--; for (const n of nodes) { try { n.disconnect(); } catch (e) {} } }; }
     tanhCurve(k) { const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } return c; }
@@ -861,7 +884,7 @@
     // the instrument panel, as in AlgoGlass: the lead line can go to any chosen instrument, and every instrument can be
     // moved up or down two octaves. Both act on the notes as they are played (folded back into each instrument's real
     // range), so the score is untouched; the changes are logged, so a session still replays exactly.
-    const pitched = n => INSTRUMENTS[n] && !INSTRUMENTS[n].drum && !['env', 'fx', 'kit', 'clap'].includes(INSTRUMENTS[n].type);
+    const pitched = n => INSTRUMENTS[n] && !INSTRUMENTS[n].drum && !['env', 'fx', 'kit', 'clap', 'tape'].includes(INSTRUMENTS[n].type);
     function arrange(notes, view, d) {
       const G = guestsNow();
       if (G.some(g => g.role === 'pattern' && g.rep)) notes = notes.filter(n => !isDrum(n[0]));   // a drum machine standing in for the band's drums
@@ -883,7 +906,7 @@
     }
     // ── Expand (darwin/algo/expand.js): more variety from the piece's own material, three steps; replays exactly ──
     const expandNotes = window.Expand ? Expand.make({ seed: () => [settings.seed || 1, settings.expandSeed || 0], step: () => score.step, level: () => settings.expand,
-      pitched: n => pitched(n) && !isDrum(n), range: n => INSTRUMENTS[n] && INSTRUMENTS[n].range, pan: 6, skip: n => typeof n[4] === 'string' && n[4].startsWith('guest') }) : notes => notes;
+      pitched: n => pitched(n) && !isDrum(n), range: n => INSTRUMENTS[n] && INSTRUMENTS[n].range, pan: 6, skip: n => (typeof n[4] === 'string' && n[4].startsWith('guest')) || (INSTRUMENTS[n[0]] || {}).type === 'tape' }) : notes => notes;
     // ── guests: any instrument added to the band (Soundstroll's "Add instrument", e.g. Ma Rainey's voice in a Ravi Shankar raga).
     // A guest takes a role and its notes are drawn from what the band plays at that step: the tune (the engine's lead parts,
     // else the top note of each onset), an answer to the tune a beat later, a harmony (an inner note of each chord), the bass
@@ -891,7 +914,7 @@
     // played notes and logged like any control, so a performance with guests replays exactly. ──
     const GROLES = { pattern: 'Plays a pattern', phrases: 'Sings phrases', tune: 'Doubles the tune', answer: 'Answers the tune', harmony: 'Fills the harmony', bass: 'Plays the bass line', beat: 'Follows the beat' };
     const isDrum = n => INSTRUMENTS[n] && (INSTRUMENTS[n].drum || ['kit', 'clap'].includes(INSTRUMENTS[n].type));
-    const guestable = n => INSTRUMENTS[n] && !['env', 'fx', 'synth'].includes(INSTRUMENTS[n].type);
+    const guestable = n => INSTRUMENTS[n] && !['env', 'fx', 'synth', 'tape'].includes(INSTRUMENTS[n].type);
     const isPhrase = n => INSTRUMENTS[n] && INSTRUMENTS[n].type === 'phrase';
     const isMachine = n => INSTRUMENTS[n] && INSTRUMENTS[n].machine && window.Rhythm;
     const firstPattern = n => { const p = Object.assign({}, Rhythm.all(n)[0]); return p; };
@@ -1185,7 +1208,8 @@
     // ── the Rhythm row: one drum machine with this band, its pattern, and a round trip to the Rhythm page to edit it ──
     const rbox = document.createElement('div'); rbox.className = 'pr-rh'; chips.after(rbox);
     // Turntables: two decks in a pop-up, mixed into this piece, for scratching recorded voices over it (decks.js)
-    if (window.Decks) Decks.button(rbox, { id: 'pr-decks', cls: 'btn tonal pr-decks', audio: () => { ensureKit(); return { ctx: kit.ctx, dest: kit.out }; } });
+    if (window.Decks) Decks.button(rbox, { id: 'pr-decks', cls: 'btn tonal pr-decks', audio: () => { ensureKit(); return { ctx: kit.ctx, dest: kit.out }; },
+      clock: () => { if (!playing || !kit) return null; const d = stepSec(), u = lastUnit || 4; return { spb: d * u, at: nextT - (score.step % u) * d }; } });   // the auto fader cuts on the piece's beat
     const gbox = document.createElement('div'); gbox.className = 'pr-guests'; rbox.after(gbox);
     const MSHORT = { dm909: '909', dmlinn: 'Linn', dmdmx: 'DMX', dmmpc: 'MPC60' };
     function buildRhythm() {

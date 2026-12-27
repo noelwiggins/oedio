@@ -27,7 +27,7 @@
     return ready.get(ctx);
   }
   let manP = null; const recs = new Map();
-  const manifest = () => manP || (manP = fetch(BASE + 'manifest.json?v=7').then(r => r.json()));
+  const manifest = () => manP || (manP = fetch(BASE + 'manifest.json?v=8').then(r => r.json()));
   function voices() {                                     // the phrase instruments: [{ id, label, group }]
     const I = (window.Proc && Proc.INSTRUMENTS) || {}, out = [];
     for (const [id, x] of Object.entries(I)) if (x.type === 'phrase') out.push({ id, label: x.label.replace(/, sung phrases$/, ''), group: /1939/.test(x.label) ? 'Field recordings, 1939' : 'Singers on 78s, 1910s and 1920s' });
@@ -65,6 +65,8 @@
   .dk-pitch{display:flex;align-items:center;gap:8px;flex:1 1 100%;color:var(--dk-dim);font-size:13px}.dk-pitch input{flex:1;min-width:0;accent-color:var(--dk-acc)}
   .dk-mid{display:flex;flex-direction:column;gap:12px;align-items:stretch;padding-top:12px;color:var(--dk-dim);font-size:13px;text-align:center}
   .dk-mid input[type=range]{width:100%;accent-color:var(--dk-acc)}
+  .dk-mid select{display:block;width:100%;margin-top:4px;min-height:40px;border-radius:10px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:inherit;font:600 14px inherit;padding:0 8px}.dk-mid select option{color:#111}
+  .dk-bpm{font:600 13px ui-monospace,monospace;min-height:1em;color:var(--dk-acc)}.dk-xf:disabled{opacity:.7}
   .dk-cuts{display:flex;gap:8px}.dk-cuts .dk-btn{flex:1;padding:0}
   .dk-msg{color:var(--dk-dim);font-size:13px;min-height:1.4em;margin:0}
   .dk-menu{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);max-height:300px;overflow:auto;background:#16224c;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
@@ -99,6 +101,10 @@
     el.innerHTML = `<div class="dk-row">${deckHTML(1)}<div class="dk-mid">
         <label>Crossfader<input type="range" class="dk-xf" min="0" max="100" value="50" aria-label="Crossfader: left is turntable 1, right is turntable 2"></label>
         <div class="dk-cuts"><button type="button" class="dk-btn dk-cut" data-c="0" title="Hold to cut turntable 1 in and out">Cut 1</button><button type="button" class="dk-btn dk-cut" data-c="1" title="Hold to cut turntable 2 in and out">Cut 2</button></div>
+        <label>Auto fader<select class="dk-auto" aria-label="Auto crossfader: cut between the turntables in time with the beat">
+          <option value="">Off</option><option value="beat">Every beat</option><option value="half">Every half beat</option><option value="bar">Two beats each</option>
+          <option value="trans">Transformer (16ths)</option><option value="sweep">Sweep over a bar</option></select></label>
+        <output class="dk-bpm" aria-live="off"></output>
         <label>Level<input type="range" class="dk-lvl" min="0" max="100" value="80" aria-label="Turntables level"></label>
       </div>${deckHTML(2)}</div>`;
     let A = null, out = null; const D = [0, 1].map(i => ({ i, el: el.querySelectorAll('.dk-deck')[i], node: null, g: null, cut: null, rec: null, id: null, playing: false, rate: 1, pos: 0, hold: false, ang: 0 }));
@@ -111,7 +117,36 @@
     }
     const send = (d, m) => d.node && d.node.port.postMessage(m);
     function xfade() { const v = +el.querySelector('.dk-xf').value / 100; if (!A) return; D[0].g.gain.setTargetAtTime(Math.cos(v * Math.PI / 2), A.currentTime, 0.01); D[1].g.gain.setTargetAtTime(Math.sin(v * Math.PI / 2), A.currentTime, 0.01); }
-    el.querySelector('.dk-xf').addEventListener('input', xfade);
+    el.querySelector('.dk-xf').addEventListener('input', () => { if (!auto) xfade(); });
+    // auto crossfader for beat juggling: cuts (or sweeps) between the decks on the host's beat (opts.clock() → {spb, at}: seconds
+    // per beat and the time of a beat), else on its own 120 bpm; scheduled a quarter second ahead on the gains, like the music
+    let auto = '', nextA = 0, autoT = null;
+    const clock = () => { const c = opts.clock && opts.clock(); return c && c.spb > 0.15 && c.spb < 3 ? c : { spb: 0.5, at: 0, own: true }; };
+    const PAT16 = [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1];
+    function autoTick() {
+      if (!A || !auto) return; const c = clock(), now = A.currentTime, step = auto === 'half' ? 0.5 : auto === 'trans' ? 0.25 : auto === 'sweep' ? 0.125 : 1;
+      // a fixed origin for counting beats (the host reports the latest beat, so re-anchor only when it drifts)
+      if (autoT === null) autoT = c.own ? now : c.at;
+      else if (!c.own) { const err = c.at - (autoT + Math.round((c.at - autoT) / c.spb) * c.spb); if (Math.abs(err) > 0.02) autoT += err; }
+      const u = c.spb * step, at = autoT;
+      if (nextA < now) nextA = at + Math.ceil((now + 0.01 - at) / u) * u;
+      el.querySelector('.dk-bpm').textContent = Math.round(60 / c.spb) + ' bpm' + (c.own ? ' (own)' : '');
+      while (nextA < now + 0.25) {
+        const k = Math.round((nextA - at) / u), set = (g, v) => { g.gain.cancelScheduledValues(nextA); g.gain.setTargetAtTime(v, nextA, auto === 'sweep' ? 0.03 : 0.003); };
+        if (auto === 'trans') { const on = PAT16[((k % 16) + 16) % 16]; for (const d of D) set(d.cut, on); }
+        else {
+          let v; if (auto === 'sweep') v = 0.5 - 0.5 * Math.cos(2 * Math.PI * (((k % 32) + 32) % 32) / 32); else v = (auto === 'bar' ? Math.floor(k / 2) : k) % 2 ? 1 : 0;
+          set(D[0].g, Math.cos(v * Math.PI / 2)); set(D[1].g, Math.sin(v * Math.PI / 2)); setTimeout(() => { if (auto) el.querySelector('.dk-xf').value = Math.round(v * 100); }, Math.max(0, (nextA - now) * 1000));
+        }
+        nextA += u;
+      }
+    }
+    el.querySelector('.dk-auto').addEventListener('change', async e => {
+      auto = e.target.value; nextA = 0; autoT = null; el.querySelector('.dk-xf').disabled = !!auto;
+      if (auto) { try { await audio(); } catch (er) { return; } if (!autoTimer) autoTimer = setInterval(autoTick, 40); autoTick(); }
+      else { clearInterval(autoTimer); autoTimer = null; el.querySelector('.dk-bpm').textContent = ''; if (A) { for (const d of D) { d.cut.gain.cancelScheduledValues(0); d.cut.gain.setTargetAtTime(1, A.currentTime, 0.005); } el.querySelector('.dk-xf').value = 50; xfade(); } }
+    });
+    let autoTimer = null;
     el.querySelector('.dk-lvl').addEventListener('input', e => { if (out) out.gain.setTargetAtTime(+e.target.value / 100, A.currentTime, 0.02); });
     // cut buttons: hold to open the channel (a transformer-style chop), on keys or pointer
     el.querySelectorAll('.dk-cut').forEach(b => { const d = D[+b.dataset.c];
