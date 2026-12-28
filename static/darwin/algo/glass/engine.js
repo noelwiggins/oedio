@@ -515,6 +515,7 @@
     constructor() {
       const A = this.ctx = new (window.AudioContext || window.webkitAudioContext)((window.OedioAudio ? OedioAudio.options() : { latencyHint: 'playback' }));
       if (window.OedioAudio) OedioAudio.unlock(A);              // iPhone: play through the silent switch
+      if (window.Tune) Tune.attach(A);
       // the master: a touch of tape-like saturation and a soft top, then gentle compression
       this.out = A.createGain(); this.out.gain.value = 0.8;
       const drive = A.createGain(); drive.gain.value = 1.4;
@@ -604,12 +605,13 @@
       this.loading = { want: ['piano', 'organ', 'violin2', 'cello', 'bass', 'drums'], done: [] };
       const done = k => { this.loading.done.push(k); if (this.onload) this.onload(this.loading); };
       const pianoNames = ['A0']; for (let o = 1; o <= 7; o++) for (const n of ['C', 'Ds', 'Fs', 'A']) pianoNames.push(n + o); pianoNames.push('C8');
-      const man = this.manifest = await (await fetch(base + 'manifest.json?v=11', { cache: 'no-cache' })).json();
+      const man = this.manifest = await (await fetch(base + 'manifest.json?v=12', { cache: 'no-cache' })).json();
       await Promise.all([
         (async () => {
           this.samples.piano = await load(pianoNames.map(n => ({ m: midiOf(n), f: `piano/${n}.mp3` })));
           for (const b of this.body.piano) if (b.type === 'peaking') b.gain.value = 0;   // the recording has its own body
           this.boardGain.gain.value = 0; done('piano');
+          if (!(OA && OA.light)) for (const k of ['f', 's']) load(man.plus['piano_' + k]).then(l => { this.samples['piano_' + k] = l; });   // the same grand struck hard and soft
         })(),
         (async () => { this.samples.organ = await load(man.organ); for (const b of this.body.organ) if (b.type === 'peaking') b.gain.value = 0; done('organ'); })(),
         // the University of Iowa solo violin and cello (anechoic, pp/mf/ff), each note tuned to its measured pitch
@@ -715,7 +717,7 @@
       if (this.choirLoading) return; this.choirLoading = true;
       const A = this.ctx, base = '/static/darwin/algo/glass/samples/';
       try {
-        const man = await (await fetch(base + 'manifest.json?v=11', { cache: 'no-cache' })).json(), C = {};
+        const man = await (await fetch(base + 'manifest.json?v=12', { cache: 'no-cache' })).json(), C = {};
         for (const [sec, vowels] of Object.entries(man.choir)) {
           C[sec] = {};
           for (const [vw, list] of Object.entries(vowels)) if (!(window.OedioAudio && OedioAudio.light && vw !== 'ah')) C[sec][vw] = (await Promise.all(list.map(async e => {
@@ -787,10 +789,11 @@
     }
     nearest(list, m) { let best = list[0]; for (const e of list) if (Math.abs(e.m - m) < Math.abs(best.m - m)) best = e; return best; }
     samplePiano(m, dur, vel, t, dest) {
-      const A = this.ctx, e = this.nearest(this.samples.piano, m), nodes = [];
+      const A = this.ctx, nodes = [], v = vel + (Math.random() - 0.5) * 0.08, L = v < 0.34 ? this.samples.piano_s : v > 0.72 ? this.samples.piano_f : null;
+      let e = L && L.length ? this.nearest(L, m) : null; if (!e || Math.abs(e.m - m) > 2) e = this.nearest(this.samples.piano, m);
       const src = A.createBufferSource(); src.buffer = e.buf; src.playbackRate.value = Math.pow(2, (m - e.m) / 12);
       const lp = A.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800 + 12000 * vel * vel; lp.Q.value = 0.3;   // softer keys, darker tone
-      const g = A.createGain(), amp = 0.55 * (0.12 + 0.88 * Math.pow(vel, 1.4));
+      const g = A.createGain(), amp = 0.55 * (0.12 + 0.88 * Math.pow(vel, 1.4)) * (e.lv || 1);
       const len = e.buf.duration / src.playbackRate.value, hold = Math.min(len, Math.max(1.8, dur * 3));
       g.gain.setValueAtTime(amp, t); g.gain.setTargetAtTime(0, t + hold, 0.18);                       // the damper
       const pan = A.createStereoPanner(); pan.pan.value = Math.max(-0.5, Math.min(0.5, (m - 64) / 44));

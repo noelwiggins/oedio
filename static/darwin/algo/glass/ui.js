@@ -98,6 +98,7 @@
   }
   // for the shared keyboard (keys.js)
   window.GlassPlayer = { get audio() { return audio; }, ensureAudio: () => ensureAudio(), settings, LEAD: G.LEAD };
+  function showTune() { if (!window.Tune || !$('ag-tune')) return; const c = settings.tune || 0; if (audio) Tune.set(audio.ctx, c); $('ag-tune').value = c; $('ag-tune-out').textContent = Tune.text(c); }   // cents, every instrument at once
   function ensureAudio() {
     if (audio) return;
     audio = new G.Audio();
@@ -114,6 +115,7 @@
     audio.onload({ want: ['piano', 'organ', 'violin2', 'cello', 'bass', 'drums'], done: [] });
     Object.assign(audio.voice, { mode: settings.voice.mode, clarity: settings.voice.clarity, layers: settings.voice.layers, speed: settings.voice.speed, reps: settings.voice.reps, trim: settings.voice.trim });
     audio.verbIn.gain.value = settings.voice.reverb; audio.send.voice.gain.value = settings.voice.wet;
+    showTune();
     if (pendingVoice) { pendingVoice(audio.ctx); pendingVoice = null; }
   }
   function play() {
@@ -514,6 +516,7 @@
 
   // ── sliders and buttons ───────────────────────────────────────────────
   const bind = (id, key, conv) => { const el = $(id); el.addEventListener('input', () => change(key, conv ? conv(el.value) : +el.value)); return el; };
+  if (window.Tune && $('ag-tune')) { const setT = c => { settings.tune = c; showTune(); }; $('ag-tune').addEventListener('input', () => setT(+$('ag-tune').value)); Tune.steps($('ag-tune').closest('.ag-row'), () => settings.tune || 0, setT); showTune(); }
   bind('ag-master', 'master');
   bind('ag-tempo', 'tempo').addEventListener('input', () => { $('ag-tempo-out').textContent = $('ag-tempo').value; });
   for (const n of G.PARTS) bind('ag-vol-' + n, 'vol.' + n);

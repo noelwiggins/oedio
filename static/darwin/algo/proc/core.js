@@ -27,7 +27,7 @@
     saxello:  { label: 'Soprano sax', type: 'held', wind: true, body: 560, set: m => ({ p: m.ens.saxello }), range: [56, 87], pan: 0.2, send: 0.38, gain: 0.4 },
     tenorsax: { label: 'Tenor sax', type: 'held', wind: true, body: 300, set: m => m.proc.tenorsax, range: [44, 76], pan: -0.25, send: 0.36, gain: 0.42 },
     clarinet: { label: 'Clarinet', type: 'held', wind: true, set: m => m.proc.clarinet, short: m => m.proc.clarinetstac, range: [50, 89], pan: 0.25, send: 0.38, gain: 0.42 },
-    flute:    { label: 'Flute', type: 'held', wind: true, set: m => ({ p: m.ens.flute }), range: [60, 96], pan: 0.35, send: 0.4, gain: 0.32 },
+    flute:    { label: 'Flute', type: 'held', wind: true, set: m => ({ p: m.ens.flute }), short: m => ({ p: m.plus.flute_sp, f: m.plus.flute_sf }), range: [60, 96], pan: 0.35, send: 0.4, gain: 0.32 },
     violin:   { label: 'Violin', type: 'bowed', set: m => m.violin2, range: [55, 96], pan: 0.3, send: 0.4, gain: 0.42 },
     cello:    { label: 'Cello', type: 'bowed', set: m => m.cello, range: [36, 72], pan: -0.15, send: 0.36, gain: 0.5 },
     choir:    { label: 'Choir', type: 'choir', set: m => m.choir, range: [45, 79], pan: 0.05, send: 0.45 },
@@ -115,7 +115,7 @@
     chimes:   { label: 'Chimes', type: 'mallet', set: m => m.classic.chimes, range: [60, 96], pan: 0.15, send: 0.5, ring: 4.5, gm: 15, level: 1.6 },
     oboe:     { label: 'Oboe', type: 'held', wind: true, set: m => m.classic.oboe, range: [58, 89], pan: 0.12, send: 0.36, gain: 0.42, gm: 69 },
     bassoon:  { label: 'Bassoon', type: 'held', wind: true, set: m => m.classic.bassoon, range: [34, 75], pan: -0.08, send: 0.34, gain: 0.5, gm: 71 },
-    horn:     { label: 'French horn', type: 'held', wind: true, set: m => m.xp.horn, range: [36, 77], pan: -0.28, send: 0.45, gain: 0.48, gm: 61 },
+    horn:     { label: 'French horn', type: 'held', wind: true, set: m => m.xp.horn, short: m => ({ p: m.plus.horn_sp, f: m.plus.horn_sf }), range: [36, 77], pan: -0.28, send: 0.45, gain: 0.48, gm: 61 },
     vlns:     { label: 'Violins', type: 'held', set: m => m.classic.vlns, range: [55, 96], pan: -0.32, send: 0.42, gain: 0.9, gm: 49 },
     vcs:      { label: 'Cellos', type: 'held', set: m => m.classic.vcs, range: [36, 77], pan: 0.3, send: 0.4, gain: 0.4, gm: 49 },
     cb:       { label: 'Double bass (bowed)', type: 'held', set: m => m.classic.cb, range: [28, 60], pan: 0.38, send: 0.38, gain: 0.55, gm: 44 },
@@ -123,7 +123,7 @@
     cpizz:    { label: 'Cellos pizzicato', type: 'mallet', set: m => m.classic.cpizz, range: [36, 79], pan: 0.3, send: 0.34, ring: 1.0, gm: 46, level: 2.4 },
     // VCSL (CC0) and FreePats (CC0) recordings for the global innovators' tabs; stand-ins are named on each page
     sitar:    { label: 'Sitar', type: 'pluck', set: m => m.xp.sitar, range: [36, 86], pan: -0.12, send: 0.3, gain: 2.5, gm: 104, ring: 3 },
-    alto:     { label: 'Alto sax', type: 'held', wind: true, body: 420, set: m => m.xp.alto, range: [49, 82], pan: 0.18, send: 0.34, gain: 0.36, gm: 65, air: true },
+    alto:     { label: 'Alto sax', type: 'held', wind: true, body: 420, set: m => ({ p: m.plus.alto_p, f: m.xp.alto.p }), short: m => ({ p: m.plus.alto_sp, f: m.plus.alto_sf }), range: [49, 82], pan: 0.18, send: 0.34, gain: 0.36, gm: 65, air: true },
     saron:    { label: 'Saron (gamelan)', type: 'mallet', set: m => m.xp.saron, range: [55, 97], pan: 0.14, send: 0.3, gain: 0.5, gm: 13, level: 1.4, ring: 1.4 },
     dantranh: { label: 'Dan tranh (zither)', type: 'pluck', set: m => m.xp.dantranh, range: [38, 90], pan: -0.12, send: 0.3, gain: 0.5, gm: 107, ring: 3 },
     melodica: { label: 'Melodica', type: 'held', set: m => m.xp.melodica, range: [55, 86], pan: 0.1, send: 0.3, gain: 0.32, gm: 22, air: true },
@@ -204,6 +204,25 @@
   // and nudged, within a pitch period, to where it lines up with the sound before it, so the grains add without dips or clicks;
   // the sustain wraps round on itself, so looping it has no seam. The attack plays as recorded and runs straight into it.
   // Pure (channel arrays in, channel arrays and loop points out) so it can also run in a worker. Returns null if it can't help.
+  // time-stretch (WSOLA): `n` samples made from the recording from sample `from` on, reading it `rate` times as fast as it is played.
+  // 46 ms grains, each slid up to 11 ms to where it best continues the one before. `cont` is where the last stretch would have
+  // read next, so one bar carries on from the last; the next one's place is returned for `next` samples further on.
+  function STRETCH(ch, sr, from, n, rate, cont, next) {
+    const W = Math.round(sr * 0.046) & ~1, H = W / 2, R = Math.round(sr * 0.011), x = ch[0], N = x.length, out = ch.map(() => new Float32Array(n + W)), win = new Float32Array(W);
+    for (let i = 0; i < W; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / W);
+    const at = i => i >= 0 && i < N ? x[i] : 0; let want = cont === null || cont === undefined ? null : Math.round(cont), res = null;
+    for (let k = 0, p = -H; p < n; k++, p += H) {
+      const ideal = Math.round(from + p * rate); let a = ideal;
+      if (want !== null) {
+        const score = (c, st) => { let s = 0, e = 1e-9; for (let j = 0; j < W; j += st) { const u = at(c + j); s += at(want + j) * u; e += u * u; } return s / Math.sqrt(e); };
+        let best = -1e9; for (let c = ideal - R; c <= ideal + R; c += 5) { const s = score(c, 6); if (s > best) { best = s; a = c; } }
+        const mid = a; for (let c = mid - 4; c <= mid + 4; c++) { const s = score(c, 3); if (s > best || c === mid - 4) { best = s; a = c; } }
+      }
+      for (let c = 0; c < ch.length; c++) { const y = ch[c], o = out[c]; for (let j = Math.max(0, -p); j < W; j++) { const i = a + j; if (i >= 0 && i < N) o[p + j] += win[j] * y[i]; } }
+      want = a + H; if (next !== undefined && p <= next - H && p + H > next - H) res = a + (next - H - p);   // the next bar's first grain starts H before its first sample
+    }
+    return { ch: out.map(o => o.subarray(0, n)), cont: res };
+  }
   function SUSTAIN(ch, sr) {
     const x = ch[0], D = x.length / sr, H = Math.round(sr * 0.03), N = 2 * H, T = Math.round(sr * 0.012);
     let s0 = Math.round(Math.min(0.1, D * 0.15) * sr); const rms = (p, n) => { let q = 0; for (let j = 0; j < n; j += 2) q += x[p + j] * x[p + j]; return Math.sqrt(2 * q / n); };
@@ -250,6 +269,7 @@
     constructor(insts, preload) {
       const A = this.ctx = new (window.AudioContext || window.webkitAudioContext)((window.OedioAudio ? OedioAudio.options() : { latencyHint: 'playback' }));
       if (window.OedioAudio) OedioAudio.unlock(A);              // iPhone: play through the silent switch
+      if (window.Tune) Tune.attach(A);                          // the Fine tune dial moves every note
       this.insts = insts;
       this.out = A.createGain(); this.out.gain.value = 0.8;
       const drive = A.createGain(); drive.gain.value = 1.3;
@@ -330,12 +350,13 @@
       const sd = A.createGain(); sd.gain.value = Math.max(I.send || 0, 0.35);
       this.horn(I, g, tone); tone.connect(sat); sat.connect(trim); trim.connect(pan); trim.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(pan);
       pan.connect(this.mus); pan.connect(sd); sd.connect(this.verbIn);
-      G[n] = { in: g, tone, sat, trim, d, fb, wet, sd, k: -1 }; return g;
+      G[n] = { tn: window.Tune ? Tune.source(A) : null, in: g, tone, sat, trim, d, fb, wet, sd, k: -1 }; return g;
     }
     guestLevel(n, v) { this.guestBus(n); this.gb[n].in.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
     guestFx(n, f) {
       this.guestBus(n); const X = this.gb[n], t = this.ctx.currentTime;
       const tone = f.tone ?? 1, drive = f.drive ?? 0, echo = f.echo ?? 0, rev = f.rev ?? 0.35, beat = Math.max(0.2, Math.min(1.5, f.beat || 0.5));
+      if (X.tn) X.tn.offset.setTargetAtTime(f.cents || 0, t, 0.03);
       X.tone.frequency.setTargetAtTime(220 * Math.pow(2, tone * 6.5), t, 0.03);
       const k = Math.round(drive * 40) / 40; if (k !== X.k) { X.k = k; if (k <= 0) X.sat.curve = null; else { const K = 1 + k * 14, c = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 511.5 - 1; c[i] = Math.tanh(K * x) / Math.tanh(K); } X.sat.curve = c; } }
       X.trim.gain.setTargetAtTime(1 / (1 + drive * 1.6), t, 0.03);
@@ -345,7 +366,7 @@
     // load these instruments; any other is fetched the first time it is asked to play (light mode keeps memory low)
     async load(which) {
       which.forEach(n => this.asked.add(n));
-      const A = this.ctx, man = this.man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=11', { cache: 'no-cache' }).then(r => r.json()));
+      const A = this.ctx, man = this.man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=12', { cache: 'no-cache' }).then(r => r.json()));
       const OA = window.OedioAudio, light = !!(OA && OA.light), dec = this._dec = this._dec || {};   // instruments that share recordings share the decoded audio
       const get = f => dec[f] || (dec[f] = (async () => { const b = await A.decodeAudioData(await (await (/^https?:/.test(f) ? fetch(f, { mode: 'cors', cache: 'no-store' }) : fetch(BASE + f))).arrayBuffer()); return OA ? OA.shrink(A, b, f) : b; })().catch(er => { delete dec[f]; throw er; }));
       const list = async l => (await Promise.all((l || []).map(async e => { try { return Object.assign({}, e, { buf: await get(e.f) }); } catch (er) { return null; } }))).filter(Boolean);
@@ -361,6 +382,7 @@
         } else if (I.type === 'piano') {
           const NOTE = { C: 0, Ds: 3, Fs: 6, A: 9 }, names = ['A0']; for (let o = 1; o <= 7; o++) for (const x of ['C', 'Ds', 'Fs', 'A']) names.push(x + o); names.push('C8');
           this.samples.piano = { p: await list(names.map(x => { const m = x.match(/^([A-G]s?)(\d)/); return { f: `piano/${x}.mp3`, m: 12 * (+m[2] + 1) + NOTE[m[1]] }; })) };
+          if (!light) for (const k of ['f', 's']) list(man.plus['piano_' + k]).then(l => { this.samples.piano[k] = l; });   // the same grand struck hard and soft, once the first set can play
         } else if (I.type === 'kit' || I.type === 'fx' || I.type === 'env') {
           const K = {}; await Promise.all(Object.entries(I.set(man)).map(async ([key, l]) => { K[key] = await list(l); }));   // every pad at once, not one after another
           this.samples[n] = K;
@@ -441,6 +463,11 @@
       if (!W.slur) W.lag = 0.008 * h(5);
       if (q.end - q.since > 5.5 + 2 * h(6) && dur > 0.16) { q.breath = true; W.dur = Math.max(0.1, dur - Math.min(0.32, dur * 0.45)); }
       return W;
+    }
+    // the piano's three strikes: soft, middle, hard. The change-over moves a little from note to note, as a hand does
+    pianoSet(S, vel, m) {
+      const v = vel + (((this.rr++ * 7919) % 100) / 100 - 0.5) * 0.08, L = v < 0.34 ? S.s : v > 0.72 ? S.f : null;
+      return L && L.length && Math.abs(this.nearest(L, m).m - m) <= 2 ? L : S.p;
     }
     layer(S, vel) { return S.f && S.f.length && (vel > 0.62 || !S.p || !S.p.length) ? S.f : S.p; }
     // rebuilt sustains (SUSTAIN, above the class) replace e.buf and set e.loop, which every player (score, keyboard, instrument maker) reads
@@ -556,10 +583,10 @@
       let out = dest;
       if (pan !== undefined && pan !== null) { const p = A.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); p.connect(dest); out = p; nodes.push(p); }
       if (I.type === 'made') return this.made(I, m, dur, vel, t, out, shape);
-      if (I.type === 'kit') return this.kitHit(I, S, inst, m, vel, t, out, nodes, shape);
-      if (I.type === 'fx') return this.fx(I, S, m, dur, vel, t, out, nodes);
-      if (I.type === 'env') return this.env(I, S, m, dur, vel, t, out, nodes);
-      if (I.type === 'tape') return this.tapeNote(I, S, dur, vel, t, out, nodes, shape);
+      if (['kit', 'fx', 'env', 'tape'].includes(I.type)) {          // drums, places and old discs keep their own pitch when the rest is fine-tuned
+        const go = () => I.type === 'kit' ? this.kitHit(I, S, inst, m, vel, t, out, nodes, shape) : I.type === 'fx' ? this.fx(I, S, m, dur, vel, t, out, nodes) : I.type === 'env' ? this.env(I, S, m, dur, vel, t, out, nodes) : this.tapeNote(I, S, dur, vel, t, out, nodes, shape);
+        return window.Tune ? Tune.skip(A, go) : go();
+      }
       if (I.type === 'phrase') {                                // a sung line: shape picks which, else the one whose home note is nearest
         const list = S.p; if (!list || !list.length) return;
         // shape: a line's index; or { line, at } for a chop (the drum machines' voice lanes): that line from `at` seconds, cut short
@@ -596,7 +623,8 @@
       }
       if (I.type === 'bowed') return this.bowed(S, inst, m, dur, vel, t, out, nodes, shape === 'swell' && swell);
       const shortSet = this.samples[inst + ':short'], vibSet = this.samples[inst + ':vib'];
-      let set = I.type === 'piano' ? S.p : (shortSet && dur < (I.type === 'pluck' ? 0.16 : 0.3) ? this.layer(shortSet, vel)
+      const sh = shortSet && dur < (I.type === 'pluck' ? 0.16 : 0.3) ? this.layer(shortSet, vel) : null;
+      let set = I.type === 'piano' ? this.pianoSet(S, vel, m) : (sh && sh.length && Math.abs(this.nearest(sh, m).m - m) <= 5 ? sh   // a short take only near its own pitch
         : vibSet && dur > 0.9 && shape !== 'straight' ? this.layer(vibSet, vel) : this.layer(S, vel));
       if (!set || !set.length) return;
       const W = I.wind && this._scored ? this.phrase(inst, pan, m, dur, vel, t, shape) : null;   // a wind player's line: slurs, breaths, takes that vary
@@ -617,7 +645,7 @@
       const g = A.createGain(), len = e.buf.duration / src.playbackRate.value;
       let stop, startAt = 0;
       if (I.type === 'piano') {
-        const amp = 0.5 * (0.12 + 0.88 * Math.pow(vel, 1.4)), hold = Math.min(len, Math.max(this.pedal ? 4 : 1.2, dur * 2));
+        const amp = 0.5 * (0.12 + 0.88 * Math.pow(vel, 1.4)) * (e.lv || 1), hold = Math.min(len, Math.max(this.pedal ? 4 : 1.2, dur * 2));
         g.gain.setValueAtTime(amp, t); g.gain.setTargetAtTime(0, t + hold, this.pedal ? 0.6 : 0.18); stop = t + Math.min(len, hold + 2);
       } else if (I.type === 'keys') {                          // electric piano: rings while held, then the damper
         const amp = (I.gain || 0.5) * (0.15 + 0.85 * Math.pow(vel, 1.3)), hold = Math.min(len, Math.max(0.12, dur));
@@ -752,7 +780,7 @@
     analogBuf(key) {
       const cache = this._abuf = this._abuf || {};
       if (!cache[key]) cache[key] = (async () => {
-        const man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=11', { cache: 'no-cache' }).then(r => r.json())); this.man = man;
+        const man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=12', { cache: 'no-cache' }).then(r => r.json())); this.man = man;
         const e = (man.analog[key] || [])[0]; if (!e) return null;
         const b = await this.ctx.decodeAudioData(await (await fetch(BASE + e.f)).arrayBuffer());
         return { buf: b, m: e.m };
@@ -804,17 +832,24 @@
       g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(amp, t + fi); g.gain.setValueAtTime(amp, t + L - fo); g.gain.linearRampToValueAtTime(0.0001, t + L);
       src.connect(g); g.connect(p); p.connect(out); src.start(t, off); src.stop(t + L + 0.05); nodes.push(src, g, p); this.done(nodes, src);
     }
-    // a stretch of a long recording (folk.js: one bar per note), sped up or slowed by the ratio of its own length to the
-    // time the score gives it, so the player's tempo and pace act like a turntable's pitch; 25 ms overlaps hide the joins
+    // a stretch of a long recording (folk.js: one bar per note), made longer or shorter to the
+    // time the score gives it without changing its pitch (STRETCH), so a singer stays in tune with whatever is played along; 25 ms overlaps hide the joins
     tapeNote(I, S, dur, vel, t, out, nodes, shape) {
       const e = S.p && S.p[0]; if (!e || !shape || shape.tape === undefined || shape.tape >= e.buf.duration) return;
       const A = this.ctx, rate = Math.max(0.25, Math.min(4, (shape.len || dur) / Math.max(0.05, dur))), X = 0.025;
       if (e.norm === undefined) { const d = e.buf.getChannelData(0); let q = 0, n = 0; for (let i = 0; i < d.length; i += 11) { q += d[i] * d[i]; n++; } e.norm = Math.max(0.35, Math.min(3, 0.05 / (Math.sqrt(q / Math.max(1, n)) || 0.05))); }   // discs differ: level them
-      const src = A.createBufferSource(), g = A.createGain(), amp = (I.gain || 0.9) * e.norm * (0.4 + 0.6 * vel);
-      src.buffer = e.buf; src.playbackRate.value = rate;
+      const src = A.createBufferSource(), g = A.createGain(), amp = (I.gain || 0.9) * e.norm * (0.4 + 0.6 * vel), follows = e.end !== undefined && Math.abs(e.end - shape.tape) < 0.002, same = Math.abs(rate - 1) < 0.004;
       const t0 = Math.max(A.currentTime, t - X / 2), L = dur + X;
       g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(amp, t0 + X); g.gain.setValueAtTime(amp, t0 + L - X); g.gain.linearRampToValueAtTime(0.0001, t0 + L);
-      src.connect(g); g.connect(out); src.start(t0, Math.max(0, shape.tape - X / 2 * rate), (L + 0.02) * rate); src.stop(t0 + L + 0.05); nodes.push(src, g); this.done(nodes, src);
+      src.connect(g); g.connect(out);
+      if (same && !(follows && e.cont)) { src.buffer = e.buf; src.playbackRate.value = rate; src.start(t0, Math.max(0, shape.tape - X / 2 * rate), (L + 0.02) * rate); e.cont = null; }
+      else {
+        const sr = e.buf.sampleRate, ch = []; for (let c = 0; c < e.buf.numberOfChannels; c++) ch.push(e.buf.getChannelData(c));
+        const r = STRETCH(ch, sr, (shape.tape - X / 2 * rate) * sr, Math.ceil((L + 0.02) * sr), rate, follows ? e.cont : null, Math.round(dur * sr)), b = A.createBuffer(ch.length, r.ch[0].length, sr);
+        r.ch.forEach((d, c) => b.copyToChannel(d, c)); src.buffer = b; src.start(t0); e.cont = same ? null : r.cont;
+      }
+      e.end = shape.tape + (shape.len || dur);
+       src.stop(t0 + L + 0.05); nodes.push(src, g); this.done(nodes, src);
     }
     done(nodes, last) { this.live++; last.onended = () => { this.live--; for (const n of nodes) { try { n.disconnect(); } catch (e) {} } }; }
     tanhCurve(k) { const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; c[i] = Math.tanh(k * x) / Math.tanh(k); } return c; }
@@ -950,6 +985,7 @@
     function apply(key, value) {
       if (key.startsWith('oct.')) { const n = key.slice(4); settings.oct[n] = value; if (playing || replay) log.push([score.step, key, value]); if (octDials[n]) octDials[n].set(value + 2); return; }
       if (key === 'fxroom' || key === 'fxdrive') { settings[key] = value; if (playing || replay) log.push([score.step, key, value]); if (kit) key === 'fxroom' ? kit.setRoom(value) : kit.setDrive(value); (key === 'fxroom' ? roomDial : driveDial) && (key === 'fxroom' ? roomDial : driveDial).set(value); return; }
+      if (key === 'tune') { settings.tune = window.Tune ? Tune.clamp(value) : 0; if (playing || replay) log.push([score.step, key, settings.tune]); showTune(); return; }   // cents, the whole band at once
       if (key === 'hush') { settings.hush = !!value; if (playing || replay) log.push([score.step, key, value]); syncControls(); return; }   // the band silent (None): guests, drum machine and turntables carry on
       if (key === 'pace') { settings.pace = +value || 1; if (playing || replay) log.push([score.step, key, value]); return; }
       if (key === 'expand') { settings.expand = value | 0; settings.expandSeed = (settings.expandSeed || 0) + 1; if (playing || replay) log.push([score.step, key, value]); if (exWant === (value | 0)) exWant = null; showExpand(exWant ?? undefined); return; }
@@ -987,7 +1023,7 @@
         for (const n of r.notes) {
           const [inst, m, len, vel, part, off, pan, shape] = n;
           const t = nextT + (off || 0) * d; kit._scored = part || 'band';
-          if (typeof part === 'string' && part.startsWith('guest:')) { kit._route = kit.guestBus(inst); try { kit.play(inst, m, len * d, vel, t, pan, shape); } finally { kit._route = null; } }
+          if (typeof part === 'string' && part.startsWith('guest:')) { kit._route = kit.guestBus(inst); const one = () => kit.play(inst, m, len * d, vel, t, pan, shape); try { window.Tune ? Tune.with(kit.ctx, kit.gb[inst].tn, one) : one(); } finally { kit._route = null; } }
           else kit.play(inst, m, len * d, vel, t, pan, shape);
           noteLog.push([+(t - start0).toFixed(4), inst, m, +(len * d).toFixed(4), vel]);
         }
@@ -1041,7 +1077,7 @@
       return ['piano', 'keys', 'pluck', 'mallet'].includes(I.type) ? 'harmony' : 'tune';
     }
     const phState = { step: 0, until: {}, n: {} }; let beatSec = 0.5;
-    const FX0 = n => ({ rev: Math.min(1, Math.max(0.15, (INSTRUMENTS[n] && INSTRUMENTS[n].send) || 0.35)), echo: 0, tone: 1, drive: 0, oct: 0 });
+    const FX0 = n => ({ rev: Math.min(1, Math.max(0.15, (INSTRUMENTS[n] && INSTRUMENTS[n].send) || 0.35)), echo: 0, tone: 1, drive: 0, oct: 0, cents: 0 });
     const guestsNow = () => ((settings.guests && settings.guests.list) || []).filter(g => g && INSTRUMENTS[g.inst] && GROLES[g.role] && (g.role !== 'pattern' || (g.p && g.p.tracks)));
     function guestDefs() { const D = (settings.guests && settings.guests.defs) || {}; for (const r of Object.values(D)) defineMade(r); }
     function guestNotes(base, G, view, d) {
@@ -1131,7 +1167,7 @@
         // only the chosen instruments load at first; others load when switched on
         const F1 = typeof cfg.first === 'function' ? cfg.first(settings.piece) : cfg.first, want = instNow().filter(n => settings.ens.includes(n)), first = F1 ? want.filter(n => F1.includes(n)) : [];
         kit = new Kit(INST, first.length ? first : want);                // an engine that names its first instruments loads those, then the rest
-        if (first.length) { const rest = want.filter(n => !first.includes(n)); const iv = setInterval(() => { if (first.every(n => kit.ready(n))) { clearInterval(iv); kit.loading.want.push(...rest); kit.load(rest); } }, 150); } kit.onload = showLoading; kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
+        if (first.length) { const rest = want.filter(n => !first.includes(n)); const iv = setInterval(() => { if (first.every(n => kit.ready(n))) { clearInterval(iv); kit.loading.want.push(...rest); kit.load(rest); } }, 150); } kit.onload = showLoading; kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); showTune(); showLoading(kit.loading); if (cfg.gain) kit.out.gain.value *= cfg.gain;
         for (const n of INST) kit.bus[n].gain.value = settings.vol[n];
         if (cfg.onControl) for (const k of Object.keys(cfg.defaults)) cfg.onControl(k, settings[k], kit, settings);
         preloadSwaps(); preloadGuests();
@@ -1223,10 +1259,17 @@
       host.appendChild(row);
     }
     // the Asynchrony dial, on every artist
-    let asyncDial = null, roomDial = null, driveDial = null;
+    let asyncDial = null, roomDial = null, driveDial = null, tuneDial = null;
+    function showTune() { const c = settings.tune || 0; if (kit && window.Tune) Tune.set(kit.ctx, c); if (tuneDial) { tuneDial.set(Math.round(c / 5) + 10); const o = $('pr-tune-out'); if (o) o.textContent = Tune.text(c); } }
     { const row = document.createElement('div'); row.className = 'pr-leadrow pr-asyncrow';
       row.innerHTML = '<div class="ag-dial"><div id="pr-async"></div><output id="pr-async-out"></output><div class="cap">Asynchrony and loop layers, after Aphex Twin</div></div><div class="ag-dial"><div id="pr-room"></div><output id="pr-room-out"></output><div class="cap">Room: real acoustic spaces and a plate</div></div><div class="ag-dial"><div id="pr-drive"></div><output id="pr-drive-out"></output><div class="cap">Drive: tape, valve and fuzz</div></div>';
       host.appendChild(row);
+      if (window.Tune) {                                     // cents: far finer than the octave controls, for a piece (or an old record beside it) that sits a hair off
+        const box = document.createElement('div'); box.className = 'ag-dial'; box.innerHTML = '<div id="pr-tune"></div><output id="pr-tune-out"></output><div class="cap">Fine tune: 100 cents make a half step</div>'; row.prepend(box);
+        const setT = c => { settings.tune = c; showTune(); change('tune', c); };
+        tuneDial = makeDial(box.querySelector('#pr-tune'), Array.from({ length: 21 }, (_, i) => i === 0 ? '\u221250' : i === 10 ? '0' : i === 20 ? '+50' : ''), 10, i => setT((i - 10) * 5), { label: 'Fine tune' });
+        Tune.steps(box, () => settings.tune || 0, setT); box.querySelector('.tune-steps').after(box.querySelector('.cap')); showTune();
+      }
       roomDial = makeDial(row.querySelector('#pr-room'), ROOMS.map(a => a.name), settings.fxroom ?? 3, i => change('fxroom', i), { label: 'Room', out: row.querySelector('#pr-room-out'), outText: i => ROOMS[i].name + ': ' + ROOMS[i].about });
       driveDial = makeDial(row.querySelector('#pr-drive'), DRIVES.map(a => a.name), settings.fxdrive || 0, i => change('fxdrive', i), { label: 'Drive', out: row.querySelector('#pr-drive-out'), outText: i => DRIVES[i].name + ': ' + DRIVES[i].about });
       asyncDial = makeDial(row.querySelector('#pr-async'), ASYNC.map(a => a[0]), settings.async || 0, i => change('async', i), { label: 'Asynchrony', out: row.querySelector('#pr-async-out'), outText: i => ASYNC[i][0] + ': ' + ASYNC[i][1] }); }
@@ -1425,6 +1468,7 @@
       { k: 'echo', label: 'Echo', min: 0, max: 1, step: 0.01, fmt: v => v < 0.01 ? 'off' : pct(v) },
       { k: 'tone', label: 'Tone', min: 0, max: 1, step: 0.01, fmt: v => v > 0.99 ? 'open' : (f => f >= 1000 ? (f / 1000).toFixed(1) + ' kHz' : Math.round(f) + ' Hz')(220 * Math.pow(2, v * 6.5)) },
       { k: 'drive', label: 'Drive', min: 0, max: 1, step: 0.01, fmt: v => v < 0.01 ? 'clean' : pct(v) },
+      { k: 'cents', label: 'Fine tune', min: -50, max: 50, step: 1, fmt: v => v === 0 ? 'in tune' : (v > 0 ? '+' : '\u2212') + Math.abs(v) + ' cents' },
       { k: 'oct', label: 'Octave', min: -2, max: 2, step: 1, fmt: v => v === 0 ? 'as is' : (v > 0 ? '+' : '\u2212') + Math.abs(v) + ' oct' },
     ];
     function knobRow(inst, machine) {                       // the added instrument's own sound; octave reshapes its part (and is logged)
@@ -1443,7 +1487,7 @@
             settings.guests = Object.assign({}, settings.guests, { list: G }); } }));
       }
       for (const K of KNOBS) {
-        if (K.k === 'oct' && (machine || isDrum(inst))) continue;
+        if ((K.k === 'oct' || K.k === 'cents') && (machine || isDrum(inst))) continue;
         row.appendChild(knob(Object.assign({}, K, { value: fx[K.k], def: FX0(inst)[K.k],
           onInput: v => { if (K.k === 'oct') return; const G = guestsNow().map(g => Object.assign({}, g)), g = G.find(x => x.inst === inst); if (!g) return;
             g.fx = Object.assign({}, FX0(inst), g.fx, { [K.k]: v }); settings.guests = Object.assign({}, settings.guests, { list: G });   // a mixer move: heard at once, not logged
@@ -1525,7 +1569,7 @@
       if ($('pr-hush')) $('pr-hush').hidden = !settings.hush;
       for (const n of INST) { const r = $('pr-vol-' + n); if (r) { const on = shown.has(n); r.hidden = !on; r.previousElementSibling.hidden = !on; r.nextElementSibling.hidden = !on; } }
       for (const n of INST) { $('pr-vol-' + n).value = settings.vol[n]; if (octDials[n]) octDials[n].set((settings.oct[n] || 0) + 2); }
-      swapDefs(); buildSwap(); guestDefs(); buildGuests(); buildLead(); if (asyncDial) asyncDial.set(settings.async || 0); if (roomDial) roomDial.set(settings.fxroom ?? 3); if (driveDial) driveDial.set(settings.fxdrive || 0); if (kit) { kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); }
+      swapDefs(); buildSwap(); guestDefs(); buildGuests(); buildLead(); if (asyncDial) asyncDial.set(settings.async || 0); if (roomDial) roomDial.set(settings.fxroom ?? 3); if (driveDial) driveDial.set(settings.fxdrive || 0); if (kit) { kit.setRoom(settings.fxroom ?? 3); kit.setDrive(settings.fxdrive || 0); } showTune();
       if (cfg.describe) $('pr-note').textContent = cfg.describe(settings);
     }
     syncControls();
@@ -1625,7 +1669,7 @@
       // what is shaping the sound right now, in words, for the Palette's summary (Soundstroll)
       palette: () => {
         const L = n => (INSTRUMENTS[n] && INSTRUMENTS[n].label || n).replace(/ \(.*\)$/, ''), G = guestsNow(), drum = G.find(g => g.role === 'pattern');
-        const sound = [(ROOMS[settings.fxroom ?? 3] || ROOMS[0]).name + ' room', (DRIVES[settings.fxdrive || 0] || DRIVES[0]).name];
+        const sound = [(ROOMS[settings.fxroom ?? 3] || ROOMS[0]).name + ' room', (DRIVES[settings.fxdrive || 0] || DRIVES[0]).name]; if (settings.tune) sound.push((settings.tune > 0 ? '+' : '\u2212') + Math.abs(settings.tune) + ' cents');
         if (settings.async) sound.push('loose timing');
         const V = window.VoiceStudio, takes = V && V.state && V.state.tr ? V.state.tr.filter(t => t.buf).length : 0;
         const K = window.OedioKeys, kn = K && K.instNow && K.state && K.state.ad ? K.instNow() : null, keys = kn ? (K.state.choice === 'lead' ? 'Lead: ' : '') + L(kn) : '';   // the keyboard may still be starting
@@ -1639,5 +1683,5 @@
   const engines = {};
   // a page plays its own engine; a file that holds several (a family of artists) is told which by window.PROC_ONLY
   function engine(cfg) { engines[cfg.name] = cfg; if (!window.PROC_MIX && (!window.PROC_ONLY || window.PROC_ONLY === cfg.name)) window.addEventListener('DOMContentLoaded', () => start(cfg)); }
-  window.Proc = { rng, Kit, SUSTAIN, INSTRUMENTS, midiFile, start, engine, engines, made: { list: madeList, save: madeSave, define: defineMade, key: madeKey, sources: MADE_SRC } };
+  window.Proc = { rng, Kit, SUSTAIN, STRETCH, INSTRUMENTS, midiFile, start, engine, engines, made: { list: madeList, save: madeSave, define: defineMade, key: madeKey, sources: MADE_SRC } };
 })();

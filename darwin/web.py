@@ -884,7 +884,7 @@ PROC_PAGES["algofolk"] = dict(
     title="AlgoFolkways", script="folk", only="algofolk", pre=["jazz", "classic", "rock", "world"], labs=["classic"],
     recorder=dict(modes=[['plain', 'Plain'], ['dub', 'Hall echo'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a holler|a hum|a call"),
     eyebrow="Folkways · play along with a 1939 field recording",
-    lede="A recording from John and Ruby Lomax's 1939 Southern States trip, played bar by bar on its own measured tempo so the keyboard, the drum machines, the turntables and any added instrument keep time with it. Turn the tempo and the disc speeds up or slows down, pitch and all, like a turntable.",
+    lede="A recording from John and Ruby Lomax's 1939 Southern States trip, played bar by bar on its own measured tempo so the keyboard, the drum machines, the turntables and any added instrument keep time with it. Change the tempo and the singer keeps the same pitch. If the old disc sits a little sharp or flat of your instruments, the Fine tune dial brings them together.",
     canvas="The disc's bars as they play",
     about="The recording streams from the Library of Congress (AFC 1939/001; the Library is not aware of any U.S. copyright). Everything else is the player's own instruments.",
     credits="John A. Lomax and Ruby T. Lomax, Southern States Recording Trip, 1939, American Folklife Center, Library of Congress. Tempo measured from the recording; entries marked by ear on Soundstroll's Folkways page were catalogued from what is heard on the disc.",

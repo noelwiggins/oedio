@@ -65,3 +65,8 @@ Electric guitars (strat/, tools/prepstrat.py), December 2026: FreePats "Electric
        staccato cuts; sounding pitch measured with pYIN. Replace the earlier archtop set for the electric, rhythm and steel guitars.
 Field guitars (fgtr/, tools/guitarnotes.py, tools/guitarlicks.py): Library of Congress AFC 1939/001 (no known U.S. copyright),
        guitar separated from the voice with Demucs htdemucs.
+
+plus/ (tools/preplayers.py, 2026-12-28), trimmed, faded, levelled and re-encoded as MP3:
+       Salamander Grand Piano V3 (Yamaha C5) by Alexander Holm, CC BY 3.0: velocity layers 3 (soft) and 13 (loud), C2-C7.
+       Alto saxophone, soft notes and short notes (shaped from the second takes): Karoryfer Weresax, CC0.
+       Flute and French horn staccato: VSCO 2 Community Edition by Versilian Studios, CC0.

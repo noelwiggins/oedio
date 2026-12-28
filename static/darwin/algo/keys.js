@@ -60,7 +60,7 @@
         if (t === 'phrase') return { set: [k.phraseFor(S.p, this._m ?? 60)], amp: (D.gain || 0.45) * (0.4 + 0.6 * vel), rel: 0.12 };   // a sung line, transposed to the key; let go and it fades
         if (!pitched(n)) return { oneshot: true };
         if (t === 'bowed') return { set: S[vel < 0.5 ? 'mf' : 'ff'] || S.mf || S.pp, amp: (D.gain || 0.4) * (0.45 + 0.55 * vel), loop: true, rel: 0.15, attack: 0.04 };
-        const set = t === 'piano' ? S.p : k.layer(S, vel);
+        const set = t === 'piano' ? (k.pianoSet ? k.pianoSet(S, vel, this._m ?? 60) : S.p) : k.layer(S, vel);
         if (t === 'piano') return { set, amp: 0.5 * (0.12 + 0.88 * Math.pow(vel, 1.4)), rel: 0.25, bright: true };
         if (t === 'keys') return { set, amp: (D.gain || 0.5) * (0.15 + 0.85 * Math.pow(vel, 1.3)), rel: 0.15, bright: true };
         if (t === 'pluck') return { set, amp: (D.gain || 0.5) * (0.3 + 0.7 * vel), rel: 0.09, drive: D.drive && k.driveOn && k.driveOn[n] ? D.drive : 0 };

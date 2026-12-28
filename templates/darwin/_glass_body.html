@@ -39,6 +39,7 @@
     </div>
     <div class="ag-row"><label>Volume <input type="range" id="ag-master" min="0" max="1" step="0.01" value="0.8"></label></div>
     <div class="ag-row"><label>Tempo <input type="range" id="ag-tempo" min="60" max="168" step="1" value="112"> <output id="ag-tempo-out">112</output> bpm</label></div>
+    <div class="ag-row"><label>Fine tune <input type="range" id="ag-tune" min="-50" max="50" step="1" value="0"></label> <output id="ag-tune-out"></output></div>
     <div class="ag-row">
       <label>Length <select class="ag-sel" id="ag-duration">
         <option value="0">indefinite</option><option value="5">5 minutes</option><option value="10">10 minutes</option>
@@ -213,6 +214,7 @@
 </section>
 
 <script src="{{ asset('darwin/algo/ios-audio.js') }}"></script>
+<script src="{{ asset('darwin/algo/tune.js') }}"></script>
 <script src="{{ asset('darwin/algo/glass/engine.js') }}"></script>
 <script src="{{ asset('darwin/algo/expand.js') }}"></script>
 <script src="{{ asset('darwin/algo/pace.js') }}"></script>

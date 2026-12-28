@@ -2,7 +2,7 @@
    keyboard, the drum machines, the turntables, added instruments and guests can play along with it.
    The recording (window.FOLK_REC: {id, title, who, url, secs, bpm}) is cut into bars on its own measured tempo and each bar
    is a note on the 'tape' instrument (core.js), so the player's clock, tempo control, pace and sections all work: a faster
-   tempo plays the disc faster and higher, like a turntable's pitch slider. */
+   tempo plays the disc faster at the same pitch (Kit.tapeNote stretches it), so it stays in tune with the instruments. */
 (function () {
   'use strict';
   const W = window.World, REC = window.FOLK_REC || { id: '', title: 'A 1939 field recording', who: '', url: '', secs: 120, bpm: 96 };
