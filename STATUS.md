@@ -3,6 +3,15 @@
 Last updated: 2026-12-27
 
 
+
+## Analog scratch (2026-12-27, late)
+decks.js worklet rebuilt: under the hand the record follows the hand's POSITION through a critically damped spring (~13 Hz),
+with the last hand velocity extrapolated for 35 ms, instead of jumping to a new speed on every pointer event (that stepping at
+60–120 Hz was the robotic buzz). 4-point Hermite reads, a two-pole low-pass under the moved Nyquist when whipped fast, a DC
+blocker, and a faint vinyl surface (hiss + crackle) carried at the record's speed. Main thread sends {hand:true|false} and
+{dp, tv} (seconds of record moved, hand speed). Offline sim (work/scr/sim.js): speed energy at the event rate 5.08 -> 0.0013
+relative to the gesture; clicks above 0.25 10 -> 0.
+
 ## Decks inline + no-store fetch (2026-12-27)
 decks.js: Decks.button(...) now returns a button with mountAt(host): builds the turntables into a page section instead of the
 pop-up (Soundstroll's Palette has a Turntables section; Oedio pages keep the pop-up). Pitch slider shrinks to fit narrow decks.

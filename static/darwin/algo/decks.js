@@ -8,15 +8,47 @@
   'use strict';
   const BASE = '/static/darwin/algo/glass/samples/', REV = 1.8;          // seconds of record under one turn of the platter (33 1/3 rpm)
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  // The record as a physical thing. Under the motor it chases a speed (start-up, spin-down). Under the hand it follows the
+  // hand's position through a critically damped spring (about 12 ms), so the speed glides continuously between pointer events
+  // instead of stepping at their rate (the old stepping buzzed like a robot). Reading uses 4-point Hermite interpolation with a
+  // speed-dependent low-pass (no aliasing when the record is whipped fast), a DC blocker (no thump when it is held still), and a
+  // faint vinyl surface (hiss and crackle) that rises and falls with the record's speed, as on a real deck.
   const WORKLET = `class Deck extends AudioWorkletProcessor {
     constructor() { super(); this.b = null; this.p = 0; this.r = 0; this.t = 0; this.k = 0.002; this.n = 0; this.loop = true;
+      this.hand = false; this.tp = 0; this.tv = 0; this.age = 0; this.lp = 0; this.lp2 = 0; this.x1 = 0; this.y1 = 0; this.ck = 0; this.cv = 0; this.hs = 0; this.seed = 22222;
       this.port.onmessage = e => { const d = e.data; if (d.buf) { this.b = d.buf; this.sr = d.sr; this.p = 0; }
-        if (d.t !== undefined) this.t = d.t; if (d.k !== undefined) this.k = d.k; if (d.pos !== undefined && this.b) this.p = d.pos * this.sr; if (d.loop !== undefined) this.loop = d.loop; }; }
+        if (d.t !== undefined) this.t = d.t; if (d.k !== undefined) this.k = d.k; if (d.pos !== undefined && this.b) { this.p = d.pos * this.sr; this.tp = this.p; }
+        if (d.loop !== undefined) this.loop = d.loop;
+        if (d.hand === true) { this.hand = true; this.tp = this.p; this.tv = 0; this.age = 0; }
+        if (d.hand === false) { this.hand = false; }
+        if (d.dp !== undefined && this.b) { this.tp += d.dp * this.sr; this.tv = (d.tv || 0) * this.sr; this.age = 0; } }; }
+    rnd() { this.seed = (this.seed * 16807) % 2147483647; return this.seed / 1073741823.5 - 1; }
     process(i, outs) { const o = outs[0], c0 = o[0]; if (!this.b) { for (const c of o) c.fill(0); return true; }
-      const b = this.b, L = b.length - 1, st = this.sr / sampleRate;
-      for (let j = 0; j < c0.length; j++) { this.r += (this.t - this.r) * this.k; let p = this.p;
-        if (p >= L) { if (this.loop && this.r > 0) p = this.p = 0; else { p = this.p = L; } } if (p < 0) p = this.p = 0;
-        const q = p | 0, f = p - q; c0[j] = b[q] + ((b[q + 1] || 0) - b[q]) * f; this.p += this.r * st; }
+      const b = this.b, L = b.length - 2, st = this.sr / sampleRate, dt = 1 / sampleRate, w = 2 * Math.PI * 13, hold = 0.035 * sampleRate;
+      for (let j = 0; j < c0.length; j++) {
+        let v;                                                       // samples of record per output sample
+        if (this.hand) {                                             // follow the hand: extrapolate its last motion briefly, then hold
+          if (this.age < hold) { this.tp += this.tv * dt; this.age++; } else this.tv *= 0.999;
+          const x = this.tp - this.p, a = w * w * x - 2 * w * this.r * this.sr;   // r in record-seconds per second
+          this.r += (a / this.sr) * dt; if (this.r > 8) this.r = 8; if (this.r < -8) this.r = -8;
+          v = this.r * st;
+        } else { this.r += (this.t - this.r) * this.k; v = this.r * st; }
+        let p = this.p;
+        if (p >= L) { if (this.loop && v > 0 && !this.hand) { p = this.p = 1; } else { p = this.p = L; if (this.hand) { this.tp = Math.min(this.tp, L); if (this.r > 0) this.r = 0; } } }
+        if (p < 1) { p = this.p = 1; if (this.hand) { this.tp = Math.max(this.tp, 1); if (this.r < 0) this.r = 0; } }
+        const q = p | 0, f = p - q, y0 = b[q - 1], y1 = b[q], y2 = b[q + 1], y3 = b[q + 2] || 0;
+        const c1 = 0.5 * (y2 - y0), c2 = y0 - 2.5 * y1 + 2 * y2 - 0.5 * y3, c3 = 0.5 * (y3 - y0) + 1.5 * (y1 - y2);
+        let s = ((c3 * f + c2) * f + c1) * f + y1;
+        const sp = Math.abs(v);                                      // faster than normal: low-pass under the new Nyquist (two poles)
+        const fc = sp > 1 ? 0.42 / sp : 0.5, al = fc >= 0.5 ? 1 : 1 - Math.exp(-2 * Math.PI * fc);
+        this.lp += (s - this.lp) * al; this.lp2 += (this.lp - this.lp2) * al; s = this.lp2;
+        // the surface: hiss and crackle carried by the groove, so they follow the record's speed
+        const g = Math.min(1.6, sp);
+        this.hs += (this.rnd() * 0.0016 - this.hs) * 0.35; s += this.hs * g;
+        if (this.ck <= 0 && Math.random() < 9 * g / sampleRate) { this.ck = 1; this.cv = (Math.random() < 0.5 ? -1 : 1) * (0.006 + Math.random() * 0.02); }
+        if (this.ck > 0) { s += this.cv * this.ck; this.ck -= 0.12; }
+        const y = s - this.x1 + 0.9975 * this.y1; this.x1 = s; this.y1 = y;      // DC blocker
+        c0[j] = y; this.p += v; }
       for (let c = 1; c < o.length; c++) o[c].set(c0);
       if (!(this.n++ & 3)) this.port.postMessage(this.p / this.sr); return true; } }
   registerProcessor('oedio-deck', Deck);`;
@@ -198,20 +230,19 @@
       q('.dk-next').addEventListener('click', () => { if (!d.rec) return; const nx = d.rec.marks.find(m => m > d.pos + 0.05); send(d, { pos: nx !== undefined ? nx : d.rec.marks[0] || 0 }); });
       q('.dk-rate').addEventListener('input', e => { d.rate = 1 + +e.target.value / 100; e.target.nextElementSibling.textContent = (+e.target.value > 0 ? '+' : '') + e.target.value + '%'; if (!d.hold) motor(); });
       // the hand on the record: its angle moves the record; its speed becomes the playback rate, backwards included
-      let la = 0, lt = 0, idle = 0;
+      let la = 0, lt = 0;
       const angle = e => { const r = plat.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); };
-      plat.addEventListener('pointerdown', async e => { if (!d.rec) { msg.textContent = 'Choose a voice first.'; return; } e.preventDefault(); await audio(); plat.setPointerCapture(e.pointerId); d.hold = true; la = angle(e); lt = performance.now(); send(d, { t: 0, k: 0.08 }); });
+      plat.addEventListener('pointerdown', async e => { if (!d.rec) { msg.textContent = 'Choose a voice first.'; return; } e.preventDefault(); await audio(); plat.setPointerCapture(e.pointerId); d.hold = true; la = angle(e); lt = performance.now(); send(d, { hand: true }); });
       plat.addEventListener('pointermove', e => {
         if (!d.hold) return; const a = angle(e), now = performance.now(); let da = a - la; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
-        const dt = Math.max(0.004, (now - lt) / 1000), v = (da / (2 * Math.PI)) * REV / dt;   // seconds of record per second
-        d.ang += da; la = a; lt = now; send(d, { t: Math.max(-6, Math.min(6, v)), k: 0.06 });
-        clearTimeout(idle); idle = setTimeout(() => { if (d.hold) send(d, { t: 0, k: 0.08 }); }, 45);   // a still hand holds the record still
+        const dt = Math.max(0.004, (now - lt) / 1000), dp = (da / (2 * Math.PI)) * REV;   // seconds of record the hand moved
+        d.ang += da; la = a; lt = now; send(d, { dp, tv: Math.max(-8, Math.min(8, dp / dt)) });   // the worklet glides the needle there
       });
-      const release = () => { if (!d.hold) return; d.hold = false; clearTimeout(idle); motor(); };
+      const release = () => { if (!d.hold) return; d.hold = false; send(d, { hand: false }); motor(); };
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => plat.addEventListener(t, release));
       plat.addEventListener('keydown', e => {                // a nudge: a quick baby scratch back or forth
         if (!d.rec || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return; e.preventDefault();
-        const dir = e.key === 'ArrowRight' ? 1 : -1; send(d, { t: 2.2 * dir, k: 0.08 }); setTimeout(() => send(d, { t: -2.2 * dir, k: 0.08 }), 90); setTimeout(motor, 180);
+        const dir = e.key === 'ArrowRight' ? 1 : -1; send(d, { hand: true }); send(d, { dp: 0.16 * dir, tv: 0 }); setTimeout(() => send(d, { dp: -0.16 * dir, tv: 0 }), 110); setTimeout(() => { send(d, { hand: false }); motor(); }, 240);
       });
       // the platter turns with the record (from the worklet's position), and stays where the hand leaves it
       let shown = -1;
