@@ -59,7 +59,7 @@
     return ready.get(ctx);
   }
   let manP = null; const recs = new Map();
-  const manifest = () => manP || (manP = fetch(BASE + 'manifest.json?v=10').then(r => r.json()));
+  const manifest = () => manP || (manP = fetch(BASE + 'manifest.json?v=11').then(r => r.json()));
   function voices() {                                     // the phrase instruments: [{ id, label, group }]
     const I = (window.Proc && Proc.INSTRUMENTS) || {}, out = [];
     for (const [id, x] of Object.entries(I)) if (x.type === 'phrase') out.push({ id, label: x.label.replace(/, sung phrases$/, ''), group: /1939/.test(x.label) ? 'Field recordings, 1939' : 'Singers on 78s, 1910s and 1920s' });
