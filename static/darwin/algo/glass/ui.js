@@ -532,7 +532,7 @@
   $('ag-seed-go').onclick = () => { const v = parseInt($('ag-seed').value, 10); if (Number.isFinite(v)) change('seed', v); };
   $('ag-duration').onchange = () => { settings.duration = +$('ag-duration').value; log.push([score.step, 'duration', settings.duration]); };
   { const vs = $('pr-view'); if (vs) {                       // Picture (the dance) or Notes (the score); the four pictures stay in the settings
-      const pick = v => document.querySelector(`input[name=ag-picture][value=${v}]`), show = () => vs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === 'notes') === (settings.picture === 'score'))));
+      const pick = v => document.querySelector(`input[name=ag-picture][value=${v}]`), show = () => vs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.v === 'notes') === !!(pick('score') || {}).checked)));
       const go = v => { const r = pick(v === 'notes' ? 'score' : 'dance'); if (r) r.click(); show(); };
       vs.hidden = false; vs.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; try { localStorage.setItem('proc.view', b.dataset.v); } catch (er) { } go(b.dataset.v); });
       document.querySelectorAll('input[name=ag-picture]').forEach(r => r.addEventListener('change', () => setTimeout(show, 0)));
