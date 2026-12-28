@@ -8,7 +8,7 @@
 
 <div class="ag-stage" id="ag-stage">
   <canvas id="ag-canvas" aria-label="The composition drawn as it plays: chords as shapes, notes on their instruments' lanes"></canvas>
-  <div class="ag-over"><button class="btn tonal" id="ag-full" title="Full screen">Full screen</button></div>
+  <div class="ag-over"><span class="pr-view" id="pr-view" role="group" aria-label="What the screen shows" hidden><button type="button" data-v="picture">Picture</button><button type="button" data-v="notes">Notes</button></span><button class="btn tonal pr-fs" id="ag-full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 </div>
 <div class="ag-pics">
   <span class="ag-seg">

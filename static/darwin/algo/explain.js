@@ -28,10 +28,11 @@
     open.btn.setAttribute('aria-expanded', 'false'); open.card.remove(); open = null;
   }
   function place(btn, card) {
-    const r = btn.getBoundingClientRect(), w = card.offsetWidth, vw = document.documentElement.clientWidth;
-    let x = r.left + r.width / 2 - 24 + window.scrollX; x = Math.max(12 + window.scrollX, Math.min(x, window.scrollX + vw - w - 12));
-    let y = r.bottom + 8 + window.scrollY;
-    if (r.bottom + card.offsetHeight + 16 > window.innerHeight && r.top > card.offsetHeight + 16) y = r.top - card.offsetHeight - 8 + window.scrollY;
+    const Z = window.SSHandy ? SSHandy.zoom() : 1, q = btn.getBoundingClientRect(), w = card.offsetWidth, vw = document.documentElement.clientWidth / (window.SSHandy && Z > 1 ? Z : 1);   // Z: Soundstroll enlarges the page on an unfolded phone
+    const r = { left: q.left / Z, top: q.top / Z, width: q.width / Z, bottom: q.bottom / Z }, sx = window.scrollX / Z, sy = window.scrollY / Z;
+    let x = r.left + r.width / 2 - 24 + sx; x = Math.max(12 + sx, Math.min(x, sx + vw - w - 12));
+    let y = r.bottom + 8 + sy;
+    if (r.bottom + card.offsetHeight + 16 > window.innerHeight / Z && r.top > card.offsetHeight + 16) y = r.top - card.offsetHeight - 8 + sy;
     card.style.left = x + 'px'; card.style.top = y + 'px';
   }
   function show(btn, title, text) {

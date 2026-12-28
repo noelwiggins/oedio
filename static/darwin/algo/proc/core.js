@@ -1573,12 +1573,27 @@
 
     // ── picture ──
     const cv = $('pr-canvas'), cx = cv.getContext('2d');
+    // Picture or Notes (scenes.js): engines that already paint a picture get plain Notes beside it; the others get a scene beside
+    // their score. On a small screen Notes is always the plain roll, and pictures lose their small print. The choice is remembered.
+    const OWN = ['algokraft', 'algoeno', 'algobeefheart', 'algofela', 'algohead', 'algokingsunny', 'algohorse', 'algovelvet', 'algowaits', 'algoreich'].includes(cfg.name), SCN = window.Scenes, vsw = $('pr-view');
+    let view = 'picture'; try { view = localStorage.getItem('proc.view') === 'notes' ? 'notes' : 'picture'; } catch (e) { }
+    if (SCN && vsw) { const show = () => vsw.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === view))); vsw.hidden = false; show();
+      vsw.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; view = b.dataset.v; try { localStorage.setItem('proc.view', view); } catch (er) { } show(); }); }
+    const paint = s => {
+      const small = cv.clientWidth < 720 && !document.fullscreenElement;
+      if (!SCN || !vsw) return cfg.draw(cx, cv.width, cv.height, s);
+      if (view === 'picture' && !OWN) return SCN.draw(cx, cv.width, cv.height, s, cfg.name, INSTRUMENTS);
+      if (view === 'notes' && (OWN || small)) return SCN.roll(cx, cv.width, cv.height, s, cfg.name, INSTRUMENTS);
+      if (!s.at || !s.at.view) return SCN.wait(cx, cv.width, cv.height, s, cfg.name);
+      if (small) cx.fillText = () => { };
+      try { cfg.draw(cx, cv.width, cv.height, s); } finally { delete cx.fillText; }
+    };
     function frame() {
       const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
       if (cv.width !== Math.round(r.width * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
       const now = kit ? kit.ctx.currentTime : 0;
       let i = timeline.length - 1; while (i > 0 && timeline[i].t > now) i--;
-      cfg.draw(cx, cv.width, cv.height, { now, at: timeline[i], timeline, settings, playing, dpr, kit });
+      paint({ now, at: timeline[i], timeline, settings, playing, dpr, kit });
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);

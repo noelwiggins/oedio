@@ -1452,3 +1452,5 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - Fixed: Kit had two methods named `tape` (cassette, folk recording), which silenced Sparklehorse; the folk one is `tapeNote`.
 - Not done: short notes for alto, flute, horn; a second piano loudness; Fine tune dial; folk play-along bars still shift pitch with tempo.
 - Saxes (Noel, 2026-12-28: "a little fake, digital"): instruments with `body` (Hz) pass through Kit.horn (low-mid and bell EQ, softer edge, tube curve, early reflections cut from ir/chamber.wav) on band, added and guest buses; Kit.alive gives each note a scoop, swell, drift and late vibrato. ir/room.wav is 69% direct sound, useless as a room.
+
+- 2026-12-28: `proc/scenes.js`: Picture | Notes switch on every algo tab (details in the Soundstroll STATUS.md). New engines: add a line to WHO in scenes.js.

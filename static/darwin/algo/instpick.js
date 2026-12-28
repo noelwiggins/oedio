@@ -50,7 +50,7 @@
         <p class="ip-none" hidden>Nothing matches.</p></div>`;
     document.body.append(scrim, panel);
     const place = () => {
-      if (innerWidth <= 640) { panel.classList.add('sheet'); panel.style.cssText = ''; return; }
+      if (innerWidth <= 640 || (window.SSHandy && SSHandy.phone())) { panel.classList.add('sheet'); panel.style.cssText = ''; return; }
       panel.classList.remove('sheet'); const r = anchor.getBoundingClientRect(), w = Math.min(440, innerWidth - 16), x = Math.max(8, Math.min(r.left, innerWidth - w - 8));
       const below = innerHeight - r.bottom - 12, above = r.top - 12, up = below < 320 && above > below, h = Math.max(240, Math.min(innerHeight * 0.7, up ? above : below));
       panel.style.cssText = `left:${x}px;width:${w}px;max-height:${h}px;` + (up ? `bottom:${innerHeight - r.top + 6}px` : `top:${r.bottom + 6}px`);
@@ -76,7 +76,7 @@
     });
     q.addEventListener('keydown', e => { if (e.key === 'Enter') { const f = [...body.querySelectorAll('.ip-g:not([hidden]) li:not([hidden]) .ip-i')][0]; if (f) { e.preventDefault(); f.click(); } } });
     const c = body.querySelector('.ip-i.cur'); if (c) c.scrollIntoView({ block: 'center' });
-    if (innerWidth > 640) q.focus({ preventScroll: true }); else panel.querySelector('.ip-x').focus({ preventScroll: true });
+    if (innerWidth > 640 && !(window.SSHandy && SSHandy.phone())) q.focus({ preventScroll: true }); else panel.querySelector('.ip-x').focus({ preventScroll: true });
     return close;
   }
   window.InstPick = { open, close };
