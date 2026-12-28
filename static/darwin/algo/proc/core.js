@@ -24,8 +24,8 @@
     claps:    { label: 'Claps', type: 'clap', set: m => m.proc.claps, range: [0, 127], pan: 0, send: 0.25 },
     organ:    { label: 'Organ', type: 'held', set: m => ({ p: m.ens.ren8, f: m.ens.renfull }), range: [36, 84], pan: -0.1, send: 0.35, gain: 0.32, drive: 2 },
     pipe:     { label: 'Pipe organ', type: 'held', set: m => ({ p: m.organ }), range: [24, 96], pan: 0, send: 0.4, gain: 0.4 },
-    saxello:  { label: 'Soprano sax', type: 'held', wind: true, set: m => ({ p: m.ens.saxello }), range: [56, 87], pan: 0.2, send: 0.38, gain: 0.4 },
-    tenorsax: { label: 'Tenor sax', type: 'held', wind: true, set: m => m.proc.tenorsax, range: [44, 76], pan: -0.25, send: 0.36, gain: 0.42 },
+    saxello:  { label: 'Soprano sax', type: 'held', wind: true, body: 560, set: m => ({ p: m.ens.saxello }), range: [56, 87], pan: 0.2, send: 0.38, gain: 0.4 },
+    tenorsax: { label: 'Tenor sax', type: 'held', wind: true, body: 300, set: m => m.proc.tenorsax, range: [44, 76], pan: -0.25, send: 0.36, gain: 0.42 },
     clarinet: { label: 'Clarinet', type: 'held', wind: true, set: m => m.proc.clarinet, short: m => m.proc.clarinetstac, range: [50, 89], pan: 0.25, send: 0.38, gain: 0.42 },
     flute:    { label: 'Flute', type: 'held', wind: true, set: m => ({ p: m.ens.flute }), range: [60, 96], pan: 0.35, send: 0.4, gain: 0.32 },
     violin:   { label: 'Violin', type: 'bowed', set: m => m.violin2, range: [55, 96], pan: 0.3, send: 0.4, gain: 0.42 },
@@ -46,9 +46,9 @@
     // AlgoMiles and AlgoColtrane: jazz instruments, all recordings (samples/jazz, see tools/prepjazz.py)
     trumpet:  { label: 'Trumpet', type: 'held', wind: true, set: m => m.jazz.trumpet, short: m => m.jazz.trumpetstac, vib: m => m.jazz.trumpetvib, range: [52, 84], pan: 0.12, send: 0.32, gain: 0.46, gm: 56, air: true },
     harmon:   { label: 'Harmon trumpet', type: 'held', wind: true, set: m => m.jazz.harmon, range: [55, 82], pan: 0.1, send: 0.38, gain: 0.62, gm: 59, air: true },
-    tenor:    { label: 'Tenor sax', type: 'held', wind: true, set: m => m.jazz.tenor, short: m => m.jazz.tenorstac, vib: m => m.proc.tenorsax, range: [44, 80], pan: -0.15, send: 0.3, gain: 0.42, gm: 66, air: true },
-    soprano:  { label: 'Soprano sax', type: 'held', wind: true, set: m => ({ p: m.jazz.soprano.p }), short: m => m.jazz.saxellostac, vib: m => ({ p: m.jazz.soprano.v }), range: [56, 88], pan: 0.18, send: 0.34, gain: 0.36, gm: 64, air: true },
-    bassclar: { label: 'Bass clarinet', type: 'held', wind: true, set: m => m.jazz.bassclar, range: [37, 76], pan: -0.3, send: 0.3, gain: 0.45, gm: 71, air: true },
+    tenor:    { label: 'Tenor sax', type: 'held', wind: true, body: 300, set: m => m.jazz.tenor, short: m => m.jazz.tenorstac, vib: m => m.proc.tenorsax, range: [44, 80], pan: -0.15, send: 0.3, gain: 0.42, gm: 66, air: true },
+    soprano:  { label: 'Soprano sax', type: 'held', wind: true, body: 560, set: m => ({ p: m.jazz.soprano.p }), short: m => m.jazz.saxellostac, vib: m => ({ p: m.jazz.soprano.v }), range: [56, 88], pan: 0.18, send: 0.34, gain: 0.36, gm: 64, air: true },
+    bassclar: { label: 'Bass clarinet', type: 'held', wind: true, body: 260, set: m => m.jazz.bassclar, range: [37, 76], pan: -0.3, send: 0.3, gain: 0.45, gm: 71, air: true },
     rhodes:   { label: 'Electric piano', type: 'keys', set: m => m.jazz.rhodes, range: [29, 96], pan: -0.2, send: 0.25, gain: 0.5, gm: 4 },
     // electric guitars are a real Fender Stratocaster recorded note by note through an amp (FreePats FSBS, CC0; tools/prepstrat.py):
     // the old archtop pushed through a waveshaper sounded synthetic (Noel, 2026-12-27), so no added drive
@@ -123,7 +123,7 @@
     cpizz:    { label: 'Cellos pizzicato', type: 'mallet', set: m => m.classic.cpizz, range: [36, 79], pan: 0.3, send: 0.34, ring: 1.0, gm: 46, level: 2.4 },
     // VCSL (CC0) and FreePats (CC0) recordings for the global innovators' tabs; stand-ins are named on each page
     sitar:    { label: 'Sitar', type: 'pluck', set: m => m.xp.sitar, range: [36, 86], pan: -0.12, send: 0.3, gain: 2.5, gm: 104, ring: 3 },
-    alto:     { label: 'Alto sax', type: 'held', wind: true, set: m => m.xp.alto, range: [49, 82], pan: 0.18, send: 0.34, gain: 0.36, gm: 65, air: true },
+    alto:     { label: 'Alto sax', type: 'held', wind: true, body: 420, set: m => m.xp.alto, range: [49, 82], pan: 0.18, send: 0.34, gain: 0.36, gm: 65, air: true },
     saron:    { label: 'Saron (gamelan)', type: 'mallet', set: m => m.xp.saron, range: [55, 97], pan: 0.14, send: 0.3, gain: 0.5, gm: 13, level: 1.4, ring: 1.4 },
     dantranh: { label: 'Dan tranh (zither)', type: 'pluck', set: m => m.xp.dantranh, range: [38, 90], pan: -0.12, send: 0.3, gain: 0.5, gm: 107, ring: 3 },
     melodica: { label: 'Melodica', type: 'held', set: m => m.xp.melodica, range: [55, 86], pan: 0.1, send: 0.3, gain: 0.32, gm: 22, air: true },
@@ -268,7 +268,7 @@
       for (const n of insts) {
         const I = INSTRUMENTS[n], g = A.createGain(); g.gain.value = 0.8;
         const pan = A.createStereoPanner(); pan.pan.value = I.pan; pan.connect(this.mus);
-        g.connect(pan);
+        this.horn(I, g, pan);
         const sd = A.createGain(); sd.gain.value = I.send; pan.connect(sd); sd.connect(this.verbIn);
         this.bus[n] = g; this.send[n] = sd;
       }
@@ -295,10 +295,27 @@
         c[i] = hard ? Math.max(-1, Math.min(1, Math.tanh(k * y) * 1.15)) : Math.tanh(k * y) / Math.tanh(k); }
       return c;
     }
+    // saxophones were recorded close and in a dead room, so on their own they sound like a sampler. `body` (Hz, where the horn's
+    // tube is fullest) puts back what a player in a studio has: a fuller low middle and a softer edge, as through a ribbon
+    // microphone; a little tube warmth (even harmonics); and the walls close by (a measured room, samples/ir/chamber.wav)
+    horn(I, from, to) {
+      if (!I || !I.body) { from.connect(to); return; }
+      const A = this.ctx, f = (type, hz, db, q) => { const b = A.createBiquadFilter(); b.type = type; b.frequency.value = hz; if (db !== undefined) b.gain.value = db; if (q) b.Q.value = q; return b; };
+      const low = f('peaking', I.body, 3, 0.8), bell = f('peaking', I.body * 3.2, 1.5, 1), edge = f('highshelf', 4800, -2.5), top = f('lowpass', 13000, undefined, 0.5);
+      const pre = A.createGain(), tube = A.createWaveShaper(), post = A.createGain(), dc = f('highpass', 45);
+      pre.gain.value = 5; tube.curve = this.driveCurve(1.1, 0.22); tube.oversample = '2x'; post.gain.value = 0.098;
+      from.connect(low); low.connect(bell); bell.connect(edge); edge.connect(top); top.connect(pre); pre.connect(tube); tube.connect(post); post.connect(dc); dc.connect(to);
+      if (!this.walls) { this.walls = A.createConvolver(); this.wallsOut = A.createGain(); this.wallsOut.gain.value = 0.9; this.walls.connect(this.wallsOut); this.wallsOut.connect(this.mus);
+        fetch(BASE + 'ir/chamber.wav').then(r => r.arrayBuffer()).then(b => A.decodeAudioData(b)).then(b => {   // its reflections only: the direct sound cut away, the tail brought down to a studio's
+          const sr = b.sampleRate, a = Math.round(0.009 * sr), n = Math.min(b.length - a, Math.round(0.55 * sr)), o = A.createBuffer(b.numberOfChannels, n, sr);
+          for (let c = 0; c < b.numberOfChannels; c++) { const x = b.getChannelData(c), y = o.getChannelData(c); for (let i = 0; i < n; i++) y[i] = x[i + a] * Math.min(1, i / (0.002 * sr)) * Math.exp(-i / (0.16 * sr)); }
+          this.walls.buffer = o; }).catch(() => {}); }
+      const near = A.createGain(); near.gain.value = 2.4; dc.connect(near); near.connect(this.walls);
+    }
     // a bus for an instrument outside the engine's own list
     addBus(n) {
       if (this.bus[n] || !INSTRUMENTS[n]) return; const A = this.ctx, I = INSTRUMENTS[n], g = A.createGain(); g.gain.value = 0.8;
-      const pan = A.createStereoPanner(); pan.pan.value = I.pan; pan.connect(this.mus); g.connect(pan);
+      const pan = A.createStereoPanner(); pan.pan.value = I.pan; pan.connect(this.mus); this.horn(I, g, pan);
       const sd = A.createGain(); sd.gain.value = Math.max(I.send, 0.5); pan.connect(sd); sd.connect(this.verbIn); this.bus[n] = g; this.send[n] = sd;
     }
     // an added instrument has a channel of its own (so its knobs never touch the band's own part on the same instrument):
@@ -311,7 +328,7 @@
       const sat = A.createWaveShaper(); sat.oversample = '2x'; const trim = A.createGain(), pan = A.createStereoPanner(); pan.pan.value = I.pan || 0;
       const d = A.createDelay(3), fb = A.createGain(), lp = A.createBiquadFilter(), wet = A.createGain(); lp.type = 'lowpass'; lp.frequency.value = 3800; fb.gain.value = 0; wet.gain.value = 0;
       const sd = A.createGain(); sd.gain.value = Math.max(I.send || 0, 0.35);
-      g.connect(tone); tone.connect(sat); sat.connect(trim); trim.connect(pan); trim.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(pan);
+      this.horn(I, g, tone); tone.connect(sat); sat.connect(trim); trim.connect(pan); trim.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(pan);
       pan.connect(this.mus); pan.connect(sd); sd.connect(this.verbIn);
       G[n] = { in: g, tone, sat, trim, d, fb, wet, sd, k: -1 }; return g;
     }
@@ -371,6 +388,24 @@
       return pool[(this.prr = (this.prr || 0) + 1) % pool.length];
     }
     nearest(list, m) { let b = list[0]; for (const e of list) if (Math.abs(e.m - m) < Math.abs(b.m - m)) b = e; return b; }
+    // a saxophone note is never still: it leans in and eases off, brightens as it swells, drifts a few cents, and a longer one
+    // gathers vibrato late (the recordings with their own vibrato keep it). A tongued note scoops up into pitch.
+    alive(I, src, g, lp, amp, t, att, L, vel, W, hasVib, nodes, shape) {
+      const A = this.ctx, r = () => Math.random(), glide = typeof shape === 'string' && shape[0] === 'g', D = src.detune;
+      if (L > 0.16) {
+        const pk = 0.3 + 0.25 * r(), G = g.gain, f0 = lp.frequency.value;
+        G.cancelScheduledValues(t); G.setValueAtTime(0, t); G.linearRampToValueAtTime(amp * 0.86, t + att); G.linearRampToValueAtTime(amp * 1.06, t + Math.max(att + 0.01, L * pk)); G.linearRampToValueAtTime(amp * 0.84, t + L); G.setTargetAtTime(0, t + L, L < 0.3 ? 0.05 : 0.09);
+        W.q.amp = amp * 0.84;
+        lp.frequency.setValueAtTime(f0 * 0.75, t); lp.frequency.linearRampToValueAtTime(f0 * 1.1, t + L * pk); lp.frequency.linearRampToValueAtTime(f0 * 0.7, t + L);
+      }
+      if (glide) return;
+      const d0 = D.value;
+      if (!W.slur && L > 0.22) { D.setValueAtTime(d0 - 18 - 22 * r(), t); D.linearRampToValueAtTime(d0, t + 0.07 + 0.04 * r()); }
+      if (L > 0.42) {
+        const wob = (r() - 0.5) * 9; D.setValueAtTime(d0, t + 0.16); D.linearRampToValueAtTime(d0 + wob, t + L * 0.6); D.linearRampToValueAtTime(d0 - wob * 0.4, t + L);
+        if (!hasVib && shape !== 'straight') { const o = A.createOscillator(), dp = A.createGain(); o.frequency.value = 4.7 + 0.8 * r(); dp.gain.setValueAtTime(0, t + 0.22); dp.gain.linearRampToValueAtTime(8 + 9 * vel, t + Math.max(0.5, L * 0.8)); o.connect(dp); dp.connect(D); o.start(t); o.stop(t + L + 0.7); nodes.push(o, dp); }
+      }
+    }
     // the recording for this note, but not the one just heard when a neighbour within a minor third can take a turn:
     // the same take again and again is what makes a sampled horn sound like a machine
     take(inst, list, m) {
@@ -612,6 +647,7 @@
         startAt = skip;
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(amp, t + att); g.gain.setValueAtTime(amp, t + L); g.gain.setTargetAtTime(0, t + L, rel);
         if (shape === 'swell') swell(g, amp, t, L);
+        else if (W && I.body) this.alive(I, src, g, lp, amp, t, att, L, vel, W, set === (vibSet && this.layer(vibSet, vel)), nodes, shape);
         stop = t + L + Math.max(0.7, rel * 5);
         if (W) { W.q.g = shape === 'swell' ? null : g; W.q.src = src; W.q.amp = amp; W.q.off = t + L; }
       }
