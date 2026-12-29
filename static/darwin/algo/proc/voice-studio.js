@@ -50,14 +50,22 @@
   }
 
   // play buf through the treatment into dest from time t; every node goes into `nodes`; returns the time it ends
-  function chain(A, buf, dest, mode, grit, t, nodes) {
+  function chain(A, buf, dest, mode, grit, t, nodes, cut) {
     const keep = n => (nodes.push(n), n), B = bufs(A);
     const bq = (type, f, q, g) => { const b = keep(A.createBiquadFilter()); b.type = type; b.frequency.value = f; if (q !== undefined) b.Q.value = q; if (g !== undefined) b.gain.value = g; return b; };
     const gain = v => { const g = keep(A.createGain()); g.gain.value = v; return g; };
     const shaper = (k, asym) => { const s = keep(A.createWaveShaper()); s.curve = curve(k, asym); s.oversample = '4x'; return s; };
     const series = (...xs) => { for (let i = 0; i < xs.length - 1; i++) xs[i].connect(xs[i + 1]); return xs[xs.length - 1]; };
-    const source = (rate, at) => { const s = keep(A.createBufferSource()); s.buffer = buf; s.playbackRate.value = rate || 1; s.start(at === undefined ? t : at); return s; };
-    const rate = mode === 'slowed' ? 0.86 - 0.1 * grit : 1, end = t + buf.duration / rate + 0.5;
+    // with a cut (a loop cycle) the take starts `off` seconds in and fades out after `len` seconds; the treatment after it rings on
+    const source = (rate, at) => {
+      const s = keep(A.createBufferSource()), w = at === undefined ? t : at; s.buffer = buf; s.playbackRate.value = rate || 1;
+      if (!cut) { s.start(w); return s; }
+      s.start(w, Math.min(buf.duration - 0.001, Math.max(0, cut.off))); s.stop(w + cut.len + 0.02);
+      const e = keep(A.createGain()), z = Math.max(w + 0.004, w + cut.len - 0.012);
+      e.gain.setValueAtTime(0, w); e.gain.linearRampToValueAtTime(1, w + 0.004); e.gain.setValueAtTime(1, z); e.gain.linearRampToValueAtTime(0, w + cut.len);
+      s.connect(e); e.playbackRate = s.playbackRate; return e;
+    };
+    const rate = mode === 'slowed' ? 0.86 - 0.1 * grit : 1, end = cut ? t + cut.len + 0.5 : t + buf.duration / rate + 0.5;
     const loopSrc = (b, at) => { const s = keep(A.createBufferSource()); s.buffer = b; s.loop = true; s.start(t, at || 0); s.stop(end); return s; };
     const lfo = (f, type) => { const o = keep(A.createOscillator()); o.type = type || 'sine'; o.frequency.value = f; o.start(t); o.stop(end); return o; };
 
@@ -165,7 +173,7 @@
   }
   function release(h) { if (h.hs) { h.hs.forEach(release); return; } clearTimeout(h.timer); h.nodes.forEach(n => { try { if (n.stop) n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} }); st.active = st.active.filter(x => x !== h); }
   function stopTrack(i) { st.active.filter(h => h.i === i).forEach(release); if (i === 0 && st.monitor) { release(st.monitor); st.monitor = null; } }
-  function stopAll() { [...st.active].forEach(release); if (st.monitor) { release(st.monitor); st.monitor = null; } }
+  function stopAll() { if (LP.on || LP.rec || LP.wait) stopLoop(); [...st.active].forEach(release); if (st.monitor) { release(st.monitor); st.monitor = null; } }
   // both takes with the treatment printed in, rendered offline (for the download, and for tests)
   async function render(mode, grit) {
     const bufs2 = st.tr.map(T => T.buf).filter(Boolean); if (!bufs2.length) return null;
@@ -361,7 +369,7 @@
       if (!b) { status('The microphone sent no sound. Check that this site may use the microphone (on iPhone: Settings › Safari › Microphone) and try again.'); return; }
       const cut = over ? lead + (A.baseLatency || 0) + (A.outputLatency || 0) : 0;
       const t = trim(A, b, over, cut); if (!t) { status('Nothing was heard. Try again, a little closer to the microphone.'); return; }
-      const T = st.tr[i]; T.raw = t; T.undo = null; T.buf = shifted(A, t, T.shift); if (i === 1) $('wr-undo').disabled = true;
+      const T = st.tr[i]; T.raw = t; T.undo = null; T.loopBars = 0; T.buf = shifted(A, t, T.shift); if (i === 1) $('wr-undo').disabled = true;
       drawWave(i); status(`Voice ${i + 1}: ${t.duration.toFixed(1)} s. Play it, or ${i === 0 ? 'record Voice 2 over it' : 'press Harmonize'}.`);
     };
     st.rec = { finish }; st.recIdx = i;
@@ -393,6 +401,168 @@
     const b = await render(), a = document.createElement('a'); a.href = URL.createObjectURL(wav(b)); a.download = `${(P() && P().cfg && P().cfg.name) || 'algo'}-voices-${st.mode}.wav`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
+  // ── the loop: a take repeated in time with the music ──
+  // The bars come from the piece itself: every downbeat the score schedules (ProcPlayer.timeline, about a third of a second
+  // ahead of the speakers) is counted, and each loop cycle starts exactly on one, so the loop follows the piece through
+  // tempo changes. A piece that marks no bars gets bars of four beats from its tempo; with nothing playing (or on AlgoGlass)
+  // a take loops at its own length. Loop record opens the microphone, waits for the next downbeat, and keeps exactly
+  // a whole number of bars from it; whatever was still sounding over the last bar line is folded back onto the start, so
+  // the seam is as smooth as the singing. Recording again while the loop plays overdubs Voice 2, one whole cycle.
+  const TAIL = 0.4;
+  const LP = { on: false, n: 0, L: 0, bar: 0, idx: 0, lastT: null, cycleT: null, seen: 0, synth: null, free: false, rec: null, wait: null, ticker: null, nudge: 0 };
+  const bibOf = v => !v ? undefined : v.beatInBar !== undefined ? v.beatInBar : (Number.isInteger(v.beat) && v.beat < 16 ? v.beat : undefined);
+  const PL = () => window.ProcPlayer && !window.VoiceHost ? window.ProcPlayer : null;
+  const musicOn = () => { const p = PL(); return !!(p && p.playing); };
+  function tempoBar() { const p = PL(), s = p && p.settings ? p.settings() : {}, bpm = s.tempo || s.bpm || 100; return 4 * 60 / bpm; }
+  // bar lines scheduled since the last look: the piece's own, or four-beat bars from its tempo
+  function newDowns(now) {
+    const out = [], p = PL();
+    if (!LP.free && p && p.playing) {
+      const tl = p.timeline || [], marked = tl.some(e => bibOf(e.view) !== undefined);
+      if (marked) {
+        for (const e of tl) if (e.t > LP.seen + 1e-4 && bibOf(e.view) === 0 && (!out.length || e.t - out[out.length - 1] > 0.2) && (LP.lastT === null || e.t - LP.lastT > 0.2)) out.push(e.t);
+        if (tl.length) LP.seen = Math.max(LP.seen, tl[tl.length - 1].t);
+        return out;
+      }
+      if (!LP.synth) { const e = tl.find(e => e.t > now + 0.02); LP.synth = { t: e ? e.t : now + 0.1, bar: tempoBar() }; }
+    } else if (!LP.free) return out;                       // the music is still loading: no bars yet
+    else if (!LP.synth) LP.synth = { t: now + 0.08, bar: LP.L || tempoBar() };
+    while (LP.synth.t < now + 0.3) { out.push(LP.synth.t); LP.synth.t += LP.synth.bar; }
+    return out;
+  }
+  function tick() {
+    const kit = P() && P().kit; if (!kit) return; const A = kit.ctx, now = A.currentTime;
+    if (musicOn()) LP.saw = true;
+    if (!LP.free && LP.saw && !musicOn() && (LP.on || LP.wait || LP.rec)) { stopLoop(); status('The music stopped, so the loop stopped. Press Loop it to hear it on its own, or play the music and press Loop it again.'); return; }
+    for (const t of newDowns(now)) onDown(t, kit);
+    showLoop(now);
+  }
+  function onDown(t, kit) {
+    if (LP.lastT !== null && !LP.synth) { const b = t - LP.lastT; if (b > 0.3 && b < 12) LP.bar = b; }
+    else if (LP.synth) LP.bar = LP.synth.bar;
+    LP.lastT = t; LP.idx++;
+    if (LP.wait && (!LP.on || LP.idx % LP.n === 0) && t > LP.wait.t0 + 0.05) {   // a loop record starts here (an overdub on a cycle start)
+      const w = LP.wait; LP.wait = null; LP.rec = Object.assign(w, { D0: t, downs: [] });
+      if (!LP.on) LP.idx = 0;
+      setTimeout(() => { loopUI(); status(`Recording Voice ${w.i + 1}${w.fixed ? `: ${w.fixed} bar${w.fixed > 1 ? 's' : ''}` : '. Press Finish at the bar line to end it on the nearest bar line'}.`); }, Math.max(0, (t - kit.ctx.currentTime) * 1000));
+    }
+    else if (LP.rec && t > LP.rec.D0 + 0.05 && LP.rec.Dend === undefined) {   // counting the take's bars: it ends on the bar line after the last
+      const w = LP.rec; w.downs.push(t);
+      if (w.fixed && w.downs.length >= w.fixed) { w.Dend = t; setFinish(t + TAIL); }
+    }
+    if (LP.on && LP.idx % LP.n === 0) { LP.cycleT = t; playCycle(kit, t, 0); }
+  }
+  function setFinish(at) { const A = P().kit.ctx; clearTimeout(LP.finT); LP.finT = setTimeout(() => LP.rec && LP.rec.finish(), Math.max(0, (at - A.currentTime) * 1000)); }
+  // the take as one loop exactly L long, turned by the nudge
+  const lcache = new WeakMap();
+  function loopBuf(A, b) {
+    const key = LP.L + ':' + LP.nudge, c = lcache.get(b); if (c && c.key === key) return c.out;
+    const sr = b.sampleRate, n = Math.max(1, Math.round(LP.L * sr)), ns = Math.round(LP.nudge / 1000 * sr), x = b.getChannelData(0), out = A.createBuffer(1, n, sr), y = out.getChannelData(0);
+    const m = Math.min(n, x.length); for (let i = 0; i < n; i++) { const j = ((i + ns) % n + n) % n; y[i] = j < m ? x[j] : 0; }
+    if (x.length !== n) { const f = Math.floor(sr * 0.012); for (let i = 0; i < f && i < m; i++) { const k = i / f; const a = ((m - 1 - i - ns) % n + n) % n; y[a] *= k; } }   // a take cut short fades out
+    lcache.set(b, { key, out }); return out;
+  }
+  function playCycle(kit, t, from) {
+    const A = kit.ctx, now = A.currentTime; if (t + from < now + 0.006) from = now + 0.006 - t;   // seen late: join it where it is now
+    if (from >= LP.L - 0.05) return;
+    const dest = mineBus(kit);
+    for (const i of [0, 1]) {
+      const T = st.tr[i]; if (!T.buf || T.mute) continue;
+      const nodes = [], g = A.createGain(), pan = A.createStereoPanner(); g.gain.value = T.level; pan.pan.value = T.pan; g.connect(pan); pan.connect(dest); nodes.push(g, pan);
+      const end = chain(A, loopBuf(A, T.buf), g, st.mode, st.grit, t + from, nodes, { off: from, len: LP.L - from }), h = { i, nodes, end, loop: true, t: t + from };
+      h.timer = setTimeout(() => release(h), (end - now + 1) * 1000); st.active.push(h);
+    }
+  }
+  function startTicker() { if (LP.ticker) return; const T = window.OedioAudio && OedioAudio.ticker ? OedioAudio.ticker(tick, 40) : { start() { this.id = setInterval(tick, 40); }, stop() { clearInterval(this.id); } }; LP.ticker = T; T.start(); }
+  function stopTicker() { if (LP.ticker) { LP.ticker.stop(); LP.ticker = null; } }
+  function stopLoop() {
+    LP.on = false; LP.wait = null; clearTimeout(LP.finT);
+    if (LP.rec) { const r = LP.rec; LP.rec = null; if (r.R) r.R.stop().catch(() => {}); }
+    st.active.filter(h => h.loop).forEach(release); stopTicker(); loopUI(); showLoop(0);
+  }
+  function bars(sec) { return LP.bar ? sec / LP.bar : 0; }
+  // Loop it: whatever is recorded, looped from the next bar line (or now, with nothing playing)
+  function loopIt() {
+    if (LP.on || LP.wait || LP.rec) { stopLoop(); status('Loop stopped.'); return; }
+    const takes = st.tr.filter(T => T.buf); if (!takes.length) { status('Record something first, or press Loop record.'); return; }
+    const kit = P().ensureKit(), A = kit.ctx, len = Math.max(...takes.map(T => T.buf.duration)), want = +$('wr-lbars').value;
+    Object.assign(LP, { idx: -1, lastT: null, synth: null, seen: A.currentTime, cycleT: null, saw: false });
+    if (musicOn()) {
+      LP.free = false; const d = PL().timeline.filter(e => bibOf(e.view) === 0).slice(-2);
+      LP.bar = d.length === 2 && d[1].t - d[0].t > 0.3 ? d[1].t - d[0].t : tempoBar();
+      const lb = st.tr.find(T => T.buf && T.loopBars); LP.n = lb && !want ? lb.loopBars : want || Math.max(1, Math.round(len / LP.bar));
+    } else { LP.free = true; LP.bar = len; LP.n = 1; }
+    LP.L = LP.n * LP.bar; LP.on = true; st.tr.forEach(T => { T.mute = false; });
+    startTicker(); loopUI();
+    status(LP.free ? `Looping your take (${len.toFixed(1)} s). With the music playing, Loop it follows its bars instead.` : `Looping ${LP.n} bar${LP.n > 1 ? 's' : ''} from the next bar line, in time with the music.${want === 0 && Math.abs(len - LP.L) > 0.3 ? ` Your take was ${bars(len).toFixed(1)} bars, so it is ${len > LP.L ? 'cut' : 'padded'} to ${LP.n}.` : ''}`);
+  }
+  // Loop record: from the next bar line, a whole number of bars; overdubs Voice 2 when a loop is already playing
+  async function loopRecord() {
+    if (LP.rec || LP.wait) { const r = LP.rec || LP.wait; if (LP.wait) { LP.wait = null; r.R && r.R.stop().catch(() => {}); loopUI(); status('Loop record cancelled.'); return; } r.stopAsked(); return; }
+    if (st.rec) st.rec.finish();
+    const p = PL(); if (!p) { status('Loop record follows the bars of the music, which this page does not share. Use Record, then Loop it.'); return; }
+    const over = LP.on && !LP.free, i = over ? 1 : 0;
+    if (!over && LP.on) stopLoop();
+    if (!p.playing) { p.play(); status('Starting the music…'); }
+    const kit = p.ensureKit(), A = kit.ctx, MIC = window.OedioAudio && OedioAudio.mic;
+    let R; try { R = await MIC.start(A, { echoCancellation: true, noiseSuppression: true, autoGainControl: false }); }
+    catch (e) { status('The microphone is not available (' + (e.name || e.message || e) + '): allow it for this site and try again.'); try { MIC.close({ getTracks: () => [] }, A); } catch (e2) {} return; }
+    const t0 = A.currentTime, fixed = over ? LP.n : +$('wr-lbars').value;
+    if (!over) Object.assign(LP, { idx: -1, lastT: null, synth: null, seen: A.currentTime - 0.01, free: false, cycleT: null, saw: false });
+    const w = LP.wait = { R, t0, i, fixed, over };
+    w.stopAsked = () => {                                  // auto length: round to the nearest whole bar, finishing that bar if it is still to come
+      if (w.D0 === undefined || w.fixed) return;
+      const now = A.currentTime, b = LP.bar ? Math.max(1, Math.round((now - w.D0) / LP.bar)) : 1; w.fixed = b;
+      if (w.downs.length >= b) { w.Dend = w.downs[b - 1]; setFinish(w.Dend + TAIL); }   // that bar line has passed: keep up to it
+      status(`Finishing at the end of bar ${b}…`); loopUI();
+    };
+    w.finish = () => finishLoop(w, kit);
+    startTicker(); loopUI();
+    status(over ? 'Voice 2 starts recording at the top of the loop. Sing along with Voice 1 (headphones keep it out of the take).' : `Get ready: recording starts on the next bar line${fixed ? ` and runs ${fixed} bar${fixed > 1 ? 's' : ''}` : '. Press Loop record again to finish at the nearest bar line'}.`);
+  }
+  async function finishLoop(w, kit) {
+    if (LP.rec !== w) return; LP.rec = null; clearTimeout(LP.finT);
+    const A = kit.ctx; let b; try { b = await w.R.stop(); } catch (e) { b = null; }
+    if (!b) { status('The microphone sent no sound. Check that this site may use the microphone and try again.'); loopUI(); return; }
+    const n = w.fixed, L = w.over ? LP.L : w.Dend - w.D0, sr = b.sampleRate, N = Math.max(1, Math.round(L * sr));
+    LP.bar = L / n;
+    // where the first bar line falls in the recording: its time after the microphone opened, plus what the singer hears late
+    const lat = (A.baseLatency || 0) + (A.outputLatency || 0), s0 = Math.round((w.D0 - w.t0 + lat) * sr), x = b.getChannelData(0), y2 = b.numberOfChannels > 1 ? b.getChannelData(1) : x;
+    const out = A.createBuffer(1, N, sr), o = out.getChannelData(0), at = j => (j >= 0 && j < x.length ? (x[j] + y2[j]) / 2 : 0);
+    for (let k = 0; k < N; k++) o[k] = at(s0 + k);
+    const tn = Math.round(TAIL * sr); for (let k = 0; k < tn && k < N; k++) o[k] += at(s0 + N + k) * (1 - k / tn);   // the last bar's ring folded onto the first
+    let pk = 0; for (let k = 0; k < N; k++) pk = Math.max(pk, Math.abs(o[k]));
+    if (pk < 0.01) { status('Nothing was heard in that loop. Try again, a little closer to the microphone.'); if (!LP.on) stopLoop(); else loopUI(); return; }
+    const g = 0.8 / pk; for (let k = 0; k < N; k++) o[k] *= g;
+    const T = st.tr[w.i]; T.raw = out; T.undo = null; T.buf = shifted(A, out, T.shift); T.loopBars = w.over ? LP.n : n; T.mute = false;
+    if (w.i === 1) $('wr-undo').disabled = true; else if (st.tr[1].loopBars !== n) { const T2 = st.tr[1]; if (T2.buf && !w.over) T2.mute = true; }
+    drawWave(0); drawWave(1);
+    if (!w.over) {
+      LP.n = n; LP.L = L; LP.on = true;
+      const since = Math.round((LP.lastT - w.D0) / LP.bar); LP.idx = since; LP.cycleT = w.D0 + Math.floor(since / n) * L;
+      playCycle(kit, LP.cycleT, A.currentTime + 0.03 - LP.cycleT);   // join the loop where it is now; from the next cycle on it starts on the bar line
+    }
+    loopUI();
+    status(w.over ? `Voice 2 is in the loop. Press Harmonize to move it onto a harmony, or Loop record again to replace it.` : `Looping ${n} bar${n > 1 ? 's' : ''} in time with the music. Press Loop record again to add Voice 2 over it.${st.tr[1].mute ? ' (Voice 2 is a different length, so it sits out; press its Play to bring it in.)' : ''}`);
+  }
+  function loopUI() {
+    const r = $('wr-lrec'), l = $('wr-loop'); if (!r) return;
+    const recIdx = (LP.rec || LP.wait || {}).i;
+    r.classList.toggle('on', !!(LP.rec || LP.wait));
+    r.textContent = LP.wait ? 'Waiting for the bar line…' : LP.rec ? (LP.rec.fixed ? `Recording Voice ${recIdx + 1}…` : 'Finish at the bar line') : LP.on && !LP.free ? 'Loop record Voice 2' : 'Loop record';
+    l.textContent = LP.on || LP.wait || LP.rec ? 'Stop loop' : 'Loop it'; l.classList.toggle('on', LP.on);
+    $('wr-lbars').disabled = LP.on || !!LP.rec || !!LP.wait;
+  }
+  function showLoop(now) {
+    const bar = $('wr-lprog'), info = $('wr-linfo'); if (!bar) return;
+    let f = 0, txt = '';
+    if (LP.rec && LP.rec.D0 !== undefined && LP.bar) { const b = (now - LP.rec.D0) / LP.bar, n = LP.rec.fixed; f = n ? Math.min(1, b / n) : b % 1; txt = `Recording · bar ${Math.min(Math.floor(b) + 1, n || 99)}${n ? ' of ' + n : ''}`; bar.dataset.rec = '1'; }
+    else if (LP.wait) { f = LP.lastT && LP.bar ? Math.min(1, Math.max(0, (now - LP.lastT) / LP.bar)) : 0; txt = 'Count-in'; bar.dataset.rec = '1'; }
+    else if (LP.on && LP.cycleT !== null && LP.L) { f = Math.min(1, Math.max(0, (now - LP.cycleT) / LP.L)); txt = `${LP.free ? 'Looping' : LP.n + ' bar' + (LP.n > 1 ? 's' : '')}${LP.bar && !LP.free ? ' · bar ' + Math.min(LP.n, Math.floor(f * LP.n) + 1) : ''}`; delete bar.dataset.rec; }
+    else delete bar.dataset.rec;
+    bar.firstElementChild.style.width = (f * 100).toFixed(1) + '%'; info.textContent = txt;
+  }
+
   // called by the score at every step: the takes come back on the downbeat every 4 or 8 bars
   function onStep(r, t, d, kit) {
     // a bar starts where the engine says (beat or beatInBar 0); an engine that does not count bars gets one every two seconds
@@ -411,9 +581,9 @@
     for (const i of [0, 1]) {
       const v = i + 1, T = st.tr[i]; T.pan = +$('wr-pan' + v).value;
       $('wr-rec' + v).addEventListener('click', () => record(i));
-      $('wr-stop' + v).addEventListener('click', () => { stopTrack(i); status(`Voice ${v} stopped.`); });
-      $('wr-solo' + v).addEventListener('click', () => { if (!T.buf) { status(`Voice ${v} is empty.`); return; } playNow(i); });
-      $('wr-clear' + v).addEventListener('click', () => { T.raw = T.buf = null; T.undo = null; if (i === 1) $('wr-undo').disabled = true; drawWave(0); drawWave(1); status(`Voice ${v} cleared.`); });
+      $('wr-stop' + v).addEventListener('click', () => { stopTrack(i); if (LP.on) { T.mute = true; status(`Voice ${v} sits out of the loop. Press its Play to bring it back.`); } else status(`Voice ${v} stopped.`); });
+      $('wr-solo' + v).addEventListener('click', () => { if (!T.buf) { status(`Voice ${v} is empty.`); return; } if (LP.on) { if (T.mute) { T.mute = false; status(`Voice ${v} is back in the loop from the next cycle.`); } return; } playNow(i); });
+      $('wr-clear' + v).addEventListener('click', () => { T.raw = T.buf = null; T.undo = null; T.loopBars = 0; stopTrack(i); if (i === 1) $('wr-undo').disabled = true; drawWave(0); drawWave(1); if (LP.on && !st.tr.some(x => x.buf)) stopLoop(); status(`Voice ${v} cleared.`); });
       $('wr-shift' + v).addEventListener('change', e => { T.shift = +e.target.value; if (T.raw) { status(`Moving Voice ${v} ${T.shift > 0 ? 'up' : 'down'} ${Math.abs(T.shift)} semitones…`); setTimeout(() => { T.buf = shifted(P().ensureKit().ctx, T.raw, T.shift); drawWave(i); status(`Voice ${v} is ${T.shift ? (T.shift > 0 ? '+' : '') + T.shift + ' semitones' : 'at its own pitch'}, same timing.`); }, 20); } });
       $('wr-lvl' + v).addEventListener('input', e => { T.level = +e.target.value; });
       $('wr-pan' + v).addEventListener('input', e => { T.pan = +e.target.value; });
@@ -427,6 +597,9 @@
     document.querySelectorAll('input[name=wr-mode]').forEach(i => i.addEventListener('change', () => { if (i.checked) st.mode = i.value; }));
     const gr = $('wr-grit'), gro = $('wr-grit-out'), fmt = v => glab[v < 0.34 ? 0 : v < 0.67 ? 1 : 2];
     gr.addEventListener('input', () => { st.grit = +gr.value; gro.textContent = fmt(st.grit); }); gro.textContent = fmt(st.grit);
+    $('wr-lrec').addEventListener('click', () => loopRecord().catch(e => status('Loop record failed: ' + e.message)));
+    $('wr-loop').addEventListener('click', loopIt);
+    $('wr-nudge').addEventListener('input', e => { LP.nudge = +e.target.value; $('wr-nudge-out').textContent = (LP.nudge > 0 ? '+' : '') + LP.nudge + ' ms'; });
     $('wr-every').addEventListener('change', e => { st.every = +e.target.value; st.downs = 0; });
     $('wr-vol').addEventListener('input', e => { const k = P() && P().kit; if (k && k.bus.mine) k.bus.mine.gain.setTargetAtTime(+e.target.value, k.ctx.currentTime, 0.05); });
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('wr-rec1').disabled = $('wr-rec2').disabled = true; status('This browser cannot record from the microphone.'); }
@@ -442,8 +615,12 @@
       '#wr-modes': ['Treatment', modes.map(m => INFO[m]).join('\n\n')],
       '#wr-grit-lab': ['Grit', `How hard the treatment is driven: from ${glab[0]} to ${glab[2]}.`],
       '#wr-every': ['In the song', 'Brings your voices back every 4 or 8 bars, so they become part of the song.'],
+      '#wr-lrec': ['Loop record', 'Starts the music if needed, waits for the next bar line, then records. Your take repeats in time with the music from the next bar on. Press it again while the loop plays to sing Voice 2 over it.'],
+      '#wr-loop': ['Loop it', 'Repeats what you recorded, starting on the next bar line, in time with the music. Press again to stop.'],
+      '#wr-lbars-lab': ['Loop length', 'How many bars the loop lasts. "Fit" rounds your take to the nearest whole bar, or finishes Loop record at the bar line nearest to when you press it again.'],
+      '#wr-nudge-lab': ['Nudge', 'If the loop sounds a little early or late against the beat, slide it here. Microphones and speakers add a short delay that differs from one device to another.'],
       '#wr-vol-lab': ['Voice level', 'How loud both voices are, against the band. Each voice also has its own level and pan.'],
     });
   });
-  window.VoiceStudio = { onStep, state: st, voice, render, chain, harmonize, pitchTrack, notesOf, psola, stopAll, stopTrack, clone };
+  window.VoiceStudio = { onStep, state: st, loop: LP, loopIt, loopRecord, stopLoop, voice, render, chain, harmonize, pitchTrack, notesOf, psola, stopAll, stopTrack, clone };
 })();

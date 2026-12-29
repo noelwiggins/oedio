@@ -9,6 +9,11 @@
   #wr-t2 .wr-wave { color: var(--dw-amber, #f0b44c); }
   .wr-harm { gap: 10px; flex-wrap: wrap; }
   .wr-card .btn.on { background: var(--md-sys-color-error, #b3261e); color: #fff; }
+  .wr-loop { gap: 10px; flex-wrap: wrap; align-items: center; }
+  .wr-lprog { flex: 1 1 140px; min-width: 120px; height: 8px; border-radius: 4px; background: var(--md-sys-color-surface-container-highest, rgba(127,127,127,.25)); overflow: hidden; }
+  .wr-lprog i { display: block; height: 100%; width: 0; background: var(--md-sys-color-primary, #2e8b6e); }
+  .wr-lprog[data-rec] i { background: var(--md-sys-color-error, #b3261e); }
+  .wr-linfo { min-width: 9em; }
   .wr-card .pr-sel { background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 4px 8px; font: inherit; }
 </style>
 <section class="ag-card wr-card" data-grit="{{ recorder.grit }}">
@@ -34,6 +39,13 @@
     <button class="btn tonal" id="wr-stop">Stop all</button>
     <button class="btn tonal" id="wr-save">Download</button>
     <label><input type="checkbox" id="wr-monitor" checked> Hear Voice 1 while recording Voice 2</label>
+  </div>
+  <div class="ag-row wr-loop">
+    <button class="btn" id="wr-lrec">Loop record</button>
+    <button class="btn tonal" id="wr-loop">Loop it</button>
+    <label id="wr-lbars-lab">Length <select id="wr-lbars" class="pr-sel"><option value="0">Fit</option><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option></select></label>
+    <div class="wr-lprog" id="wr-lprog"><i></i></div><span class="ag-read wr-linfo" id="wr-linfo"></span>
+    <label id="wr-nudge-lab">Nudge <input type="range" id="wr-nudge" min="-150" max="150" step="5" value="0"></label><output class="ag-read" id="wr-nudge-out">0 ms</output>
   </div>
   <div class="ag-row wr-harm">
     <button class="btn" id="wr-harm">Harmonize</button>

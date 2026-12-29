@@ -1456,3 +1456,15 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - 2026-12-28: `proc/scenes.js`: Picture | Notes switch on every algo tab (details in the Soundstroll STATUS.md). New engines: add a line to WHO in scenes.js.
 - 2026-12-28: `tune.js` (Fine tune), core.js STRETCH for recordings, samples/plus via tools/preplayers.py (details in the Soundstroll STATUS.md).
 - 2026-12-28: introductions, notes, Learn captions and control help on the algo tabs rewritten shorter and plainer (house style in the Soundstroll STATUS.md).
+
+## Voice recorder loop (2026-12-29)
+- voice-studio.js: Loop record (#wr-lrec) / Loop it (#wr-loop) / Length (#wr-lbars: Fit, 1, 2, 4, 8 bars) / progress bar / Nudge ±150 ms.
+- Bars come from ProcPlayer.timeline downbeats (bibOf as in keys.js), counted as they are scheduled (~0.35 s ahead) by a 40 ms
+  OedioAudio.ticker; every cycle starts on a counted downbeat, so the loop follows tempo changes. Unmarked engines: 4-beat bars
+  from settings tempo; nothing playing / AlgoGlass (VoiceHost): the take loops at its own length (LP.free).
+- Loop record: starts the music if stopped, opens the mic, records from the next downbeat; fixed length ends on the bar line
+  after the last bar (+0.4 s tail folded onto the start); Fit = press again → nearest bar line. Buffer start = downbeat −
+  mic open time + base + output latency. Recording again while a loop plays overdubs Voice 2 for one cycle.
+- chain(…, cut {off, len}) starts a take part-way and fades it at the cycle end (treatment tails ring on); first cycle after
+  recording joins mid-cycle. Per-voice Stop mutes in the loop, Play unmutes. Pitch, Harmonize, Clone work on loop takes.
+- Tests: work/inst/loop.js, loop2.js <base> <slug> (fake mic; cycle starts 0 ms from bar lines on Fela).
