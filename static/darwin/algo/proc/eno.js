@@ -13,17 +13,17 @@
   const fold = (m, r) => { while (m < r[0]) m += 12; while (m > r[1]) m -= 12; return m; };
   const deg = (root, mode, d) => { const sc = MODES[mode], n = sc.length; return root + sc[((d % n) + n) % n] + 12 * Math.floor(d / n); };
   const ALBUMS = {
-    discreet: { title: 'Discreet Music', year: 1975, info: 'Two short melodic phrases of different lengths, played on a soft synthesizer into a long tape echo, so that what you hear is the phrases and all their echoes overlapping, changing slowly as the loops slip against each other and the tone is gently filtered. Eno set it going and, as he wrote, let it play itself.' },
-    evening: { title: 'Evening Star (Fripp & Eno)', year: 1975, info: 'Frippertronics: single guitar notes swelled in with a volume pedal and fed into two tape recorders a few seconds apart, so each note returns again and again, fading, while new notes are layered over it. A soft drone sits beneath.' },
-    airports: { title: 'Music for Airports', year: 1978, info: 'Ambient 1. Single sung notes and short piano phrases, each on its own tape loop of a different length (between about 17 and 35 seconds here). Because the lengths share no common measure, the notes meet in ever-new combinations and the music never repeats. Recorded voices and piano.' },
-    films: { title: 'Music for Films', year: 1978, info: 'Short scenes for films that don\'t exist: each a minute or so long, with its own instruments, mode and mood (bowed strings and bells, a marimba ostinato over a drone, a lone piano, a choir and a tam-tam, a soft synthesizer), then the next.' },
-    plateaux: { title: 'The Plateaux of Mirror (with Harold Budd)', year: 1980, info: 'Ambient 2. Slow, rolled piano chords with added sixths, sevenths and ninths, and short melodic fragments high up, all ringing on into a long echo and reverb (Eno\'s treatment of Harold Budd\'s soft-pedal piano), over the faintest pad.' },
-    onland: { title: 'On Land', year: 1982, info: 'Ambient 4. Music as a place: low drones that shift by a step now and then, landscape sounds (wind, rain, insects, water, a distant rumble), a tam-tam, a few far-off bells and a low bowed note.' },
-    apollo: { title: 'Apollo: Atmospheres and Soundtracks', year: 1983, info: 'Slow swelling synthesizer chords in a major key, a pedal-steel line (here an electric guitar faded in with a volume pedal and sliding into its notes, as Daniel Lanois played it) and a soft low root.' },
-    thursday: { title: 'Thursday Afternoon', year: 1985, info: 'Seven soft keyboard and bell notes on loops of different lengths, over a pad that changes chord only every minute: a very slow, transparent version of the Airports idea, made for an hour of listening.' },
+    discreet: { title: 'Discreet Music', year: 1975, info: 'Two short tunes of different lengths go into a long tape echo, and all the echoes overlap and slowly change. Eno started it and let it play itself.' },
+    evening: { title: 'Evening Star (Fripp & Eno)', year: 1975, info: 'Single guitar notes fade in and go round between two tape recorders, so each one keeps coming back while new ones join. A soft drone sits underneath.' },
+    airports: { title: 'Music for Airports', year: 1978, info: 'Sung notes and short piano phrases, each on a loop of a different length. They never line up the same way twice.' },
+    films: { title: 'Music for Films', year: 1978, info: 'Short scenes for films that don\'t exist. Each lasts about a minute, with its own instruments and mood.' },
+    plateaux: { title: 'The Plateaux of Mirror (with Harold Budd)', year: 1980, info: 'Slow piano chords and a few high notes, ringing on in a long echo.' },
+    onland: { title: 'On Land', year: 1982, info: 'Music as a place: low drones, wind, rain, insects and water, and a few far-off bells.' },
+    apollo: { title: 'Apollo: Atmospheres and Soundtracks', year: 1983, info: 'Slow, warm chords with a gliding guitar on top, like a pedal steel.' },
+    thursday: { title: 'Thursday Afternoon', year: 1985, info: 'Seven soft notes on loops of different lengths, over a chord that changes only once a minute.' },
     neroli: { title: 'Neroli', year: 1993, info: '"Thinking music": a single line wandering slowly through the Phrygian mode, one note at a time with long silences, each note left to ring in a soft echo.' },
-    lux: { title: 'Lux', year: 2012, info: 'Piano notes falling slowly over held string notes (violin and cello), the harmony moving to a new key every forty seconds or so, as in the twelve sections of the piece written for a gallery.' },
-    reflection: { title: 'Reflection', year: 2017, info: 'Generative bells: eight loops of glockenspiel, vibraphone, electric piano and piano notes of different lengths, whose notes mutate by a step now and then, the whole mode sinking slowly over a low pad, as in the software that plays the album differently every time.' },
+    lux: { title: 'Lux', year: 2012, info: 'Piano notes falling slowly over held strings. The key changes about every forty seconds.' },
+    reflection: { title: 'Reflection', year: 2017, info: 'Eight loops of bells and piano. Now and then one of the notes shifts by a step, and the whole thing slowly sinks.' },
   };
   const ROLE = {
     voice: ['cello', 'violin', 'guitar', 'piano'], piano: ['piano', 'rhodes', 'vibes'], keys: ['rhodes', 'vibes', 'piano', 'glock'], soft: ['soft', 'pad', 'rhodes', 'vibes'],
@@ -208,8 +208,8 @@
         info: 'Which album\'s system plays, with that album\'s kind of instruments. Each runs for as long as you let it and never repeats. The description under the picture says what the system is.\n\n' + Object.values(ALBUMS).map(a => `${a.title} (${a.year}): ${a.info}`).join('\n\n') },
       { type: 'range', key: 'pace', label: 'Pace', min: 50, max: 150, fmt: x => x + '%', info: 'How fast the system runs: loop lengths, gaps and note lengths all scale with it. 100% is the normal speed (four steps a second).' },
       { type: 'range', key: 'density', label: 'Density', min: 0, max: 100, fmt: x => x < 34 ? 'sparse' : x < 67 ? 'open' : 'full', info: 'How much happens: how many loops sound, how often notes, scenes and landscape sounds arrive. Eno\'s ambient music is mostly at the sparse end.' },
-      { type: 'range', key: 'evolve', label: 'Evolve', min: 0, max: 100, fmt: x => x + '%', info: 'How readily the systems that allow it change themselves: in Music for Airports a sung note may move by a step when its loop comes round; in Reflection a bell\'s note may step up or down. At 0 nothing mutates and the loops only drift in and out of phase.' },
-      { type: 'check', key: 'space', label: 'Echo', text: 'The album\'s tape echo', info: 'The echo each album uses: Discreet Music\'s long tape delay that turns two phrases into a slowly changing texture, the two-recorder loop of Frippertronics, the long echo on the piano of The Plateaux of Mirror, the softer echoes on Neroli, Apollo and Reflection.' },
+      { type: 'range', key: 'evolve', label: 'Evolve', min: 0, max: 100, fmt: x => x + '%', info: 'How often the notes change by themselves. At 0 they stay the same, and only the loops drift.' },
+      { type: 'check', key: 'space', label: 'Echo', text: 'The album\'s tape echo', info: 'How much echo you hear. Each album uses its own kind.' },
     ],
     onControl(key, value, kit, settings) {
       if (!kit || !['album', 'space', 'pace', 'ens'].includes(key)) return;

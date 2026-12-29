@@ -62,7 +62,7 @@
       <button class="btn tonal" id="pr-save">Save session</button>
       <label class="btn tonal" style="cursor:pointer">Load session<input type="file" id="pr-load" accept="application/json" hidden></label>
     </div>
-    <p class="ag-read">Every control change is applied on a beat and logged by beat, so a saved session plays back exactly as you heard it.</p>
+    <p class="ag-read">A saved session plays back exactly as you heard it.</p>
     <p class="ag-read">{{ page.about }}</p>
   </section>
 </div>
@@ -76,4 +76,4 @@
   <div class="lab-note" id="lab-note" hidden><span id="lab-note-text"></span> <button class="btn tonal" id="lab-follow" type="button">Follow</button></div>
   <p class="ag-read lab-about" id="lab-about"></p>
 </section>
-<p class="ag-read pr-credits">{{ page.credits }}</p>
+<details class="pr-credits-d"><summary>Sound credits</summary><p class="ag-read pr-credits">{{ page.credits }}</p></details>

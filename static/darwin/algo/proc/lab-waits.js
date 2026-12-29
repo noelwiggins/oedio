@@ -32,7 +32,7 @@
   // ── Junkyard ──
   Lab.add({
     id: 'junk', label: 'Junkyard',
-    about: 'The late band\'s percussion is found and struck: brake drums, an anvil, cowbells, a slapstick, a ratchet, a concert bass drum, clash cymbals. Left: the last four bars, one row per object, each stroke where it fell and as big as it was hit. Right: the share of all the notes in each piece so far that were struck rather than pitched, early against late. In his own words he wanted percussion that sounded like the things themselves.',
+    about: 'The junkyard: brake drums, an anvil, cowbells and more. Left: the last four bars. Right: how much of each piece is struck metal and wood.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, i1 = S.entryAt(now); if (i1 < 0) return 'Press Play.';
       const rowsAll = [...new Map(WL.JUNKS.map(([k, n]) => [n, WL.JUNKS.filter(j => j[1] === n).map(j => j[0])])).entries()];
@@ -53,7 +53,7 @@
   // ── Early and late ──
   Lab.add({
     id: 'periods', label: 'Early & late',
-    about: 'The two periods compared, measured piece by piece from what was played: how rich the chords are (the share of beats on a four-note chord: sevenths, sixths, diminished), how often the chord changes (per bar), how much of the sound is struck, how much the tempo moves (rubato, as the spread of the beat\'s length), and the families of instruments (stacked bar). The early songs come out rich in chords and changes, smooth in tempo-shaping and sweet in sound; the late ones fewer chords, more struck sound, brass and reeds.',
+    about: 'The early songs and the late ones side by side. Early: rich chords, soft sounds, a flexible tempo. Late: fewer chords, more things being hit.',
     draw(cx, W, H, S) {
       const sc = W / 1000, by = {};
       for (let i = 0; i < S.tl.length && S.tl[i].t <= S.now; i++) { const e = S.tl[i], v = e.view; const k = v.perf + ':' + v.ti; const B = by[k] = by[k] || { title: v.title, period: v.period, piece: v.piece, beats: 0, rich: 0, changes: 0, bars: 0, ds: [], fam: {}, struck: 0, all: 0, prev: null, prevBar: -1 };
@@ -79,7 +79,7 @@
   // ── Rubato ──
   Lab.add({
     id: 'rubato', label: 'Rubato',
-    about: 'The tempo of the performance, beat by beat (each dot is one beat, its height the tempo it was played at). The ballads breathe: they slow into the end of each four-bar phrase, take a breath at the end of eight, and broaden at the end of the song; the stomps and marches keep time. The bands behind are the pieces.',
+    about: 'The speed, beat by beat. The ballads slow down at the end of each phrase. The stomps and marches keep strict time.',
     draw(cx, W, H, S) {
       const sc = W / 1000, upto = S.entryAt(S.now); if (upto < 1) return 'Press Play.';
       const t0 = S.tl[0].t, span = Math.max(20, S.now - t0), x0 = 50 * sc, w = W - 70 * sc, y0 = 20 * sc, h = H - 60 * sc;
@@ -97,7 +97,7 @@
   // ── Accents: where in the bar each instrument plays ──
   Lab.add({
     id: 'accents', label: 'Accents',
-    about: 'For each instrument over the last thirty seconds, where in the bar its notes start, beat by beat and quarter-beat by quarter-beat, the bars taller for louder notes. The patterns that make the styles show at once: the waltz\'s oom-pah-pah (bass on one, chords on two and three), the tango\'s habanera (one, the and of two, three, four), the march\'s tuba on one and three, the stomp\'s bass drum on one and brake drums on two and four, the swing ride.',
+    about: 'Where each instrument plays in the bar. This is what tells a waltz from a tango, a march or a stomp.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, notes = S.notesIn(now - 30, now).filter(f => f.t <= now && f.e.view), by = {};
       let meter = 4; for (const f of notes) { const v = f.e.view; meter = v.meter || 4; const p = Math.round(((v.beat || 0) + f.off) * 4) % (meter * 4); (by[f.inst] = by[f.inst] || new Array(16).fill(0))[p] += f.vel; }
@@ -114,7 +114,7 @@
   // ── Bass line ──
   Lab.add({
     id: 'bassline', label: 'Bass line',
-    about: 'The bass of the current piece (double bass or tuba) over its form, each note a dot at its pitch. Runs that fall by step, three notes or more, are joined in teal: in the Weill songs the bass falls chromatically from the tonic to the dominant (the lament, the oldest of minor-key grounds); in the ballads it walks; in the stomp it repeats a riff. Below: how much of the line moves by step, by leap, or repeats, and how many falling runs there were.',
+    about: 'The bass line, note by note. Falling runs are in teal. A bass that falls step by step is an old way of sounding sad.',
     draw(cx, W, H, S) {
       const sc = W / 1000, e = last(S), v = e && e.view; if (!v) return 'Press Play.';
       const notes = S.flat.filter(f => f.t <= S.now && f.e.view.perf === v.perf && f.e.view.ti === v.ti && f.part === 'bass' && !drum(f.inst)).sort((a, b) => a.t - b.t).slice(-160);

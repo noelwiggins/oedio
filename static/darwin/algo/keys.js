@@ -465,20 +465,20 @@
       LP.wire();
       setInterval(() => { if (st.choice === 'lead') { const before = st.inst; instText(); if (before && before !== st.inst) autoOct(); } shade(); }, 1000);
       if (window.OedioExplain) window.OedioExplain.addAll({
-        '.kb-lcdbox': ['Instrument', 'What the keys play. Step with ◀ ▶ (or the arrow keys), or tap the screen for every instrument: the band, anything added to it, and any other instrument on the site, which then plays on the keys only. First comes the lead: whichever instrument is carrying the melody right now.'],
-        '#kb-sus': ['Sustain', 'The sustain pedal: notes keep sounding after you let go of the keys, until the pedal is lifted. Tap to latch it, hold Space, or use a MIDI pedal (CC 64).'],
-        '#kb-bend-lab': ['Pitch bend', 'Bends every sounding note up or down, and springs back to centre when you let go, like a pitch wheel. The range is 2 semitones (a whole step) or 12 (an octave). A MIDI keyboard\'s pitch wheel works too.'],
-        '#kb-mod-lab': ['Modulation', 'The mod wheel: adds vibrato to every note, from none to wide. MIDI CC 1.'],
-        '#kb-vol-lab': ['Volume', 'How loud the keyboard is against the piece (it also goes through the instrument\'s own mixer fader). MIDI CC 7.'],
-        '#kb-vel-lab': ['Velocity', 'How hard each key is struck (1–127): louder and brighter as it rises. With "Touch", the lower on the key you press, the harder the note; a MIDI keyboard sends its own velocity.'],
-        '#kb-oct-lab': ['Octave and transpose', 'Moves the keys down or up by octaves (also Z and X), or by semitones with Transpose. Choosing an instrument moves the keys to its range.'],
-        '#kb-inkey-lab': ['In key', 'A note outside the piece\'s scale (shaded on the keys) moves to the nearest note that is in it, so you can\'t play a wrong note.'],
+        '.kb-lcdbox': ['Instrument', 'What the keys play. Step with ◀ ▶, or tap the screen to choose from every instrument.'],
+        '#kb-sus': ['Sustain', 'Keeps notes ringing after you let go. Tap it, or hold Space.'],
+        '#kb-bend-lab': ['Pitch bend', 'Bends the notes up or down, and springs back when you let go.'],
+        '#kb-mod-lab': ['Modulation', 'Adds a wobble (vibrato) to every note.'],
+        '#kb-vol-lab': ['Volume', 'How loud the keyboard is against the music.'],
+        '#kb-vel-lab': ['Velocity', 'How hard each note is struck. With Touch on, press lower on a key to play harder.'],
+        '#kb-oct-lab': ['Octave and transpose', 'Moves the keys up or down, by octaves or by semitones.'],
+        '#kb-inkey-lab': ['In key', 'Moves wrong notes to the nearest right one, so everything fits.'],
         '#kb-beat-lab': ['On the beat', 'Each note waits for the next beat of the piece before it sounds, so it lands in time.'],
-        '#kb-lp-rec': ['Loop record', 'Records what you play into a loop and plays it back round and round. Press once to start (with a piece playing, on its next bar), play, press again to stop recording: the loop keeps playing. Press again to overdub another layer on top, on any instrument (turn the dial between layers): bass, then chords, then a melody. Notes you play during recording are heard from the next time round.'],
+        '#kb-lp-rec': ['Loop record', 'Records what you play and repeats it. Press once to start and again to stop. Press again to add another layer on top.'],
         '#kb-lp-play': ['Play loop', 'Starts or stops the loop (the layers are kept until Clear).'],
         '#kb-lp-undo': ['Undo layer', 'Removes the last layer recorded (or the notes of the layer being recorded).'],
-        '#kb-lp-bars': ['Loop length', 'How many bars the loop lasts: 1, 2, 4 or 8. Set it before the first layer. With a piece playing, a bar is the piece\'s bar, at its tempo; on its own the loop runs at the Tempo field\'s speed, with a click on every beat.'],
-        '#kb-lp-q': ['Quantize', 'Moves each recorded note to the nearest eighth or sixteenth of a beat, so the loop is tight even if your timing wasn\'t.'],
+        '#kb-lp-bars': ['Loop length', 'How long the loop is: 1, 2, 4 or 8 bars. Set it before you record.'],
+        '#kb-lp-q': ['Quantize', 'Tidies up the timing of what you recorded.'],
         '#kb-midi': ['MIDI', 'Play from a MIDI keyboard plugged into this computer (Chrome, Edge or Opera): notes with their velocity, the sustain pedal, the pitch and mod wheels and the volume slider.'],
       });
     };

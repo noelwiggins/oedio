@@ -432,16 +432,16 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('wr-rec1').disabled = $('wr-rec2').disabled = true; status('This browser cannot record from the microphone.'); }
     if (window.OedioExplain) window.OedioExplain.addAll({
       '#wr-rec1': ['Record', `Records up to ${MAXSEC} seconds from your microphone (the browser asks permission the first time). Press again to stop. Silence is trimmed and the level evened out.`],
-      '#wr-rec2': ['Record Voice 2', 'Records a second voice. If "Hear Voice 1" is ticked, Voice 1 plays while you sing so you can harmonise with it, and Voice 2 keeps its place against Voice 1. Wear headphones so Voice 1 stays out of the new take.'],
-      '#wr-shift1': ['Pitch', 'Moves a whole voice up or down by semitones without changing its speed (the voice is re-pitched period by period). +3 or +4 is a third above, −5 a fourth below, +7 a fifth, ±12 an octave.'],
+      '#wr-rec2': ['Record Voice 2', 'Records a second voice. Tick "Hear Voice 1" to sing along with the first. Wear headphones.'],
+      '#wr-shift1': ['Pitch', 'Moves the voice up or down without changing its speed. 12 is an octave.'],
       '#wr-stop': ['Stop', 'Silences every voice that is playing, including any brought back by "In the song".'],
-      '#wr-harm': ['Harmonize', 'Fit Voice 2 to Voice 1: lines Voice 2 up in time with Voice 1, then moves each of its sung notes to the nearest note in the piece\'s key that makes a third, sixth, fifth or octave with what Voice 1 is singing at that moment (thirds and sixths preferred). The other choices make Voice 2 from Voice 1: the same melody a third above, a third below, a sixth below, a fifth above or an octave below, each note moved within the key, so the harmony follows the scale the way a singer would. The key is the piece\'s; with no piece playing it is guessed from your singing. Works on sung notes; speech and whispers have no steady pitch to follow.'],
+      '#wr-harm': ['Harmonize', 'Makes the two voices sing in harmony. Fit Voice 2 to Voice 1 adjusts your second recording. The other choices make a new second voice from the first. It works on singing, not speech.'],
       '#wr-undo': ['Undo', 'Puts Voice 2 back as it was before the last Harmonize or Clone.'],
-      '#wr-clone': ['Clone', 'Double-tracking: makes Voice 2 a copy of Voice 1 sung "again": about 20 milliseconds late, the delay drifting slowly so the pitch wavers by a few cents, the level breathing, a shade darker, and panned opposite. Played together the two sound like one singer recorded twice, the thick, shimmering vocal of so many records.'],
+      '#wr-clone': ['Clone', 'Makes a second copy of your voice, slightly different, so it sounds like you sang it twice.'],
       '#wr-stop1': ['Stop', 'Stops this voice only.'],
       '#wr-modes': ['Treatment', modes.map(m => INFO[m]).join('\n\n')],
       '#wr-grit-lab': ['Grit', `How hard the treatment is driven: from ${glab[0]} to ${glab[2]}.`],
-      '#wr-every': ['In the song', 'Brings both voices back by themselves on the first beat of every 4th or 8th bar, so they become part of the song.'],
+      '#wr-every': ['In the song', 'Brings your voices back every 4 or 8 bars, so they become part of the song.'],
       '#wr-vol-lab': ['Voice level', 'How loud both voices are, against the band. Each voice also has its own level and pan.'],
     });
   });

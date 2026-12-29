@@ -17,7 +17,7 @@
   // ── Guitar web ──
   Lab.add({
     id: 'web', label: 'Guitar web',
-    about: 'The guitars, steel and talking drum of the last two bars on the sixteenth grid, with the bass and agogo bell underneath. Jùjú guitars play small, different parts that fit into each other: the tenor guitar picks steadily, the rhythm guitar chops in the gaps on the offbeats, the lead calls in longer notes and the talking drum answers in the spaces the call leaves.',
+    about: 'Two bars of the band. Each guitar has a small part that fits into the gaps left by the others.',
     draw(cx, W, H, S) {
       const sc = W / 1000, i1 = S.entryAt(Lab.frozen ?? S.now); if (i1 < 0) return 'Press Play.';
       let i0 = i1; let downs = 0; while (i0 > 0) { if (S.tl[i0].view.beat === 0 && ++downs === 2) break; i0--; }
@@ -33,7 +33,7 @@
   // ── Talking drum ──
   Lab.add({
     id: 'talkdrum', label: 'Talking drum',
-    about: 'Yoruba is a tonal language: a word\'s meaning depends on whether its syllables are low, mid or high, so a drum that can change pitch can "speak" it. Left: the talking drum\'s strokes over the last eight seconds, each at its pitch, with its glide drawn as it bends. Right: how many strokes fell on the low, mid and high tones, and how many glided up, down, or up and down.',
+    about: 'In Yoruba, pitch changes the meaning of a word, so a drum that can change pitch can "speak". Left: its last few phrases. Right: how often it used low, middle and high tones.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, pts = [], tones = [0, 0, 0], glides = { up: 0, down: 0, both: 0, none: 0 };
       for (let i = 0; i < S.tl.length && S.tl[i].t <= now; i++) { const e = S.tl[i]; for (const n of e.notes) { if (n[4] !== 'talking drum') continue; const t = e.t + (n[5] || 0) * e.d, rel = ((n[1] - (e.view.keyPc + 48)) % 12 + 12) % 12, tn = rel >= 7 ? 2 : rel >= 3 ? 1 : 0; tones[tn]++;
@@ -53,7 +53,7 @@
   // ── Medley ──
   Lab.add({
     id: 'medley', label: 'Medley',
-    about: 'A jùjú performance runs its songs together without stopping, each in a new key, joined by the talking drum. The strip shows every section of the medley in order, coloured by kind, with the song and key under it; the bar marks where the band is now. The last row lists the keys, and the interval each change moves by.',
+    about: 'The songs run together without stopping, each in a new key, joined by the talking drum. The bar marks where the band is now.',
     draw(cx, W, H, S) {
       const sc = W / 1000, e = S.tl[S.entryAt(Lab.frozen ?? S.now)], v = e && e.view; if (!v) return 'Press Play.';
       const n = v.segs.length, w = (W - 40 * sc) / n, NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'], SEC = { intro: 'Guitars enter', song: 'Song (call)', chorus: 'Answer in thirds', talk: 'Talking drum', steel: 'Pedal steel', dub: 'Dub', bridge: 'Talking-drum bridge' };

@@ -28,7 +28,7 @@
   Lab.add({
     id: 'inc', label: 'In C tracker', when: s => s.piece === 'inc',
     reset() { tr.n = 0; tr.pts = []; },
-    about: 'Each line is one player working through the book of patterns over the performance: flat while they repeat a pattern, a step up when they move on; dotted while resting. The shaded band at the right is the spread of the ensemble now (Riley asks the players to stay within a few patterns of each other), so you can watch the band spread out and pull together. The list gives each player\'s pattern now.',
+    about: 'Each line is a player working through the same list of patterns. Flat means repeating, a step up means moving on, dotted means resting.',
     draw(cx, W, H, S) {
       const tl = S.tl, upto = S.entryAt(S.now), sc = W / 1000;
       for (; tr.n <= upto && tr.n < tl.length; tr.n++) { const v = tl[tr.n].view; if (v && v.piece === 'inc') tr.pts.push([tl[tr.n].t, v.players.map(p => p.done ? -1 : p.rest ? -p.idx - 2 : p.idx), v.book.length, v.players.map(p => p.inst)]); }
@@ -58,7 +58,7 @@
   Lab.add({
     id: 'lag', label: 'Time-lag', when: s => s.piece === 'rainbow',
     options: [{ key: 'win', label: 'Window', choices: [['20', '20 s'], ['40', '40 s']], def: '20' }],
-    about: 'The time-lag accumulator: the saxophone line (top) goes into two tape loops, one returning it after 3.1 seconds and one after 4.9, each feeding back into itself, so every phrase comes round again and again, fainter each time (here to the fourth return). The rows show the line and the returns of each loop; the curve at the bottom is how many copies are sounding at once, weighted by loudness: the accumulation that turns one improviser into a canon.',
+    about: 'The saxophone feeds two tape loops, and each phrase comes back again and again, a little fainter. The curve shows how many copies are sounding at once.',
     draw(cx, W, H, S, o) {
       const sc = W / 1000, win = +o.win, t1 = Lab.frozen ?? S.now, t0 = t1 - win, src = S.notesIn(t0 - LAGS[1] * 4, t1).filter(f => f.part === 'sax' && f.t <= t1);
       const rows = [['the line', 0, 1]]; for (const T of LAGS) for (let k = 1; k <= 4; k++) rows.push([`${T} s loop, return ${k}`, T * k, Math.pow(FB, k - 1)]);
@@ -82,7 +82,7 @@
   // ── New Albion: just intonation ──
   Lab.add({
     id: 'tuning', label: 'Tuning', when: s => s.piece === 'albion',
-    about: 'New Albion is played on a piano retuned in just intonation: every interval a ratio of small whole numbers above the tonic, as in Riley\'s The Harp of New Albion. The bars show how far each degree sits from equal temperament, in cents (a hundredth of a semitone): the major third 5/4 is about 14 cents flat, the minor seventh 9/5 about 18 cents sharp. The notes of the chord sounding now are lit. With Tuning set to equal, every bar is zero.',
+    about: 'This piano is tuned differently from a normal one. The bars show how far each note has moved. The lit ones are sounding now.',
     draw(cx, W, H, S) {
       const e = last(S), v = e && e.view, sc = W / 1000;
       if (!v || v.piece !== 'albion') return 'Press Play with New Albion chosen.';

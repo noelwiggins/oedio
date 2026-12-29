@@ -20,7 +20,7 @@
   // ── Knots ──
   Lab.add({
     id: 'knots', label: 'Knots',
-    about: 'Every part repeats a phrase of its own length. When the lengths differ (seven against nine against the bar\'s sixteen), the parts slip against each other and only meet again after the least common multiple of their lengths. Each row is a part: its cycle drawn as boxes, the current step lit. On the right: how long until all the parts line up again, and how many times each must repeat to get there.',
+    about: 'Each row is one player repeating a phrase of its own length. Because the lengths differ, they keep slipping apart. On the right: how long until they all line up again.',
     draw(cx, W, H, S) {
       const sc = W / 1000, e = S.tl[S.entryAt(Lab.frozen ?? S.now)], v = e && e.view; if (!v) return 'Press Play.'; if (!v.cycles || !v.cycles.length) return 'A dead stop between pieces.';
       const rows = v.cycles, x0 = 130 * sc, cw = Math.min(26 * sc, (W * 0.66 - x0) / Math.max(...rows.map(r => r[1]))), rh = Math.min(44 * sc, (H - 40 * sc) / rows.length);
@@ -40,7 +40,7 @@
   // ── Cut-ups ──
   Lab.add({
     id: 'cutups', label: 'Cut-ups',
-    about: 'The piece as a row of blocks, one per section, sewn together with no transitions. Each block is labelled with its part (A, B, C…), its meter and its tempo; parts come back out of order, and a block marked ✂ is cut off before its last bar finishes. The width of each block is its length in steps.',
+    about: 'The piece as a row of blocks, each with its own count and speed. The same letter means the same part coming back. ✂ marks a block that is cut off early.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, i1 = S.entryAt(now), v = i1 >= 0 && S.tl[i1].view; if (!v) return 'Press Play.';
       // the blocks heard so far in this piece, measured from the timeline
@@ -60,7 +60,7 @@
   // ── Angles ──
   Lab.add({
     id: 'angles', label: 'Angles',
-    about: 'Every interval the guitars, marimba and harmonica have leapt by, from one note to their next, counted by size. Blues lines move mostly by small steps (seconds and minor thirds); the knotted style leaps by tritones (6), major sevenths (11) and minor ninths (13), the intervals tonal melody avoids. The red bars are those.',
+    about: 'How far each melody jumps from one note to the next. Blues moves mostly by small steps. The red bars are the harsh, awkward jumps that give this music its bite.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, last = {}, hist = new Array(25).fill(0);
       for (let i = 0; i < S.tl.length && S.tl[i].t <= now; i++) for (const n of S.tl[i].notes) { if (!['slide', 'second guitar', 'marimba', 'harmonica'].includes(n[4])) continue; if (last[n[4]] !== undefined) hist[Math.min(24, Math.abs(n[1] - last[n[4]]))]++; last[n[4]] = n[1]; }
@@ -77,7 +77,7 @@
   // ── Blues root ──
   Lab.add({
     id: 'bluesroot', label: 'Blues root',
-    about: 'Under the knots the music is still the Delta blues Van Vliet grew up on. Each note played is counted by its distance from the part\'s centre note; the blues scale (root, minor third, fourth, flat fifth, fifth, minor seventh) is drawn bright. The share that falls on the blues scale shows how far the angles have bent it.',
+    about: 'Underneath, this is still Delta blues. The bright bars are the notes of the blues scale. The more of them you see, the bluer the music.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, cnt = new Array(12).fill(0), BL = [0, 3, 5, 6, 7, 10];
       for (let i = 0; i < S.tl.length && S.tl[i].t <= now; i++) { const e = S.tl[i]; if (!e.view || e.view.keyPc === undefined) continue; for (const n of e.notes) { if (n[4] === 'drums') continue; cnt[((n[1] - e.view.keyPc) % 12 + 12) % 12]++; } }

@@ -16,7 +16,7 @@
   };
   Lab.add({
     id: 'layers', label: 'Layers',
-    about: 'Each layer, its engine and what it is playing: for each role (drums, bass, harmony, lead) the notes it played in the last thirty seconds (a dash where the role is switched off), how many of its notes were bent to fit the leading harmony (a layer that bends few notes already sits in that key; one that bends many is being pulled into it), and its level.',
+    about: 'Who is doing what in the mix: how many notes each artist has played for each job, and how many were nudged to fit the shared chords.',
     draw(cx, W, H, S) {
       const sc = W / 1000, s = S.settings, now = S.now, notes = S.notesIn(now - 30, now).filter(f => f.t <= now);
       const e = S.entryAt(now) >= 0 ? S.tl[S.entryAt(now)] : null, v = e && e.view;

@@ -26,7 +26,7 @@
   Lab.add({
     id: 'loops', label: 'Loops', when: s => ['airports', 'thursday', 'reflection', 'discreet'].includes(s.album),
     reset() { co.n = 0; co.events = []; },
-    about: 'The loops of different lengths that make the piece, as Eno built Music for Airports from tape loops of unrelated lengths. Each ring is one loop; its circumference stands for its length and its dot is where it is now, lit as it sounds. Their lengths share no common measure, so the notes meet in ever-new combinations: the lanes at the bottom mark when each loop sounded over the last minutes, with a line where two or more sounded together. The pattern as a whole only repeats after the least common multiple of all the lengths, shown at the top right.',
+    about: 'Each ring is a loop with its own length, and the dot shows where it is now. The lengths never quite line up, so the notes always meet in new ways. Top right: how long before the whole thing repeats.',
     draw(cx, W, H, S) {
       const e = last(S), v = e && e.view, sc = W / 1000;
       if (!v || !v.loops) return 'Press Play with Music for Airports, Thursday Afternoon, Reflection or Discreet Music chosen.';
@@ -68,7 +68,7 @@
   Lab.add({
     id: 'changes', label: 'Changes',
     reset() { ch.n = 0; ch.list = []; ch.prev = null; },
-    about: 'Generative music changes itself by rule; this is the log of where it did, and which rule did it: a loop\'s note moving by a step (Reflection), a new key or mode, a new scene (Music for Films), loops added or dropped, and your own changes to the controls, each with the time it happened. Eno described the composer of such music as a gardener rather than an architect: the rules are planted, and the changes grow.',
+    about: 'A list of what changed, when, and why: a note that moved, a new key, a loop added or dropped, or something you did. Eno compared this kind of composing to gardening.',
     draw(cx, W, H, S) {
       const tl = S.tl, upto = S.entryAt(S.now), sc = W / 1000, add = (t, kind, text) => ch.list.push([t, kind, text]);
       for (; ch.n <= upto && ch.n < tl.length; ch.n++) {
@@ -110,7 +110,7 @@
   ];
   Lab.add({
     id: 'albums', label: 'Albums',
-    about: 'The albums this player can run, on a time line from 1975 to 2017, grouped by the method each explores (tape delay, loops of unrelated lengths, scenes, treated instruments, landscape, generative software), with a line on how the album was made. The album playing now is lit, with the instruments this player is using for it. The methods are Eno\'s; the notes here are written by rule from the seed, nothing is taken from the records.',
+    about: 'The albums you can choose, from 1975 to 2017, and how each was made. The lit one is playing now.',
     draw(cx, W, H, S) {
       const sc = W / 1000, cur = S.settings.album, x0 = 40 * sc, w = W - 80 * sc, X = y => x0 + (y - 1973) / (2019 - 1973) * w;
       const methods = [...new Set(ALB.map(a => a[4]))], my = (H * 0.62) / methods.length, Y = m => 30 * sc + methods.indexOf(m) * my;

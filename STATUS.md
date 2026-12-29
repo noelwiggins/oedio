@@ -1455,3 +1455,4 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 
 - 2026-12-28: `proc/scenes.js`: Picture | Notes switch on every algo tab (details in the Soundstroll STATUS.md). New engines: add a line to WHO in scenes.js.
 - 2026-12-28: `tune.js` (Fine tune), core.js STRETCH for recordings, samples/plus via tools/preplayers.py (details in the Soundstroll STATUS.md).
+- 2026-12-28: introductions, notes, Learn captions and control help on the algo tabs rewritten shorter and plainer (house style in the Soundstroll STATUS.md).

@@ -1,10 +1,6 @@
-<p class="eyebrow">AlgoGlass · music and image from one number system</p>
+<p class="eyebrow">AlgoGlass · after Philip Glass</p>
 <h1 class="page">AlgoGlass</h1>
-<p class="lede">A playable composition after the structural ideas of Philip Glass: repetition, additive phrases that grow and shrink a
-  note at a time, rhythmic cycles of 5, 7 and 11 eighths drifting against one another, slow harmonic change and deliberate silence.
-  A seeded generator (1976) writes sixteen digits, plays them four times, then changes two of them. Each digit moves the harmony
-  one chord along F minor → D♭ → A → B7 and sets the chord's length, its arpeggio and its inversion. The music and the picture are
-  drawn from the same events, so what you see is what you hear.</p>
+<p class="lede">Short patterns repeat, grow by a note and shrink again. Each instrument runs on its own cycle, so they keep meeting and drifting apart. The harmony moves slowly underneath. The picture is drawn from the same notes you hear.</p>
 
 <div class="ag-stage" id="ag-stage">
   <canvas id="ag-canvas" aria-label="The composition drawn as it plays: chords as shapes, notes on their instruments' lanes"></canvas>
@@ -63,7 +59,7 @@
       <label class="ag-chip"><input type="checkbox" data-inst="bass" checked>Bass</label>
       <label class="ag-chip" title="Military snare, bass drum, timpani, tam-tam and suspended cymbal, as in the score for Mishima"><input type="checkbox" id="ag-drums" checked>Percussion</label>
     </div>
-    <p class="ag-read ag-ens-note" id="ag-ens-note">All instruments. Switch any off and the piece is rearranged for the rest: their parts pass to the instruments still playing, written for them.</p>
+    <p class="ag-read ag-ens-note" id="ag-ens-note">If you switch an instrument off, the others take over its part.</p>
     <div class="ag-dials">
       <div class="ag-dial">
         <svg id="ag-inst" viewBox="-95 -35 390 270" role="slider" tabindex="0" aria-label="Lead instrument" aria-valuemin="0" aria-valuemax="5">
@@ -122,8 +118,7 @@
       <label><input type="checkbox" id="ag-knees" checked> Knee plays</label>
       <label><input type="checkbox" id="ag-engineer"> Sound engineer</label>
     </div>
-    <p class="ag-read">No synthetic or sampled voices: the voice's line is carried by the instruments until you record your own voice below, which then sings it.
-      Knee plays turn the end of each movement into a spare interlude of organ. The percussion (switched in the instrument chips) follows the score's accents: timpani on the roots, a military snare doubling the arpeggios, a tam-tam at each new movement. The sound engineer rides the mix, as Kurt Munkacsi did live with the Glass Ensemble.</p>
+    <p class="ag-read">The instruments play the voice's line until you record your own voice, which then sings it. The drums follow the accents in the music.</p>
   </section>
 
   <section class="ag-card">
@@ -138,7 +133,7 @@
       <span>Drums · Mishima</span><input type="range" id="ag-vol-drums" min="0" max="1" step="0.01" value="0.7"><span class="ag-dial"></span>
       <span>Your voice</span><input type="range" id="ag-vol-voice" min="0" max="1" step="0.01" value="0.8"><span class="ag-dial"><svg class="ag-oct" id="ag-oct-voice" viewBox="-12 -12 224 224" role="slider" tabindex="0" aria-label="voice octave" aria-valuemin="0" aria-valuemax="4"><circle class="face" cx="100" cy="100" r="46"/><g class="mark"><line x1="100" y1="100" x2="100" y2="62"/></g><g class="det"><circle cx="50.5" cy="149.5" r="11"/><text x="33.5" y="172.5" text-anchor="middle">−2</text></g><g class="det"><circle cx="35.3" cy="73.2" r="11"/><text x="13.2" y="70.0" text-anchor="middle">−1</text></g><g class="det"><circle cx="100.0" cy="30.0" r="11"/><text x="100.0" y="12.0" text-anchor="middle">0</text></g><g class="det"><circle cx="164.7" cy="73.2" r="11"/><text x="186.8" y="70.0" text-anchor="middle">+1</text></g><g class="det"><circle cx="149.5" cy="149.5" r="11"/><text x="166.5" y="172.5" text-anchor="middle">+2</text></g></svg></span>
     </div>
-    <p class="ag-read" style="margin-top:10px">Each instrument repeats on its own cycle of eighth notes against one clock; the lead line plays on whichever instrument the dial points to. The octave dials move an instrument up or down as much as two octaves, lead line included.</p>
+    <p class="ag-read" style="margin-top:10px">The lead tune plays on the instrument the dial points to. The octave dials move an instrument up or down.</p>
   </section>
 
   <section class="ag-card">
@@ -198,8 +193,7 @@
       <button class="btn tonal" id="ag-midi-connect">Connect MIDI out</button>
       <select class="ag-sel" id="ag-midi-out" hidden></select>
     </div>
-    <p class="ag-read">A session holds the seed, the starting settings, every change you make (timed to the eighth note it took effect on),
-      and your voice recording, so loading it replays the performance exactly. Video is 16:9 with the sound.</p>
+    <p class="ag-read">A saved session plays back exactly the same, with every change you made and your voice. Video is 16:9 with sound.</p>
     <p class="ag-read" style="opacity:.7;font-size:12px">Chamber piano: Salamander Grand Piano (Yamaha C5) by Alexander Holm, CC BY 3.0.
       Glass Ensemble: VCSL Renaissance organ and saxello (Versilian Studios, CC0), VSCO 2 CE flute (CC0), FreePats Finger Bass YR by Andrea Biasior (CC0).
       Violin and cello: University of Iowa Musical Instrument Samples (anechoic, pp/mf/ff), free for any use.
@@ -210,7 +204,7 @@
   <h3>Structure</h3>
   <div style="border-radius:12px;overflow-x:auto;overflow-y:hidden;border:1px solid var(--md-sys-color-outline-variant);background:#0a0c0f"><div style="min-width:860px;aspect-ratio:5/2"><canvas id="ag-struct" style="display:block;width:100%;height:100%" aria-label="The additive phrase, the count, the instruments' cycles and the movement"></canvas></div></div>
   <p class="ag-read" id="ag-struct-cap" aria-live="polite" style="font-weight:500;margin-top:10px"></p>
-  <p class="ag-read" style="font-size:13px">Left: the phrase, its notes as boxes as long as each note lasts (in additive rhythm they grow an eighth note at a time), the number of notes in it over the performance, and the count. Middle: each instrument's cycle against the bar of eight eighths, the dot where it is now. Right: when the cycles next all line up, and where the piece is in its five movements.</p>
+  <p class="ag-read" style="font-size:13px">Left: the pattern, growing and shrinking. Middle: each instrument's cycle and where it is now. Right: when the cycles next line up, and which of the five movements you are in.</p>
 </section>
 
 <script src="{{ asset('darwin/algo/ios-audio.js') }}"></script>
@@ -238,33 +232,33 @@ setInterval(() => { const a = window.GlassPlayer && GlassPlayer.audio, b = docum
 (function () {
   const X = window.OedioExplain, q = s => document.querySelector(s), lab = id => document.getElementById(id) && document.getElementById(id).closest('label');
   const H = t => [...document.querySelectorAll('.ag-card h3')].find(h => h.textContent.trim() === t);
-  X.add('#ag-play', 'Starts or pauses the piece. The first tap also unlocks sound on phones. Each instrument\'s recordings load the first time it is needed; until then it stays silent, and the line under the buttons says what is still loading.', { label: 'Play' });
-  X.add('#ag-restart', 'Starts the piece again from the first chord with the same seed and settings, so you hear the same performance from the top.', { label: 'Restart' });
-  X.add(lab('ag-master'), 'The overall volume. It acts at once and never changes what is played.', { label: 'Volume' });
-  X.add(lab('ag-tempo'), 'Speed in beats per minute. The score is counted in eighth notes, so this sets how fast the cycles and phrases go by. A change takes effect on the next eighth note.', { label: 'Tempo' });
-  X.add(lab('ag-duration'), 'How long the piece runs: indefinite, or a set length from 5 minutes to 4 hours. When the time is up the piece goes into its last movement and ends at the close of it, rather than stopping dead.', { label: 'Length' });
-  X.add('#ag-seed-go', 'The seed starts the number generator that writes the piece: a row of sixteen digits that plays four times, then has two digits changed, and so on for ever. Each digit sets the next chord\'s length, its arpeggio and inversion, when the phrase grows or shrinks, and where silences fall.\n\nType any whole number and press Use seed to start that piece from the beginning. The same seed with the same settings always plays the same piece, note for note; 1976 is the default.', { label: 'Seed' });
+  X.add('#ag-play', 'Starts or pauses the music.', { label: 'Play' });
+  X.add('#ag-restart', 'Starts the same piece from the beginning.', { label: 'Restart' });
+  X.add(lab('ag-master'), 'How loud everything is.', { label: 'Volume' });
+  X.add(lab('ag-tempo'), 'How fast the music goes.', { label: 'Tempo' });
+  X.add(lab('ag-duration'), 'How long the piece lasts. When time is up, it plays its last movement and ends.', { label: 'Length' });
+  X.add('#ag-seed-go', 'This number decides how the piece is written. Type any whole number to hear its version. The same number always gives the same piece.', { label: 'Seed' });
   X.add(q('.ag-pics .ag-seg'), 'What the picture shows. Score: chords as shapes and each note on its instrument\'s lane. Stage: after Robert Wilson\'s designs for Einstein on the Beach, a field, a building, a rising bar of light and figures crossing at the speed of their cycles. Dance: after Lucinda Childs and Sol LeWitt, dancers on a floor grid, each travelling its own cycle. Time-lapse: after Koyaanisqatsi, streams of light and clouds over a city that race when the music is dense and crawl when it thins.', { label: 'Picture' });
-  X.add(lab('ag-counting'), 'Shows the count faintly behind the picture, large, the way Glass\'s players count their repetitions (and the knee plays count aloud). Switch it off for a clean image.', { label: 'Show the counting' });
-  X.add('#ag-concert', 'A four-hour concert, as in Glass\'s long performances: full screen, the readouts hidden, with intermissions. Press Escape to leave.', { label: 'Concert' });
-  X.add(H('Instrument and structure'), 'Tap an instrument to switch it on or off. With only some on, the piece is rearranged for them, not just muted: the missing parts pass to the instruments still playing, written to suit them (a held chord becomes a broken chord on the piano, strings keep at most two notes). Switch on only the piano for a piano piece.', { label: 'Instruments', inside: true });
-  X.add(document.querySelectorAll('.ag-dial .cap')[0], 'Turn the dial to choose which instrument plays the lead line, the melody that runs over the cycles. Any of the six instruments can lead.', { label: 'Lead instrument', inside: true });
-  X.add(document.querySelectorAll('.ag-dial .cap')[1], 'How elaborate the structure is. Low: short phrases, few cycles, plain chords, more silence. High: phrases grow longer, more cycles run against each other, arpeggios get denser and three-against-two passages appear more often.', { label: 'Structural complexity', inside: true });
-  X.add(q('input[name=ag-period]').closest('.ag-seg'), 'Which stage of Glass\'s career the score follows. 1960s: one line in parallel fifths with additive rhythm and no harmony, as in Music in Fifths. 1970s: cycles over slow-changing harmony, as in Music in Twelve Parts. Operas: a repeating ground bass under everything, as in Einstein on the Beach and Satyagraha.', { label: 'Period' });
-  X.add(q('input[name=ag-preset]').closest('.ag-seg'), 'Which group plays. Chamber: piano, pipe organ, violin, cello and double bass. Glass Ensemble: the band Glass toured with: electric organs, a soprano saxophone (saxello) doubling them, a flute above the lead line and electric bass. Both are recordings of real instruments.', { label: 'Players' });
-  X.add('#ag-harmony', 'The chord progression the numbers walk through: Glass\'s F minor, D flat, A, B7, or the progressions of Metamorphosis One and Two, or a suite that alternates them by movement. A change takes effect at the next chord.', { label: 'Harmony' });
-  X.add(lab('ag-triplets'), 'Lets one part play in threes while the others play in twos, a cross-rhythm Glass uses often. How often it happens depends on the complexity.', { label: 'Three against two' });
-  X.add(lab('ag-additive'), 'Additive rhythm: instead of even notes, the phrase\'s notes get different lengths that grow and shrink a note at a time (2+2+2, then 2+3+2, …), as in Glass\'s early music.', { label: 'Additive rhythm' });
-  X.add(lab('ag-knees'), 'Knee plays, the interludes of Einstein on the Beach: at the end of each movement the music thins to a spare organ line before the next movement begins.', { label: 'Knee plays' });
-  X.add(lab('ag-engineer'), 'A live sound engineer, as Kurt Munkacsi mixed the Glass Ensemble from inside the band: at each chord the numbers ease each part\'s level and its place left to right somewhere new, slowly. Without it the mix stays as you set it.', { label: 'Sound engineer' });
-  X.add(H('Mixer'), 'Each instrument\'s volume and octave. The volume acts at once and never changes the score. The octave dial moves an instrument up or down while keeping its notes inside its real range; notes that would fall outside fold back by an octave.', { label: 'Mixer', inside: true });
-  X.add(H('The numbers'), 'The sixteen digits driving the piece as it plays. The highlighted digit is the one in force; changed digits are marked after each mutation. Below: the movement, the chord, the phrase and a history of the numbers so far.', { label: 'The numbers', inside: true });
-  X.add(H('Voice sampler'), 'Record your own voice (or any sound) with the microphone, trim it with Start and End, and it joins the piece. Harmonizer: your recording is pitched to sing the chord tones. Vocoder: the chords take on the tone of your voice. Clarity, wet/dry, reverb, layers, speed and repetitions shape the result.', { label: 'Voice sampler', inside: true });
-  X.add('#ag-rec-audio', 'Records what you hear, from now until you press it again, and downloads it as a sound file. The file name carries the seed.', { label: 'Record audio' });
+  X.add(lab('ag-counting'), 'Shows the count behind the picture, the way Glass\'s players count their repeats.', { label: 'Show the counting' });
+  X.add('#ag-concert', 'A four-hour concert, full screen, with intermissions. Press Escape to leave.', { label: 'Concert' });
+  X.add(H('Instrument and structure'), 'Tap an instrument to switch it on or off. The others take over its part. Leave only the piano on for a piano piece.', { label: 'Instruments', inside: true });
+  X.add(document.querySelectorAll('.ag-dial .cap')[0], 'Choose which instrument plays the tune.', { label: 'Lead instrument', inside: true });
+  X.add(document.querySelectorAll('.ag-dial .cap')[1], 'Low: short patterns and more silence. High: longer patterns, more of them at once.', { label: 'Structural complexity', inside: true });
+  X.add(q('input[name=ag-period]').closest('.ag-seg'), '1960s: one line, no chords. 1970s: repeating cycles over slow chords. Operas: a repeating bass under everything.', { label: 'Period' });
+  X.add(q('input[name=ag-preset]').closest('.ag-seg'), 'Chamber: piano, organ and strings. Glass Ensemble: electric organs, sax, flute and bass, like his touring band.', { label: 'Players' });
+  X.add('#ag-harmony', 'The chords the piece moves through. Changes start at the next chord.', { label: 'Harmony' });
+  X.add(lab('ag-triplets'), 'Lets one part play in threes while the others play in twos.', { label: 'Three against two' });
+  X.add(lab('ag-additive'), 'Lets the pattern grow and shrink one note at a time.', { label: 'Additive rhythm' });
+  X.add(lab('ag-knees'), 'Adds a short, quiet organ passage between movements.', { label: 'Knee plays' });
+  X.add(lab('ag-engineer'), 'Slowly shifts the volume and position of each part, like an engineer at a concert.', { label: 'Sound engineer' });
+  X.add(H('Mixer'), 'The volume and octave of each instrument.', { label: 'Mixer', inside: true });
+  X.add(H('The numbers'), 'The sixteen numbers that drive the piece. The highlighted one is playing now.', { label: 'The numbers', inside: true });
+  X.add(H('Voice sampler'), 'Record your voice and it joins the piece. Harmonizer makes it sing the chords. Vocoder makes the chords speak with your voice.', { label: 'Voice sampler', inside: true });
+  X.add('#ag-rec-audio', 'Records what you hear until you press it again, then downloads the sound file.', { label: 'Record audio' });
   X.add('#ag-rec-video', 'Records the picture with the sound as a 16:9 video until you press it again.', { label: 'Record video' });
-  X.add('#ag-midi', 'Downloads every note played so far as a standard MIDI file, one channel per instrument, to open in a notation program or music workstation.', { label: 'Export MIDI' });
-  X.add('#ag-save', 'Downloads a small file holding the seed, the starting settings, every change you made (timed to the eighth note it took effect on) and your voice recording.', { label: 'Save session' });
+  X.add('#ag-midi', 'Downloads the notes so far as a MIDI file, for music software.', { label: 'Export MIDI' });
+  X.add('#ag-save', 'Saves this performance, with your changes and your voice.', { label: 'Save session' });
   X.add('#ag-load', 'Opens a saved session and replays the performance exactly as it was heard.', { label: 'Load session' });
-  X.add('#ag-midi-connect', 'Sends the notes live to a MIDI instrument or program connected to this device (in browsers that support Web MIDI, such as Chrome).', { label: 'Connect MIDI out' });
+  X.add('#ag-midi-connect', 'Sends the notes to a MIDI instrument connected to this device.', { label: 'Connect MIDI out' });
 })();
 </script>

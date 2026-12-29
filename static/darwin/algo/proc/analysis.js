@@ -52,7 +52,7 @@
   const formCache = { rows: null, n: 0 };
   Lab.add({
     id: 'form', label: 'Form',
-    about: 'The whole performance so far, left to right: each row is one aspect of the form (sections, soloists, patterns…) as the score moved through it, and the marks underneath are the controls you changed, at the step they took effect. The white line is now.',
+    about: 'The whole piece so far, from left to right: its sections, who had the solo, and what you changed. The white line is now.',
     reset() { formCache.rows = null; formCache.n = 0; },
     draw(cx, W, H, S) {
       const rows = Lab.config.form || [{ label: 'Section', get: v => v.section || v.stage || v.scene || v.piece || '' }];
@@ -114,7 +114,7 @@
   // Notes: a piano roll of the last seconds (or the moment you clicked)
   Lab.add({
     id: 'roll', label: 'Notes',
-    about: 'Every note, pitch up the screen and time across, coloured by instrument; the lead line is outlined in white and drums sit in the strip at the bottom. Click a note to stop the roll there and see what the note is and why the score chose it; "Follow" starts it moving again.',
+    about: 'Every note: higher up means higher in pitch. Tap one to find out what it is and why it is there. Follow starts it moving again.',
     options: [{ key: 'win', label: 'Window', choices: [['8', '8 s'], ['20', '20 s'], ['60', '1 min']], def: '8' }],
     draw(cx, W, H, S, o) {
       const sc = W / 1000, win = +o.win, t1 = Lab.frozen ?? S.now, t0 = t1 - win, all = notesIn(t0, t1).filter(f => f.t <= t1);
@@ -165,7 +165,7 @@
   // Pitch: the twelve pitch classes as a clock, with how much each has sounded and what sounds now
   Lab.add({
     id: 'pitch', label: 'Pitch',
-    about: 'The twelve pitch classes round a circle (in semitone order, or round the circle of fifths). The spokes grow with how long and how loud each has sounded in the window; the lit dots, joined, are the notes sounding now. Under it, the key that best fits the window by the Krumhansl–Kessler key profiles, with how well it fits (r, from −1 to 1). Modal music fills a few neighbouring spokes; chromatic music fills them all.',
+    about: 'The twelve notes in a circle. Longer spokes mean a note has been used more. The lit dots are sounding now. Below: the key it seems to be in.',
     options: [{ key: 'order', label: 'Order', choices: [['chrom', 'Semitones'], ['fifths', 'Fifths']], def: 'fifths' }, { key: 'win', label: 'Window', choices: [['10', '10 s'], ['60', '1 min'], ['all', 'All']], def: '60' }],
     draw(cx, W, H, S, o) {
       const sc = W / 1000, t1 = Lab.frozen ?? S.now, t0 = o.win === 'all' ? -1e9 : t1 - +o.win;

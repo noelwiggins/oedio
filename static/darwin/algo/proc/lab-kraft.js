@@ -26,7 +26,7 @@
   // ── Steps: the bar on a sixteen-step grid ──
   Lab.add({
     id: 'steps', label: 'Steps',
-    about: 'The bar being played as a sixteen-step sequencer shows it, which is how this music was built: one row per drum voice and per instrument, one column per sixteenth note, each cell lit when that voice plays on that step (brighter is louder; the pitched rows name the note). The column under the white mark is now; the faint pattern behind is the bar before, so you can see what repeats and what changes.',
+    about: 'One bar as the machine sees it: a grid of sixteen steps. Lit squares are sounds, and brighter means louder. The faint pattern is the bar before.',
     draw(cx, W, H, S) {
       const e = last(S), v = e && e.view, sc = W / 1000;
       if (!v || v.pos === undefined) return 'Press Play to see the steps.';
@@ -74,7 +74,7 @@
   }
   Lab.add({
     id: 'synths', label: 'Synths',
-    about: 'The electronic instruments in the piece and what each one is: every one is a recording of the hardware (analog synthesizers, string machines, a transistor organ), with its loudness envelope (attack, decay, sustain, release) drawn as a curve. A light shows when the voice is sounding. Right: the sound of the whole band now, split into sixteen bands from low to high, like the filter bank of the vocoder Kraftwerk used for their robot voices; the vox machine\'s own bands are shown when it sings.',
+    about: 'The electronic instruments in this piece, and how each sound starts and fades. A light shows when one is playing. Right: the whole sound, from low to high.',
     draw(cx, W, H, S) {
       const sc = W / 1000, ens = S.settings.ens || [], list = ens.filter(n => VOICES[n]);
       const now = Lab.frozen ?? S.now, sounding = new Set(S.notesIn(now - 0.02, now).filter(f => f.t <= now && f.t + f.dur >= now).map(f => f.inst));

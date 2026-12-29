@@ -1385,7 +1385,7 @@
           ${edit ? `<a class="pr-rh-edit" href="${edit}">Edit this pattern</a>` : ''}</span>` : `<span class="pr-rh-hint">Choose a machine to play a pattern with this piece, in its tempo.</span>`}
         ${g && fromRhythm.on ? `<p class="pr-rh-msg" role="status">Your drums from the Rhythm page are on. Press Play to hear them with this piece.</p>` : ''}`;
       if (g) rbox.appendChild(knobRow(g.inst, true));
-      if (window.OedioExplain) OedioExplain.add(rbox.querySelector('.pr-rh-l'), 'Play one of the four drum machines from the Rhythm page with this piece, in its tempo. Pick a pattern; "Replace the band\'s drums" lets the machine take over from the band\'s own drummer. "Edit this pattern" opens it on the Rhythm page, where you can change any step and bring it back here.', { label: 'Drum machine' });
+      if (window.OedioExplain) OedioExplain.add(rbox.querySelector('.pr-rh-l'), 'Plays a drum machine along with the music. Choose a pattern, or edit it on the Rhythm page and come back. "Replace the band\'s drums" silences the band\'s own drummer.', { label: 'Drum machine' });
     }
     rbox.addEventListener('click', e => {
       if (e.target.closest('.pr-rh-edit')) { saveSnap(); return; }
@@ -1603,17 +1603,17 @@
     }, 350);
     // explainers for the parts every composer page shares
     if (window.OedioExplain) window.OedioExplain.addAll({
-      '#pr-play': ['Play', 'Starts or pauses the performance. The first tap also unlocks sound on phones; recordings load the first time an instrument is needed.'],
-      '#pr-restart': ['New performance', 'Starts again from the beginning with the next seed in a fixed sequence, so you hear a new performance of the same process: new patterns, new choices, same rules and settings.'],
-      '#pr-seed-go': ['Seed', 'Every choice the process makes that is not set by a control comes from a sequence of numbers that starts from this seed. Type any whole number and press Use seed (or Enter) to hear that performance from the beginning.\n\nThe same seed with the same settings always plays the same piece, note for note, so you can share a number or come back to a performance you liked.'],
-      '#pr-chips': ['Instruments', 'Choose which instruments play. The process assigns its players to whichever are chosen; switch one off and its part passes to the others. At least one stays on.'],
-      '#pr-mixer': ['Mixer', 'Each instrument\'s volume and octave. The volume acts at once and never changes what is played. The octave dial moves an instrument up or down as much as two octaves, lead line included; notes that would fall outside the instrument\'s real range fold back by an octave. Octave changes are kept in saved sessions.'],
-      '#pr-lead-cap': ['Lead', 'Turn the dial to choose which instrument plays the lead line (the tune, theme or head; what counts as the lead is listed under the dial). Auto plays it as the piece is written. Only instruments that are switched on appear on the dial.'],
-      '#pr-rec': ['Record audio', 'Records what you hear, from now until you press it again, and downloads it as a sound file (m4a on iPhone and Safari, webm elsewhere). The file name carries the seed.'],
-      '#pr-midi': ['MIDI file', 'Downloads every note played so far as a standard MIDI file, one track per instrument, to open in a notation program or a music workstation.'],
-      '#pr-save': ['Save session', 'Downloads a small file holding the seed, the settings you started with and every change you made, timed to the beat it took effect on. Loading it replays the performance exactly.'],
+      '#pr-play': ['Play', 'Starts or pauses the music.'],
+      '#pr-restart': ['New performance', 'Starts a new version with the same settings.'],
+      '#pr-seed-go': ['Seed', 'This number decides everything the controls don\'t. Type any whole number to hear its version.\n\nThe same number with the same settings always plays the same piece, so you can share it.'],
+      '#pr-chips': ['Instruments', 'Choose who plays. If you switch one off, the others take over its part.'],
+      '#pr-mixer': ['Mixer', 'The volume and octave of each instrument.'],
+      '#pr-lead-cap': ['Lead', 'Choose which instrument plays the tune. Auto leaves it as written.'],
+      '#pr-rec': ['Record audio', 'Records what you hear until you press it again, then downloads the sound file.'],
+      '#pr-midi': ['MIDI file', 'Downloads the notes so far as a MIDI file, for music software.'],
+      '#pr-save': ['Save session', 'Saves this performance, with every change you made, so you can play it again exactly.'],
     });
-    if (window.OedioExplain) window.OedioExplain.add($('pr-load').closest('label'), 'Opens a saved session and replays it exactly, including your control changes at the beats you made them.', { label: 'Load session' });
+    if (window.OedioExplain) window.OedioExplain.add($('pr-load').closest('label'), 'Plays a saved session exactly as you heard it.', { label: 'Load session' });
 
     // ── picture ──
     const cv = $('pr-canvas'), cx = cv.getContext('2d');

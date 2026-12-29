@@ -32,7 +32,7 @@
   // ── Show: the set list, its segues and the notes each pair of keys share ──
   Lab.add({
     id: 'show', label: 'Show',
-    about: 'The performance as a set list. The arrows are segues: the band plays from one piece into the next without stopping, and the next key is chosen to share as many notes as possible with the last (listed on each arrow, with the notes they share), so a long note held across the join belongs to both. The lit piece is playing now; under each, its kind, key and length so far.',
+    about: 'The show as a set list. Arrows mark where one song runs straight into the next, with the notes the two keys share. The lit one is playing now.',
     draw(cx, W, H, S) {
       const e = last(S), v = e && e.view, sc = W / 1000;
       if (!v) return 'Press Play to see the set.';
@@ -69,7 +69,7 @@
   Lab.add({
     id: 'energy', label: 'Energy',
     reset() { EN.n = 0; EN.bins = []; EN.t0 = null; },
-    about: 'The energy of the whole performance so far, in two-second slices: how many notes, how loud, and how high, all together (the curve), with the peaks marked (the band\'s climaxes, where the energy tops the slices around it by a clear margin). Under it, a lane for each player, brighter where they played more: you can see who drives each build and who drops out for Space. The bands behind the curve are the pieces of the set.',
+    about: 'The energy of the show so far, with its peaks marked. Each lane is a player, brighter when they play more.',
     draw(cx, W, H, S) {
       const sc = W / 1000; if (S.start0 === null) return 'Press Play: the energy is measured as the band plays.';
       if (EN.t0 === null) EN.t0 = S.start0;
@@ -97,7 +97,7 @@
   Lab.add({
     id: 'counter', label: 'Bass & lead',
     options: [{ key: 'win', label: 'Window', choices: [['20', '20 s'], ['60', '1 min'], ['all', 'All']], def: '60' }],
-    about: 'The bass as a second melody rather than a foundation. Above: the lead line and the bass line over the last seconds. Below, measured beat by beat in the window: how the two move against each other (contrary: one up, one down; similar: the same direction; oblique: one holds while the other moves; parallel: the same interval, a special case of similar), and which note of the chord the bass plays (a bass that only played roots would show 100% roots). The more contrary motion and the fewer roots, the more the bass is a counter-melody.',
+    about: 'The bass plays a second tune instead of just holding things up. Top: the lead and the bass together. Below: how often they move in opposite directions, and which note of the chord the bass chooses.',
     draw(cx, W, H, S, o) {
       const sc = W / 1000, t1 = Lab.frozen ?? S.now, t0 = o.win === 'all' ? (S.start0 || 0) : t1 - +o.win;
       const leadI = S.settings.ens.includes('lgtr') ? 'lgtr' : null, bassI = 'ebass', notes = (o.win === 'all' ? S.flat : S.notesIn(t0, t1)).filter(f => f.t >= t0 && f.t <= t1);
@@ -124,7 +124,7 @@
   // ── Drummers: two kits ──
   Lab.add({
     id: 'drummers', label: 'Drummers',
-    about: 'The two drummers side by side over the last two bars: the first kit (left) keeping the groove, the second (right) playing figures across it, often in threes against the beat. Each dot is a stroke, sized by how hard. Under them, how many strokes of the two fall together (within a sixteenth note): high in a plain groove, lower when the second drummer plays across the beat. In Drums, the counts each drummer is playing in.',
+    about: 'The two drummers over the last two bars. The left one keeps the beat and the right one plays across it. Bigger dots are harder hits.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, i1 = S.entryAt(now), i0 = Math.max(0, i1 - 7), e = i1 >= 0 ? S.tl[i1] : null, v = e && e.view;
       if (!v) return 'Press Play to see the drummers.';
@@ -151,7 +151,7 @@
   Lab.add({
     id: 'modes', label: 'Modes',
     reset() { MD.n = 0; MD.by = {}; },
-    about: 'The jams are modal: one or two chords, and a mode the lead plays in. The wheel shows the twelve degrees above the tonic of the piece now, with the notes the lead guitar has played in it (longer spokes for more), the mode\'s seven notes ringed, and its characteristic note (the one that tells it from the major scale: Mixolydian\'s flat seventh, Dorian\'s natural sixth over a minor third, Lydian\'s sharp fourth) lit. Notes outside the mode are the chromatic passing notes. On the right, each piece so far with its mode and how much of the lead\'s playing stayed inside it.',
+    about: 'The notes the lead guitar has used in this jam. Longer spokes mean more often. The ringed notes belong to the scale, and the lit one gives the scale its flavour.',
     draw(cx, W, H, S) {
       const sc = W / 1000;
       for (; MD.n < S.flat.length; MD.n++) { const f = S.flat[MD.n]; if (f.t > S.now) break; const v = f.e.view; if (!v || v.keyPc === undefined || f.inst !== 'lgtr' || !['solo', 'theme', 'fill'].includes(f.part)) continue; const k = v.perf + ':' + v.ti; const B = MD.by[k] = MD.by[k] || { title: v.title, mode: v.mode, key: v.keyPc, deg: new Array(12).fill(0), n: 0 }; B.deg[((f.m - v.keyPc) % 12 + 12) % 12] += f.len; B.n++; }

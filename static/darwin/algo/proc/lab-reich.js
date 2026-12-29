@@ -27,7 +27,7 @@
   Lab.add({
     id: 'phase', label: 'Phase', when: s => s.piece === 'phase' || s.piece === 'clapping',
     reset() { hist.n = 0; hist.pts = []; },
-    about: 'Phase: the pattern twice, as two rings. The outer ring is player A, steady; the inner ring is player B, turned by how far ahead B has drifted, so the notes lined up vertically are the ones that sound together. The white hand is where A is now. Right: the "resulting pattern", the pair of notes sounding at each of A\'s steps, which the ear hears as new melodies; below it, the shape of the whole process: B\'s lead over time, flat while the players hold in step, rising while B drifts. Clapping: the same picture for the rhythm, with B shifted a whole beat at a time.',
+    about: 'Two rings, two players, one pattern. The inner ring turns as player B pulls ahead. Notes that line up sound together, and the pairs make new tunes that neither one is playing.',
     draw(cx, W, H, S) {
       const e = last(S), v = e && e.view, sc = W / 1000;
       if (!v || (v.piece !== 'phase' && v.piece !== 'clapping')) return 'Press Play with Phase or Clapping chosen.';
@@ -78,7 +78,7 @@
   Lab.add({
     id: 'buildup', label: 'Build-up', when: s => s.piece === 'buildup',
     reset() { bh.n = 0; bh.rows = []; },
-    about: 'The build-up, one row each time the pattern changes: twelve beats across, player A\'s notes in the top half of each cell and player B\'s (the same pattern, shifted) in the bottom half, numbered in the order they were added. Notes are added one at a time to A, then to B, until both patterns are whole; then voices pick out melodies from the combination (the teal marks), and notes are taken away again. The lit row is now.',
+    about: 'The pattern being built one note at a time. Player A is on top, player B below. Once both are complete, other instruments pick tunes out of the mix.',
     draw(cx, W, H, S) {
       const tl = S.tl, upto = S.entryAt(S.now), sc = W / 1000;
       for (; bh.n <= upto && bh.n < tl.length; bh.n++) { const v = tl[bh.n].view; if (!v || v.piece !== 'buildup' || !v.order) continue; const key = [v.a, v.b, v.stage, v.sh, v.order.join()].join('|'), l = bh.rows[bh.rows.length - 1]; if (!l || l.key !== key) bh.rows.push({ key, t: tl[bh.n].t, a: v.a, b: v.b, stage: v.stage, sh: v.sh, order: v.order, r: v.r, voice: v.voice || [] }); }
@@ -106,7 +106,7 @@
   // ── Pulses: the cycle of chords and the breath ──
   Lab.add({
     id: 'cycle', label: 'Cycle', when: s => s.piece === 'pulses',
-    about: 'Pulses: the cycle of chords, each held for a number of breaths, with the pulsing instruments swelling and fading over each breath (the curve). The lit chord is now; the bar under it is how far through the chord the music is.',
+    about: 'A cycle of chords that swell and fade like breathing. The lit one is playing now.',
     draw(cx, W, H, S) {
       const e = last(S), v = e && e.view, sc = W / 1000;
       if (!v || v.piece !== 'pulses') return 'Press Play with Pulses chosen.';

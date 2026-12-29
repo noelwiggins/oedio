@@ -36,7 +36,7 @@
   // ── Toy box ──
   Lab.add({
     id: 'toybox', label: 'Toy box',
-    about: 'The home studio\'s small instruments: the toy piano, the glockenspiel, the toy box (shakers, wind chimes, a toy train whistle), the bowed psaltery and the strumstick. Left: the last four bars, one row each, every note where it fell and as big as it was played. Right: song by song, the share of all notes played on these toys against the rest of the band, so the lullabies and fragments show up as toy-heavy and the rockers as band-heavy.',
+    about: 'The toys: toy piano, bells, shakers, train whistle and small strings. Left: the last four bars. Right: how much of each song they play.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, i1 = S.entryAt(now); if (i1 < 0) return 'Press Play.';
       const e = S.tl[i1], meter = (e.view && e.view.meter) || 4, span = meter * 4, i0 = Math.max(0, i1 - span + 1), x0 = 130 * sc, w = W * 0.56 - x0, rh = (H - 50 * sc) / TOYS.length;
@@ -55,7 +55,7 @@
   // ── Quiet and loud ──
   Lab.add({
     id: 'loud', label: 'Quiet & loud',
-    about: 'Sparklehorse records put the whispered next to the blown-out. Each song so far, measured from what was played: how loud its notes are on average, how many notes sound per second, how much of it is distorted guitar, and its tempo. The line under the bars joins the loudness from song to song: on an album side it zigzags.',
+    about: 'Each song so far: how loud, how busy, how fuzzy and how fast. Whispers and noise sit side by side, so the line zigzags.',
     draw(cx, W, H, S) {
       const sc = W / 1000, list = songs(S).slice(-8); if (!list.length) return 'Press Play.';
       const rows = list.map(B => { let vel = 0, n = 0, fuzz = 0, secs = 0; for (const e of B.es) { secs += e.d; for (const x of e.notes) { n++; vel += x[3]; if (['rgtr', 'lgtr'].includes(x[0]) && ['power', 'feedback', 'riff', 'vocal'].includes(x[4])) fuzz++; } }
@@ -79,7 +79,7 @@
   // ── Borrowed chords ──
   Lab.add({
     id: 'borrowed', label: 'Borrowed chords',
-    about: 'The songs are in major keys, but many of their chords come from the parallel minor: the minor four (iv), the flat seven (♭VII), flat six (♭VI) and flat three (♭III). They darken a bright progression for a moment, the sound of so many of these songs (I – IV – iv – I). Top: the current song\'s chords in order, borrowed ones in amber, with their degrees. Below: for each song so far, the share of its beats spent on a borrowed chord.',
+    about: 'The songs are bright, but they borrow chords from the darker minor key. The borrowed ones are in amber.',
     draw(cx, W, H, S) {
       const sc = W / 1000, e = last(S), v = e && e.view; if (!v) return 'Press Play.';
       const seq = []; for (let i = 0; i < S.tl.length && S.tl[i].t <= S.now; i++) { const w = S.tl[i].view; if (w.perf !== v.perf || w.ti !== v.ti) continue; const c = w.beatsL[w.idx]; if (!seq.length || seq[seq.length - 1].c !== c) seq.push({ c, n: 1, now: false }); else seq[seq.length - 1].n++; }
@@ -99,7 +99,7 @@
   // ── Tape ──
   Lab.add({
     id: 'tape', label: 'Tape',
-    about: 'The four-track cassette on the mix, as set by the Tape control (and pushed further in the radio fragments). Top: the playback speed over the last four seconds, in cents (hundredths of a semitone) from true pitch: the slow wow of a stretched tape (0.6 times a second) with a fast flutter (7.3 times a second) on top. Bottom: how much of the top end survives (the cutoff of the worn high frequencies) and the level of the hiss.',
+    about: 'What the worn cassette is doing to the sound. Top: the speed wobbling. Bottom: how dull and how hissy the tape is.',
     draw(cx, W, H, S) {
       const sc = W / 1000, e = last(S), v = e && e.view; if (!v) return 'Press Play.';
       const k = Math.max(v.tape / 100, v.kind === 'radio' ? 0.85 : 0), now = S.now, wow = 0.0012 * k, fl = 0.0001 * k;

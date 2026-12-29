@@ -99,7 +99,7 @@
   // ── Harmony: the lead sheet analysed ──
   Lab.add({
     id: 'harmony', label: 'Harmony',
-    about: 'The form as a lead sheet, analysed. Under each chord, its Roman numeral in the key it belongs to, coloured by function: green tonic, blue predominant, orange dominant, violet secondary (a V or ii–V of a chord other than the tonic), pink tritone substitute; Coltrane substitutions in teal. Brackets join ii–V pairs; a key name marks each new key area. The numerals come from the chords\' own motion (a dominant falling a fifth or a half step to its target), so they are an analysis, and a cautious one.',
+    about: 'The chords of the piece, coloured by the job they do. Green is home, blue leads away, orange pulls back home. Brackets mark the most common jazz move, ii–V.',
     draw(cx, W, H, S) {
       const e = lastEntry(S), v = e && e.view, sc = W / 1000;
       if (!v || !v.beatsL) return v && v.free ? 'No chord changes in this section (free playing).' : 'Press Play to see the changes analysed.';
@@ -129,7 +129,7 @@
   // ── Key cycle: the key centres round the circle of fifths ──
   Lab.add({
     id: 'keys', label: 'Key cycle',
-    about: 'The keys the form passes through, round the circle of fifths (major keys outside, minor keys inside, under their relative majors). Each arrow is a move to a new key area; a dot grows with the time the form spends in that key. Coltrane changes appear as a triangle: three keys a major third apart, equally spaced round the circle. With the Coltrane substitution on, the dashed path is the chart before substitution. The strip below is the form, coloured by key, with the playhead.',
+    about: 'The keys the piece travels through, set round a circle so that neighbours are closely related. Coltrane\'s favourite move shows up as a triangle.',
     draw(cx, W, H, S) {
       const e = lastEntry(S), v = e && e.view, sc = W / 1000;
       if (!v || !v.beatsL) return v && v.free ? 'No key centre in this section (free playing).' : 'Press Play to see the key centres.';
@@ -201,7 +201,7 @@
   Lab.add({
     id: 'solo', label: 'Solos',
     options: [{ key: 'part', label: 'Line', choices: [['solo', 'Solos'], ['head', 'Head']], def: 'solo' }],
-    about: 'Left: the guide-tone line of the form (the 3rds and 7ths of the chords, led smoothly from chord to chord: the line that spells the changes) and the current chorus of the soloist on top, each note coloured by what it is against its chord: green a chord tone, orange a tension from the chord-scale, red outside it. Right, for each soloist so far: how many notes are chord tones, tensions or outside, how many land on guide tones, notes per beat, the share of silence (space), the average phrase in beats, and the commonest three-interval motif with how often it returns. Miles\'s space and Coltrane\'s density show here as numbers.',
+    about: 'The solo, note by note. Green notes belong to the chord, orange ones add colour, red ones are outside it. On the right, compare the players: how many notes, and how much silence.',
     reset: soloReset,
     draw(cx, W, H, S, o) {
       soloSync(S, o.part);
@@ -250,7 +250,7 @@
   // ── Feel: where the notes fall in the beat, the swing ratio, the drum pattern ──
   Lab.add({
     id: 'feel', label: 'Feel',
-    about: 'Left: for each instrument, where its notes start within the beat over the last minute (0 is the beat, ½ the straight eighth, ⅔ the triplet "swing" eighth), and the swing ratio that follows (long eighth to short: 1:1 straight, 2:1 triplet swing; faster tempos swing lighter). Right: the last two bars of the drums as a grid, one row per drum, each stroke where it fell and as big as it was loud: the ride pattern, the hi-hat on 2 and 4, the snare and bass-drum comments. The score places every note exactly where its rule puts it, so the feel here is the written swing and accent; there is no random timing.',
+    about: 'Left: where each instrument\'s notes fall within the beat, which shows how much it swings. Right: the last two bars of the drums. Bigger dots are louder.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, notes = S.notesIn(now - 60, now).filter(f => f.t <= now);
       const by = {}; for (const f of notes) (by[f.inst] = by[f.inst] || []).push(f);
@@ -282,7 +282,7 @@
   function ipReset() { Object.assign(IP, { n: 0, solo: 0, rest: 0, comp: { inRest: 0, all: 0 }, drums: { inRest: 0, all: 0 }, answers: 0, phrases: 0, beats: {}, lastSoloEnd: -1 }); }
   Lab.add({
     id: 'interplay', label: 'Interplay',
-    about: 'During the solos: the soloist\'s notes, the comping (piano, electric piano or guitar) and the drummer\'s accents (snare, bass drum, crash), beat by beat for the last sixteen bars, with the soloist\'s rests shaded. Below, measured over all the solos so far: what share of the comping and of the drum accents fall in the soloist\'s rests, against the share of time that is rest (if the comping only filled gaps by chance the two would match; more means it answers the soloist), and how often the band comes in within a beat of a phrase ending.',
+    about: 'How the band answers the soloist. The shaded areas are the soloist\'s rests. Below: how often the others fill them.',
     reset: ipReset,
     draw(cx, W, H, S) {
       const sc = W / 1000, tl = S.tl, upto = S.entryAt(S.now);

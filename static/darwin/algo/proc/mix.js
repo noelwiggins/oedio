@@ -249,8 +249,8 @@
   // ── the controls: master, then each layer's engine, roles, level and its own controls ──
   const engOpts = [['none', '— none —'], ...KEYS.map(e => [e, `${ENG[e].artist} (${ENG[e].label})`])];
   const controls = [
-    { type: 'range', key: 'tempo', label: 'Tempo', min: 50, max: 200, fmt: x => x + ' BPM', info: 'The one clock every layer plays to, in beats per minute. Each engine steps on its own unit of it (the jazz and AlgoHead engines a beat, AlgoRiley an eighth note, AlgoKraft, AlgoReich and AlgoEno a sixteenth), so all of them lock to the same beat and bar.' },
-    { type: 'select', key: 'harmony', label: 'Harmony from', options: [['L1', 'Layer 1'], ['L2', 'Layer 2'], ['L3', 'Layer 3'], ['L4', 'Layer 4'], ['free', 'Free (no bending)']], info: 'Which layer leads the harmony. Its chord and scale are read every step (from its chord chart, its key and mode, or, for an engine that names neither, from the notes it has just played), and the other layers bend their notes to them: notes on the beat move to the nearest note of the chord, the rest to the nearest note of the scale. Free leaves every layer in its own key.' },
+    { type: 'range', key: 'tempo', label: 'Tempo', min: 50, max: 200, fmt: x => x + ' BPM', info: 'The speed of the whole mix, in beats per minute.' },
+    { type: 'select', key: 'harmony', label: 'Harmony from', options: [['L1', 'Layer 1'], ['L2', 'Layer 2'], ['L3', 'Layer 3'], ['L4', 'Layer 4'], ['free', 'Free (no bending)']], info: 'Which artist sets the chords. The others bend their notes to fit. Free leaves everyone in their own key.' },
   ];
   const defaults = { tempo: 112, harmony: 'L1', ens: [], vol: {}, L1: 'kraft', L2: 'miles', L3: 'none', L4: 'none' };
   const linked = {};
@@ -260,7 +260,7 @@
     controls.push({ type: 'select', key: 'L' + k, label: 'Layer ' + k, options: k === 1 ? engOpts.slice(1) : engOpts, info: `The engine this layer runs: any of the algo tabs (AlgoGlass is a separate instrument and does not mix). Its own controls appear below it. A new engine starts from its beginning at the next step.` });
     for (const r of ROLES) {
       controls.push({ type: 'check', key: `L${k}.r.${r}`, label: ROLE_LABEL[r], text: { drums: 'drums and percussion', bass: 'the bass line', harmony: 'chords, accompaniment, textures', lead: 'tunes, heads and solos' }[r], when: on,
-        info: 'Which of this layer\'s parts play. Drums: its drums and percussion. Bass: its bass line. Harmony: everything that accompanies (chords, patterns, pads, textures). Lead: its tunes, heads, sung lines and solos. Give each role to one layer for a clean mash-up, or to several for a dense one.' });
+        info: 'Which parts this artist plays. For a clean mix, give each part to one artist.' });
       defaults[`L${k}.r.${r}`] = k === 1 ? r !== 'lead' : k === 2 ? r === 'lead' : true;
     }
     controls.push({ type: 'check', key: `L${k}.follow`, label: 'Fit', text: 'bend to the leading harmony', when: s => on(s) && s.harmony !== 'L' + k && s.harmony !== 'free', info: 'Bend this layer\'s notes to the chord and scale of the layer that leads the harmony (see "Harmony from"). Off, the layer keeps its own key: good for drums-only layers, or for deliberate clashes.' });

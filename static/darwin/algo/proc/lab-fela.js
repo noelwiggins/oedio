@@ -18,7 +18,7 @@
   // ── Build-up: which parts are playing, bar by bar ──
   Lab.add({
     id: 'build', label: 'Build-up',
-    about: 'An Afrobeat piece starts with one instrument and adds the others one by one, each with its own short repeating pattern, until the whole groove is running; then the horns come in. Each row is a part, each column a bar so far; a filled cell means that part played in that bar. Read across the opening to see the layers arrive, and look for the break where most rows go empty.',
+    about: 'Each row is a player and each column is a bar. Watch the band build up one player at a time. In the break, most rows go empty.',
     draw(cx, W, H, S) {
       const sc = W / 1000, bars = []; let cur = null;
       for (let i = 0; i < S.tl.length && S.tl[i].t <= S.now; i++) { const e = S.tl[i], v = e.view; if (v.beat === 0 || !cur) { cur = new Set(); bars.push({ set: cur, sec: v.sectionName }); } for (const n of e.notes) cur.add(n[4]); }
@@ -34,7 +34,7 @@
   // ── Interlock: the current bar on the sixteenth grid ──
   Lab.add({
     id: 'interlock', label: 'Interlock',
-    about: 'The rhythm section of the bar just played, one row per part, on its sixteen sixteenth-notes. The parts rarely play together: each fills gaps the others leave, so the groove is a web rather than a stack. The bottom row counts how many parts strike on each sixteenth; a groove that interlocks well spreads its strokes evenly across all sixteen.',
+    about: 'One bar of the rhythm section. The players mostly take turns, filling each other\'s gaps. The bottom row counts how many play at each moment.',
     draw(cx, W, H, S) {
       const sc = W / 1000, i1 = S.entryAt(Lab.frozen ?? S.now); if (i1 < 0) return 'Press Play.';
       let i0 = i1; while (i0 > 0 && S.tl[i0].view.beat !== 0) i0--; const rows = ['drums', 'bass', 'tenor guitar', 'rhythm guitar', 'shekere', 'clips', 'congas', 'keys', 'horns'], grid = rows.map(() => new Array(16).fill(0)), count = new Array(16).fill(0);
@@ -53,7 +53,7 @@
   // ── Call and response ──
   Lab.add({
     id: 'callresp', label: 'Call & response',
-    about: 'In the songs, Fela sings a line and the chorus answers; here the trumpet calls and the horn section responds, in two-bar turns. The top lane shows the calls, the bottom the responses, over the last sixteen bars, with each note as a bar at its pitch. Notice that the answer comes back in the gap the call leaves, and often in a different register.',
+    about: 'Call and response. The top lane calls and the bottom lane answers in the gap.',
     draw(cx, W, H, S) {
       const sc = W / 1000, i1 = S.entryAt(Lab.frozen ?? S.now); if (i1 < 0) return 'Press Play.';
       const i0 = Math.max(0, i1 - 63), span = i1 - i0 + 1, lanes = [['call', 'Call'], ['response', 'Response']], lh = (H - 40 * sc) / 2;
@@ -67,7 +67,7 @@
   // ── The vamp ──
   Lab.add({
     id: 'vamp', label: 'Vamp',
-    about: 'The whole piece stands on one or two chords (here, a Dorian minor vamp). Top: the chords of the vamp, the current one lit. Bottom: every pitch class the solos and horns have played so far, as bars, with the Dorian scale marked; the raised sixth, the note that makes Dorian brighter than ordinary minor, is outlined.',
+    about: 'The whole piece uses only one or two chords, shown at the top. Below are all the notes the horns and solos have used so far.',
     draw(cx, W, H, S) {
       const sc = W / 1000, e = S.tl[S.entryAt(Lab.frozen ?? S.now)], v = e && e.view; if (!v) return 'Press Play.';
       const NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'], h = new Array(12).fill(0);

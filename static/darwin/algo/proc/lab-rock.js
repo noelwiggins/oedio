@@ -9,7 +9,7 @@
 
   Lab.add({
     id: 'groove', label: 'Groove',
-    about: 'The drums of the last two bars on a grid of steps (sixteenths), one row per drum, the dot\'s size its loudness. A rock beat puts the kick on 1 and 3 and the snare on 2 and 4; a motorik beat runs the hats in an unbroken line; a funk loop scatters soft ghost notes on the snare; a euclidean pattern spreads its hits as evenly as it can, and patterns of different lengths drift.',
+    about: 'Two bars of the drums, one row per drum. Bigger dots are louder.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, tl = at(S, now), I = window.Proc.INSTRUMENTS;
       const bars = []; let cur = null, step = 0, meter = 16;
@@ -29,7 +29,7 @@
 
   Lab.add({
     id: 'dynamics', label: 'Dynamics',
-    about: 'How loud the band is, second by second, over the last two minutes: the sum of every note\'s loudness. Loud-quiet-loud songs swing between a low verse and a high chorus; a krautrock groove climbs in steps as parts are added; a long solo rises toward its peak; the section names run along the bottom.',
+    about: 'How loud the band has been over the last two minutes. The names of the sections run along the bottom.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, all = at(S, now); if (!all.length) return 'Press Play.'; const span = Math.max(10, Math.min(120, now - all[0].t)), tl = all.filter(e => e.t > now - span);
       const bins = 120, h = new Array(bins).fill(0), marks = []; let lastSec = null;

@@ -18,7 +18,7 @@
   // ── Drone ──
   Lab.add({
     id: 'drone', label: 'Drone',
-    about: 'The drone stays on its notes while the chords move over it. Top: the last sixteen bars, each bar coloured by how the drone\'s notes sit in that bar\'s chord: inside it (the root or fifth of the chord), a colour note (sixth, ninth, fourth) or a rub (a half step from a chord note). Bottom: the share of the time so far that a drone (viola or ostrich guitar) was sounding.',
+    about: 'The drone holds still while the chords change over it. The colours show whether it fits each chord, adds to it or rubs against it.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now; let on = 0, tot = 0; const bars = [];
       for (let i = 0; i < S.tl.length && S.tl[i].t <= now; i++) { const e = S.tl[i], v = e.view; if (!v || v.stop) continue; tot++;
@@ -46,7 +46,7 @@
   // ── Three chords ──
   Lab.add({
     id: 'chords', label: 'Three chords',
-    about: 'How few chords each song uses, and how often each one is played. Most Velvet Underground songs live on two or three chords (I, IV and the flat seventh, ♭VII, borrowed from the blues and from rock and roll); a ballad may add a minor chord or the V. One row per song heard, its chords as bars sized by how many bars each was played.',
+    about: 'The chords in each song. Most of them use only two or three.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, songs = [];
       for (let i = 0; i < S.tl.length && S.tl[i].t <= now; i++) { const v = S.tl[i].view; if (!v || v.stop || v.beatInBar !== 0) continue; let s = songs[songs.length - 1]; if (!s || s.title !== v.title || s.perf !== v.perf) songs.push(s = { title: v.title, perf: v.perf, kind: v.kindName, c: {} }); const ch = v.beatsL[v.idx]; s.c[ch.deg] = (s.c[ch.deg] || 0) + 1; }
@@ -64,7 +64,7 @@
   // ── Speed-up ──
   Lab.add({
     id: 'speed', label: 'Speed-up',
-    about: 'The tempo through the current song, sampled bar by bar, with the sections shaded underneath. The pounders creep faster from verse to verse, the drone songs lurch into a faster rave-up, and the long jams accelerate the whole way through; the ballads hold still.',
+    about: 'The speed of the song from bar to bar. The loud ones creep faster, and the ballads hold still.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, i1 = S.entryAt(now), v1 = i1 >= 0 && S.tl[i1].view; if (!v1) return 'Press Play.';
       const pts = []; for (let i = 0; i <= i1; i++) { const v = S.tl[i].view; if (!v || v.perf !== v1.perf || v.title !== v1.title || v.beatInBar !== 0) continue; pts.push([S.tl[i].t, v.tempoNow, v.sectionName]); }
@@ -82,7 +82,7 @@
   // ── Moe's beat ──
   Lab.add({
     id: 'moe', label: 'The beat',
-    about: 'Every drum stroke so far, counted by where it falls in the bar (eighth notes) and what was struck. Maureen Tucker played standing, with mallets, on the bass drum and floor tom on every beat and hardly any cymbal: a steady, even pulse with no backbeat. A rock drummer (Loaded) splits the bar into kick on 1 and 3, snare on 2 and 4, hi-hat on every eighth.',
+    about: 'Every drum hit so far, by where it falls in the bar. Maureen Tucker played standing up, with a steady, even pulse and hardly any cymbals.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, kinds = [['bass drum', [36]], ['toms', [41, 43, 45]], ['snare', [38]], ['hi-hat', [42, 46]], ['cymbals', [49, 51]], ['tambourine', [53, 54, 58, 69]]];
       let n = 0, meter = 8; const grid = kinds.map(() => new Array(8).fill(0));

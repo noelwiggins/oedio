@@ -18,7 +18,7 @@
   // ── Voices ──
   Lab.add({
     id: 'voices', label: 'Voices',
-    about: 'How the highest and lowest sounding parts move against each other from chord to chord. Contrary motion (one up, one down) is the backbone of good counterpoint; parallel fifths and octaves (both voices moving the same way to a fifth or octave apart) are what the old rules forbid, because the two voices fuse and stop sounding independent. Bach almost never writes them; Debussy writes nothing but, on purpose, sliding whole chords in parallel.',
+    about: 'How the top and bottom voices move against each other. When they move in opposite directions, each keeps its own character. Bach avoided having them move in step; Debussy did it on purpose.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, tl = at(S, now); let prev = null; const c = { contrary: 0, oblique: 0, similar: 0, parallel: 0 }; let p5 = 0, p8 = 0; const trail = [];
       for (const e of tl) { const ns = e.notes.filter(n => !window.Proc.INSTRUMENTS[n[0]].drum); if (ns.length < 2) continue; const hi = Math.max(...ns.map(n => n[1])), lo = Math.min(...ns.map(n => n[1]));
@@ -40,7 +40,7 @@
   // ── Cadences ──
   Lab.add({
     id: 'cadences', label: 'Cadences',
-    about: 'How each phrase ends: the last two chords before a section changes. Authentic (V to I) closes like a full stop; half (ending on V) like a comma; deceptive (V to vi) swerves; plagal (IV to I) is the "amen". Later composers blur or avoid them: Debussy and Satie end on unresolved colours, Stravinsky on a stamp.',
+    about: 'How each phrase ends. Some endings close like a full stop, some pause like a comma, some swerve, and one sounds like "amen".',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, tl = at(S, now), rows = []; let last = null, prev = null, cur = null;
       for (const e of tl) { const v = e.view; if (!v || v.chord === undefined) continue; if (last && v.si !== last.si) rows.push({ sec: last.sectionName, a: prev, b: cur, key: last.key }); if (!cur || cur.chord !== v.chord) { prev = cur; cur = { chord: v.chord, deg: v.deg }; } last = v; }
@@ -57,7 +57,7 @@
   // ── Texture ──
   Lab.add({
     id: 'texture', label: 'Texture',
-    about: 'Who is playing and how busy each part is, over the last half minute: one band per part, its height the notes per second. A fugue thickens as voices enter; a chorale moves all parts together; a nocturne keeps a busy left hand under a slow singing line.',
+    about: 'Who is playing, and how busy they are, over the last half minute. A thicker band means more notes.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, span = 30, tl = at(S, now).filter(e => e.t > now - span), parts = {};
       for (const e of tl) for (const n of e.notes) { (parts[n[4]] = parts[n[4]] || []).push(e.t); }
@@ -73,7 +73,7 @@
   // ── The line ──
   Lab.add({
     id: 'line', label: 'The line',
-    about: 'The top line\'s moves, counted by size: steps (one or two semitones) against leaps. Singable melody is mostly steps with the odd leap, and a leap is usually followed by a step back the other way (the "gap fill"); a dance or a fanfare leaps more. The percentage of leaps that are filled is shown.',
+    about: 'How the tune moves: by small steps or by leaps. Tunes that are easy to sing use mostly steps, and after a leap they usually step back the other way.',
     draw(cx, W, H, S) {
       const sc = W / 1000, now = Lab.frozen ?? S.now, tl = at(S, now), hist = new Array(13).fill(0); let prev = null, prevD = 0, leaps = 0, filled = 0;
       for (const e of tl) { const ns = e.notes.filter(n => !window.Proc.INSTRUMENTS[n[0]].drum); if (!ns.length) continue; const top = Math.max(...ns.map(n => n[1]));
