@@ -1764,8 +1764,8 @@
       .hm-stop:focus-visible { outline: 3px solid var(--md-sys-color-primary, #2e8b6e); outline-offset: 2px; }
       .hm-key select { min-height: 40px; border-radius: 10px; padding: 0 8px; font-size: 15px; }
       .hm-lev { display: inline-flex; align-items: center; gap: 8px; } .hm-lev input { width: 120px; }
-      .hm-bel { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 18px; margin: 4px 0 6px; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-      .hm-tilt { width: min(300px, 56vw); height: 150px; display: grid; place-items: center; }
+      .hm-bel { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 4px 18px; margin: 4px 0 2px; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+      .hm-tilt { width: min(300px, 56vw); height: 136px; display: grid; place-items: center; }
       .hm-pump { position: relative; width: 88%; height: 64px; border-radius: 14px; transform: rotate(-24deg); touch-action: none; cursor: grab; overflow: hidden;
         background: var(--md-sys-color-surface-container-highest, rgba(127,127,127,.18)); border: 1px solid var(--md-sys-color-outline-variant, #666); outline: none; }
       .hm-pump:active { cursor: grabbing; }
@@ -1773,7 +1773,7 @@
       .hm-fold { position: absolute; inset: 7px auto 7px 7px; width: calc(34% + var(--x, .5) * 58%); border-radius: 9px; pointer-events: none;
         background: repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 2px, transparent 2px 8px, rgba(255,255,255,.22) 8px 10px, transparent 10px 16px), var(--md-sys-color-secondary-container, #c9b79c); }
       .hm-fold::after { content: ''; position: absolute; right: -5px; top: -3px; bottom: -3px; width: 12px; border-radius: 5px; background: var(--md-sys-color-on-secondary-container, #3a2e1f); }
-      .hm-belside { display: grid; gap: 8px; justify-items: start; }
+      .hm-belside { display: grid; gap: 8px; justify-items: start; padding-bottom: 8px; }
       .hm-air { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
       .hm-air i { display: block; width: 110px; height: 8px; border-radius: 4px; background: var(--md-sys-color-surface-container-highest, rgba(127,127,127,.25)); overflow: hidden; }
       .hm-air i b { display: block; height: 100%; width: calc(var(--a, 1) * 100%); background: var(--md-sys-color-primary, #2e8b6e); }

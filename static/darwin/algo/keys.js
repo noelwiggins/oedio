@@ -423,7 +423,9 @@
     if (hmD) return;
     const k = P.ensureKit(); if (!k.bus.harmonium) k.addBus('harmonium');
     hmD = Proc.Drones.panel(k, () => k.bus.harmonium); const sc = st.ad.scale && st.ad.scale(); if (sc) hmD.setKeyUI(sc.root);
-    const top = $('kb-lcd').closest('.kb-top'); top.parentNode.insertBefore(hmD.el, top.nextSibling); hmD.el.after(hmD.bel);   // the bellows sit right above the keys, at the left
+    const top = $('kb-lcd').closest('.kb-top'); top.parentNode.insertBefore(hmD.el, top.nextSibling); hmD.el.after(hmD.bel);   // the bellows sit right above the keys, lined up with the keys' left edge (not the bend and mod wheels)
+    const bel = hmD.bel, align = () => { if (!bel.isConnected) return; bel.style.marginLeft = '0px'; const d = $('kb-keys').getBoundingClientRect().left - bel.getBoundingClientRect().left; bel.style.marginLeft = Math.max(0, Math.round(d)) + 'px'; };
+    align(); if (window.ResizeObserver) new ResizeObserver(align).observe($('kb-keys'));
   }
   function autoOct() {                                     // put the keys where the instrument lives
     const n = instNow(), x = st.ad.list().find(y => y.id === n); if (!x) return;
