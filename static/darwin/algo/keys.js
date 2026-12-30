@@ -306,10 +306,14 @@
   })();
 
   // ── the keys ──
+  // two preferences shared by every keyboard on the site: big keys (one and a half octaves, taller) and haptics
+  const KP = { get(k, d) { try { const v = localStorage.getItem('kb.' + k); return v === null ? d : v === '1'; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('kb.' + k, v ? '1' : '0'); } catch (e) { } } };
+  const canBuzz = typeof navigator !== 'undefined' && 'vibrate' in navigator && matchMedia('(pointer: coarse)').matches;
+  const buzz = () => { if (canBuzz && KP.get('haptic', true)) { try { navigator.vibrate(12); } catch (e) { } } };   // a short tick, like a key bottoming out
   function light(m, on) { const k = document.querySelector(`#kb-keys [data-m="${m}"]`); if (k) k.classList.toggle('down', on); }
   function build() {
     const box = $('kb-keys'); box.innerHTML = '';
-    const w = box.getBoundingClientRect().width || 600; st.lo = 48; st.hi = w < 420 ? 64 : w < 640 ? 67 : 72;
+    const w = box.getBoundingClientRect().width || 600, big = KP.get('big', false); box.classList.toggle('big', big); st.lo = 48; st.hi = big ? 65 : w < 420 ? 64 : w < 640 ? 67 : 72;   // big: C to F an octave up, 11 white keys
     let wi = 0; const nW = [...Array(st.hi - st.lo + 1).keys()].filter(i => WHITES.includes((st.lo + i) % 12)).length;
     for (let m = st.lo; m <= st.hi; m++) {
       const pc = m % 12, black = !WHITES.includes(pc), k = document.createElement('div');
@@ -324,9 +328,12 @@
   function wire() {
     const box = $('kb-keys'), down = new Map();
     const at = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.closest('.kb-key'); };
-    box.addEventListener('pointerdown', e => { e.preventDefault(); const k = at(e); if (!k) return; box.setPointerCapture(e.pointerId); down.set(e.pointerId, +k.dataset.m); noteOn(+k.dataset.m, 'p' + e.pointerId, velAt(e, k)); });
-    box.addEventListener('pointermove', e => { if (!down.has(e.pointerId)) return; const k = at(e); if (!k || +k.dataset.m === down.get(e.pointerId)) return; noteOff('p' + e.pointerId); down.set(e.pointerId, +k.dataset.m); noteOn(+k.dataset.m, 'p' + e.pointerId, velAt(e, k)); });
+    box.addEventListener('pointerdown', e => { e.preventDefault(); const k = at(e); if (!k) return; box.setPointerCapture(e.pointerId); buzz(); down.set(e.pointerId, +k.dataset.m); noteOn(+k.dataset.m, 'p' + e.pointerId, velAt(e, k)); });
+    box.addEventListener('pointermove', e => { if (!down.has(e.pointerId)) return; const k = at(e); if (!k || +k.dataset.m === down.get(e.pointerId)) return; buzz(); noteOff('p' + e.pointerId); down.set(e.pointerId, +k.dataset.m); noteOn(+k.dataset.m, 'p' + e.pointerId, velAt(e, k)); });
     const up = e => { if (!down.has(e.pointerId)) return; down.delete(e.pointerId); noteOff('p' + e.pointerId); };
+    const bigC = $('kb-big'), hapC = $('kb-hap');
+    if (bigC) { bigC.checked = KP.get('big', false); bigC.addEventListener('change', () => { KP.set('big', bigC.checked); build(); }); }
+    if (hapC) { if (canBuzz) { $('kb-hap-lab').hidden = false; hapC.checked = KP.get('haptic', true); hapC.addEventListener('change', () => { KP.set('haptic', hapC.checked); if (hapC.checked) buzz(); }); } }
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); ['contextmenu', 'selectstart', 'dragstart'].forEach(t => box.addEventListener(t, e => e.preventDefault(), true));
     const typing = () => /input|select|textarea/i.test(document.activeElement && document.activeElement.tagName) && !(document.activeElement.type === 'range' || document.activeElement.type === 'checkbox');
     document.addEventListener('keydown', e => {
@@ -485,6 +492,8 @@
         '#kb-vol-lab': ['Volume', 'How loud the keyboard is against the music.'],
         '#kb-vel-lab': ['Velocity', 'How hard each note is struck. With Touch on, press lower on a key to play harder.'],
         '#kb-oct-lab': ['Octave and transpose', 'Moves the keys up or down, by octaves or by semitones.'],
+        '#kb-big-lab': ['Big keys', 'Shows one and a half octaves with larger, taller keys, easier to hit on a phone. Use Octave to move them.'],
+        '#kb-hap-lab': ['Haptics', 'Your phone gives a short tick each time you strike a key. Works on Android; iPhones do not let web pages vibrate.'],
         '#kb-inkey-lab': ['In key', 'Moves wrong notes to the nearest right one, so everything fits.'],
         '#kb-beat-lab': ['On the beat', 'Each note waits for the next beat of the piece before it sounds, so it lands in time.'],
         '#kb-lp-rec': ['Loop record', 'Records what you play and repeats it. Press once to start and again to stop. Press again to add another layer on top.'],

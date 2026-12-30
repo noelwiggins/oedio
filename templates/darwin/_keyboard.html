@@ -22,6 +22,7 @@
   .kb-wheel { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; opacity: .85; }
   .kb-wheel input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 30px; height: 132px; margin: 0; accent-color: var(--md-sys-color-primary); }
   .kb-keys { position: relative; flex: 1; height: 150px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .kb-keys.big { height: 210px; }
   .kb-keys * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .kb-key { position: absolute; top: 0; box-sizing: border-box; border-radius: 0 0 8px 8px; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
   .kb-key.white { height: 100%; background: #f4f1ea; border: 1px solid #2b2d31; z-index: 1; }
@@ -49,6 +50,7 @@
   @media (max-width: 600px) {
     .kb-play { flex-direction: column-reverse; }
     .kb-keys { flex: none; width: 100%; height: 140px; }
+    .kb-keys.big { height: 200px; }
     .kb-wheels { gap: 18px; flex-wrap: wrap; }
     .kb-wheel { flex-direction: row; font-size: 13px; }
     .kb-wheel input[type=range] { writing-mode: horizontal-tb; direction: ltr; width: 120px; height: 28px; }
@@ -87,6 +89,8 @@
     <label id="kb-vel-lab">Velocity <input type="range" id="kb-vel" min="0.1" max="1" step="0.01" value="0.75"><output class="ag-read" id="kb-vel-out"></output>
       <input type="checkbox" id="kb-touch"> Touch</label>
     <label>Bend range <select id="kb-brange"><option value="2" selected>±2</option><option value="7">±7</option><option value="12">±12</option></select></label>
+    <label id="kb-big-lab"><input type="checkbox" id="kb-big"> Big keys (1½ octaves)</label>
+    <label id="kb-hap-lab" hidden><input type="checkbox" id="kb-hap"> Haptics</label>
     <label id="kb-inkey-lab"><input type="checkbox" id="kb-inkey"> In key</label>
     <label id="kb-beat-lab"><input type="checkbox" id="kb-beat"> On the beat</label>
     <button class="btn tonal" id="kb-midi">MIDI</button>

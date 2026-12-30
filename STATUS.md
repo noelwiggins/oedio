@@ -1503,3 +1503,6 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - keys.js: contextmenu/selectstart/dragstart prevented (capture) on #kb-keys; _keyboard.html adds -webkit-touch-callout:none.
 - Bellows rework (same day): now a separate element (Drones.panel → D.bel) placed directly above the keys at the left, slanted −24°, for the left forefinger to strum. Pointer distance in any direction pumps; air eases in (τ 0.25 s), leaks 0.24/s·(0.35+0.65·air), gain = air^0.6 updated per animation frame (max step ≈0.013/frame). Space/arrows pump from the keyboard. Callers must remove D.bel with D.el.
 - Bellows aligned to the keys' left edge on artist pages (keys.js align + ResizeObserver), sitting flush on the keys.
+
+## 2026-12-30 — Big keys and haptics
+- keys.js: localStorage prefs `kb.big` / `kb.haptic` (shared with Soundstroll's bench keyboard). Big = C to F an octave up (11 white keys), .kb-keys.big 210px (200px on phones). Haptics: navigator.vibrate(12) on key strike and on sliding to a new key; checkbox shown only on coarse-pointer devices with vibrate (Android; iOS Safari has no web vibration).
