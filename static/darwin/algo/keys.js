@@ -308,8 +308,17 @@
   // ── the keys ──
   // two preferences shared by every keyboard on the site: big keys (one and a half octaves, taller) and haptics
   const KP = { get(k, d) { try { const v = localStorage.getItem('kb.' + k); return v === null ? d : v === '1'; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('kb.' + k, v ? '1' : '0'); } catch (e) { } } };
-  const canBuzz = typeof navigator !== 'undefined' && 'vibrate' in navigator && matchMedia('(pointer: coarse)').matches;
-  const buzz = () => { if (canBuzz && KP.get('haptic', true)) { try { navigator.vibrate(30); } catch (e) { } } };   // a short tick, like a key bottoming out
+  const touchDev = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches, canBuzz = touchDev && typeof navigator !== 'undefined' && 'vibrate' in navigator;
+  let owed = false;                                     // a tick the browser refused before the page was first tapped: paid on release
+  const buzz = () => { if (canBuzz && KP.get('haptic', true)) { try { owed = !navigator.vibrate(30); } catch (e) { } } };   // a short tick, like a key bottoming out
+  const payBuzz = () => { if (owed) { owed = false; try { navigator.vibrate(30); } catch (e) { } } };
+  // turning Haptics on runs a test and says what happened, since a phone can silently ignore web vibration
+  const hapTest = out => {
+    if (!out) return;
+    if (!canBuzz) { out.textContent = 'This browser can\'t vibrate. On Android, open the page in Chrome.'; return; }
+    let ok = false; try { ok = navigator.vibrate([80]); } catch (e) { }
+    out.textContent = ok ? 'Test buzz sent. Felt nothing? The phone is blocking it: take it off Mute, and turn up vibration (Settings, Sounds and vibration, Vibration intensity).' : 'The browser refused to vibrate. Tap the page once, then try again.';
+  };
   function light(m, on) { const k = document.querySelector(`#kb-keys [data-m="${m}"]`); if (k) k.classList.toggle('down', on); }
   function build() {
     const box = $('kb-keys'); box.innerHTML = '';
@@ -330,10 +339,10 @@
     const at = e => { const el = document.elementFromPoint(e.clientX, e.clientY); return el && el.closest('.kb-key'); };
     box.addEventListener('pointerdown', e => { e.preventDefault(); const k = at(e); if (!k) return; box.setPointerCapture(e.pointerId); buzz(); down.set(e.pointerId, +k.dataset.m); noteOn(+k.dataset.m, 'p' + e.pointerId, velAt(e, k)); });
     box.addEventListener('pointermove', e => { if (!down.has(e.pointerId)) return; const k = at(e); if (!k || +k.dataset.m === down.get(e.pointerId)) return; buzz(); noteOff('p' + e.pointerId); down.set(e.pointerId, +k.dataset.m); noteOn(+k.dataset.m, 'p' + e.pointerId, velAt(e, k)); });
-    const up = e => { if (!down.has(e.pointerId)) return; down.delete(e.pointerId); noteOff('p' + e.pointerId); };
+    const up = e => { payBuzz(); if (!down.has(e.pointerId)) return; down.delete(e.pointerId); noteOff('p' + e.pointerId); };
     const bigC = $('kb-big'), hapC = $('kb-hap');
     if (bigC) { bigC.checked = KP.get('big', false); bigC.addEventListener('change', () => { KP.set('big', bigC.checked); build(); }); }
-    if (hapC) { if (canBuzz) { $('kb-hap-lab').hidden = false; hapC.checked = KP.get('haptic', true); hapC.addEventListener('change', () => { KP.set('haptic', hapC.checked); if (hapC.checked && canBuzz) { try { navigator.vibrate(80); } catch (e) { } } }); } }
+    if (hapC) { if (touchDev) { $('kb-hap-lab').hidden = false; hapC.checked = canBuzz && KP.get('haptic', true); hapC.addEventListener('change', () => { KP.set('haptic', hapC.checked); if (hapC.checked) hapTest($('kb-hap-out')); else $('kb-hap-out').textContent = ''; }); } }
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); ['contextmenu', 'selectstart', 'dragstart'].forEach(t => box.addEventListener(t, e => e.preventDefault(), true));
     const typing = () => /input|select|textarea/i.test(document.activeElement && document.activeElement.tagName) && !(document.activeElement.type === 'range' || document.activeElement.type === 'checkbox');
     document.addEventListener('keydown', e => {
