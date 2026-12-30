@@ -293,7 +293,7 @@
       for (const n of insts) {
         const I = INSTRUMENTS[n], g = A.createGain(); g.gain.value = 0.8;
         const pan = A.createStereoPanner(); pan.pan.value = I.pan; pan.connect(this.mus);
-        this.horn(I, g, pan);
+        this.horn(I, this.windFor(I, g), pan);
         const sd = A.createGain(); sd.gain.value = I.send; pan.connect(sd); sd.connect(this.verbIn);
         this.bus[n] = g; this.send[n] = sd;
       }
@@ -337,10 +337,12 @@
           this.walls.buffer = o; }).catch(() => {}); }
       const near = A.createGain(); near.gain.value = 2.4; dc.connect(near); near.connect(this.walls);
     }
+    // a reed organ's bellows: one gain after the instrument's level, so the keys and the drone stops both breathe with it
+    windFor(I, g) { if (!I || !I.drones) return g; const w = this.ctx.createGain(); w.gain.value = 1; g.connect(w); this.wind = w; return w; }
     // a bus for an instrument outside the engine's own list
     addBus(n) {
       if (this.bus[n] || !INSTRUMENTS[n]) return; const A = this.ctx, I = INSTRUMENTS[n], g = A.createGain(); g.gain.value = 0.8;
-      const pan = A.createStereoPanner(); pan.pan.value = I.pan; pan.connect(this.mus); this.horn(I, g, pan);
+      const pan = A.createStereoPanner(); pan.pan.value = I.pan; pan.connect(this.mus); this.horn(I, this.windFor(I, g), pan);
       const sd = A.createGain(); sd.gain.value = Math.max(I.send, 0.5); pan.connect(sd); sd.connect(this.verbIn); this.bus[n] = g; this.send[n] = sd;
     }
     // an added instrument has a channel of its own (so its knobs never touch the band's own part on the same instrument):
@@ -1750,7 +1752,7 @@
   }
   // the controls, for any page: stop buttons, "Sa on" and a level; returns {el, drones}
   Drones.panel = function (kit, out, o) {
-    o = o || {}; const D = new Drones(kit, out), el = document.createElement('div'); el.className = 'hm-drones';
+    o = o || {}; const D = new Drones(kit, out), el = document.createElement('div'), uid = Drones.n = (Drones.n || 0) + 1; el.className = 'hm-drones';
     if (!document.getElementById('hm-drones-css')) { const st = document.createElement('style'); st.id = 'hm-drones-css'; st.textContent = `
       .hm-drones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 12px 0 4px; }
       .hm-dl { font-weight: 600; font-size: 14px; }
@@ -1762,14 +1764,51 @@
       .hm-stop:focus-visible { outline: 3px solid var(--md-sys-color-primary, #2e8b6e); outline-offset: 2px; }
       .hm-key select { min-height: 40px; border-radius: 10px; padding: 0 8px; font-size: 15px; }
       .hm-lev { display: inline-flex; align-items: center; gap: 8px; } .hm-lev input { width: 120px; }
+      .hm-bel { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+      .hm-pump { position: relative; flex: 1 1 220px; max-width: 420px; height: 52px; border-radius: 12px; overflow: hidden; touch-action: none;
+        background: var(--md-sys-color-surface-container-highest, rgba(127,127,127,.18)); border: 1px solid var(--md-sys-color-outline-variant, #666); }
+      .hm-fold { position: absolute; inset: 6px auto 6px 6px; width: calc(30% + var(--x, 0) * 64%); border-radius: 8px; pointer-events: none;
+        background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 2px, transparent 2px 9px, rgba(255,255,255,.14) 9px 11px, transparent 11px 18px), var(--md-sys-color-secondary-container, #c9b79c); }
+      .hm-fold::after { content: ''; position: absolute; right: -4px; top: -2px; bottom: -2px; width: 10px; border-radius: 4px; background: var(--md-sys-color-on-secondary-container, #3a2e1f); }
+      .hm-pump input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+      .hm-pump:focus-within { outline: 3px solid var(--md-sys-color-primary, #2e8b6e); outline-offset: 2px; }
+      .hm-air { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+      .hm-air i { display: block; width: 90px; height: 8px; border-radius: 4px; background: var(--md-sys-color-surface-container-highest, rgba(127,127,127,.25)); overflow: hidden; }
+      .hm-air i b { display: block; height: 100%; width: calc(var(--a, 1) * 100%); background: var(--md-sys-color-primary, #2e8b6e); }
+      .hm-steady { min-height: 40px; padding: 0 14px; border-radius: 20px; font: inherit; font-size: 14px; cursor: pointer; color: inherit;
+        border: 1px solid var(--md-sys-color-outline, #888); background: transparent; }
+      .hm-steady[aria-pressed="true"] { background: var(--md-sys-color-secondary-container, #d6e8df); color: var(--md-sys-color-on-secondary-container, #10201a); border-color: transparent; }
+      .hm-drones, .hm-drones * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
       @media (prefers-reduced-motion: reduce) { .hm-stop { transition: none; } .hm-stop[aria-pressed="true"] { transform: none; } }`; document.head.appendChild(st); }
-    el.innerHTML = `<span class="hm-dl">Drone stops</span><span class="hm-stops" role="group" aria-label="Drone stops">${DRONE_STOPS.map((x, i) => `<button type="button" class="hm-stop" data-id="${x.id}" aria-pressed="false"><b>${x.name}</b><small>${D.note(i)}</small></button>`).join('')}</span>
+    el.innerHTML = `<div class="hm-bel"><span class="hm-dl" id="hm-bel-l${uid}">Bellows</span>
+        <span class="hm-pump" style="--x:.5"><span class="hm-fold"></span><input type="range" min="0" max="1" step="0.001" value="0.5" aria-labelledby="hm-bel-l${uid}" aria-describedby="hm-bel-h${uid}"></span>
+        <span class="hm-air" aria-hidden="true">Air <i><b></b></i></span>
+        <button type="button" class="hm-steady" aria-pressed="true">Steady air</button>
+        <small id="hm-bel-h${uid}" style="flex-basis:100%;opacity:.75">Pump the bellows back and forth to fill them with air; the sound swells as you pump and fades when you stop.</small></div>
+      <span class="hm-dl">Drone stops</span><span class="hm-stops" role="group" aria-label="Drone stops">${DRONE_STOPS.map((x, i) => `<button type="button" class="hm-stop" data-id="${x.id}" aria-pressed="false"><b>${x.name}</b><small>${D.note(i)}</small></button>`).join('')}</span>
       <label class="hm-key">Sa on <select aria-label="Note the drones are tuned to">${NOTE.map((n, k) => `<option value="${k}"${k === 1 ? ' selected' : ''}>${n}${k === 1 ? ' (as built)' : ''}</option>`).join('')}</select></label>
-      <label class="hm-lev">Level <input type="range" min="0" max="1" step="0.02" value="${D.level}" aria-label="Drone level"></label>`;
+      <label class="hm-lev">Drone level <input type="range" min="0" max="1" step="0.02" value="${D.level}" aria-label="Drone level"></label>`;
     const notes = () => el.querySelectorAll('.hm-stop').forEach((b, i) => { b.querySelector('small').textContent = D.note(i); b.setAttribute('aria-pressed', String(!!D.on[b.dataset.id])); });
     el.querySelector('.hm-stops').addEventListener('click', e => { const b = e.target.closest('.hm-stop'); if (!b) return; D.toggle(b.dataset.id); notes(); if (o.onChange) o.onChange(D); });
     el.querySelector('select').addEventListener('change', e => { D.setKey(+e.target.value); notes(); if (o.onChange) o.onChange(D); });
-    el.querySelector('input').addEventListener('input', e => D.setLevel(+e.target.value));
+    el.querySelector('.hm-lev input').addEventListener('input', e => D.setLevel(+e.target.value));
+    // the bellows: each stroke (either way) pushes air into the reservoir, which leaks out steadily; the harmonium's
+    // channel (keys and drones alike) follows the air. "Steady air" keeps the reservoir full, as if someone pumps for you.
+    const pump = el.querySelector('.hm-pump'), pin = pump.querySelector('input'), meter = el.querySelector('.hm-air'), steady = el.querySelector('.hm-steady');
+    const B = D.bellows = { air: 1, steady: true, last: 0.5, timer: 0 };
+    const wind = () => { if (!kit.wind) { try { out(); } catch (e) { } } return kit.wind; };
+    const apply = () => { const w = wind(); meter.style.setProperty('--a', B.air.toFixed(3)); if (w) w.gain.setTargetAtTime(B.air <= 0.002 ? 0 : 0.05 + 0.95 * Math.pow(B.air, 0.7), kit.ctx.currentTime, 0.08); };
+    const leak = () => {
+      if (!el.isConnected) { clearInterval(B.timer); B.timer = 0; B.air = 1; apply(); return; }
+      if (B.steady) return; B.air = Math.max(0, B.air - 0.011); apply();
+    };
+    const setSteady = on => { B.steady = on; steady.setAttribute('aria-pressed', String(on)); if (on) { B.air = 1; apply(); } else if (!B.timer) B.timer = setInterval(leak, 50); };
+    pin.addEventListener('input', () => {
+      const v = +pin.value; pump.style.setProperty('--x', v); if (B.steady) { B.air = 0.6; setSteady(false); }
+      B.air = Math.min(1, B.air + Math.abs(v - B.last) * 0.6); B.last = v; apply();
+    });
+    steady.addEventListener('click', () => setSteady(!B.steady));
+    el.addEventListener('contextmenu', e => e.preventDefault());
     D.el = el; D.sync = notes; D.setKeyUI = k => { el.querySelector('select').value = String(k); D.setKey(k); notes(); };
     return D;
   };

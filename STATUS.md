@@ -1496,3 +1496,8 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
   answering in the gaps, tabla from the third section at low density, no guitar. Mix (bus rms): voice −29, harmonium −35,
   choir −39, tanpura −44 dB. (VocalSet's own zip on Zenodo is reachable with remotezip range reads; its scale notes are
   ~0.5 s, too short to hold — the epic-choir long tones are better.)
+
+## 2026-12-30 — Harmonium bellows, no long-press menus on keys
+- Proc.Kit.windFor: instruments with `drones` (harmonium) get a gain stage (kit.wind) after the bus level, so keys and drone stops share it.
+- Drones.panel: "Bellows" pump strip (range input, any stroke direction adds air ×0.6, reservoir leaks 0.22/s), air meter, "Steady air" toggle (default on; pumping turns it off). Gain = 0.05 + 0.95·air^0.7, silent at empty. "Level" renamed "Drone level".
+- keys.js: contextmenu/selectstart/dragstart prevented (capture) on #kb-keys; _keyboard.html adds -webkit-touch-callout:none.

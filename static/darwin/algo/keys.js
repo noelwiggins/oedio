@@ -327,7 +327,7 @@
     box.addEventListener('pointerdown', e => { e.preventDefault(); const k = at(e); if (!k) return; box.setPointerCapture(e.pointerId); down.set(e.pointerId, +k.dataset.m); noteOn(+k.dataset.m, 'p' + e.pointerId, velAt(e, k)); });
     box.addEventListener('pointermove', e => { if (!down.has(e.pointerId)) return; const k = at(e); if (!k || +k.dataset.m === down.get(e.pointerId)) return; noteOff('p' + e.pointerId); down.set(e.pointerId, +k.dataset.m); noteOn(+k.dataset.m, 'p' + e.pointerId, velAt(e, k)); });
     const up = e => { if (!down.has(e.pointerId)) return; down.delete(e.pointerId); noteOff('p' + e.pointerId); };
-    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); box.addEventListener('contextmenu', e => e.preventDefault());
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); ['contextmenu', 'selectstart', 'dragstart'].forEach(t => box.addEventListener(t, e => e.preventDefault(), true));
     const typing = () => /input|select|textarea/i.test(document.activeElement && document.activeElement.tagName) && !(document.activeElement.type === 'range' || document.activeElement.type === 'checkbox');
     document.addEventListener('keydown', e => {
       if (e.metaKey || e.ctrlKey || e.altKey || typing()) return;

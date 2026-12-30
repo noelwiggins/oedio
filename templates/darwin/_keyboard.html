@@ -21,7 +21,8 @@
   .kb-wheels { display: flex; gap: 8px; }
   .kb-wheel { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; opacity: .85; }
   .kb-wheel input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 30px; height: 132px; margin: 0; accent-color: var(--md-sys-color-primary); }
-  .kb-keys { position: relative; flex: 1; height: 150px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .kb-keys { position: relative; flex: 1; height: 150px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .kb-keys * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   .kb-key { position: absolute; top: 0; box-sizing: border-box; border-radius: 0 0 8px 8px; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
   .kb-key.white { height: 100%; background: #f4f1ea; border: 1px solid #2b2d31; z-index: 1; }
   .kb-key.black { height: 62%; background: #17181b; border: 1px solid #000; z-index: 2; }
