@@ -1468,3 +1468,15 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - chain(…, cut {off, len}) starts a take part-way and fades it at the cycle end (treatment tails ring on); first cycle after
   recording joins mid-cycle. Per-voice Stop mutes in the loop, Play unmutes. Pitch, Harmonize, Clone work on loop takes.
 - Tests: work/inst/loop.js, loop2.js <base> <slug> (fake mic; cycle starts 0 ms from bar lines on Fela).
+
+## Harmonium with drone stops (2026-12-29)
+- Samples: Euterpea Studio harmonium (Yale), sampled by Evan Yerburgh, CC0 (github.com/evanyerburgh/euterpea-harmonium).
+  tools/prepharmonium.py SRC → glass/samples/harmonium (30 notes, 6 s each, manifest "harmonium".p with measured m + lv;
+  3 drone reeds drone_49/51/56 = C#3 D#3 G#3). The source files are named an octave low (C1 sounds C2: only even
+  harmonics of the label); F3, G#1, G#2 are empty; "D1" is really D3 (skipped).
+- core.js: INSTRUMENTS.harmonium (held, 36-79); Kit.droneBuf(i); Proc.Drones (stops Sa/Re/Pa = the built C#/D#/G#,
+  "Sa on" retunes all three ±6 semitones, level × DRONE_TRIM 0.45); each stop = overlapping passes through its recording,
+  equal-power 1.2 s crossfades scheduled 3 s ahead (a plain loop of an mp3 clicks at the seam: encoder padding).
+  Proc.Drones.panel(kit, outFn) builds the self-styled controls.
+- keys.js shows the stops under the keyboard while the harmonium is on the keys (key from st.ad.scale()); OedioKeys.choose exported.
+- Tests: work/inst/hm.js, hm2.js, seam.js (no clicks over 30 s; Sa on D measured 146.7 Hz).

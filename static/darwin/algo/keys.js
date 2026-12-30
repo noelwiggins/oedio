@@ -413,6 +413,17 @@
     const n = instNow(), i = opts.indexOf(st.choice); $('kb-inst').textContent = st.choice === 'lead' ? `Lead: ${labelOf(n)}` : labelOf(n); st.inst = n;
     const top = $('kb-lcd-top'); if (top) top.textContent = `${i + 1} / ${opts.length} · ${section(st.choice)}`;
     const lcd = $('kb-lcd'); if (lcd) lcd.setAttribute('aria-label', `Instrument: ${$('kb-inst').textContent}, ${i + 1} of ${opts.length}. Open the list`);
+    drones();
+  }
+  // the harmonium's drone stops sit under the keys while the harmonium is on them (Proc.Drones); they start in the piece's key
+  let hmD = null;
+  function drones() {
+    const P = window.ProcPlayer, want = st.inst === 'harmonium' && window.Proc && Proc.Drones && P && P.ensureKit && !window.VoiceHost;
+    if (!want) { if (hmD) { hmD.stopAll(); hmD.el.remove(); hmD = null; } return; }
+    if (hmD) return;
+    const k = P.ensureKit(); if (!k.bus.harmonium) k.addBus('harmonium');
+    hmD = Proc.Drones.panel(k, () => k.bus.harmonium); const sc = st.ad.scale && st.ad.scale(); if (sc) hmD.setKeyUI(sc.root);
+    const top = $('kb-lcd').closest('.kb-top'); top.parentNode.insertBefore(hmD.el, top.nextSibling);
   }
   function autoOct() {                                     // put the keys where the instrument lives
     const n = instNow(), x = st.ad.list().find(y => y.id === n); if (!x) return;
@@ -486,5 +497,5 @@
   });
   // the band changed (an instrument was added or removed): rebuild the dial; with a name, switch the keys to that instrument
   function refresh(choice) { if (!st.ad || !$('kb-lcd')) return; if (choice) st.choice = choice; else if (st.choice !== 'lead' && st.choice !== 'mine' && !st.ad.list().some(x => x.id === st.choice)) st.choice = 'lead'; buildDial(); if (choice) autoOct(); }
-  window.OedioKeys = { state: st, noteOn, noteOff, instNow, loop: LP, refresh };
+  window.OedioKeys = { state: st, noteOn, noteOff, instNow, loop: LP, refresh, choose };
 })();

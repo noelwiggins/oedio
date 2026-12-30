@@ -128,6 +128,8 @@
     dantranh: { label: 'Dan tranh (zither)', type: 'pluck', set: m => m.xp.dantranh, range: [38, 90], pan: -0.12, send: 0.3, gain: 0.5, gm: 107, ring: 3 },
     melodica: { label: 'Melodica', type: 'held', set: m => m.xp.melodica, range: [55, 86], pan: 0.1, send: 0.3, gain: 0.32, gm: 22, air: true },
     accordion: { label: 'Accordion', type: 'held', set: m => m.world.accordion, range: [41, 86], pan: 0.1, send: 0.26, gain: 0.32, gm: 21 },
+    // the Euterpea Studio harmonium (Yale), every note held 6 s (CC0; tools/prepharmonium.py); its drone stops are Proc.Drones
+    harmonium: { label: 'Harmonium', type: 'held', set: m => ({ p: m.harmonium.p }), range: [36, 79], pan: 0, send: 0.3, gain: 0.34, attack: 0.03, release: 0.2, gm: 20, drones: true },
     glass:    { label: 'Wine glasses', type: 'held', set: m => m.xp.glass, range: [62, 92], pan: 0.2, send: 0.5, gain: 0.5, gm: 92 },
     balafon:  { label: 'Balafon', type: 'mallet', set: m => m.xp.balafon, range: [55, 96], pan: 0.18, send: 0.24, gain: 0.5, gm: 13, level: 2.3, ring: 0.9 },
     mbira:    { label: 'Mbira', type: 'mallet', set: m => m.xp.mbira, range: [44, 84], pan: -0.16, send: 0.3, gain: 0.55, gm: 108, level: 1, ring: 1.6 },
@@ -786,6 +788,16 @@
         return { buf: b, m: e.m };
       })().catch(() => { delete cache[key]; return null; });
       return cache[key];
+    }
+    // the harmonium's drone reeds (samples/harmonium/drone_*.mp3, seamless loops), fetched the first time a stop is pulled
+    droneBuf(i) {
+      const cache = this._dbuf = this._dbuf || {};
+      if (!cache[i]) cache[i] = (async () => {
+        const man = this.man || await (this.manP = this.manP || fetch(BASE + 'manifest.json?v=12', { cache: 'no-cache' }).then(r => r.json())); this.man = man;
+        const e = ((man.harmonium || {}).drones || [])[i]; if (!e) return null;
+        return { buf: await this.ctx.decodeAudioData(await (await fetch(BASE + e.f)).arrayBuffer()), m: e.m };
+      })().catch(() => { delete cache[i]; return null; });
+      return cache[i];
     }
     // a held note from a keyboard (the synth keys, AlgoKraft's studio): the recording looped until it is let go
     synth(I, inst, m, dur, vel, t, out, nodes) {
@@ -1683,5 +1695,81 @@
   const engines = {};
   // a page plays its own engine; a file that holds several (a family of artists) is told which by window.PROC_ONLY
   function engine(cfg) { engines[cfg.name] = cfg; if (!window.PROC_MIX && (!window.PROC_ONLY || window.PROC_ONLY === cfg.name)) window.addEventListener('DOMContentLoaded', () => start(cfg)); }
-  window.Proc = { rng, Kit, SUSTAIN, STRETCH, INSTRUMENTS, midiFile, start, engine, engines, made: { list: madeList, save: madeSave, define: defineMade, key: madeKey, sources: MADE_SRC } };
+  // ── the harmonium's drone stops. The instrument has three drone reeds of its own, sounding C#, D# and G# (Sa, Re and
+  // Pa with Sa on C#). A pulled stop sounds until it is pushed in, whatever the keys do, swelling in and out like a stop
+  // drawn on a real harmonium. "Sa on" moves all three together so Sa falls on another note (at most six semitones,
+  // so the reeds keep their voice); the fine tune dial still applies, since tune.js reaches every buffer source. ──
+  const DRONE_STOPS = [{ id: 'sa', name: 'Sa', iv: 0 }, { id: 're', name: 'Re', iv: 2 }, { id: 'pa', name: 'Pa', iv: 7 }];
+  const DRONE_TRIM = 0.45;                                  // at the default level the stops sit under a held key, not over it
+  const NOTE = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  class Drones {
+    constructor(kit, out) { this.kit = kit; this.out = out; this.on = {}; this.v = {}; this.key = 1; this.level = 0.7; }
+    shift() { let s = ((this.key - 1) % 12 + 12) % 12; if (s > 6) s -= 12; return s; }
+    note(i) { return NOTE[(this.key + DRONE_STOPS[i].iv) % 12]; }
+    rate(i, d) { return Math.pow(2, (49 + this.shift() + DRONE_STOPS[i].iv - d.m) / 12); }
+    toggle(id, on) { const i = DRONE_STOPS.findIndex(x => x.id === id); if (i < 0) return; on = on === undefined ? !this.on[id] : !!on; this.on[id] = on; on ? this.start(i) : this.stop(i); return on; }
+    // a stop sounds as a chain of overlapping passes through its recording, each crossfaded (equal power, 1.2 s) into the next,
+    // so no seam can click (an mp3's padding would make a plain loop jump); passes are scheduled 3 s ahead on the audio clock
+    async start(i) {
+      const id = DRONE_STOPS[i].id, A = this.kit.ctx; if (this.v[id]) return;
+      if (A.state !== 'running') A.resume();
+      const d = await this.kit.droneBuf(i); if (!d || !this.on[id] || this.v[id]) return;
+      const t = A.currentTime, g = A.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(this.level * DRONE_TRIM, t + 0.6); g.connect(this.out());
+      const v = this.v[id] = { g, d, i, srcs: [], next: t, off: Math.random() * (d.buf.duration - 4) }; this.pump(v);
+      v.timer = setInterval(() => this.pump(v), 500);
+    }
+    pump(v) {
+      const A = this.kit.ctx, XF = 1.2, a0 = 0.15, len = v.d.buf.duration - 0.3, curve = n => { const c = new Float32Array(64); for (let k = 0; k < 64; k++) c[k] = n ? Math.cos(k / 63 * Math.PI / 2) : Math.sin(k / 63 * Math.PI / 2); return c; };
+      v.srcs = v.srcs.filter(x => x.end > A.currentTime);
+      while (v.next < A.currentTime + 3) {
+        const t = Math.max(v.next, A.currentTime + 0.02), off = v.off, dur = len - (off - a0), s = A.createBufferSource(), e = A.createGain();
+        s.buffer = v.d.buf; s.playbackRate.value = this.rate(v.i, v.d); const wall = dur / s.playbackRate.value;
+        e.gain.setValueAtTime(0, t); e.gain.setValueCurveAtTime(curve(0), t, XF); e.gain.setValueAtTime(1, t + wall - XF); e.gain.setValueCurveAtTime(curve(1), t + wall - XF, XF - 0.01);
+        s.connect(e); e.connect(v.g); s.start(t, off); s.stop(t + wall); v.srcs.push({ s, e, end: t + wall });
+        v.next = t + wall - XF; v.off = a0;
+      }
+    }
+    stop(i) {
+      const id = DRONE_STOPS[i].id, v = this.v[id]; if (!v) return; delete this.v[id]; clearInterval(v.timer);
+      const t = this.kit.ctx.currentTime; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + 0.7);
+      v.srcs.forEach(x => { try { x.s.stop(t + 0.75); } catch (e) { } }); setTimeout(() => { try { v.g.disconnect(); } catch (e) { } }, 900);
+    }
+    setKey(k) {                                           // passes already scheduled are faded out; new ones swell in at the new pitch
+      this.key = ((k % 12) + 12) % 12; const A = this.kit.ctx, t = A.currentTime;
+      for (const v of Object.values(this.v)) {
+        v.srcs.forEach(x => { x.e.gain.cancelScheduledValues(t); x.e.gain.setValueAtTime(x.e.gain.value, t); x.e.gain.linearRampToValueAtTime(0, t + 0.6); try { x.s.stop(t + 0.65); } catch (e) { } });
+        v.srcs = []; v.next = t + 0.02; v.off = 0.15 + Math.random() * (v.d.buf.duration - 4); this.pump(v);
+      }
+    }
+    setLevel(l) { this.level = l; const t = this.kit.ctx.currentTime; for (const v of Object.values(this.v)) v.g.gain.setTargetAtTime(l * DRONE_TRIM, t, 0.1); }
+    stopAll() { DRONE_STOPS.forEach((x, i) => { this.on[x.id] = false; this.stop(i); }); }
+    get sounding() { return DRONE_STOPS.filter(x => this.on[x.id]).map(x => x.id); }
+  }
+  // the controls, for any page: stop buttons, "Sa on" and a level; returns {el, drones}
+  Drones.panel = function (kit, out, o) {
+    o = o || {}; const D = new Drones(kit, out), el = document.createElement('div'); el.className = 'hm-drones';
+    if (!document.getElementById('hm-drones-css')) { const st = document.createElement('style'); st.id = 'hm-drones-css'; st.textContent = `
+      .hm-drones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 12px 0 4px; }
+      .hm-dl { font-weight: 600; font-size: 14px; }
+      .hm-stops { display: flex; gap: 8px; }
+      .hm-stop { min-width: 64px; min-height: 48px; display: grid; place-items: center; gap: 0; padding: 4px 12px; border-radius: 12px; cursor: pointer; font: inherit; color: inherit;
+        border: 1px solid var(--md-sys-color-outline-variant, #666); background: var(--md-sys-color-surface-container-highest, rgba(127,127,127,.18)); transition: transform .12s, background .2s; }
+      .hm-stop b { font-size: 15px; } .hm-stop small { font-size: 12px; opacity: .75; }
+      .hm-stop[aria-pressed="true"] { background: var(--md-sys-color-primary, #2e8b6e); color: var(--md-sys-color-on-primary, #fff); border-color: transparent; transform: translateY(-2px); }
+      .hm-stop:focus-visible { outline: 3px solid var(--md-sys-color-primary, #2e8b6e); outline-offset: 2px; }
+      .hm-key select { min-height: 40px; border-radius: 10px; padding: 0 8px; font-size: 15px; }
+      .hm-lev { display: inline-flex; align-items: center; gap: 8px; } .hm-lev input { width: 120px; }
+      @media (prefers-reduced-motion: reduce) { .hm-stop { transition: none; } .hm-stop[aria-pressed="true"] { transform: none; } }`; document.head.appendChild(st); }
+    el.innerHTML = `<span class="hm-dl">Drone stops</span><span class="hm-stops" role="group" aria-label="Drone stops">${DRONE_STOPS.map((x, i) => `<button type="button" class="hm-stop" data-id="${x.id}" aria-pressed="false"><b>${x.name}</b><small>${D.note(i)}</small></button>`).join('')}</span>
+      <label class="hm-key">Sa on <select aria-label="Note the drones are tuned to">${NOTE.map((n, k) => `<option value="${k}"${k === 1 ? ' selected' : ''}>${n}${k === 1 ? ' (as built)' : ''}</option>`).join('')}</select></label>
+      <label class="hm-lev">Level <input type="range" min="0" max="1" step="0.02" value="${D.level}" aria-label="Drone level"></label>`;
+    const notes = () => el.querySelectorAll('.hm-stop').forEach((b, i) => { b.querySelector('small').textContent = D.note(i); b.setAttribute('aria-pressed', String(!!D.on[b.dataset.id])); });
+    el.querySelector('.hm-stops').addEventListener('click', e => { const b = e.target.closest('.hm-stop'); if (!b) return; D.toggle(b.dataset.id); notes(); if (o.onChange) o.onChange(D); });
+    el.querySelector('select').addEventListener('change', e => { D.setKey(+e.target.value); notes(); if (o.onChange) o.onChange(D); });
+    el.querySelector('input').addEventListener('input', e => D.setLevel(+e.target.value));
+    D.el = el; D.sync = notes; D.setKeyUI = k => { el.querySelector('select').value = String(k); D.setKey(k); notes(); };
+    return D;
+  };
+  Drones.STOPS = DRONE_STOPS;
+  window.Proc = { rng, Kit, Drones, SUSTAIN, STRETCH, INSTRUMENTS, midiFile, start, engine, engines, made: { list: madeList, save: madeSave, define: defineMade, key: madeKey, sources: MADE_SRC } };
 })();
