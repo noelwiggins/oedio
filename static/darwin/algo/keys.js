@@ -309,7 +309,7 @@
   // two preferences shared by every keyboard on the site: big keys (one and a half octaves, taller) and haptics
   const KP = { get(k, d) { try { const v = localStorage.getItem('kb.' + k); return v === null ? d : v === '1'; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('kb.' + k, v ? '1' : '0'); } catch (e) { } } };
   const canBuzz = typeof navigator !== 'undefined' && 'vibrate' in navigator && matchMedia('(pointer: coarse)').matches;
-  const buzz = () => { if (canBuzz && KP.get('haptic', true)) { try { navigator.vibrate(12); } catch (e) { } } };   // a short tick, like a key bottoming out
+  const buzz = () => { if (canBuzz && KP.get('haptic', true)) { try { navigator.vibrate(30); } catch (e) { } } };   // a short tick, like a key bottoming out
   function light(m, on) { const k = document.querySelector(`#kb-keys [data-m="${m}"]`); if (k) k.classList.toggle('down', on); }
   function build() {
     const box = $('kb-keys'); box.innerHTML = '';
@@ -333,7 +333,7 @@
     const up = e => { if (!down.has(e.pointerId)) return; down.delete(e.pointerId); noteOff('p' + e.pointerId); };
     const bigC = $('kb-big'), hapC = $('kb-hap');
     if (bigC) { bigC.checked = KP.get('big', false); bigC.addEventListener('change', () => { KP.set('big', bigC.checked); build(); }); }
-    if (hapC) { if (canBuzz) { $('kb-hap-lab').hidden = false; hapC.checked = KP.get('haptic', true); hapC.addEventListener('change', () => { KP.set('haptic', hapC.checked); if (hapC.checked) buzz(); }); } }
+    if (hapC) { if (canBuzz) { $('kb-hap-lab').hidden = false; hapC.checked = KP.get('haptic', true); hapC.addEventListener('change', () => { KP.set('haptic', hapC.checked); if (hapC.checked && canBuzz) { try { navigator.vibrate(80); } catch (e) { } } }); } }
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); ['contextmenu', 'selectstart', 'dragstart'].forEach(t => box.addEventListener(t, e => e.preventDefault(), true));
     const typing = () => /input|select|textarea/i.test(document.activeElement && document.activeElement.tagName) && !(document.activeElement.type === 'range' || document.activeElement.type === 'checkbox');
     document.addEventListener('keydown', e => {

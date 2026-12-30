@@ -1805,13 +1805,13 @@
     const pump = bel.querySelector('.hm-pump'), meter = bel.querySelector('.hm-air'), steady = bel.querySelector('.hm-steady');
     const B = D.bellows = { air: 1, push: 0, steady: true, raf: 0, t: 0, x: 0.5, drag: null };
     const wind = () => { if (!kit.wind) { try { out(); } catch (e) { } } return kit.wind; };
-    const gainOf = a => Math.pow(Math.max(0, a), 0.6);
+    const gainOf = a => a <= 0.002 ? 0 : Math.pow(10, -40 * (1 - Math.sqrt(a)) / 20) * Math.min(1, a / 0.01);   // in decibels: gentle pumping is a whisper (about −30 dB), steady pumping sits in the middle, hard pumping is full
     const apply = tc => { const w = wind(); meter.style.setProperty('--a', B.air.toFixed(3)); if (w) w.gain.setTargetAtTime(gainOf(B.air), kit.ctx.currentTime, tc || 0.15); };
     const frame = now => {
       if (!bel.isConnected) { B.raf = 0; B.air = 1; apply(0.3); return; }
       const dt = Math.min(0.1, (now - (B.t || now)) / 1000); B.t = now;
       const flow = B.push * (1 - Math.exp(-dt / 0.25)); B.push -= flow;              // air in, eased
-      B.air = Math.min(1, B.air + flow) - dt * 0.24 * (0.35 + 0.65 * B.air);          // leaks slower as it empties (~5 s from full)
+      B.air = Math.min(1, B.air + flow) - dt * (0.5 * B.air + 0.01);                 // the air leaks in proportion to the pressure, so pumping rate sets the level
       if (B.air < 0) B.air = 0;
       B.x += ((B.drag ? B.drag.x : 0.5) - B.x) * (1 - Math.exp(-dt / 0.08)); pump.style.setProperty('--x', B.x.toFixed(3));
       apply();
@@ -1819,7 +1819,7 @@
     };
     const run = () => { if (!B.raf && !B.steady) { B.t = 0; B.raf = requestAnimationFrame(frame); } };
     const setSteady = on => { B.steady = on; steady.setAttribute('aria-pressed', String(on)); if (on) { B.air = 1; B.push = 0; apply(0.3); } else run(); };
-    const begin = () => { if (B.steady) { B.steady = false; steady.setAttribute('aria-pressed', 'false'); B.air = Math.min(B.air, 0.7); } run(); };
+    const begin = () => { if (B.steady) { B.steady = false; steady.setAttribute('aria-pressed', 'false'); B.air = Math.min(B.air, 0.5); } run(); };
     // where the finger is along the strip (0..1), undoing the slant
     const along = e => { const r = pump.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, a = 24 * Math.PI / 180, dx = e.clientX - cx, dy = e.clientY - cy;
       return Math.max(0, Math.min(1, 0.5 + (dx * Math.cos(a) - dy * Math.sin(a)) / pump.offsetWidth)); };
@@ -1827,11 +1827,11 @@
     pump.addEventListener('pointermove', e => {
       const d = B.drag; if (!d || d.id !== e.pointerId) return;
       const dist = Math.hypot(e.clientX - d.px, e.clientY - d.py) / pump.offsetWidth; d.px = e.clientX; d.py = e.clientY; d.x = along(e);
-      B.push = Math.min(1.2, B.push + dist * 0.55); run();
+      B.push = Math.min(1.2, B.push + dist * 0.125); run();
     });
     const end = e => { if (B.drag && B.drag.id === e.pointerId) B.drag = null; };
     pump.addEventListener('pointerup', end); pump.addEventListener('pointercancel', end);
-    pump.addEventListener('keydown', e => { if (![' ', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return; e.preventDefault(); begin(); B.push = Math.min(1.2, B.push + 0.18); run(); });
+    pump.addEventListener('keydown', e => { if (![' ', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return; e.preventDefault(); begin(); B.push = Math.min(1.2, B.push + 0.06); run(); });
     steady.addEventListener('click', () => setSteady(!B.steady));
     ['contextmenu', 'selectstart', 'dragstart'].forEach(t => bel.addEventListener(t, e => e.preventDefault(), true));
     el.addEventListener('contextmenu', e => e.preventDefault());
