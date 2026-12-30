@@ -462,7 +462,7 @@ PROC_PAGES["algohead"] = dict(
 
 
 PROC_PAGES["mixstroll"] = dict(
-    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny", "beefheart", "velvet", "classic", "vivaldi", "bach", "mozart", "beethoven", "chopin", "debussy", "satie", "bartok", "stravinsky", "part", "rock", "mingus", "penderecki", "neilyoung", "can", "television", "talkingheads", "rem", "smiths", "radiohead", "pixies", "autechre", "aphex", "world", "raga", "avant", "early", "jazz2", "groove", "beats", "globe"], labs=["mix"], mix=True,
+    title="MixStroll", script="mix", pre=["jazz", "miles", "coltrane", "dead", "kraft", "reich", "riley", "eno", "waits", "horse", "fela", "kingsunny", "beefheart", "velvet", "classic", "vivaldi", "bach", "mozart", "beethoven", "chopin", "debussy", "satie", "bartok", "stravinsky", "part", "rock", "mingus", "penderecki", "neilyoung", "can", "television", "talkingheads", "rem", "smiths", "radiohead", "pixies", "autechre", "aphex", "world", "raga", "kirtan", "avant", "early", "jazz2", "groove", "beats", "globe"], labs=["mix"], mix=True,
     recorder=dict(modes=[("plain", "Plain"), ("gravel", "Gravel"), ("bullet", "Bullet mic"), ("shellac", "78 rpm"), ("radio", "AM radio"), ("fuzz", "Fuzz mic"), ("double", "Whisper double"), ("slowed", "Slowed tape"), ("chorus", "Chorus double"), ("dub", "Dub echo")], grit="light|heavy|wrecked"),
     eyebrow="MixStroll · every algo engine in one performance",
     lede="Play up to four artists at once, locked to one beat. Choose who plays drums, bass, harmony and lead, and which one sets the chords. Save a mix as a scene, then fade from one scene to another.",
@@ -931,6 +931,50 @@ PROC_PAGES["algonusrat"] = dict(
     canvas="Each part drawn as it sounds, in Nusrat Fateh Ali Khan's colours",
     about="Every sound is a recording: violin, choir, accordion, tabla, claps and cello.",
     credits="Tabla strokes from the Sonic Pi sample set (CC0); FreePats accordion (CC0); other instruments as on the other algo tabs. Nusrat Fateh Ali Khan's recordings and scores are not quoted.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algosnatam"] = dict(
+    title="AlgoSnatam", script="kirtan", only="algosnatam", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a chant|a call"),
+    eyebrow="AlgoSnatam · Sikh kirtan: mantras in call and response, after Snatam Kaur",
+    lede="Sikh mantras sung in call and response: a clear high line over harmonium drones, guitar and tabla, building in the middle and settling to a hushed last chant. The Devotion control sets how far it builds. A flute stands in for the singer.",
+    canvas="Each part drawn as it sounds, in Snatam Kaur's colours",
+    about="Every sound is a recording: flute, harmonium with its drone stops, choir, tabla, finger cymbals, acoustic guitar and violin.",
+    credits="Harmonium: the Euterpea Studio harmonium, Yale University, sampled by Evan Yerburgh (CC0), with its own drone reeds; tabla strokes from the Sonic Pi sample set (CC0); finger cymbals from the Versilian Community Sample Library (CC0); other instruments as on the other algo tabs. The texts are traditional; Snatam Kaur's recordings and melodies are not quoted, and titles are prefixed \"After\" to mark new pieces in the manner of the originals.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algokrishnadas"] = dict(
+    title="AlgoKrishnaDas", script="kirtan", only="algokrishnadas", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a chant|a call"),
+    eyebrow="AlgoKrishnaDas · Kirtan: chants that race and fall, after Krishna Das",
+    lede="Chanting the names in call and response: a deep voice and harmonium, the whole hall singing back, starting slow and quickening to a frenzy before dropping to a quiet close. The Frenzy control sets how fast it races. A cello stands in for the singer.",
+    canvas="Each part drawn as it sounds, in Krishna Das's colours",
+    about="Every sound is a recording: cello, harmonium with its drone stops, choir, tabla and finger cymbals.",
+    credits="Harmonium: the Euterpea Studio harmonium, Yale University, sampled by Evan Yerburgh (CC0), with its own drone reeds; tabla strokes from the Sonic Pi sample set (CC0); finger cymbals from the Versilian Community Sample Library (CC0); other instruments as on the other algo tabs. The texts are traditional; Krishna Das's recordings and melodies are not quoted, and titles are prefixed \"After\" to mark new pieces in the manner of the originals.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algojaiuttal"] = dict(
+    title="AlgoJaiUttal", script="kirtan", only="algojaiuttal", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a chant|a call"),
+    eyebrow="AlgoJaiUttal · Kirtan in a groove: reggae, funk and six-eight, after Jai Uttal",
+    lede="Devotional chants over a band: electric bass, drums, guitar and dholak in reggae, funk, six-eight and ballad feels, the harmonium holding the raga. The Groove control sets how hard the band plays. A violin stands in for the singer.",
+    canvas="Each part drawn as it sounds, in Jai Uttal's colours",
+    about="Every sound is a recording: violin, harmonium with its drone stops, choir, electric bass, drum kit, acoustic guitar, tabla and finger cymbals.",
+    credits="Harmonium: the Euterpea Studio harmonium, Yale University, sampled by Evan Yerburgh (CC0), with its own drone reeds; tabla strokes from the Sonic Pi sample set (CC0); finger cymbals from the Versilian Community Sample Library (CC0); other instruments as on the other algo tabs. The texts are traditional; Jai Uttal's recordings and melodies are not quoted, and titles are prefixed \"After\" to mark new pieces in the manner of the originals.",
+    family="Indian classical and South Asian",
+)
+
+PROC_PAGES["algonirmalsingh"] = dict(
+    title="AlgoNirmalSingh", script="kirtan", only="algonirmalsingh", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
+    recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a chant|a call"),
+    eyebrow="AlgoNirmalSingh · Gurbani kirtan in the old raga style, after Bhai Nirmal Singh Khalsa",
+    lede="A shabad sung by two singers at the harmonium with tabla, in the raga the Guru Granth Sahib names for it: a short alap, the refrain (rahao) returning after each verse, changes of tala (partal) and a tihai to close. The Partal control sets how often the tala changes. A viola and a cello stand in for the singers.",
+    canvas="Each part drawn as it sounds, in Bhai Nirmal Singh Khalsa's colours",
+    about="Every sound is a recording: viola, cello, harmonium with its drone stops and tabla.",
+    credits="Harmonium: the Euterpea Studio harmonium, Yale University, sampled by Evan Yerburgh (CC0), with its own drone reeds; tabla strokes from the Sonic Pi sample set (CC0); finger cymbals from the Versilian Community Sample Library (CC0); other instruments as on the other algo tabs. The texts are traditional; Bhai Nirmal Singh Khalsa's recordings and melodies are not quoted, and titles are prefixed \"After\" to mark new pieces in the manner of the originals.",
     family="Indian classical and South Asian",
 )
 
@@ -1617,7 +1661,7 @@ for _pg in PROC_PAGES.values():
             _pg["credits"] = _pg["credits"].replace("(VCSL, CC0): balafon, dan tranh", "(VCSL, CC0): dan tranh").rstrip() + " Gamelan: Casa da M\u00fasica Javanese Gamelan Sample Library (Digit\u00f3pia; recordings Pedro Augusto and Rui Penha), CC BY 3.0, https://freesound.org/people/Digitopia_CdM/packs/16058/; trimmed and re-encoded."
         _pg["credits"] = _credit_update(_pg["credits"])
 
-@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, algovelvet, algobach, algobartok, algobeethoven, algochopin, algodebussy, algomozart, algopart, algosatie, algostravinsky, algovivaldi, algomingus, algopenderecki, algoneilyoung, algocan, algotelevision, algotalkingheads, algorem, algosmiths, algoradiohead, algopixies, algoautechre, algoaphex, algotyagaraja, algodikshitar, algoshankar, algoallauddin, algovilayat, algotansen, algobalamurali, algozakir, algoshakti, algocharanjit, algoilaiyaraaja, algordburman, algorahman, algonusrat, algostockhausen, algocage, algovarese, algoschaeffer, algoschoenberg, algoxenakis, algoligeti, algomessiaen, algoives, algoeldabh, algocarlos, algoderbyshire, algooliveros, algolamonte, algosubotnick, algotakemitsu, algoisangyun, algoperotin, algomonteverdi, algogesualdo, algohaydn, algoberlioz, algowagner, algoravel, algoellington, algoparker, algoarmstrong, algosunra, algoornette, algomonk, algogillespie, algomulatu, algojobim, algopiazzolla, algolespaul, algojamesbrown, algopfunk, algohendrix, algobeatles, algozappa, algosabbath, algombv, algomeshuggah, algotubby, algoperry, algobombsquad, algodilla, algoautomata, algoopus, algolab, algoflylo, algomadvillain, algoshabazz, algosophie, algomoroder, algoatkins, algoantipop, algosupanggah, algoabdelwahab, mixstroll):name>")
+@bp.route("/<any(algoriley, algoreich, algokraft, algomiles, algocoltrane, algoeno, algohead, algowaits, algohorse, algofela, algokingsunny, algobeefheart, algovelvet, algobach, algobartok, algobeethoven, algochopin, algodebussy, algomozart, algopart, algosatie, algostravinsky, algovivaldi, algomingus, algopenderecki, algoneilyoung, algocan, algotelevision, algotalkingheads, algorem, algosmiths, algoradiohead, algopixies, algoautechre, algoaphex, algotyagaraja, algodikshitar, algoshankar, algoallauddin, algovilayat, algotansen, algobalamurali, algozakir, algoshakti, algocharanjit, algoilaiyaraaja, algordburman, algorahman, algonusrat, algostockhausen, algocage, algovarese, algoschaeffer, algoschoenberg, algoxenakis, algoligeti, algomessiaen, algoives, algoeldabh, algocarlos, algoderbyshire, algooliveros, algolamonte, algosubotnick, algotakemitsu, algoisangyun, algoperotin, algomonteverdi, algogesualdo, algohaydn, algoberlioz, algowagner, algoravel, algoellington, algoparker, algoarmstrong, algosunra, algoornette, algomonk, algogillespie, algomulatu, algojobim, algopiazzolla, algolespaul, algojamesbrown, algopfunk, algohendrix, algobeatles, algozappa, algosabbath, algombv, algomeshuggah, algotubby, algoperry, algobombsquad, algodilla, algoautomata, algoopus, algolab, algoflylo, algomadvillain, algoshabazz, algosophie, algomoroder, algoatkins, algoantipop, algosupanggah, algoabdelwahab, mixstroll, algosnatam, algokrishnadas, algojaiuttal, algonirmalsingh):name>")
 def proc_music(name):
     """AlgoRiley and AlgoReich: process music engines on recorded instruments (all in the browser)."""
     return render_template("darwin/proc.html", page=PROC_PAGES[name])

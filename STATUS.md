@@ -1480,3 +1480,12 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
   Proc.Drones.panel(kit, outFn) builds the self-styled controls.
 - keys.js shows the stops under the keyboard while the harmonium is on the keys (key from st.ad.scale()); OedioKeys.choose exported.
 - Tests: work/inst/hm.js, hm2.js, seam.js (no clicks over 30 s; Sa on D measured 146.7 Hz).
+
+## Kirtan family (2026-12-29)
+- proc/kirtan.js (World.def on world.js; TALA gained keherwa and dadra): algosnatam (Snatam Kaur: mantras, flute for voice,
+  guitar, Devotion knob), algokrishnadas (cello voice, slow→frenzy→slow, Frenzy knob), algojaiuttal (reggae/funk/six-eight/
+  ballad band under the chant, Groove knob), algonirmalsingh (gurbani shabad in its raag: alap, rahao returning, partal, tihai).
+  All use the real harmonium (melody doubling + drone stops as a 'drone' role) and choir for the sangat; kartals = hand kit 72.
+- Registered: PROC_PAGES (script "kirtan"), route list, base.html nav, mix.js (+ "kirtan" in MixStroll pre), scenes.js.
+- Levels (bus rms while chanting): lead ≈ harmonium ≈ −30 dB (flute/violin/viola are quiet recordings: vol 2-2.4, harmonium 0.5).
+- Test: work/inst/k1.js (every piece × 6 seeds builds inside its sections; pages play), lv.js (bus levels).

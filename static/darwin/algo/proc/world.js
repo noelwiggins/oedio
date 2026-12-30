@@ -61,6 +61,9 @@
     adi: { beats: 8, vibhag: [4, 2, 2], bols: 'tha ki ta dhi tha ki ta tha'.split(' ').map(b => b === 'tha' ? 'dha' : b === 'ki' ? 'ke' : b), khali: -1 },
     misrachapu: { beats: 7, vibhag: [3, 2, 2], bols: 'dha ki ta dha dha ke na'.split(' ').map(b => b === 'ki' ? 'ke' : b), khali: -1 },
     khandachapu: { beats: 5, vibhag: [2, 3], bols: 'dha ke dhi na ke'.split(' '), khali: -1 },
+    // the light talas of kirtan, bhajan and the shabad
+    keherwa: { beats: 8, vibhag: [4, 4], bols: 'dha ge na ti na ka dhi na'.split(' '), khali: 4 },
+    dadra: { beats: 6, vibhag: [3, 3], bols: 'dha dhi na dha ti na'.split(' '), khali: 3 },
   };
   // play a tala for n cycles from t0; sub = steps per beat; density adds fill strokes (te ke te / ti ra ki ta)
   function tala(ev, t0, name, cycles, sub, o) {
