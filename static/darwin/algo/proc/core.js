@@ -1764,28 +1764,27 @@
       .hm-stop:focus-visible { outline: 3px solid var(--md-sys-color-primary, #2e8b6e); outline-offset: 2px; }
       .hm-key select { min-height: 40px; border-radius: 10px; padding: 0 8px; font-size: 15px; }
       .hm-lev { display: inline-flex; align-items: center; gap: 8px; } .hm-lev input { width: 120px; }
-      .hm-bel { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-      .hm-pump { position: relative; flex: 1 1 220px; max-width: 420px; height: 52px; border-radius: 12px; overflow: hidden; touch-action: none;
-        background: var(--md-sys-color-surface-container-highest, rgba(127,127,127,.18)); border: 1px solid var(--md-sys-color-outline-variant, #666); }
-      .hm-fold { position: absolute; inset: 6px auto 6px 6px; width: calc(30% + var(--x, 0) * 64%); border-radius: 8px; pointer-events: none;
-        background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 2px, transparent 2px 9px, rgba(255,255,255,.14) 9px 11px, transparent 11px 18px), var(--md-sys-color-secondary-container, #c9b79c); }
-      .hm-fold::after { content: ''; position: absolute; right: -4px; top: -2px; bottom: -2px; width: 10px; border-radius: 4px; background: var(--md-sys-color-on-secondary-container, #3a2e1f); }
-      .hm-pump input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
-      .hm-pump:focus-within { outline: 3px solid var(--md-sys-color-primary, #2e8b6e); outline-offset: 2px; }
+      .hm-bel { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 18px; margin: 4px 0 6px; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+      .hm-tilt { width: min(300px, 56vw); height: 150px; display: grid; place-items: center; }
+      .hm-pump { position: relative; width: 88%; height: 64px; border-radius: 14px; transform: rotate(-24deg); touch-action: none; cursor: grab; overflow: hidden;
+        background: var(--md-sys-color-surface-container-highest, rgba(127,127,127,.18)); border: 1px solid var(--md-sys-color-outline-variant, #666); outline: none; }
+      .hm-pump:active { cursor: grabbing; }
+      .hm-pump:focus-visible { outline: 3px solid var(--md-sys-color-primary, #2e8b6e); outline-offset: 3px; }
+      .hm-fold { position: absolute; inset: 7px auto 7px 7px; width: calc(34% + var(--x, .5) * 58%); border-radius: 9px; pointer-events: none;
+        background: repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 2px, transparent 2px 8px, rgba(255,255,255,.22) 8px 10px, transparent 10px 16px), var(--md-sys-color-secondary-container, #c9b79c); }
+      .hm-fold::after { content: ''; position: absolute; right: -5px; top: -3px; bottom: -3px; width: 12px; border-radius: 5px; background: var(--md-sys-color-on-secondary-container, #3a2e1f); }
+      .hm-belside { display: grid; gap: 8px; justify-items: start; }
       .hm-air { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
-      .hm-air i { display: block; width: 90px; height: 8px; border-radius: 4px; background: var(--md-sys-color-surface-container-highest, rgba(127,127,127,.25)); overflow: hidden; }
+      .hm-air i { display: block; width: 110px; height: 8px; border-radius: 4px; background: var(--md-sys-color-surface-container-highest, rgba(127,127,127,.25)); overflow: hidden; }
       .hm-air i b { display: block; height: 100%; width: calc(var(--a, 1) * 100%); background: var(--md-sys-color-primary, #2e8b6e); }
       .hm-steady { min-height: 40px; padding: 0 14px; border-radius: 20px; font: inherit; font-size: 14px; cursor: pointer; color: inherit;
         border: 1px solid var(--md-sys-color-outline, #888); background: transparent; }
+      .hm-belside small { font-size: 13px; opacity: .75; max-width: 34ch; }
+      @media (max-width: 600px) { .hm-bel { column-gap: 8px; } .hm-tilt { width: 48vw; height: 120px; } .hm-air i { width: 64px; } .hm-steady { padding: 0 10px; font-size: 13px; } .hm-belside small { display: none; } }
       .hm-steady[aria-pressed="true"] { background: var(--md-sys-color-secondary-container, #d6e8df); color: var(--md-sys-color-on-secondary-container, #10201a); border-color: transparent; }
       .hm-drones, .hm-drones * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
       @media (prefers-reduced-motion: reduce) { .hm-stop { transition: none; } .hm-stop[aria-pressed="true"] { transform: none; } }`; document.head.appendChild(st); }
-    el.innerHTML = `<div class="hm-bel"><span class="hm-dl" id="hm-bel-l${uid}">Bellows</span>
-        <span class="hm-pump" style="--x:.5"><span class="hm-fold"></span><input type="range" min="0" max="1" step="0.001" value="0.5" aria-labelledby="hm-bel-l${uid}" aria-describedby="hm-bel-h${uid}"></span>
-        <span class="hm-air" aria-hidden="true">Air <i><b></b></i></span>
-        <button type="button" class="hm-steady" aria-pressed="true">Steady air</button>
-        <small id="hm-bel-h${uid}" style="flex-basis:100%;opacity:.75">Pump the bellows back and forth to fill them with air; the sound swells as you pump and fades when you stop.</small></div>
-      <span class="hm-dl">Drone stops</span><span class="hm-stops" role="group" aria-label="Drone stops">${DRONE_STOPS.map((x, i) => `<button type="button" class="hm-stop" data-id="${x.id}" aria-pressed="false"><b>${x.name}</b><small>${D.note(i)}</small></button>`).join('')}</span>
+    el.innerHTML = `<span class="hm-dl">Drone stops</span><span class="hm-stops" role="group" aria-label="Drone stops">${DRONE_STOPS.map((x, i) => `<button type="button" class="hm-stop" data-id="${x.id}" aria-pressed="false"><b>${x.name}</b><small>${D.note(i)}</small></button>`).join('')}</span>
       <label class="hm-key">Sa on <select aria-label="Note the drones are tuned to">${NOTE.map((n, k) => `<option value="${k}"${k === 1 ? ' selected' : ''}>${n}${k === 1 ? ' (as built)' : ''}</option>`).join('')}</select></label>
       <label class="hm-lev">Drone level <input type="range" min="0" max="1" step="0.02" value="${D.level}" aria-label="Drone level"></label>`;
     const notes = () => el.querySelectorAll('.hm-stop').forEach((b, i) => { b.querySelector('small').textContent = D.note(i); b.setAttribute('aria-pressed', String(!!D.on[b.dataset.id])); });
@@ -1794,22 +1793,49 @@
     el.querySelector('.hm-lev input').addEventListener('input', e => D.setLevel(+e.target.value));
     // the bellows: each stroke (either way) pushes air into the reservoir, which leaks out steadily; the harmonium's
     // channel (keys and drones alike) follows the air. "Steady air" keeps the reservoir full, as if someone pumps for you.
-    const pump = el.querySelector('.hm-pump'), pin = pump.querySelector('input'), meter = el.querySelector('.hm-air'), steady = el.querySelector('.hm-steady');
-    const B = D.bellows = { air: 1, steady: true, last: 0.5, timer: 0 };
+    // the bellows: a slanted strip at the upper left of the keys for the left forefinger to strum. Every stroke, in any
+    // direction, pushes air into a reservoir; the air flows in over ~0.25 s and leaks out gently, and the harmonium's channel
+    // (keys and drones alike) glides after it on the audio clock, so pumping swells and stopping fades without steps.
+    // "Steady air" keeps the reservoir full, as if someone pumps for you.
+    const bel = document.createElement('div'); bel.className = 'hm-bel';
+    bel.innerHTML = `<span class="hm-tilt"><span class="hm-pump" role="button" tabindex="0" aria-label="Bellows: strum back and forth to pump air, or press Space" aria-describedby="hm-bel-h${uid}" style="--x:.5"><span class="hm-fold"></span></span></span>
+      <span class="hm-belside"><span class="hm-dl">Bellows</span><span class="hm-air" aria-hidden="true">Air <i><b></b></i></span>
+      <button type="button" class="hm-steady" aria-pressed="true">Steady air</button>
+      <small id="hm-bel-h${uid}">Strum the bellows with your left forefinger; the sound swells as you pump and fades when you stop.</small></span>`;
+    const pump = bel.querySelector('.hm-pump'), meter = bel.querySelector('.hm-air'), steady = bel.querySelector('.hm-steady');
+    const B = D.bellows = { air: 1, push: 0, steady: true, raf: 0, t: 0, x: 0.5, drag: null };
     const wind = () => { if (!kit.wind) { try { out(); } catch (e) { } } return kit.wind; };
-    const apply = () => { const w = wind(); meter.style.setProperty('--a', B.air.toFixed(3)); if (w) w.gain.setTargetAtTime(B.air <= 0.002 ? 0 : 0.05 + 0.95 * Math.pow(B.air, 0.7), kit.ctx.currentTime, 0.08); };
-    const leak = () => {
-      if (!el.isConnected) { clearInterval(B.timer); B.timer = 0; B.air = 1; apply(); return; }
-      if (B.steady) return; B.air = Math.max(0, B.air - 0.011); apply();
+    const gainOf = a => Math.pow(Math.max(0, a), 0.6);
+    const apply = tc => { const w = wind(); meter.style.setProperty('--a', B.air.toFixed(3)); if (w) w.gain.setTargetAtTime(gainOf(B.air), kit.ctx.currentTime, tc || 0.15); };
+    const frame = now => {
+      if (!bel.isConnected) { B.raf = 0; B.air = 1; apply(0.3); return; }
+      const dt = Math.min(0.1, (now - (B.t || now)) / 1000); B.t = now;
+      const flow = B.push * (1 - Math.exp(-dt / 0.25)); B.push -= flow;              // air in, eased
+      B.air = Math.min(1, B.air + flow) - dt * 0.24 * (0.35 + 0.65 * B.air);          // leaks slower as it empties (~5 s from full)
+      if (B.air < 0) B.air = 0;
+      B.x += ((B.drag ? B.drag.x : 0.5) - B.x) * (1 - Math.exp(-dt / 0.08)); pump.style.setProperty('--x', B.x.toFixed(3));
+      apply();
+      B.raf = !B.steady && (B.air > 0.001 || B.push > 0.001 || B.drag) ? requestAnimationFrame(frame) : 0;
     };
-    const setSteady = on => { B.steady = on; steady.setAttribute('aria-pressed', String(on)); if (on) { B.air = 1; apply(); } else if (!B.timer) B.timer = setInterval(leak, 50); };
-    pin.addEventListener('input', () => {
-      const v = +pin.value; pump.style.setProperty('--x', v); if (B.steady) { B.air = 0.6; setSteady(false); }
-      B.air = Math.min(1, B.air + Math.abs(v - B.last) * 0.6); B.last = v; apply();
+    const run = () => { if (!B.raf && !B.steady) { B.t = 0; B.raf = requestAnimationFrame(frame); } };
+    const setSteady = on => { B.steady = on; steady.setAttribute('aria-pressed', String(on)); if (on) { B.air = 1; B.push = 0; apply(0.3); } else run(); };
+    const begin = () => { if (B.steady) { B.steady = false; steady.setAttribute('aria-pressed', 'false'); B.air = Math.min(B.air, 0.7); } run(); };
+    // where the finger is along the strip (0..1), undoing the slant
+    const along = e => { const r = pump.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, a = 24 * Math.PI / 180, dx = e.clientX - cx, dy = e.clientY - cy;
+      return Math.max(0, Math.min(1, 0.5 + (dx * Math.cos(a) - dy * Math.sin(a)) / pump.offsetWidth)); };
+    pump.addEventListener('pointerdown', e => { e.preventDefault(); try { pump.setPointerCapture(e.pointerId); } catch (x) { } B.drag = { id: e.pointerId, px: e.clientX, py: e.clientY, x: along(e) }; begin(); });
+    pump.addEventListener('pointermove', e => {
+      const d = B.drag; if (!d || d.id !== e.pointerId) return;
+      const dist = Math.hypot(e.clientX - d.px, e.clientY - d.py) / pump.offsetWidth; d.px = e.clientX; d.py = e.clientY; d.x = along(e);
+      B.push = Math.min(1.2, B.push + dist * 0.55); run();
     });
+    const end = e => { if (B.drag && B.drag.id === e.pointerId) B.drag = null; };
+    pump.addEventListener('pointerup', end); pump.addEventListener('pointercancel', end);
+    pump.addEventListener('keydown', e => { if (![' ', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return; e.preventDefault(); begin(); B.push = Math.min(1.2, B.push + 0.18); run(); });
     steady.addEventListener('click', () => setSteady(!B.steady));
+    ['contextmenu', 'selectstart', 'dragstart'].forEach(t => bel.addEventListener(t, e => e.preventDefault(), true));
     el.addEventListener('contextmenu', e => e.preventDefault());
-    D.el = el; D.sync = notes; D.setKeyUI = k => { el.querySelector('select').value = String(k); D.setKey(k); notes(); };
+    D.el = el; D.bel = bel; D.sync = notes; D.setKeyUI = k => { el.querySelector('select').value = String(k); D.setKey(k); notes(); };
     return D;
   };
   Drones.STOPS = DRONE_STOPS;

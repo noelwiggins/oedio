@@ -419,11 +419,11 @@
   let hmD = null;
   function drones() {
     const P = window.ProcPlayer, want = st.inst === 'harmonium' && window.Proc && Proc.Drones && P && P.ensureKit && !window.VoiceHost;
-    if (!want) { if (hmD) { hmD.stopAll(); hmD.el.remove(); hmD = null; } return; }
+    if (!want) { if (hmD) { hmD.stopAll(); hmD.el.remove(); hmD.bel.remove(); hmD = null; } return; }
     if (hmD) return;
     const k = P.ensureKit(); if (!k.bus.harmonium) k.addBus('harmonium');
     hmD = Proc.Drones.panel(k, () => k.bus.harmonium); const sc = st.ad.scale && st.ad.scale(); if (sc) hmD.setKeyUI(sc.root);
-    const top = $('kb-lcd').closest('.kb-top'); top.parentNode.insertBefore(hmD.el, top.nextSibling);
+    const top = $('kb-lcd').closest('.kb-top'); top.parentNode.insertBefore(hmD.el, top.nextSibling); hmD.el.after(hmD.bel);   // the bellows sit right above the keys, at the left
   }
   function autoOct() {                                     // put the keys where the instrument lives
     const n = instNow(), x = st.ad.list().find(y => y.id === n); if (!x) return;
