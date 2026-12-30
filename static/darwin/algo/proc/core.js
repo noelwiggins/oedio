@@ -141,6 +141,9 @@
     // sung notes cut from public-domain records (published before 1926), the voice isolated from the band with Demucs and each
     // note's pitch measured (pYIN): real singers, with the surface noise and narrow sound of the records they come from
     vgalli:    { label: "Galli-Curci (soprano, 1924)", type: 'held', voice: true, set: m => ({ p: m.vox.galli }), loopWide: true, range: [61, 83], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
+    // one soprano holding long, steady notes on "ah" (the choir's soprano and, below middle C, its alto: VocalSet singers,
+    // Northwestern University, via github.com/thepok/epic-choir, CC BY 4.0): the voice of the kirtan pieces
+    vsoft:     { label: "Soft voice (soprano)", type: 'held', voice: true, set: m => ({ p: m.choir.S.ah.concat(m.choir.A.ah.filter(e => e.m < 60)) }), loopWide: true, range: [53, 81], pan: 0, send: 0.5, gain: 0.5, attack: 0.12, release: 0.4, gm: 53 },
     vgluck:    { label: "Alma Gluck (soprano, 1914)", type: 'held', voice: true, set: m => ({ p: m.vox.gluck }), loopWide: true, range: [55, 81], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
     vschumann: { label: "Schumann-Heink (contralto, 1911)", type: 'held', voice: true, set: m => ({ p: m.vox.schumann }), loopWide: true, range: [48, 81], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },
     vcaruso:   { label: "Caruso (tenor)", type: 'held', voice: true, set: m => ({ p: m.vox.caruso }), loopWide: true, range: [55, 78], pan: 0.05, send: 0.38, gain: 0.42, attack: 0.03, release: 0.16, gm: 53 },

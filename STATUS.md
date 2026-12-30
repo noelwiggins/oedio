@@ -1489,3 +1489,10 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - Registered: PROC_PAGES (script "kirtan"), route list, base.html nav, mix.js (+ "kirtan" in MixStroll pre), scenes.js.
 - Levels (bus rms while chanting): lead ≈ harmonium ≈ −30 dB (flute/violin/viola are quiet recordings: vol 2-2.4, harmonium 0.5).
 - Test: work/inst/k1.js (every piece × 6 seeds builds inside its sections; pages play), lv.js (bus levels).
+- 2026-12-30: Snatam Kaur reworked (Noel: "sounds more like Irish music"; flute lead + plain major + dadra at 66 + guitar
+  strums read as a jig). Now: lead = new instrument vsoft (one soprano's 6 s steady "ah" tones from the choir's S set,
+  alto below middle C; loopWide; sustain s.d. < 1 dB, work/inst/sus.js), ragas Kafi/Yaman/Desh/Bhairav, 58 bpm keherwa,
+  notes 3-8 s with strong meend, tanpura (sitar) + harmonium drones throughout, harmonium an octave under the voice, violin
+  answering in the gaps, tabla from the third section at low density, no guitar. Mix (bus rms): voice −29, harmonium −35,
+  choir −39, tanpura −44 dB. (VocalSet's own zip on Zenodo is reachable with remotezip range reads; its scale notes are
+  ~0.5 s, too short to hold — the epic-choir long tones are better.)

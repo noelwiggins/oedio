@@ -3,8 +3,8 @@
    with the singer and holds its drone stops under everything; tabla or dholak, and kartals (small cymbals), keep a light
    tala (keherwa, dadra) that quickens as the devotion builds, then falls away to a quiet last chant.
    Every sound is a recording: the harmonium (Euterpea Studio, Yale, CC0) with its own drone reeds, tabla strokes (Sonic Pi,
-   CC0) and finger cymbals (VCSL, CC0); no voices: a flute, cello, violin or viola carries the leader's line and the choir
-   recording the gathering's answer. The texts are traditional; no recording or melody of the artists is used. */
+   CC0), finger cymbals (VCSL, CC0), a soft soprano voice and the choir (VocalSet singers, CC BY 4.0) for the leader and
+   the gathering; a cello, violin or viola carries the line where the leader is a man. The texts are traditional; no recording or melody of the artists is used. */
 (function () {
   'use strict';
   const W = window.World, C = window.Classic, r = W.r, { fold } = C;
@@ -61,30 +61,45 @@
   }
   const accel = (from, to, span) => t => from + (to - from) * Math.min(1, t / span);
 
-  // ── Snatam Kaur: gentle Sikh mantra, a clear high voice over harmonium and guitar, building slowly and settling ──
+  // ── Snatam Kaur: Sikh mantra sung softly over drones, the voice floating in long held notes ──
+  // What makes the sound: a soft, breathy voice; long notes that glide into each other (meend); the tanpura and the
+  // harmonium's drone stops never stopping; ragas and modes rather than a plain major scale (a major scale on a light
+  // lead sounds like a jig or an air); slow tempo; the tabla arriving late and softly, in keherwa, never six-eight.
   W.def({ cls: 'SnatamScore', name: 'algosnatam', salt: 0x5a7a, seed: 1972, after: true,
-    idea: 'Sikh mantra and shabad sung in call and response: a clear, high line over harmonium drones, guitar and tabla, building slowly in the middle and settling to a hushed last chant.',
-    describeAll: 'Mantras and a morning shabad', pieces: { ongnamo: 'Ong Namo (a slow mantra)', ramadasa: 'Ra Ma Da Sa (a healing chant)', aadguray: 'Aad Guray Nameh (rising)', amritvela: 'Amritvela (a morning shabad in Bhairav)' },
-    pieceInfo: 'The mantra or shabad. The texts are traditional; the tunes are new.',
-    knob: { key: 'devotion', label: 'Devotion', info: 'How far the chant builds in the middle: more repeats, a quicker tala, the gathering singing louder.', def: 55 },
-    instruments: ['flute', 'harmonium', 'choir', 'tabla', 'acgtr', 'violin'], cast: { lead: ['flute'], harm: ['harmonium'], drone: ['harmonium'], chorus: ['choir'], drums: ['tabla'], bells: ['tabla'], gtr: ['acgtr'], vln: ['violin'] },
-    vol: { flute: 2.4, harmonium: 0.5, choir: 0.55, tabla: 1.1, acgtr: 0.75, violin: 1.1 }, lead: { parts: ['leader'], inst: 'flute', note: 'the singer\'s line (a flute stands in for the voice)' },
-    roles: [[['leader'], 'Leader (flute)'], [['sangat'], 'The gathering (choir)'], [['harmonium', 'drone stops'], 'Harmonium and its drones'], [['guitar', 'violin'], 'Guitar and violin'], [['tabla', 'kartals'], 'Tabla and kartals']],
-    ranges: [[60, 88], [52, 74], [36, 76], [40, 84], [35, 76]],
+    idea: 'Sikh mantra and shabad sung softly in call and response: a breathy voice floating in long held notes over the tanpura and the harmonium\'s drones, a violin answering, the tabla arriving late and quietly, and a hushed last chant.',
+    describeAll: 'Mantras and a morning shabad', pieces: { ongnamo: 'Ong Namo (in Kafi)', ramadasa: 'Ra Ma Da Sa (in Yaman)', aadguray: 'Aad Guray Nameh (in Desh)', amritvela: 'Amritvela (a morning shabad in Bhairav)' },
+    pieceInfo: 'The mantra or shabad, and its raga. The texts are traditional; the tunes are new.',
+    knob: { key: 'devotion', label: 'Devotion', info: 'How far the chant builds in the middle: more repeats, the tabla and the gathering joining in, a little faster.', def: 45 },
+    instruments: ['vsoft', 'harmonium', 'choir', 'sitar', 'tabla', 'violin'], cast: { lead: ['vsoft'], harm: ['harmonium'], drone: ['harmonium'], chorus: ['choir'], tanpura: ['sitar'], drums: ['tabla'], bells: ['tabla'], vln: ['violin'] },
+    vol: { vsoft: 1.9, harmonium: 0.4, choir: 0.5, sitar: 0.9, tabla: 0.8, violin: 1.2 }, lead: { parts: ['leader'], inst: 'vsoft', note: 'the singer\'s line (a recorded soft voice, sung on vowels)' },
+    roles: [[['leader'], 'Voice'], [['sangat'], 'The gathering (choir)'], [['harmonium', 'drone stops'], 'Harmonium and its drones'], [['tanpura'], 'Tanpura (sitar)'], [['violin'], 'Violin'], [['tabla', 'kartals'], 'Tabla and kartals']],
+    ranges: [[53, 79], [52, 74], [36, 76], [36, 72], [55, 88], [35, 76]],
     look: { paper: '#0f1420', line: 'rgba(220,230,255,.12)', ink: '#f3f6ff', ink2: 'rgba(243,246,255,.55)', accent: '#ffd27a', inks: ['#ffd27a', '#f6f1e7', '#9fc5ff', '#c9a0ff', '#ff9e7a'] },
     build(R, piece, k) {
-      const morning = piece === 'amritvela', sc = morning ? W.RAGA.bhairav : piece === 'ramadasa' ? W.RAGA.bhupali : piece === 'aadguray' ? W.RAGA.khamaj : [0, 2, 4, 5, 7, 9, 11];
-      const tala = piece === 'ongnamo' ? 'dadra' : 'keherwa', sub = 2, bpb = W.TALA[tala].beats * sub, sa = r(R, [65, 66, 67]), line = mantra(R, sa, sc, bpb * 2, { top: 14 }), hi = lift(R, line, sa, sc);
-      const prog = piece === 'ramadasa' ? [0, 4, 3, 0] : [0, 5, 3, 4], ch = morning ? null : chordsFor(sa - 12, sc.length > 5 ? sc : [0, 2, 4, 5, 7, 9, 11], prog);
-      const vlnLine = (ev, t0, L) => { const lad = W.ladder(sa, sc, sa, sa + 19), d = W.cells(R, L, [8, 8, 4, 12, 16]); W.phrase(ev, t0, W.walk(R, lad, d.length, { home: [sa + 7, sa + 12] }), d, 'vln', 'violin', { vel: 0.36, shape: W.meend(R, 0.5) }); };
+      const sc = { ongnamo: W.RAGA.kafi, ramadasa: W.RAGA.yaman, aadguray: W.RAGA.desh, amritvela: W.RAGA.bhairav }[piece];
+      const sub = 2, bpb = 16, sa = r(R, [60, 62, 63]);
+      // long, gliding notes in a narrow range around Sa: the line breathes in two halves
+      const slow = o => mantra(R, sa, sc, bpb * 2, Object.assign({ top: 9, cells: [8, 8, 6, 10, 12, 4, 16] }, o));
+      const line = slow(), hi = lift(R, slow({ top: 12 }), sa, sc);
+      const sing = (ev, t0, l, reps, o) => { o = o || {}; let t = t0;
+        for (let q = 0; q < reps; q++) {
+          W.phrase(ev, t, l.notes, l.durs, 'lead', 'leader', { vel: (o.vel || 0.55) + 0.03 * Math.min(q, 3), shape: W.meend(R, 0.85) });
+          W.phrase(ev, t, l.notes.map(m => m - 12), l.durs, 'harm', 'harmonium', { vel: 0.3 });
+          t += l.len;
+          if (o.answer !== false) { W.phrase(ev, t, l.notes.map(m => fold(m, [55, 72])), l.durs, 'chorus', 'sangat', { vel: (o.cvel || 0.4) + 0.03 * Math.min(q, 3) }); W.phrase(ev, t, l.notes.map(m => m - 12), l.durs, 'harm', 'harmonium', { vel: 0.26 }); t += l.len; }
+        } return t; };
+      // the violin answers the voice in the gaps, low and slow, like a sarangi or an esraj
+      const vln = (ev, t0, L, dens) => { const lad = W.ladder(sa, sc, sa - 5, sa + 12); for (let t = t0; t < t0 + L; t += bpb * 2) { if (R() > dens) continue; const d = W.cells(R, 12, [4, 6, 8]), n = W.walk(R, lad, d.length, { start: idx(lad, sa + 7), home: [sa + 7, sa] }); W.phrase(ev, t + bpb + 2, n, d, 'vln', 'violin', { vel: 0.3, shape: W.meend(R, 0.9) }); } };
+      const ground = (ev, L) => { drones(ev, 0, L, sa - 12, 32); W.tanpura(ev, 0, L, sa - 12, 4, 'tanpura'); };
+      const tabla = (ev, L, d) => W.tala(ev, 0, 'keherwa', Math.floor(L / bpb), sub, { R, role: 'drums', density: d, vel: 0.42 });
       const reps = 2 + Math.round(2 * k);
-      return { title: { ongnamo: 'Ong Namo', ramadasa: 'Ra Ma Da Sa', aadguray: 'Aad Guray Nameh', amritvela: r(R, ['Amritvela', 'Ek Ong Kar', 'Guru Ram Das']) }[piece], keyPc: sa % 12, minor: false, beats: tala === 'dadra' ? 6 : 8, sub, tempo: piece === 'ongnamo' ? 66 : 84,
+      return { title: { ongnamo: 'Ong Namo', ramadasa: 'Ra Ma Da Sa', aadguray: 'Aad Guray Nameh', amritvela: r(R, ['Amritvela', 'Ek Ong Kar', 'Guru Ram Das']) }[piece], keyPc: sa % 12, minor: piece === 'ongnamo', beats: 8, sub, tempo: 58,
         secs: W.secs([
-          ['Harmonium', 2, (ev, L) => opening(R, ev, L, sa - 12, sc)],
-          ['The mantra', 4 * reps, (ev, L) => { callResp(R, ev, 0, line, reps, { vel: 0.55 }); drones(ev, 0, L, sa - 12, 32); if (ch) strums(R, ev, 0, L, ch, bpb, { pat: [0, 6, 10] }); }],
-          ['With the tabla', 4 * reps, (ev, L) => { callResp(R, ev, 0, line, Math.ceil(reps / 2), {}); callResp(R, ev, line.len * 2 * Math.ceil(reps / 2), hi, Math.floor(reps / 2) || 1, {}); groove(R, ev, 0, L, tala, sub, { density: 0.2 + 0.3 * k }); drones(ev, 0, L, sa - 12, 32); if (ch) strums(R, ev, 0, L, ch, bpb, {}); vlnLine(ev, 0, L); }, { tempoAt: accel(1, 1 + 0.2 * k, 256) }],
-          ['Rising', 4 * reps, (ev, L) => { callResp(R, ev, 0, hi, reps, { vel: 0.68, cvel: 0.6 }); groove(R, ev, 0, L, tala, sub, { density: 0.4 + 0.4 * k, kartal: 0.8 }); drones(ev, 0, L, sa - 12, 32); if (ch) strums(R, ev, 0, L, ch, bpb / 2, { pat: [0, 3, 4] }); vlnLine(ev, 0, L); }, { tf: 1 + 0.3 * k }],
-          ['The last chant', 4, (ev, L) => { callResp(R, ev, 0, line, 1, { vel: 0.42, cvel: 0.36 }); drones(ev, 0, L, sa - 12, L); ev.push([L - 16, 'harm', sa, 16, 0.35, 'harmonium']); }, { tf: 0.8 }]], tala === 'dadra' ? 6 : 8, sub, W.field(sa, sc)) };
+          ['Tanpura and harmonium', 2, (ev, L) => { opening(R, ev, L, sa - 12, sc, { durs: [8, 12, 6] }); W.tanpura(ev, 0, L, sa - 12, 4, 'tanpura'); }],
+          ['The mantra', 4 * reps, (ev, L) => { sing(ev, 0, line, reps, { vel: 0.5 }); ground(ev, L); vln(ev, 0, L, 0.4); }],
+          ['The tabla comes in', 4 * reps, (ev, L) => { sing(ev, 0, line, Math.ceil(reps / 2)); sing(ev, line.len * 2 * Math.ceil(reps / 2), hi, Math.floor(reps / 2) || 1); ground(ev, L); tabla(ev, L, 0.08 + 0.15 * k); vln(ev, 0, L, 0.6); }, { tempoAt: accel(1, 1 + 0.08 * k, 256) }],
+          ['Rising', 4 * reps, (ev, L) => { sing(ev, 0, hi, reps, { vel: 0.62, cvel: 0.5 }); ground(ev, L); tabla(ev, L, 0.15 + 0.3 * k); vln(ev, 0, L, 0.7); if (k > 0.5) for (let b = 0; b < L; b += 4) ev.push([b, 'bells', 72, 2, b % 16 ? 0.18 : 0.3, 'kartals']); }, { tf: 1 + 0.12 * k }],
+          ['The last chant', 4, (ev, L) => { sing(ev, 0, line, 1, { vel: 0.4, cvel: 0.3 }); ground(ev, L); ev.push([L - 16, 'harm', sa - 12, 16, 0.3, 'harmonium']); }, { tf: 0.85 }]], 8, sub, W.field(sa, sc)) };
     } });
 
   // ── Krishna Das: Hindu kirtan in the American hall: a deep voice, the hall answering, from a slow start to a frenzy ──

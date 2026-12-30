@@ -938,10 +938,10 @@ PROC_PAGES["algosnatam"] = dict(
     title="AlgoSnatam", script="kirtan", only="algosnatam", pre=["jazz", "classic", "rock", "world"], labs=["jazz", "classic", "rock"],
     recorder=dict(modes=[['dub', 'Hall echo'], ['plain', 'Plain'], ['double', 'Whisper double'], ['radio', 'Radio']], grit="a drone|a chant|a call"),
     eyebrow="AlgoSnatam · Sikh kirtan: mantras in call and response, after Snatam Kaur",
-    lede="Sikh mantras sung in call and response: a clear high line over harmonium drones, guitar and tabla, building in the middle and settling to a hushed last chant. The Devotion control sets how far it builds. A flute stands in for the singer.",
+    lede="Sikh mantras sung softly in call and response: a breathy voice in long, gliding notes over the tanpura and the harmonium's drones, a violin answering, the tabla arriving late and quietly. The Devotion control sets how far it builds.",
     canvas="Each part drawn as it sounds, in Snatam Kaur's colours",
-    about="Every sound is a recording: flute, harmonium with its drone stops, choir, tabla, finger cymbals, acoustic guitar and violin.",
-    credits="Harmonium: the Euterpea Studio harmonium, Yale University, sampled by Evan Yerburgh (CC0), with its own drone reeds; tabla strokes from the Sonic Pi sample set (CC0); finger cymbals from the Versilian Community Sample Library (CC0); other instruments as on the other algo tabs. The texts are traditional; Snatam Kaur's recordings and melodies are not quoted, and titles are prefixed \"After\" to mark new pieces in the manner of the originals.",
+    about="Every sound is a recording: a soft soprano voice, harmonium with its drone stops, choir, tanpura (a sitar's open strings), tabla, finger cymbals and violin.",
+    credits="Voice and choir: singers of VocalSet (Wilkins, Seetharaman, Wahl and Pardo, Northwestern University), as prepared by the epic-choir project (CC BY 4.0). Harmonium: the Euterpea Studio harmonium, Yale University, sampled by Evan Yerburgh (CC0), with its own drone reeds; tabla strokes from the Sonic Pi sample set (CC0); finger cymbals from the Versilian Community Sample Library (CC0); other instruments as on the other algo tabs. The texts are traditional; Snatam Kaur's recordings and melodies are not quoted, and titles are prefixed \"After\" to mark new pieces in the manner of the originals.",
     family="Indian classical and South Asian",
 )
 
