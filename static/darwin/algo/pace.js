@@ -9,7 +9,8 @@
   let on = false, cb = null, spm = 0, wake = null, last = 0, iv = [], src = '';
   // a band-pass on the acceleration's size: a slow average removed (gravity, posture), a fast one kept (the bounce)
   let slow = 9.8, fast = 0, prev = 0, prev2 = 0, peakMin = 1.2, floorT = 0;
-  function settle(t) {
+  function settle(t, power) {
+    if (api.onStep) { try { api.onStep(t, power || 2); } catch (e) { } }   // every footfall, as it lands (Stroll's snow)
     if (last) { const d = t - last; if (d > 230 && d < 1400) { iv.push(d); if (iv.length > 8) iv.shift(); } else if (d >= 1400) iv = []; }
     last = t; if (iv.length < 4) return;
     const m = iv.slice().sort((a, b) => a - b)[iv.length >> 1], v = Math.round(60000 / m);
@@ -20,7 +21,7 @@
     const g = Math.hypot(a.x || 0, a.y || 0, a.z || 0), t = e.timeStamp || performance.now();
     slow += (g - slow) * 0.02; const x = g - slow; fast += (x - fast) * 0.35;
     // a peak: the filtered bounce rose and has just turned down, high enough above the recent level, not too soon after the last
-    if (prev > prev2 && prev > fast && prev > peakMin && t - floorT > 250) { floorT = t; settle(t); peakMin = Math.max(0.9, prev * 0.45); }
+    if (prev > prev2 && prev > fast && prev > peakMin && t - floorT > 250) { floorT = t; settle(t, prev); peakMin = Math.max(0.9, prev * 0.45); }
     else peakMin = Math.max(0.9, peakMin * 0.995);
     prev2 = prev; prev = fast;
   }
@@ -44,7 +45,7 @@
     keepAwake(); return src;
   }
   function stop() { on = false; cb = null; window.removeEventListener('devicemotion', motion); if (wake) { try { wake.release(); } catch (e) { } wake = null; } }
-  function tap() { if (!on) return; src = src || 'tap'; settle(performance.now()); }
+  function tap() { if (!on) return; src = src || 'tap'; settle(performance.now(), 2.5); }
   // ── the button beside Play, and the matching: whichever of one beat per step, one per two steps or two per step is
   // nearest the piece's own tempo, so a ballad is not turned into a sprint; held between half and double speed ──
   //   attach(after, { natural() → the piece's beats per minute, set(factor), id })
@@ -76,5 +77,6 @@
     document.addEventListener('keydown', e => { if (on && src === 'tap' && (e.key === 't' || e.key === 'T') && !e.target.closest('input, select, textarea')) { e.preventDefault(); tap(); tapB.classList.add('on'); setTimeout(() => tapB.classList.remove('on'), 90); } });
     show(); return b;
   }
-  window.Pace = { attach, start, stop, tap, get spm() { return spm; }, get on() { return on; }, get source() { return src; } };
+  const api = { attach, start, stop, tap, onStep: null, get spm() { return spm; }, get on() { return on; }, get source() { return src; } };
+  window.Pace = api;
 })();

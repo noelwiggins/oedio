@@ -1512,3 +1512,7 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 
 ## 2026-12-30 — Chord chart on the keys
 - darwin/algo/chordshow.js (ChordShow.panel/paint/identify): "Show chords" toggle, root + type (major, minor, major 7th, minor 7th, dominant 7th, as on a beginner's chart), Play it; one root-position voicing lit green (root darker), the same notes in other octaves outlined; prefs in localStorage kb.ch.*. Artist keyboard: #kb-chords above the keys (sounding pitch = key + octave + transpose). Loaded before keys.js in _proc_scripts/_glass_body.
+
+## 2026-12-31 — Locked Samsung playback; per-footfall hook
+- ios-audio.js: the hidden-page MediaStream <audio> route (live muted while hidden) is gone; outside iOS a "carrier" <audio> plays a 12 s near-silent WAV loop (±1 bit at 16-bit) whenever a player reports playbackState('playing') (started in a tap, paused on stop), so Chrome posts its media notification (foreground service) and Samsung doesn't suspend the page; web audio keeps playing to ctx.destination. OedioAudio.carrierPlaying for tests.
+- pace.js: Pace.onStep(t, power) on every detected footfall or tap.

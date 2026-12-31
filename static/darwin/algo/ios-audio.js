@@ -25,6 +25,29 @@
     return a;
   }
   const watched = new Set();
+  // ── the carrier (Android and desktop) ──
+  // Android only treats a page as a music player, and keeps it running with the screen locked, while a media element is
+  // playing a real recording of at least a few seconds: then Chrome posts its media notification (a foreground service that
+  // Samsung's battery manager leaves alone) and shows lock-screen controls. Web audio alone, or an <audio> fed by a
+  // MediaStream (the earlier approach), gets no notification, and a locked Samsung suspends it. So a 12 s loop of
+  // near-silence (a ±1 bit hiss at 16 bits, about −90 dB) plays in an <audio> element whenever a player says it is
+  // playing, started inside a tap, and is paused when the player stops.
+  let carrierEl = null, carrierURL = null;
+  function carrier() {
+    if (carrierEl || iOS) return carrierEl;
+    try {
+      const sr = 8000, n = sr * 12, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, (Math.random() * 3 | 0) - 1, true);
+      carrierURL = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+      const el = document.createElement('audio'); el.src = carrierURL; el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', ''); el.volume = 1;
+      el.addEventListener('pause', () => { if (want) { setTimeout(keepAlive, 150); setTimeout(keepAlive, 1000); } });
+      carrierEl = el; els.add(el);
+    } catch (e) { carrierEl = null; }
+    return carrierEl;
+  }
+  function carrierPlay() { if (!want || !carrierEl || !carrierEl.paused) return; carrierEl.play().then(setSession).catch(() => {}); }
   // ── playing with the screen locked or the page in the background ──
   // A hidden page's timers are slowed to about once a second (more on a locked phone), so a scheduler on setInterval falls
   // behind and the music stutters. The schedulers therefore run on a worker's clock, which the browser does not throttle,
@@ -53,6 +76,7 @@
   try { if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', soon); } catch (e) {}
   function watch(on) {
     want = on;
+    if (!iOS) { carrier(); if (on) carrierPlay(); else if (carrierEl && !carrierEl.paused) carrierEl.pause(); }
     if (on && !dog) { dog = window.OedioAudio.ticker(keepAlive, 1000); }
     if (dog) { if (on) dog.start(); else dog.stop(); }
     if (on) soon();
@@ -72,27 +96,18 @@
       try { if (!workerURL) workerURL = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' })); w = new Worker(workerURL); w.onmessage = () => fn(); } catch (e) { w = null; }
       return { start() { if (w) w.postMessage(ms); else { clearInterval(id); id = setInterval(fn, ms); } }, stop() { if (w) w.postMessage(0); else { clearInterval(id); id = null; } } };
     },
-    // the end of the master chain: node → speakers, and (outside iOS) node → an <audio> element that takes over while hidden
+    // the end of the master chain: node → speakers. Outside iOS a real media element also plays (see carrier below) so the
+    // phone treats the page as a music player; the web audio itself keeps sounding through the lock screen.
     output(ctx, node) {
-      const live = ctx.createGain(); node.connect(live); live.connect(ctx.destination);
-      if (iOS || !ctx.createMediaStreamDestination || !window.HTMLMediaElement) return live;
-      try {
-        const bg = ctx.createGain(); bg.gain.value = 0; const dest = ctx.createMediaStreamDestination(); node.connect(bg); bg.connect(dest);
-        const el = document.createElement('audio'); el.srcObject = dest.stream; els.add(el); ctxs.add(ctx);
-        el.addEventListener('pause', () => { if (want) { setTimeout(keepAlive, 150); setTimeout(keepAlive, 1000); } }); el.setAttribute('playsinline', ''); el.autoplay = false;
-        const start = () => { if (el.paused && ctx.state !== 'closed') el.play().then(setSession).catch(() => {}); };
-        const swap = () => { const t = ctx.currentTime, h = document.hidden; live.gain.setTargetAtTime(h ? 0 : 1, t, 0.06); bg.gain.setTargetAtTime(h ? 1 : 0, t, 0.06); if (h) start(); };
-        document.addEventListener('visibilitychange', swap);
-        ['pointerup', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, start, { passive: true }));
-        start(); swap();
-        this._el = el;
-      } catch (e) {}
+      const live = ctx.createGain(); node.connect(live); live.connect(ctx.destination); ctxs.add(ctx);
+      if (!iOS) { carrier(); ['pointerup', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, carrierPlay, { passive: true })); }
       return live;
     },
     // what is playing, for the lock screen and the notification: info {title, artist, album}; on {play, pause, nexttrack, previoustrack}
     nowPlaying(info, on) { if (info) meta = info; if (on) handlers = Object.assign({}, handlers, on); setSession(); },
     playbackState(st) { try { if (navigator.mediaSession) navigator.mediaSession.playbackState = st; } catch (e) {} watch(st === 'playing'); },
     keepAlive,
+    get carrierPlaying() { return !!(carrierEl && !carrierEl.paused); },
     // the options for new AudioContext(...)
     options() { return light ? { latencyHint: 'playback', sampleRate: 32000 } : { latencyHint: 'playback' }; },
     // call inside the tap that starts the sound
