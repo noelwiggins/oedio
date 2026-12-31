@@ -360,7 +360,19 @@
     window.addEventListener('blur', () => { [...st.held.keys()].forEach(noteOff); st.susHeld = false; susUI(); pedal(false); });
     let rt, lastW = innerWidth; window.addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) < 2) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(build, 200); });  // width only: phones fire resize as the address bar slides
   }
+  // chord chart on the keys (chordshow.js): sounding pitch = the key's note + octave + transpose
+  let chPanel = null, chOn = null;
+  function chPaint() { if (window.ChordShow && chPanel) ChordShow.paint(document.querySelectorAll('#kb-keys .kb-key'), k => +k.dataset.m + 12 * st.oct + st.trans, chOn); }
+  function chWire() {
+    if (chPanel || !window.ChordShow || !$('kb-chords')) return;
+    chPanel = ChordShow.panel({ onChange: c => { chOn = c; chPaint(); }, onPlay: c => {
+      const keys = document.querySelectorAll('#kb-keys .kb-key'), v = ChordShow.paint(keys, k => +k.dataset.m + 12 * st.oct + st.trans, c);
+      v.forEach((m, i) => setTimeout(() => noteOn(m - 12 * st.oct - st.trans, 'chd' + i, 0.7), i * 30)); setTimeout(() => v.forEach((m, i) => noteOff('chd' + i)), 1400);
+    } });
+    $('kb-chords').appendChild(chPanel);
+  }
   function shade() {
+    chWire(); chPaint();
     const sc = st.ad && st.ad.scale();
     document.querySelectorAll('#kb-keys .kb-key').forEach(k => { const pc = (+k.dataset.m + 12 * st.oct + st.trans) % 12; k.classList.toggle('inkey', !!sc && sc.steps.includes(((pc - sc.root) % 12 + 12) % 12)); k.classList.toggle('root', !!sc && ((pc - sc.root) % 12 + 12) % 12 === 0); });
     $('kb-scale').textContent = sc ? `Piece: ${sc.name}` : '';

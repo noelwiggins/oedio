@@ -1509,3 +1509,6 @@ Voice samples (INSTRUMENTS with voice:true) are rebuilt at load by Kit.smoothLoo
 - Bellows dynamics (later same day): leak ∝ pressure (0.5·air + 0.01 per s), pump 0.125 per strip-length of finger travel, gain = 10^(−40(1−√air)/20). Measured: gentle strumming ≈ −31 dB, steady ≈ −15 dB, hard ≈ 0 dB.
 - Haptic tick lengthened 12 → 30 ms (12 ms is too short for many phone motors); turning Haptics on gives an 80 ms test buzz.
 - Haptics self-test: the Haptics box shows on every touch device; ticking it sends an 80 ms buzz and reports (kb-hap-out / .kb-hapout) whether the browser has no vibration API, refused, or sent it. A refused key tick is retried on pointer release.
+
+## 2026-12-30 — Chord chart on the keys
+- darwin/algo/chordshow.js (ChordShow.panel/paint/identify): "Show chords" toggle, root + type (major, minor, major 7th, minor 7th, dominant 7th, as on a beginner's chart), Play it; one root-position voicing lit green (root darker), the same notes in other octaves outlined; prefs in localStorage kb.ch.*. Artist keyboard: #kb-chords above the keys (sounding pitch = key + octave + transpose). Loaded before keys.js in _proc_scripts/_glass_body.
